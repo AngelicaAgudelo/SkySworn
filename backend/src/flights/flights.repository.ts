@@ -19,9 +19,44 @@ export interface FlightWithSeatCounts {
   bookedSeats: number;
 }
 
+export interface UpdatedFlight extends FlightWithSeatCounts {
+  updatedAt: Date;
+}
+
 interface RawFlightRow extends Omit<FlightWithSeatCounts, 'basePrice'> {
   basePrice: string;
 }
+
+interface RawUpdatedFlightRow extends RawFlightRow {
+  updatedAt: Date;
+}
+
+/**
+ * One statement: the update and the seat counts of the updated row, so there is no gap
+ * between checking that the flight exists and changing it.
+ */
+const UPDATE_STATUS_SQL = `
+  WITH updated AS (
+    UPDATE flights SET status = $1, updated_at = now()
+    WHERE id = $2
+    RETURNING id, flight_number, origin, destination, departure_time, arrival_time,
+              base_price, status, updated_at
+  )
+  SELECT u.id,
+         u.flight_number  AS "flightNumber",
+         u.origin,
+         u.destination,
+         u.departure_time AS "departureTime",
+         u.arrival_time   AS "arrivalTime",
+         u.base_price     AS "basePrice",
+         u.status,
+         u.updated_at     AS "updatedAt",
+         COUNT(s.id)::int AS "totalSeats",
+         (COUNT(s.id) FILTER (WHERE s.status = $3))::int AS "bookedSeats"
+  FROM updated u
+  LEFT JOIN seats s ON s.flight_id = u.id
+  GROUP BY u.id, u.flight_number, u.origin, u.destination, u.departure_time,
+           u.arrival_time, u.base_price, u.status, u.updated_at`;
 
 @Injectable()
 export class FlightsRepository {
@@ -56,5 +91,17 @@ export class FlightsRepository {
       .getRawMany<RawFlightRow>();
 
     return rows.map((row) => ({ ...row, basePrice: Number(row.basePrice) }));
+  }
+
+  /** `null` when the flight does not exist. */
+  async updateStatus(id: string, status: FlightStatus): Promise<UpdatedFlight | null> {
+    const rows = await this.flights.query<RawUpdatedFlightRow[]>(UPDATE_STATUS_SQL, [
+      status,
+      id,
+      SeatStatus.BOOKED,
+    ]);
+    if (rows.length === 0) return null;
+    const [row] = rows;
+    return { ...row, basePrice: Number(row.basePrice) };
   }
 }

@@ -51,4 +51,34 @@ describe('FlightCard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Seleccionar' }));
     expect(onSelect).toHaveBeenCalledWith(flight);
   });
+
+  it('shows the "A tiempo" badge for a scheduled flight', () => {
+    render(<FlightCard flight={flight} />);
+    expect(screen.getByText('A tiempo')).toBeInTheDocument();
+  });
+
+  it('DELAYED keeps selection enabled and shows "Retrasado"', () => {
+    render(<FlightCard flight={{ ...flight, status: 'DELAYED' }} />);
+    expect(screen.getByText('Retrasado')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Seleccionar' })).toBeEnabled();
+  });
+
+  it.each([
+    ['CANCELLED', 115, 'Cancelado', 'Vuelo cancelado'],
+    ['SOLD_OUT', 115, 'Agotado', 'Sin cupos'],
+    ['SCHEDULED', 0, 'Agotado', 'Sin cupos'],
+    ['DELAYED', 0, 'Agotado', 'Sin cupos'],
+  ] as const)(
+    '%s with %i seats → badge "%s" and a disabled "%s" button',
+    async (status, availableSeats, badge, reason) => {
+      const onSelect = vi.fn();
+      render(<FlightCard flight={{ ...flight, status, availableSeats }} onSelect={onSelect} />);
+      expect(screen.getByText(badge)).toBeInTheDocument();
+      expect(screen.queryByText(/cupos? disponibles?/)).not.toBeInTheDocument();
+      const button = screen.getByRole('button', { name: reason });
+      expect(button).toBeDisabled();
+      await userEvent.click(button);
+      expect(onSelect).not.toHaveBeenCalled();
+    },
+  );
 });

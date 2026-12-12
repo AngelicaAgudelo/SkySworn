@@ -10,6 +10,7 @@ export interface FlightResultsSectionProps {
   day: string;
   flights: FlightDTO[];
   emptyMessage: string;
+  onSelect?: (flight: FlightDTO) => void;
 }
 
 export function FlightResultsSection({
@@ -19,6 +20,7 @@ export function FlightResultsSection({
   day,
   flights,
   emptyMessage,
+  onSelect,
 }: FlightResultsSectionProps) {
   const headingId = useId();
   return (
@@ -37,7 +39,7 @@ export function FlightResultsSection({
         <ul className="flex flex-col gap-3">
           {flights.map((flight) => (
             <li key={flight.id}>
-              <FlightCard flight={flight} />
+              <FlightCard flight={flight} onSelect={onSelect} />
             </li>
           ))}
         </ul>

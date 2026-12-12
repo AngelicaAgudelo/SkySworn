@@ -1,5 +1,7 @@
-import type { FlightDTO } from '@skysworn/shared';
+import { FlightStatus, type FlightDTO } from '@skysworn/shared';
 import { Button } from '../../../components/ui/Button';
+import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { canSelectFlight, effectiveStatus } from '../flightStatus';
 import { dayOffset, formatDuration, formatPrice, formatSeats, formatTime } from '../format';
 
 export interface FlightCardProps {
@@ -9,6 +11,13 @@ export interface FlightCardProps {
 
 export function FlightCard({ flight, onSelect }: FlightCardProps) {
   const offset = dayOffset(flight.departureTime, flight.arrivalTime);
+  const status = effectiveStatus(flight);
+  const selectable = canSelectFlight(flight);
+  const actionLabel = selectable
+    ? 'Seleccionar'
+    : status === FlightStatus.CANCELLED
+      ? 'Vuelo cancelado'
+      : 'Sin cupos';
 
   return (
     <article
@@ -38,10 +47,11 @@ export function FlightCard({ flight, onSelect }: FlightCardProps) {
             <p className="text-sm font-medium text-sw-muted">{flight.destination}</p>
           </div>
         </div>
-        <p className="flex flex-wrap gap-x-3 text-xs text-sw-muted">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted">
+          <StatusBadge status={status} />
           <span className="font-semibold text-sw-charcoal">{flight.flightNumber}</span>
           <span>Hora local (Colombia)</span>
-          <span>{formatSeats(flight.availableSeats)}</span>
+          {selectable && <span>{formatSeats(flight.availableSeats)}</span>}
         </p>
       </div>
 
@@ -52,7 +62,9 @@ export function FlightCard({ flight, onSelect }: FlightCardProps) {
             {formatPrice(flight.basePrice)}
           </p>
         </div>
-        <Button onClick={() => onSelect?.(flight)}>Seleccionar</Button>
+        <Button disabled={!selectable} onClick={() => onSelect?.(flight)}>
+          {actionLabel}
+        </Button>
       </div>
     </article>
   );

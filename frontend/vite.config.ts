@@ -7,6 +7,9 @@ const r = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 // The brand kit is read straight from docs/brand (spec §6).
 export default defineConfig({
   plugins: [react()],
+  // The root .env is shared with the backend; STATUS_SIMULATOR_ENABLED drives both sides.
+  envDir: r('..'),
+  envPrefix: ['VITE_', 'STATUS_SIMULATOR_ENABLED'],
   resolve: {
     alias: {
       '@brand': r('../docs/brand'),
@@ -24,6 +27,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Fixed values so the local .env never changes test results.
+    env: { VITE_API_URL: 'http://localhost:3000/api', STATUS_SIMULATOR_ENABLED: 'false' },
     css: false,
     coverage: {
       provider: 'v8',

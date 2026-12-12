@@ -1,0 +1,6 @@
+      Tests  4 failed | 5 passed (9)
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > CANCELLED with 115 seats → badge "Cancelado" and a disabled "Vuelo cancelado" button
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > DELAYED with 0 seats → badge "Agotado" and a disabled "Sin cupos" button
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > SCHEDULED with 0 seats → badge "Agotado" and a disabled "Sin cupos" button
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > SOLD_OUT with 115 seats → badge "Agotado" and a disabled "Sin cupos" button
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯

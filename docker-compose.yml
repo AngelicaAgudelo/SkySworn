@@ -63,6 +63,7 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api}
+        STATUS_SIMULATOR_ENABLED: ${STATUS_SIMULATOR_ENABLED:-true}
     ports:
       - '127.0.0.1:5173:80'
     depends_on:

@@ -26,6 +26,7 @@ export default {
         'sw-sm': 'var(--sw-radius-sm)',
         'sw-md': 'var(--sw-radius-md)',
         'sw-lg': 'var(--sw-radius-lg)',
+        'sw-pill': 'var(--sw-radius-pill)',
       },
       boxShadow: {
         'sw-card': 'var(--sw-shadow-card)',

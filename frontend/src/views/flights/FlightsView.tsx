@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import type { FlightSearchQuery, FlightSearchResponseDTO } from '@skysworn/shared';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FlightDTO, FlightSearchQuery, FlightSearchResponseDTO } from '@skysworn/shared';
+import { Toast, type ToastMessage } from '../../components/ui/Toast';
+import { isStatusSimulatorEnabled } from '../../config';
 import { ApiError } from '../../services/api.client';
 import { searchFlights } from '../../services/flights.service';
 import { FlightResultsSection } from './components/FlightResultsSection';
 import { SearchBar } from './components/SearchBar';
+import { StatusSimulator } from './components/StatusSimulator';
+import { replaceFlight } from './results';
 
 type ViewState =
   | { kind: 'idle' }
@@ -17,9 +21,27 @@ function toApiError(error: unknown): ApiError {
 
 export function FlightsView() {
   const [state, setState] = useState<ViewState>({ kind: 'idle' });
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
+  const toastIdRef = useRef(0);
 
   useEffect(() => () => controllerRef.current?.abort(), []);
+
+  const showToast = (message: string) => {
+    toastIdRef.current += 1;
+    setToast({ id: toastIdRef.current, message });
+  };
+  const dismissToast = useCallback(() => setToast(null), []);
+
+  // Seat selection arrives with Objective 2 (A7).
+  const handleSelect = () => showToast('Selección de asientos disponible próximamente');
+
+  const handleFlightUpdated = (flight: FlightDTO) =>
+    setState((current) =>
+      current.kind === 'success'
+        ? { ...current, results: replaceFlight(current.results, flight) }
+        : current,
+    );
 
   const handleSearch = async (query: FlightSearchQuery) => {
     // A new search aborts the previous one so a stale response is never rendered.
@@ -75,6 +97,13 @@ export function FlightsView() {
 
         {state.kind === 'success' && (
           <div className="flex flex-col gap-8">
+            {isStatusSimulatorEnabled() &&
+              state.results.outbound.length + state.results.inbound.length > 0 && (
+                <StatusSimulator
+                  flights={[...state.results.outbound, ...state.results.inbound]}
+                  onUpdated={handleFlightUpdated}
+                />
+              )}
             <FlightResultsSection
               title="Vuelos de ida"
               origin={state.query.origin}
@@ -82,6 +111,7 @@ export function FlightsView() {
               day={state.query.departureDate}
               flights={state.results.outbound}
               emptyMessage="No encontramos vuelos para esta ruta y fecha."
+              onSelect={handleSelect}
             />
             {state.query.returnDate && (
               <FlightResultsSection
@@ -91,11 +121,13 @@ export function FlightsView() {
                 day={state.query.returnDate}
                 flights={state.results.inbound}
                 emptyMessage="No encontramos vuelos de regreso para esta fecha."
+                onSelect={handleSelect}
               />
             )}
           </div>
         )}
       </section>
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }

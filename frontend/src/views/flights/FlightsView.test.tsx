@@ -168,4 +168,67 @@ describe('FlightsView', () => {
       expect(within(inbound).getByText(/No encontramos vuelos de regreso/)).toBeInTheDocument();
     });
   });
+
+  it('"Seleccionar" announces that seat selection is coming soon', async () => {
+    vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+      outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
+      inbound: [],
+    });
+    render(<FlightsView />);
+    await fillAndSearch();
+    await userEvent.click(await screen.findByRole('button', { name: 'Seleccionar' }));
+    expect(screen.getByTestId('toast-region')).toHaveTextContent(
+      'Selección de asientos disponible próximamente',
+    );
+  });
+
+  describe('status simulator', () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('updates the card in place with the PATCH response', async () => {
+      vi.stubEnv('STATUS_SIMULATOR_ENABLED', 'true');
+      const a = flight('a', 'SK100-1220', `${DATE}T11:00:00Z`);
+      vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({ outbound: [a], inbound: [] });
+      vi.spyOn(flightsService, 'updateFlightStatus').mockResolvedValue({
+        ...a,
+        status: 'CANCELLED',
+      });
+      render(<FlightsView />);
+      await fillAndSearch();
+
+      const card = await screen.findByRole('article', { name: 'Vuelo SK100-1220' });
+      expect(within(card).getByRole('button', { name: 'Seleccionar' })).toBeEnabled();
+
+      const user = userEvent.setup();
+      await user.click(screen.getByText('Simulador de estado'));
+      await user.selectOptions(screen.getByLabelText('Vuelo'), 'a');
+      await user.selectOptions(screen.getByLabelText('Estado'), 'CANCELLED');
+      await user.click(screen.getByRole('button', { name: 'Aplicar estado' }));
+
+      expect(await within(card).findByText('Cancelado')).toBeInTheDocument();
+      expect(within(card).getByRole('button', { name: 'Vuelo cancelado' })).toBeDisabled();
+      expect(screen.getByLabelText('Origen')).toHaveValue('BOG');
+    });
+
+    it('is hidden when STATUS_SIMULATOR_ENABLED is not "true"', async () => {
+      vi.stubEnv('STATUS_SIMULATOR_ENABLED', 'false');
+      vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+        outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
+        inbound: [],
+      });
+      render(<FlightsView />);
+      await fillAndSearch();
+      await screen.findByRole('article');
+      expect(screen.queryByText('Simulador de estado')).not.toBeInTheDocument();
+    });
+
+    it('is hidden when there are no flights to change', async () => {
+      vi.stubEnv('STATUS_SIMULATOR_ENABLED', 'true');
+      vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({ outbound: [], inbound: [] });
+      render(<FlightsView />);
+      await fillAndSearch();
+      await screen.findByText(/No encontramos vuelos/);
+      expect(screen.queryByText('Simulador de estado')).not.toBeInTheDocument();
+    });
+  });
 });

@@ -1,0 +1,37 @@
+# Backend de este build en :3002 (3000 ocupado por un proceso previo con dist antiguo)
+$ psql (antes)
+ flight_number |  status   |          updated_at           
+---------------+-----------+-------------------------------
+ SK011-1214    | SCHEDULED | 2026-12-12 21:37:47.186452+00
+(1 row)
+
+$ curl -X PATCH localhost:3002/api/flights/c437be8d-7f90-4ccb-985c-16ee9cfa8f6b/status -d '{"status":"DELAYED"}'
+{"id":"c437be8d-7f90-4ccb-985c-16ee9cfa8f6b","flightNumber":"SK011-1214","origin":"BOG","destination":"MDE","departureTime":"2026-12-14T10:15:00.000Z","arrivalTime":"2026-12-14T11:10:00.000Z","basePrice":215000,"status":"DELAYED","availableSeats":120}
+HTTP 200
+
+$ psql -c "select status from flights where id='c437be8d-7f90-4ccb-985c-16ee9cfa8f6b'"
+ flight_number | status  |          updated_at          
+---------------+---------+------------------------------
+ SK011-1214    | DELAYED | 2026-12-12 23:39:08.47942+00
+(1 row)
+
+$ curl -X PATCH localhost:3002/api/flights/not-a-uuid/status
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"id","message":"Debe ser un UUID v4"}]}
+HTTP 400
+
+$ curl -X PATCH .../c437be8d-7f90-4ccb-985c-16ee9cfa8f6b/status -d '{"status":"LANDED"}'
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"status","message":"Debe ser SCHEDULED, DELAYED, CANCELLED o SOLD_OUT"}]}
+HTTP 400
+
+$ curl -X PATCH .../c437be8d-7f90-4ccb-985c-16ee9cfa8f6b/status -d '{"status":"DELAYED","availableSeats":0}'
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"availableSeats","message":"Campo no permitido"}]}
+HTTP 400
+
+$ curl -X PATCH .../3f2b8c1e-9a4d-4c6b-8e2f-1a2b3c4d5e6f/status (UUID v4 inexistente)
+{"statusCode":404,"error":"Not Found","message":"Vuelo no encontrado","errors":[]}
+HTTP 404
+
+$ curl -X PATCH .../c437be8d-7f90-4ccb-985c-16ee9cfa8f6b/status -d '{"status":"SCHEDULED"}' (restaurar)
+{"id":"c437be8d-7f90-4ccb-985c-16ee9cfa8f6b","flightNumber":"SK011-1214","origin":"BOG","destination":"MDE","departureTime":"2026-12-14T10:15:00.000Z","arrivalTime":"2026-12-14T11:10:00.000Z","basePrice":215000,"status":"SCHEDULED","availableSeats":120}
+HTTP 200
+

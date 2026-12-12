@@ -3,6 +3,8 @@ FROM node:26-alpine AS build
 WORKDIR /app
 ARG VITE_API_URL=http://localhost:3000/api
 ENV VITE_API_URL=$VITE_API_URL
+ARG STATUS_SIMULATOR_ENABLED=false
+ENV STATUS_SIMULATOR_ENABLED=$STATUS_SIMULATOR_ENABLED
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY shared/package.json shared/
 COPY backend/package.json backend/

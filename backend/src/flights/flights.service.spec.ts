@@ -1,4 +1,6 @@
-import { FlightStatus, TripType } from '@skysworn/shared';
+import { NotFoundException } from '@nestjs/common';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
+import { FLIGHT_STATUS_CHANGED, FlightStatus, TripType } from '@skysworn/shared';
 import type { SeatLockPort } from '../seats/ports/seat-lock.port';
 import type { FlightsRepository, FlightWithSeatCounts } from './flights.repository';
 import { FlightsService } from './flights.service';
@@ -49,11 +51,16 @@ describe('toFlightDTO', () => {
   });
 });
 
-describe('FlightsService.search', () => {
-  const repository = { findByRouteAndDay: jest.fn() };
-  const seatLocks: jest.Mocked<SeatLockPort> = { countActiveLocks: jest.fn() };
-  const service = new FlightsService(repository as unknown as FlightsRepository, seatLocks);
+const repository = { findByRouteAndDay: jest.fn(), updateStatus: jest.fn() };
+const seatLocks: jest.Mocked<SeatLockPort> = { countActiveLocks: jest.fn() };
+const events = { emit: jest.fn() };
+const service = new FlightsService(
+  repository as unknown as FlightsRepository,
+  seatLocks,
+  events as unknown as EventEmitter2,
+);
 
+describe('FlightsService.search', () => {
   beforeEach(() => jest.resetAllMocks());
 
   it('ONE_WAY: queries the route for the day, subtracts locks and returns an empty inbound', async () => {
@@ -146,5 +153,56 @@ describe('FlightsService.search', () => {
       expect(result.outbound).toEqual([]);
       expect(result.inbound.map((f) => f.id)).toEqual([back.id]);
     });
+  });
+});
+
+describe('FlightsService.updateStatus', () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const updatedAt = new Date('2026-12-12T15:30:00.123Z');
+
+  beforeEach(() => jest.resetAllMocks());
+
+  it('persists, emits flight.status_changed once and returns the DTO with live seats', async () => {
+    repository.updateStatus.mockResolvedValue({
+      ...row({ status: FlightStatus.DELAYED, bookedSeats: 3 }),
+      updatedAt,
+    });
+    seatLocks.countActiveLocks.mockResolvedValue(new Map([[id, 2]]));
+
+    const result = await service.updateStatus(id, FlightStatus.DELAYED);
+
+    expect(repository.updateStatus).toHaveBeenCalledWith(id, FlightStatus.DELAYED);
+    expect(events.emit).toHaveBeenCalledTimes(1);
+    expect(events.emit).toHaveBeenCalledWith(FLIGHT_STATUS_CHANGED, {
+      flightId: id,
+      status: FlightStatus.DELAYED,
+      updatedAt: '2026-12-12T15:30:00.123Z',
+    });
+    expect(seatLocks.countActiveLocks).toHaveBeenCalledWith([id]);
+    expect(result).toEqual(toFlightDTO(row({ status: FlightStatus.DELAYED }), 2));
+  });
+
+  it('emits only after the change is persisted', async () => {
+    let persist: (value: unknown) => void = () => undefined;
+    repository.updateStatus.mockReturnValue(new Promise((resolve) => (persist = resolve)));
+    seatLocks.countActiveLocks.mockResolvedValue(new Map());
+
+    const pending = service.updateStatus(id, FlightStatus.CANCELLED);
+    await Promise.resolve();
+    expect(events.emit).not.toHaveBeenCalled();
+
+    persist({ ...row({ status: FlightStatus.CANCELLED }), updatedAt });
+    await pending;
+    expect(events.emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('unknown flight → NotFoundException and no event', async () => {
+    repository.updateStatus.mockResolvedValue(null);
+
+    await expect(service.updateStatus(id, FlightStatus.DELAYED)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(events.emit).not.toHaveBeenCalled();
+    expect(seatLocks.countActiveLocks).not.toHaveBeenCalled();
   });
 });

@@ -260,16 +260,16 @@ S2 y S3 son independientes entre sí; se ejecutan en orden S2 → S3.
 | `curl -X PATCH .../api/flights/not-a-uuid/status` | 400 |
 | `npm test && npm run test:e2e -w backend && npm run test:cov` | verde, ≥ 80 % |
 
-### Checklist de completitud S3 — ⏳ pendiente de aprobación
-- [ ] PATCH con validación de UUID v4, enum y sin campos extra
-- [ ] 404 para vuelo inexistente
-- [ ] Persistencia verificada en Postgres
-- [ ] Evento `flight.status_changed` emitido una vez, después de persistir, con payload tipado de `shared/`
-- [ ] Flag del simulador y rate limit probados
-- [ ] Badges semánticos y reglas de habilitación (incluye 0 cupos)
-- [ ] Simulador usable desde la UI
-- [ ] Gate común superado
-- [ ] Reporte S3 escrito y commit realizado
+### Checklist de completitud S3 — ✅ completada 2026-12-12 (ver `reports/slice-03-report.md`)
+- [x] PATCH con validación de UUID v4, enum y sin campos extra
+- [x] 404 para vuelo inexistente
+- [x] Persistencia verificada en Postgres
+- [x] Evento `flight.status_changed` emitido una vez, después de persistir, con payload tipado de `shared/`
+- [x] Flag del simulador y rate limit probados
+- [x] Badges semánticos y reglas de habilitación (incluye 0 cupos)
+- [x] Simulador usable desde la UI
+- [x] Gate común superado
+- [x] Reporte S3 escrito y commit realizado
 
 ---
 
