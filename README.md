@@ -42,7 +42,7 @@ SkySworn represents a commitment to making every journey simpler, warmer, and mo
 ## Getting Started
 
 ### Prerrequisitos
-- **Node.js 22 LTS** (`.nvmrc`) y npm 10
+- **Node.js 26 LTS** (`.nvmrc`) y npm 11
 - **Docker Desktop** (WSL2 en Windows) con Docker Compose v2
 
 ### Arranque en desarrollo
