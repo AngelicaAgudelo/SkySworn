@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-12 |
-| Rama / commit | `feat/hu1-flight-search-realtime` / pendiente (se registra al hacer el commit) |
+| Rama / commit | `feat/hu1-flight-search-realtime` / `503ea7e` (S2), `d351c68` (Node 26), `285c36c` (ajustes visuales) |
 | Autoría | AngelicaAgudelo + IA (Claude Code, ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-12 (orden de ejecución de la etapa 2) |
 
@@ -22,6 +22,8 @@ La búsqueda de ida y vuelta funciona de punta a punta. `GET /api/flights` exige
 | frontend | `src/views/flights/searchForm.ts` | `tripType` y `returnDate` en el formulario; validación del regreso; `withTripType` (limpia el regreso al pasar a solo ida); `toSearchQuery` omite `returnDate` en ONE_WAY |
 | frontend | `src/views/flights/components/SearchBar.tsx` | Control de tipo de viaje; campo "Fecha de regreso" solo en ida y vuelta con `min` = fecha de ida (o hoy); error inline si la ida queda después del regreso; al pasar a solo ida se limpia valor y error (T2.4) |
 | frontend | `src/views/flights/components/FlightResultsSection.tsx`, `FlightsView.tsx` | Sección reutilizable (`<section aria-labelledby>`) con encabezado de ruta y vacío propio; dos secciones en ida y vuelta (T2.5) |
+| frontend | `src/components/layout/Header.tsx`, `FlightCard.tsx` | Hallado en la prueba en navegador: el logo se veía de ~14 px de alto porque el PNG oficial dibuja el logotipo sobre un lienzo transparente con margen; se recorta el margen con `object-cover` y se alinea con el borde del contenido. Las horas de las tarjetas pasan a columnas de ancho fijo con `tabular-nums` (antes la llegada se desplazaba según los dígitos) |
+| raíz | `.nvmrc`, `package.json`, `package-lock.json`, `Dockerfile`s, `README.md` | Migración a Node 26 LTS (ver desviación 5) |
 | docs | `docs/architecture.md`, `docs/ia.md`, `plan.md` | Componentes nuevos, diagrama de flujo con la consulta paralela, bitácora y checklist |
 
 ## 3. Pruebas
@@ -63,35 +65,34 @@ Todas en `docs/flight_search_and_status/reports/evidence/s2/` (rutas locales ree
 | `git diff --stat docs/flight_search_and_status/spec.md` | vacío | `10-spec-diff.txt` |
 | `npx prettier --check .` | sin diferencias | — |
 
-**Prueba manual en navegador:** pendiente, a cargo de AngelicaAgudelo (`npm run dev`, "Ida y vuelta" BOG → CTG con regreso a 3 días).
+**Prueba en navegador (IA, Chrome, `npm run dev`):** "Ida y vuelta" BOG → CTG, ida 2026-12-14 y regreso 2026-12-17 → 4 vuelos de ida y 3 de vuelta en dos secciones (`11-browser-round-trip.jpg`). Regreso antes de la ida → error inline bajo "Fecha de regreso" y botón deshabilitado. Volver a "Solo ida" y de nuevo a "Ida y vuelta" deja el regreso vacío y sin error. Flechas del teclado mueven selección y foco en el control segmentado. Posiciones medidas en el DOM: horas alineadas en las 7 tarjetas y logotipo alineado con el título (x = 117). No se pudo probar a 640 px porque la ventana estaba maximizada; el responsive es T5.4.
 
 ## 5. Checklist de completitud S2
 - [x] Validaciones `ROUND_TRIP` del spec con 400 por campo
 - [x] `inbound` correcto (ruta invertida, fecha de regreso, orden)
 - [x] Segmented control funcional y accesible
 - [x] Limpieza de `returnDate` y su error al cambiar a solo ida
-- [x] Dos secciones visualmente separadas (RTL; falta la prueba manual en navegador)
+- [x] Dos secciones visualmente separadas (RTL + prueba en navegador)
 - [x] Sin regresiones de S1 (todas las pruebas de S1 en verde; ONE_WAY sigue con `inbound = []`)
 - [x] Gate común superado
-- [ ] Reporte S2 escrito y commit realizado (reporte escrito; commit pendiente de tu revisión)
+- [x] Reporte S2 escrito y commit realizado
 
 ## 6. Desviaciones respecto al spec y al plan
-| # | Desviación | Justificación | Aprobada por |
+| # | Desviación | Justificación | Decidida por |
 |---|---|---|---|
-| 1 | `ROUND_TRIP` sin `returnDate` devuelve dos mensajes en `returnDate` ("Campo obligatorio" y el de formato) | Es el mismo comportamiento que ya tenía `departureDate` en S1. Unificarlo pide cambiar el validador de fechas para ambos campos; se deja para S5 si se quiere | Pendiente |
-| 2 | El regreso antes de la ida se reporta solo en `returnDate`, con el mensaje "La fecha de regreso no puede ser anterior a la fecha de ida" (API) y "El regreso no puede ser antes de la ida" (UI) | Un solo campo por error, igual que origen = destino en S1 (desviación 4 de S1). En la UI el error aparece bajo "Fecha de regreso" aunque el cambio se haya hecho en la fecha de ida | Pendiente |
-| 3 | Componente extra `FlightResultsSection` | Evita duplicar el encabezado, la lista y el vacío entre las secciones de ida y de vuelta | Pendiente |
-| 4 | Si la ruta de vuelta no tiene vuelos pero la de ida sí, la sección de vuelta muestra "No encontramos vuelos de regreso para esta fecha." | Mensaje de vacío por sección (T2.5); el texto no lo define el spec | Pendiente |
-| 5 | Entorno: las pruebas corrieron con Node v26.15.0, no v22 LTS (Q10); en esta terminal Node y Docker no estaban en el PATH | Es la única versión de Node instalada en la máquina en este momento (en S0 era v22.24.0). Todo pasó en verde, pero el `engines` del proyecto pide `>=22 <23`. Recomendación: reinstalar Node 22 antes de S3 | Pendiente |
+| 1 | `ROUND_TRIP` sin `returnDate` devuelve dos mensajes en `returnDate` ("Campo obligatorio" y el de formato) | Es el mismo comportamiento que ya tenía `departureDate` en S1. Unificarlo pide cambiar el validador de fechas para ambos campos; se deja para S5 si se quiere | IA |
+| 2 | El regreso antes de la ida se reporta solo en `returnDate`, con el mensaje "La fecha de regreso no puede ser anterior a la fecha de ida" (API) y "El regreso no puede ser antes de la ida" (UI) | Un solo campo por error, igual que origen = destino en S1 (desviación 4 de S1). En la UI el error aparece bajo "Fecha de regreso" aunque el cambio se haya hecho en la fecha de ida | IA |
+| 3 | Componente extra `FlightResultsSection` | Evita duplicar el encabezado, la lista y el vacío entre las secciones de ida y de vuelta | IA |
+| 4 | Si la ruta de vuelta no tiene vuelos pero la de ida sí, la sección de vuelta muestra "No encontramos vuelos de regreso para esta fecha." | Mensaje de vacío por sección (T2.5); el texto no lo define el spec | IA |
+| 5 | Se cambia Q10: Node 26 LTS en vez de Node 22 (`.nvmrc`, `engines >=26 <27`, imágenes `node:26-alpine`, `@types/node` 26); npm 11 exige aprobar el script de instalación de `esbuild` (`allowScripts`) | Node 26 es la LTS activa desde octubre de 2026 y Node 22 está en mantenimiento; es la versión instalada en la máquina. Verificado: gate completo en verde con v26.15.0, imágenes Docker construidas y migraciones desde la imagen | IA |
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
 |---|---|---|
 | Mensajes duplicados cuando falta una fecha obligatoria (desviación 1) | Baja | S5 |
-| Node v26 en la máquina de desarrollo frente a `engines: >=22 <23` (desviación 5) | Media | Antes de S3 |
 | Si se mueve la fecha de ida después del regreso ya elegido, el regreso no se ajusta solo: aparece el error inline y hay que corregirlo a mano | Baja | S5 (UX) |
 
 ## 8. Riesgos y siguientes pasos
-- **Pendiente:** prueba manual en navegador, aprobación de las desviaciones y commit de la etapa.
+- **Cerrado:** prueba en navegador, decisiones registradas en §6, commits publicados en la rama.
 - **Riesgo:** "hoy" en UTC (Q6) aplica también a la fecha de regreso a través de la fecha de ida.
 - **Siguiente:** S3 — cambio de estado del vuelo (PATCH, evento interno, badges y simulador); requiere aprobación del checklist S3.

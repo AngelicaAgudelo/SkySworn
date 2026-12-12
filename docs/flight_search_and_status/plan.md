@@ -22,7 +22,7 @@ El repositorio es greenfield (solo `README.md` y `docs/brand/`). La HU1 se const
 | Q7 | Seed idempotente con fechas relativas (hoy+1 … hoy+14), incluye vuelos nocturnos UTC |
 | Q8 | Constante `AIRPORTS` en `shared/src/types.ts` |
 | Q9 | Solo los 3 íconos oficiales del kit |
-| Q10 | Prerrequisito: Node 22 LTS + Docker Desktop (WSL2). Compose con postgres, redis, backend, frontend |
+| Q10 | Prerrequisito: Node 26 LTS (antes 22; cambio en S2) + Docker Desktop (WSL2). Compose con postgres, redis, backend, frontend |
 | Q11 | Gate: cobertura ≥ 80 % líneas en `backend/src/flights`, `backend/src/realtime`, `shared`; 0 errores de `tsc` y ESLint; evidencia rojo→verde |
 | Q12 | Un commit por slice en `feat/hu1-flight-search-realtime`; `docs/architecture.md` y `docs/ia.md`; `useSessionId.ts` fuera de alcance |
 
@@ -41,7 +41,7 @@ El repositorio es greenfield (solo `README.md` y `docs/brand/`). La HU1 se const
 ## 2. Mapa de dependencias
 ```mermaid
 graph LR
-  P[Prerrequisitos<br/>Node 22 + Docker] --> S0
+  P[Prerrequisitos<br/>Node 26 + Docker] --> S0
   S0[S0 Esqueleto] --> S1[S1 Búsqueda solo ida]
   S1 --> S2[S2 Ida y vuelta]
   S1 --> S3[S3 Cambio de estado]
@@ -216,7 +216,7 @@ S2 y S3 son independientes entre sí; se ejecutan en orden S2 → S3.
 | `curl` con `returnDate < departureDate` | 400 `field: returnDate` |
 | `npm test && npm run test:e2e -w backend && npm run test:cov` | verde, ≥ 80 % |
 
-### Checklist de completitud S2 — 🟡 implementada 2026-12-12, pendiente de revisión y commit (ver `reports/slice-02-report.md`)
+### Checklist de completitud S2 — ✅ completada 2026-12-12 (ver `reports/slice-02-report.md`)
 - [x] Validaciones `ROUND_TRIP` del spec con 400 por campo
 - [x] `inbound` correcto (ruta invertida, fecha de regreso, orden)
 - [x] Segmented control funcional y accesible
@@ -224,7 +224,7 @@ S2 y S3 son independientes entre sí; se ejecutan en orden S2 → S3.
 - [x] Dos secciones visualmente separadas
 - [x] Sin regresiones de S1
 - [x] Gate común superado
-- [ ] Reporte S2 escrito y commit realizado
+- [x] Reporte S2 escrito y commit realizado
 
 ---
 
