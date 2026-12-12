@@ -93,3 +93,93 @@ describe('SearchBar (ONE_WAY)', () => {
     expect(screen.getByRole('button', { name: /Buscando/ })).toBeDisabled();
   });
 });
+
+describe('SearchBar (ROUND_TRIP)', () => {
+  async function fillRoute(user: ReturnType<typeof userEvent.setup>) {
+    await user.selectOptions(screen.getByLabelText('Origen'), 'BOG');
+    await user.selectOptions(screen.getByLabelText('Destino'), 'CTG');
+    fireEvent.change(screen.getByLabelText('Fecha de ida'), { target: { value: '2026-12-20' } });
+  }
+
+  it('starts as ONE_WAY without a return date field', () => {
+    setup();
+    expect(screen.getByRole('radio', { name: 'Solo ida' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByLabelText('Fecha de regreso')).not.toBeInTheDocument();
+  });
+
+  it('the toggle shows and hides the return date field', async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+    expect(screen.getByLabelText('Fecha de regreso')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Solo ida' }));
+    expect(screen.queryByLabelText('Fecha de regreso')).not.toBeInTheDocument();
+  });
+
+  it('the return date min follows the departure date (today before one is chosen)', async () => {
+    const { user, date } = setup();
+    await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+    expect(screen.getByLabelText('Fecha de regreso')).toHaveAttribute('min', TODAY);
+    fireEvent.change(date, { target: { value: '2026-12-20' } });
+    expect(screen.getByLabelText('Fecha de regreso')).toHaveAttribute('min', '2026-12-20');
+  });
+
+  it('requires the return date before enabling the search', async () => {
+    const { user, submit } = setup();
+    await fillRoute(user);
+    expect(submit).toBeEnabled();
+    await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+    expect(submit).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Fecha de regreso'), {
+      target: { value: '2026-12-23' },
+    });
+    expect(submit).toBeEnabled();
+  });
+
+  it('shows an inline error when the departure ends up after the return', async () => {
+    const { user, date, submit } = setup();
+    await fillRoute(user);
+    await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+    const returnDate = screen.getByLabelText('Fecha de regreso');
+    fireEvent.change(returnDate, { target: { value: '2026-12-23' } });
+    fireEvent.change(date, { target: { value: '2026-12-25' } });
+    expect(screen.getByText('El regreso no puede ser antes de la ida')).toBeInTheDocument();
+    expect(returnDate).toHaveAttribute('aria-invalid', 'true');
+    expect(submit).toBeDisabled();
+  });
+
+  it('switching back to ONE_WAY clears the return value and its error', async () => {
+    const { user, date, submit } = setup();
+    await fillRoute(user);
+    await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+    fireEvent.change(screen.getByLabelText('Fecha de regreso'), {
+      target: { value: '2026-12-19' },
+    });
+    expect(screen.getByText('El regreso no puede ser antes de la ida')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Solo ida' }));
+    expect(screen.queryByText('El regreso no puede ser antes de la ida')).not.toBeInTheDocument();
+    expect(submit).toBeEnabled();
+
+    await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+    expect(screen.getByLabelText('Fecha de regreso')).toHaveValue('');
+    expect(screen.queryByText(/regreso/i, { selector: 'p' })).not.toBeInTheDocument();
+    expect(date).toHaveValue('2026-12-20');
+  });
+
+  it('calls onSearch with the ROUND_TRIP query on submit', async () => {
+    const { user, submit, onSearch } = setup();
+    await fillRoute(user);
+    await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+    fireEvent.change(screen.getByLabelText('Fecha de regreso'), {
+      target: { value: '2026-12-23' },
+    });
+    await user.click(submit);
+    expect(onSearch).toHaveBeenCalledWith({
+      tripType: 'ROUND_TRIP',
+      origin: 'BOG',
+      destination: 'CTG',
+      departureDate: '2026-12-20',
+      returnDate: '2026-12-23',
+    });
+  });
+});

@@ -4,6 +4,7 @@ import {
   IsAbsentUnless,
   IsCalendarDate,
   IsDifferentFrom,
+  IsNotBeforeDate,
   IsNotBeforeTodayUtc,
   NormalizeIata,
 } from '../../common/validation/validators';
@@ -35,11 +36,18 @@ export class SearchFlightsQueryDto implements FlightSearchQuery {
   @IsNotBeforeTodayUtc()
   departureDate: string;
 
-  /** Forbidden in ONE_WAY. ROUND_TRIP presence and ordering rules arrive in S2. */
-  @ValidateIf((dto: SearchFlightsQueryDto) => dto.returnDate !== undefined)
+  /** Required in ROUND_TRIP, forbidden (even empty) in ONE_WAY. */
+  @ValidateIf(
+    (dto: SearchFlightsQueryDto) =>
+      dto.returnDate !== undefined || dto.tripType === TripType.ROUND_TRIP,
+  )
   @IsAbsentUnless((dto: SearchFlightsQueryDto) => dto.tripType === TripType.ROUND_TRIP, {
     message: 'No se permite returnDate en un viaje solo ida (ONE_WAY)',
   })
+  @IsDefined({ message: REQUIRED })
   @IsCalendarDate()
+  @IsNotBeforeDate('departureDate', {
+    message: 'La fecha de regreso no puede ser anterior a la fecha de ida',
+  })
   returnDate?: string;
 }

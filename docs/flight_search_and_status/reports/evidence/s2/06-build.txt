@@ -1,0 +1,27 @@
+$ npm run build
+
+> skysworn@0.1.0 build
+> npm run build -w shared && npm run build -w backend && npm run build -w frontend
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/backend@0.1.0 build
+> nest build
+
+
+> @skysworn/frontend@0.1.0 build
+> tsc -p tsconfig.json && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 49 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             0.53 kB │ gzip:  0.34 kB
+dist/assets/logo-horizontal-C2G724Er.png  103.59 kB
+dist/assets/index-CJbz4_oR.css             12.16 kB │ gzip:  3.39 kB
+dist/assets/index-BbByPQ6X.js             157.69 kB │ gzip: 51.09 kB
+✓ built in 5.87s

@@ -64,4 +64,18 @@ describe('GET /api/flights — validation (e2e)', () => {
       .expect(400);
     expect((res.body as ApiErrorResponse).errors.map((e) => e.field)).toContain('origin');
   });
+  describe('ROUND_TRIP', () => {
+    const roundTrip = { tripType: 'ROUND_TRIP', returnDate: addDaysUtc(tomorrow, 3) };
+
+    it.each([
+      ['ROUND_TRIP without returnDate', { returnDate: undefined }],
+      ['returnDate < departureDate', { returnDate: todayUtc() }],
+      ['returnDate=2026-13-01', { returnDate: '2026-13-01' }],
+    ])('%s → 400 with errors[].field = returnDate', async (_label, query) => {
+      const res = await search({ ...roundTrip, ...query }).expect(400);
+      const body = res.body as ApiErrorResponse;
+      expect(body).toMatchObject({ statusCode: 400, error: 'Bad Request' });
+      expect(new Set(body.errors.map((e) => e.field))).toEqual(new Set(['returnDate']));
+    });
+  });
 });

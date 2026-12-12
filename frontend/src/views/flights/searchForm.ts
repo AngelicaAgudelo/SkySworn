@@ -2,12 +2,23 @@ import { AIRPORTS, TripType, type FlightSearchQuery } from '@skysworn/shared';
 import { isCalendarDate } from '../../utils/dates';
 
 export interface SearchFormValues {
+  tripType: TripType;
   origin: string;
   destination: string;
   departureDate: string;
+  /** Only meaningful in ROUND_TRIP; kept empty in ONE_WAY. */
+  returnDate: string;
 }
 
-export type SearchFormField = keyof SearchFormValues;
+export const EMPTY_SEARCH_FORM: SearchFormValues = {
+  tripType: TripType.ONE_WAY,
+  origin: '',
+  destination: '',
+  departureDate: '',
+  returnDate: '',
+};
+
+export type SearchFormField = Exclude<keyof SearchFormValues, 'tripType'>;
 export type SearchFormErrors = Partial<Record<SearchFormField, string>>;
 
 const AIRPORT_CODES = new Set(AIRPORTS.map((a) => a.code));
@@ -37,6 +48,14 @@ export function validateSearchForm(values: SearchFormValues, today: string): Sea
     errors.departureDate = 'La fecha no puede ser anterior a hoy';
   }
 
+  if (values.tripType === TripType.ROUND_TRIP) {
+    if (!values.returnDate) errors.returnDate = 'Selecciona la fecha de regreso';
+    else if (!isCalendarDate(values.returnDate)) errors.returnDate = 'Fecha inválida';
+    else if (isCalendarDate(values.departureDate) && values.returnDate < values.departureDate) {
+      errors.returnDate = 'El regreso no puede ser antes de la ida';
+    }
+  }
+
   return errors;
 }
 
@@ -44,6 +63,15 @@ export function isSearchFormValid(values: SearchFormValues, today: string): bool
   return Object.keys(validateSearchForm(values, today)).length === 0;
 }
 
+export function withTripType(values: SearchFormValues, tripType: TripType): SearchFormValues {
+  return {
+    ...values,
+    tripType,
+    returnDate: tripType === TripType.ONE_WAY ? '' : values.returnDate,
+  };
+}
+
 export function toSearchQuery(values: SearchFormValues): FlightSearchQuery {
-  return { tripType: TripType.ONE_WAY, ...values };
+  const { returnDate, ...query } = values;
+  return query.tripType === TripType.ROUND_TRIP ? { ...query, returnDate } : query;
 }

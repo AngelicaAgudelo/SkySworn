@@ -74,3 +74,58 @@ describe('SearchFlightsQueryDto', () => {
     throw new Error('Se esperaba BadRequestException');
   });
 });
+
+describe('SearchFlightsQueryDto (ROUND_TRIP)', () => {
+  const roundTrip = { ...valid, tripType: 'ROUND_TRIP', returnDate: addDaysUtc(tomorrow, 3) };
+
+  it('accepts a valid ROUND_TRIP search', async () => {
+    await expect(transform(roundTrip)).resolves.toMatchObject(roundTrip);
+  });
+
+  it('accepts a same-day return', async () => {
+    await expect(transform({ ...roundTrip, returnDate: tomorrow })).resolves.toBeDefined();
+  });
+
+  it.each([
+    ['missing returnDate', { returnDate: undefined }],
+    ['empty returnDate', { returnDate: '' }],
+    ['returnDate before departureDate', { returnDate: todayUtc() }],
+    ['returnDate with an invalid month', { returnDate: '2026-13-01' }],
+    ['returnDate as free text', { returnDate: 'luego' }],
+  ])('rejects %s → error on returnDate', async (_label, override) => {
+    expect(await fieldsWithError({ ...roundTrip, ...override })).toEqual(['returnDate']);
+  });
+
+  it('reports returnDate as required when it is missing', async () => {
+    try {
+      await transform({ ...roundTrip, returnDate: undefined });
+    } catch (error) {
+      const body = (error as BadRequestException).getResponse() as ApiErrorResponse;
+      expect(body.errors).toContainEqual({ field: 'returnDate', message: 'Campo obligatorio' });
+      return;
+    }
+    throw new Error('Expected BadRequestException');
+  });
+
+  it('reports a return before departure with a specific message', async () => {
+    try {
+      await transform({ ...roundTrip, returnDate: todayUtc() });
+    } catch (error) {
+      const body = (error as BadRequestException).getResponse() as ApiErrorResponse;
+      expect(body.errors).toEqual([
+        {
+          field: 'returnDate',
+          message: 'La fecha de regreso no puede ser anterior a la fecha de ida',
+        },
+      ]);
+      return;
+    }
+    throw new Error('Expected BadRequestException');
+  });
+
+  it('does not compare dates when departureDate is invalid', async () => {
+    expect(await fieldsWithError({ ...roundTrip, departureDate: '2026-02-30' })).toEqual([
+      'departureDate',
+    ]);
+  });
+});

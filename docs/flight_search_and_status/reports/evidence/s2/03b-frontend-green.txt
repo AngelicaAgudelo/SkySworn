@@ -1,0 +1,47 @@
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/frontend
+
+ ✓ src/components/layout/Header.test.tsx (3 tests) 506ms
+   ✓ Header > renders the official brand kit logo with alt "SkySworn"  432ms
+ ✓ src/components/ui/ui.test.tsx (3 tests) 524ms
+   ✓ ui/Button > defaults to the primary (coral CTA) variant and themes the secondary one with tokens  389ms
+ ✓ src/App.test.tsx (3 tests) 745ms
+   ✓ App > shows the brand header and the backend OK status  506ms
+ ✓ src/components/ui/SegmentedControl.test.tsx (4 tests) 1171ms
+   ✓ ui/SegmentedControl > renders an accessible radiogroup with one checked radio  468ms
+   ✓ ui/SegmentedControl > moves selection and focus with the arrow keys, wrapping around  472ms
+ ✓ src/views/flights/components/FlightCard.test.tsx (3 tests) 660ms
+   ✓ FlightCard > shows times, duration, flight number, route, seats and price  498ms
+ ✓ src/views/flights/FlightsView.test.tsx (8 tests) 4428ms
+   ✓ FlightsView > searches and renders the cards in the received order under the route heading  1345ms
+   ✓ FlightsView > shows a message when there are no flights  508ms
+   ✓ FlightsView > shows the loading state while waiting  449ms
+   ✓ FlightsView > shows the API error with the per-field detail  360ms
+   ✓ FlightsView > ONE_WAY renders only the outbound section  439ms
+   ✓ FlightsView > ROUND_TRIP > renders two sections with their route headings and cards  608ms
+   ✓ FlightsView > ROUND_TRIP > shows the empty message per section  467ms
+ ✓ src/views/flights/components/SearchBar.test.tsx (16 tests) 4730ms
+   ✓ SearchBar (ONE_WAY) > lists airports as "IATA — Ciudad"  649ms
+   ✓ SearchBar (ONE_WAY) > keeps the button disabled until the data is valid  395ms
+   ✓ SearchBar (ONE_WAY) > shows an inline error when origin = destination and disables search  347ms
+   ✓ SearchBar (ONE_WAY) > calls onSearch with the ONE_WAY query on submit  550ms
+   ✓ SearchBar (ONE_WAY) > disables the button while loading  357ms
+   ✓ SearchBar (ROUND_TRIP) > requires the return date before enabling the search  419ms
+   ✓ SearchBar (ROUND_TRIP) > shows an inline error when the departure ends up after the return  427ms
+   ✓ SearchBar (ROUND_TRIP) > switching back to ONE_WAY clears the return value and its error  495ms
+   ✓ SearchBar (ROUND_TRIP) > calls onSearch with the ROUND_TRIP query on submit  385ms
+ ✓ src/services/api.client.test.ts (6 tests) 41ms
+ ✓ src/views/flights/searchForm.test.ts (15 tests) 31ms
+ ✓ src/services/flights.service.test.ts (2 tests) 37ms
+ ✓ src/views/flights/format.test.ts (6 tests) 20ms
+ ✓ src/utils/dates.test.ts (2 tests) 8ms
+
+ Test Files  12 passed (12)
+      Tests  71 passed (71)
+   Start at  17:38:36
+   Duration  22.23s (transform 1.71s, setup 25.98s, collect 8.10s, tests 12.90s, environment 68.10s, prepare 7.84s)
+

@@ -216,14 +216,14 @@ S2 y S3 son independientes entre sí; se ejecutan en orden S2 → S3.
 | `curl` con `returnDate < departureDate` | 400 `field: returnDate` |
 | `npm test && npm run test:e2e -w backend && npm run test:cov` | verde, ≥ 80 % |
 
-### Checklist de completitud S2 — ⏳ pendiente de aprobación
-- [ ] Validaciones `ROUND_TRIP` del spec con 400 por campo
-- [ ] `inbound` correcto (ruta invertida, fecha de regreso, orden)
-- [ ] Segmented control funcional y accesible
-- [ ] Limpieza de `returnDate` y su error al cambiar a solo ida
-- [ ] Dos secciones visualmente separadas
-- [ ] Sin regresiones de S1
-- [ ] Gate común superado
+### Checklist de completitud S2 — 🟡 implementada 2026-12-12, pendiente de revisión y commit (ver `reports/slice-02-report.md`)
+- [x] Validaciones `ROUND_TRIP` del spec con 400 por campo
+- [x] `inbound` correcto (ruta invertida, fecha de regreso, orden)
+- [x] Segmented control funcional y accesible
+- [x] Limpieza de `returnDate` y su error al cambiar a solo ida
+- [x] Dos secciones visualmente separadas
+- [x] Sin regresiones de S1
+- [x] Gate común superado
 - [ ] Reporte S2 escrito y commit realizado
 
 ---

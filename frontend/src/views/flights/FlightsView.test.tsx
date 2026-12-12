@@ -1,15 +1,19 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { FlightDTO } from '@skysworn/shared';
 import { FlightsView } from './FlightsView';
 import * as flightsService from '../../services/flights.service';
 import { ApiError } from '../../services/api.client';
 
-const flight = (id: string, flightNumber: string, departureTime: string): FlightDTO => ({
+const flight = (
+  id: string,
+  flightNumber: string,
+  departureTime: string,
+  route: Pick<FlightDTO, 'origin' | 'destination'> = { origin: 'BOG', destination: 'MDE' },
+): FlightDTO => ({
   id,
   flightNumber,
-  origin: 'BOG',
-  destination: 'MDE',
+  ...route,
   departureTime,
   arrivalTime: new Date(Date.parse(departureTime) + 55 * 60_000).toISOString(),
   basePrice: 250000,
@@ -18,6 +22,7 @@ const flight = (id: string, flightNumber: string, departureTime: string): Flight
 });
 
 const DATE = '2099-12-20';
+const RETURN_DATE = '2099-12-23';
 
 async function fillAndSearch() {
   const user = userEvent.setup();
@@ -84,5 +89,83 @@ describe('FlightsView', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Parámetros inválidos');
     expect(alert).toHaveTextContent('La fecha no puede ser anterior a hoy');
+  });
+  it('ONE_WAY renders only the outbound section', async () => {
+    vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+      outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
+      inbound: [],
+    });
+    render(<FlightsView />);
+    await fillAndSearch();
+    expect(await screen.findByRole('region', { name: /Vuelos de ida/ })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Vuelos de vuelta/ })).not.toBeInTheDocument();
+  });
+
+  describe('ROUND_TRIP', () => {
+    async function fillAndSearchRoundTrip() {
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+      await user.selectOptions(screen.getByLabelText('Origen'), 'BOG');
+      await user.selectOptions(screen.getByLabelText('Destino'), 'MDE');
+      fireEvent.change(screen.getByLabelText('Fecha de ida'), { target: { value: DATE } });
+      fireEvent.change(screen.getByLabelText('Fecha de regreso'), {
+        target: { value: RETURN_DATE },
+      });
+      await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+    }
+
+    const back = { origin: 'MDE', destination: 'BOG' };
+
+    it('renders two sections with their route headings and cards', async () => {
+      const spy = vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+        outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
+        inbound: [
+          flight('b', 'SK200-1223', `${RETURN_DATE}T08:00:00Z`, back),
+          flight('c', 'SK201-1223', `${RETURN_DATE}T19:00:00Z`, back),
+        ],
+      });
+      render(<FlightsView />);
+      await fillAndSearchRoundTrip();
+
+      expect(spy).toHaveBeenCalledWith(
+        {
+          tripType: 'ROUND_TRIP',
+          origin: 'BOG',
+          destination: 'MDE',
+          departureDate: DATE,
+          returnDate: RETURN_DATE,
+        },
+        expect.any(AbortSignal),
+      );
+
+      const outbound = await screen.findByRole('region', { name: /Vuelos de ida/ });
+      const inbound = screen.getByRole('region', { name: /Vuelos de vuelta/ });
+      expect(within(outbound).getByText(/BOG → MDE/)).toBeInTheDocument();
+      expect(within(inbound).getByText(/MDE → BOG/)).toBeInTheDocument();
+      expect(
+        within(outbound)
+          .getAllByRole('article')
+          .map((c) => c.getAttribute('aria-label')),
+      ).toEqual(['Vuelo SK100-1220']);
+      expect(
+        within(inbound)
+          .getAllByRole('article')
+          .map((c) => c.getAttribute('aria-label')),
+      ).toEqual(['Vuelo SK200-1223', 'Vuelo SK201-1223']);
+    });
+
+    it('shows the empty message per section', async () => {
+      vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+        outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
+        inbound: [],
+      });
+      render(<FlightsView />);
+      await fillAndSearchRoundTrip();
+
+      const outbound = await screen.findByRole('region', { name: /Vuelos de ida/ });
+      const inbound = screen.getByRole('region', { name: /Vuelos de vuelta/ });
+      expect(within(outbound).queryByText(/No encontramos vuelos/)).not.toBeInTheDocument();
+      expect(within(inbound).getByText(/No encontramos vuelos de regreso/)).toBeInTheDocument();
+    });
   });
 });

@@ -47,6 +47,24 @@ export function IsDifferentFrom(property: string, options?: ValidationOptions): 
     });
 }
 
+/** Only compares when both values are valid calendar dates. */
+export function IsNotBeforeDate(property: string, options?: ValidationOptions): PropertyDecorator {
+  return (target, propertyName) =>
+    registerDecorator({
+      name: 'isNotBeforeDate',
+      target: target.constructor,
+      propertyName: propertyName as string,
+      constraints: [property],
+      options,
+      validator: {
+        validate: (value: unknown, args: ValidationArguments) => {
+          const other = (args.object as Record<string, unknown>)[property];
+          return !isCalendarDate(value) || !isCalendarDate(other) || value >= other;
+        },
+      },
+    });
+}
+
 /** The property may be present, even empty, only when `allowed(object)` is true. */
 export function IsAbsentUnless<T extends object>(
   allowed: (object: T) => boolean,

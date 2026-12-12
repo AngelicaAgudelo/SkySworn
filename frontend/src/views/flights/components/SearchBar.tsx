@@ -1,18 +1,24 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { AIRPORTS, type FlightSearchQuery } from '@skysworn/shared';
+import { AIRPORTS, TripType, type FlightSearchQuery } from '@skysworn/shared';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
+import { SegmentedControl } from '../../../components/ui/SegmentedControl';
 import { Select } from '../../../components/ui/Select';
 import { todayUtc } from '../../../utils/dates';
 import {
+  EMPTY_SEARCH_FORM,
   toSearchQuery,
   validateSearchForm,
+  withTripType,
   type SearchFormField,
   type SearchFormValues,
 } from '../searchForm';
 
 const AIRPORT_OPTIONS = AIRPORTS.map((a) => ({ value: a.code, label: `${a.code} — ${a.city}` }));
-const EMPTY: SearchFormValues = { origin: '', destination: '', departureDate: '' };
+const TRIP_TYPE_OPTIONS = [
+  { value: TripType.ONE_WAY, label: 'Solo ida' },
+  { value: TripType.ROUND_TRIP, label: 'Ida y vuelta' },
+] as const;
 
 export interface SearchBarProps {
   onSearch: (query: FlightSearchQuery) => void;
@@ -22,16 +28,26 @@ export interface SearchBarProps {
 }
 
 export function SearchBar({ onSearch, loading = false, today = todayUtc() }: SearchBarProps) {
-  const [values, setValues] = useState<SearchFormValues>(EMPTY);
+  const [values, setValues] = useState<SearchFormValues>(EMPTY_SEARCH_FORM);
   const [touched, setTouched] = useState<Partial<Record<SearchFormField, boolean>>>({});
 
   const errors = useMemo(() => validateSearchForm(values, today), [values, today]);
   const isValid = Object.keys(errors).length === 0;
 
-  // Errors show once a field is touched; origin = destination shows as soon as both are set.
+  const isRoundTrip = values.tripType === TripType.ROUND_TRIP;
+
+  // Errors show once a field is touched; origin = destination and a return before the
+  // departure show as soon as both values are set.
   const visibleError = (field: SearchFormField): string | undefined => {
     const sameRoute = field === 'destination' && values.origin !== '' && values.destination !== '';
-    return touched[field] || sameRoute ? errors[field] : undefined;
+    const datePair =
+      field === 'returnDate' && values.departureDate !== '' && values.returnDate !== '';
+    return touched[field] || sameRoute || datePair ? errors[field] : undefined;
+  };
+
+  const changeTripType = (tripType: TripType) => {
+    setValues((prev) => withTripType(prev, tripType));
+    setTouched((prev) => ({ ...prev, returnDate: false }));
   };
 
   const update = (field: SearchFormField) => (value: string) => {
@@ -42,7 +58,7 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!isValid || loading) {
-      setTouched({ origin: true, destination: true, departureDate: true });
+      setTouched({ origin: true, destination: true, departureDate: true, returnDate: true });
       return;
     }
     onSearch(toSearchQuery(values));
@@ -55,7 +71,19 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
       aria-label="Buscar vuelos"
       className="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-start">
+      <div className="mb-4">
+        <SegmentedControl
+          label="Tipo de viaje"
+          options={TRIP_TYPE_OPTIONS}
+          value={values.tripType}
+          onChange={changeTripType}
+        />
+      </div>
+      <div
+        className={`grid gap-4 sm:grid-cols-2 lg:items-start ${
+          isRoundTrip ? 'lg:grid-cols-[1fr_1fr_1fr_1fr_auto]' : 'lg:grid-cols-[1fr_1fr_1fr_auto]'
+        }`}
+      >
         <Select
           label="Origen"
           options={AIRPORT_OPTIONS}
@@ -78,6 +106,16 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
           error={visibleError('departureDate')}
           onChange={(e) => update('departureDate')(e.target.value)}
         />
+        {isRoundTrip && (
+          <Input
+            label="Fecha de regreso"
+            type="date"
+            min={values.departureDate > today ? values.departureDate : today}
+            value={values.returnDate}
+            error={visibleError('returnDate')}
+            onChange={(e) => update('returnDate')(e.target.value)}
+          />
+        )}
         <Button type="submit" disabled={!isValid || loading} className="w-full lg:mt-6 lg:w-auto">
           {loading ? 'Buscando…' : 'Buscar vuelos'}
         </Button>

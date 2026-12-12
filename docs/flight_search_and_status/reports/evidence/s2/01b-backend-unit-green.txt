@@ -1,0 +1,19 @@
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+PASS unit src/common/config/env.validation.spec.ts (33.379 s)
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (37.343 s)
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/common/pipes/validation.pipe.spec.ts (38.01 s)
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts (39.406 s)
+PASS unit src/seats/seat-lock.keys.spec.ts
+PASS unit src/common/health/health.controller.spec.ts (41.096 s)
+PASS unit src/common/health/health.service.spec.ts (41.292 s)
+PASS unit src/flights/flights.service.spec.ts (42.342 s)
+
+Test Suites: 9 passed, 9 total
+Tests:       90 passed, 90 total
+Snapshots:   0 total
+Time:        45.585 s, estimated 56 s
+Ran all test suites.

@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { FlightSearchQuery, FlightSearchResponseDTO } from '@skysworn/shared';
 import { ApiError } from '../../services/api.client';
 import { searchFlights } from '../../services/flights.service';
-import { FlightCard } from './components/FlightCard';
+import { FlightResultsSection } from './components/FlightResultsSection';
 import { SearchBar } from './components/SearchBar';
-import { formatDayLabel } from './format';
 
 type ViewState =
   | { kind: 'idle' }
@@ -75,28 +74,26 @@ export function FlightsView() {
         )}
 
         {state.kind === 'success' && (
-          <>
-            <header className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-xl font-bold text-sw-charcoal">Vuelos de ida</h2>
-              <p className="text-sm text-sw-muted">
-                {state.query.origin} → {state.query.destination} ·{' '}
-                {formatDayLabel(state.query.departureDate)}
-              </p>
-            </header>
-            {state.results.outbound.length === 0 ? (
-              <p className="rounded-sw-md bg-sw-white p-4 text-sw-muted shadow-sw-card">
-                No encontramos vuelos para esta ruta y fecha.
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-3">
-                {state.results.outbound.map((flight) => (
-                  <li key={flight.id}>
-                    <FlightCard flight={flight} />
-                  </li>
-                ))}
-              </ul>
+          <div className="flex flex-col gap-8">
+            <FlightResultsSection
+              title="Vuelos de ida"
+              origin={state.query.origin}
+              destination={state.query.destination}
+              day={state.query.departureDate}
+              flights={state.results.outbound}
+              emptyMessage="No encontramos vuelos para esta ruta y fecha."
+            />
+            {state.query.returnDate && (
+              <FlightResultsSection
+                title="Vuelos de vuelta"
+                origin={state.query.destination}
+                destination={state.query.origin}
+                day={state.query.returnDate}
+                flights={state.results.inbound}
+                emptyMessage="No encontramos vuelos de regreso para esta fecha."
+              />
             )}
-          </>
+          </div>
         )}
       </section>
     </div>

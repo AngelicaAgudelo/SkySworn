@@ -1,0 +1,42 @@
+$ curl -i "localhost:3000/api/flights?tripType=ROUND_TRIP&origin=BOG&destination=CTG&departureDate=2026-12-14&returnDate=2026-12-17"
+HTTP/1.1 200 OK
+X-RateLimit-Limit: 60
+Content-Type: application/json; charset=utf-8
+# resumen del cuerpo (grupo, cantidad, [(vuelo, ruta, salida, cupos)])
+outbound 4 [('SK031-1214', 'BOG>CTG', '2026-12-14T10:15:00.000Z', 120), ('SK032-1214', 'BOG>CTG', '2026-12-14T15:30:00.000Z', 120), ('SK033-1214', 'BOG>CTG', '2026-12-14T19:45:00.000Z', 120), ('SK034-1214', 'BOG>CTG', '2026-12-14T23:30:00.000Z', 120)]
+inbound 3 [('SK041-1217', 'CTG>BOG', '2026-12-17T10:15:00.000Z', 120), ('SK043-1217', 'CTG>BOG', '2026-12-17T19:45:00.000Z', 120), ('SK044-1217', 'CTG>BOG', '2026-12-17T23:30:00.000Z', 120)]
+
+$ curl -i "...tripType=ROUND_TRIP&origin=BOG&destination=CTG&departureDate=2026-12-17&returnDate=2026-12-14"  (regreso antes de la ida)
+HTTP/1.1 400 Bad Request
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"returnDate","message":"La fecha de regreso no puede ser anterior a la fecha de ida"}]}
+
+
+$ curl -i "...tripType=ROUND_TRIP&origin=BOG&destination=CTG&departureDate=2026-12-14"  (sin returnDate)
+HTTP/1.1 400 Bad Request
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"returnDate","message":"Campo obligatorio"},{"field":"returnDate","message":"Debe ser una fecha válida con formato YYYY-MM-DD"}]}
+
+
+$ curl -i "...tripType=ROUND_TRIP&...&returnDate=2026-13-01"
+HTTP/1.1 400 Bad Request
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"returnDate","message":"Debe ser una fecha válida con formato YYYY-MM-DD"}]}
+
+
+$ curl "...tripType=ROUND_TRIP&origin=BOG&destination=CTG&departureDate=2026-12-14&returnDate=2026-12-14"  (regreso el mismo día)
+outbound 4 [('SK031-1214', 'BOG>CTG', '2026-12-14T10:15:00.000Z', 120), ('SK032-1214', 'BOG>CTG', '2026-12-14T15:30:00.000Z', 120), ('SK033-1214', 'BOG>CTG', '2026-12-14T19:45:00.000Z', 120), ('SK034-1214', 'BOG>CTG', '2026-12-14T23:30:00.000Z', 120)]
+inbound 3 [('SK041-1214', 'CTG>BOG', '2026-12-14T10:15:00.000Z', 120), ('SK043-1214', 'CTG>BOG', '2026-12-14T19:45:00.000Z', 120), ('SK044-1214', 'CTG>BOG', '2026-12-14T23:30:00.000Z', 120)]
+
+$ curl "...tripType=ONE_WAY&origin=BOG&destination=CTG&departureDate=2026-12-14"  (regresión: inbound vacío)
+outbound 4 [('SK031-1214', 'BOG>CTG', '2026-12-14T10:15:00.000Z', 120), ('SK032-1214', 'BOG>CTG', '2026-12-14T15:30:00.000Z', 120), ('SK033-1214', 'BOG>CTG', '2026-12-14T19:45:00.000Z', 120), ('SK034-1214', 'BOG>CTG', '2026-12-14T23:30:00.000Z', 120)]
+inbound 0 []
+
+# bloqueo Redis sobre el primer vuelo de regreso (inbound[0])
+$ curl ... | inbound[0] →
+SK041-1217 4955678d-3347-40df-ba16-1f407dd25b9c 120
+$ docker compose exec redis redis-cli SET seat-lock:<inbound0>:demo-seat s2-demo EX 30
+OK
+$ curl ... | inbound[0] →
+SK041-1217 4955678d-3347-40df-ba16-1f407dd25b9c 119
+$ docker compose exec redis redis-cli DEL seat-lock:<inbound0>:demo-seat
+1
+$ curl ... | inbound[0] →
+SK041-1217 4955678d-3347-40df-ba16-1f407dd25b9c 120

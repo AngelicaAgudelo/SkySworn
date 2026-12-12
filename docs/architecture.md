@@ -91,8 +91,8 @@ flowchart LR
 | `styles/` | `index.css` importa `@brand/tokens.css`; Tailwind mapea la paleta a las variables CSS (`bg-sw-ivory`, `text-sw-red`, `shadow-sw-cta`…). |
 | `components/layout/` | `Header` (logo oficial desde `docs/brand` y lema) y `MainLayout`. |
 | `services/` | `api.client.ts` (base URL por `VITE_API_URL`, lanza `ApiError` con `errors[]`), `health.service.ts`, `flights.service.ts` (`searchFlights`). |
-| `components/ui/` | `Button` (CTA coral / secundario), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`). |
-| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; cancela la búsqueda anterior con `AbortController`), `components/SearchBar` (selects `IATA — Ciudad`, fecha con `min` = hoy UTC, validación inline), `components/FlightCard`, `searchForm.ts` (validación pura) y `format.ts` (COP, hora de Colombia, duración). |
+| `components/ui/` | `Button` (CTA coral / secundario), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`), `SegmentedControl` (`role="radiogroup"` con tabindex itinerante y flechas). |
+| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; cancela la búsqueda anterior con `AbortController`), `components/SearchBar` (tipo de viaje "Solo ida" / "Ida y vuelta", selects `IATA — Ciudad`, fecha de ida con `min` = hoy UTC, fecha de regreso con `min` = fecha de ida, validación inline), `components/FlightResultsSection` (sección con encabezado de ruta y mensaje de vacío propio), `components/FlightCard`, `searchForm.ts` (validación pura y `withTripType`, que limpia el regreso al pasar a solo ida) y `format.ts` (COP, hora de Colombia, duración). |
 | `utils/` | `dates.ts` (`todayUtc`, `isCalendarDate`). |
 
 - **Kit de marca sin duplicar activos:** alias `@brand → docs/brand` y `server.fs.allow` en Vite.
@@ -103,7 +103,7 @@ flowchart LR
 
 | Archivo | Servicios |
 |---|---|
-| `docker-compose.yml` | `postgres` (16), `redis` (7) con healthchecks y volúmenes; `backend` (Node 22) y `frontend` (build estático servido por nginx) |
+| `docker-compose.yml` | `postgres` (16), `redis` (7) con healthchecks y volúmenes; `backend` (Node 26) y `frontend` (build estático servido por nginx) |
 | `docker-compose.test.yml` | `postgres-test` (5433) y `redis-test` (6380) con datos en `tmpfs` |
 
 ## 6. Contrato de llaves Redis (provisional, Q3)
@@ -144,7 +144,7 @@ erDiagram
 - Las restricciones viven en la BD además de en la API (defensa en profundidad).
 - **Seed** (`npm run seed -w backend`): días hoy+1 … hoy+14 en UTC, 12 rutas, 3–4 horarios (10:15, 15:30, 19:45 y 23:30 UTC), 120 asientos por vuelo (filas 1–3 BUSINESS). Número de vuelo `SK{ruta}{horario}-{MMDD}`; `ON CONFLICT DO NOTHING` lo hace idempotente. Los asientos se generan con un único `INSERT … SELECT` parametrizado sobre `generate_series` (≈ 70 000 filas en segundos).
 
-## 8. Flujo de búsqueda (S1)
+## 8. Flujo de búsqueda (S1 + S2)
 
 ```mermaid
 sequenceDiagram
@@ -153,12 +153,16 @@ sequenceDiagram
   participant S as FlightsService
   participant R as FlightsRepository
   participant L as SeatLockPort (Redis)
-  UI->>C: GET /api/flights?tripType=ONE_WAY&origin&destination&departureDate
+  UI->>C: GET /api/flights?tripType&origin&destination&departureDate[&returnDate]
   C->>C: ValidationPipe + SearchFlightsQueryDto (400 por campo)
   C->>S: search(query)
-  S->>R: findByRouteAndDay(origin, destination, day)
+  par ida
+    S->>R: findByRouteAndDay(origin, destination, departureDate)
+  and vuelta (solo ROUND_TRIP)
+    S->>R: findByRouteAndDay(destination, origin, returnDate)
+  end
   R-->>S: vuelos [día 00:00Z, día+1 00:00Z) + total y BOOKED
-  S->>L: countActiveLocks(ids) (una sola llamada)
+  S->>L: countActiveLocks(ids de ida + vuelta) (una sola llamada)
   L-->>S: Map(flightId → bloqueos)
-  S-->>UI: { outbound: FlightDTO[] (availableSeats = total − BOOKED − bloqueos), inbound: [] }
+  S-->>UI: { outbound, inbound } (FlightDTO[]; inbound = [] en ONE_WAY)
 ```
