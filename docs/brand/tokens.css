@@ -1,0 +1,109 @@
+/* ==========================================================================
+   SkySworn — Brand Design Tokens
+   "Every journey, a promise."
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Poppins:wght@600;700&display=swap');
+
+:root {
+  /* Brand Palette */
+  --sw-red: #D92332;
+  --sw-coral: #FF572E;
+  --sw-orange: #FF782E;
+  --sw-peach: #FFB078;
+  --sw-ivory: #FFF8F3;
+  --sw-charcoal: #1F1F24;
+  --sw-white: #FFFFFF;
+
+  /* Semantic Tokens */
+  --sw-bg-primary: var(--sw-ivory);
+  --sw-bg-surface: var(--sw-white);
+  --sw-text-primary: var(--sw-charcoal);
+  --sw-text-muted: #595966;
+  --sw-heading-accent: var(--sw-red);
+  --sw-cta-bg: var(--sw-coral);
+  --sw-cta-bg-hover: var(--sw-orange);
+  --sw-cta-text: var(--sw-white);
+  --sw-border-soft: rgba(255, 176, 120, 0.55);
+  --sw-border-accent: var(--sw-peach);
+
+  /* Gradients */
+  --sw-gradient-brand: linear-gradient(45deg, #D92332 0%, #FF572E 50%, #FF782E 100%);
+  --sw-gradient-hero-overlay: linear-gradient(
+    115deg,
+    rgba(31, 31, 36, 0.58) 0%,
+    rgba(217, 35, 50, 0.22) 55%,
+    rgba(255, 120, 46, 0.08) 100%
+  );
+
+  /* Typography */
+  --sw-font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sw-font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Radii */
+  --sw-radius-sm: 8px;
+  --sw-radius-md: 12px;
+  --sw-radius-lg: 20px;
+  --sw-radius-pill: 9999px;
+
+  /* Shadows */
+  --sw-shadow-card: 0 8px 24px rgba(31, 31, 36, 0.06);
+  --sw-shadow-cta: 0 8px 20px rgba(255, 87, 46, 0.28);
+}
+
+/* Base UI Helpers */
+.sw-heading {
+  font-family: var(--sw-font-heading);
+  font-weight: 700;
+  color: var(--sw-heading-accent);
+}
+
+.sw-body {
+  font-family: var(--sw-font-body);
+  font-weight: 400;
+  color: var(--sw-text-primary);
+  background-color: var(--sw-bg-primary);
+}
+
+.sw-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--sw-font-heading);
+  font-weight: 600;
+  color: var(--sw-cta-text);
+  background-color: var(--sw-cta-bg);
+  border: none;
+  border-radius: var(--sw-radius-md);
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  box-shadow: var(--sw-shadow-cta);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.sw-btn-primary:hover {
+  background-color: var(--sw-cta-bg-hover);
+  transform: translateY(-1px);
+}
+
+.sw-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--sw-font-heading);
+  font-weight: 600;
+  color: var(--sw-red);
+  background-color: var(--sw-white);
+  border: 1.5px solid var(--sw-peach);
+  border-radius: var(--sw-radius-md);
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.sw-btn-secondary:hover {
+  border-color: var(--sw-orange);
+  background-color: var(--sw-ivory);
+}

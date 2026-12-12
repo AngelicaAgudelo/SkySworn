@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkySworn — Brand Kit Oficial</title>
+  <link rel="icon" type="image/png" href="./logo/app-icon.png" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--sw-font-body);
+      background-color: var(--sw-bg-primary);
+      color: var(--sw-text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+
+    /* Header */
+    .brand-header {
+      background: var(--sw-white);
+      border: 1.5px solid var(--sw-border-accent);
+      border-radius: var(--sw-radius-lg);
+      padding: 2.25rem 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      box-shadow: var(--sw-shadow-card);
+      margin-bottom: 3rem;
+    }
+
+    .brand-header img {
+      height: 54px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-header-meta {
+      text-align: right;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--sw-font-heading);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--sw-red);
+      background: rgba(255, 176, 120, 0.25);
+      border: 1px solid var(--sw-peach);
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--sw-radius-pill);
+      margin-bottom: 0.4rem;
+    }
+
+    .tagline-main {
+      font-family: var(--sw-font-heading);
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--sw-charcoal);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 3.5rem;
+    }
+
+    .section-title {
+      font-family: var(--sw-font-heading);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--sw-red);
+      padding-bottom: 0.6rem;
+      border-bottom: 2px solid var(--sw-border-soft);
+      margin-bottom: 1.5rem;
+    }
+
+    .lead {
+      font-size: 1.05rem;
+      max-width: 780px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Grids */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--sw-white);
+      border: 1px solid var(--sw-border-soft);
+      border-radius: var(--sw-radius-md);
+      padding: 1.4rem;
+      box-shadow: var(--sw-shadow-card);
+    }
+
+    .pillar-card {
+      text-align: center;
+      padding: 1.5rem 1.25rem;
+    }
+
+    .pillar-card h3 {
+      font-family: var(--sw-font-heading);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--sw-coral);
+      margin-bottom: 0.4rem;
+    }
+
+    .pillar-card p {
+      font-size: 0.92rem;
+      color: var(--sw-text-muted);
+    }
+
+    /* Taglines */
+    .tagline-list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .tagline-list li {
+      background: var(--sw-white);
+      border: 1px solid var(--sw-border-soft);
+      border-radius: var(--sw-radius-pill);
+      padding: 0.45rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    /* Swatches */
+    .swatch-card {
+      background: var(--sw-white);
+      border: 1px solid var(--sw-border-soft);
+      border-radius: var(--sw-radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: var(--sw-shadow-card);
+    }
+
+    .swatch-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(31, 31, 36, 0.1);
+    }
+
+    .swatch-color {
+      height: 110px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 0.65rem 0.85rem;
+      font-family: var(--sw-font-heading);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .swatch-info {
+      padding: 1rem 1.1rem;
+    }
+
+    .swatch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.25rem;
+    }
+
+    .swatch-name {
+      font-family: var(--sw-font-heading);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .swatch-role {
+      font-size: 0.78rem;
+      color: var(--sw-coral);
+      font-weight: 600;
+    }
+
+    .swatch-usage {
+      font-size: 0.85rem;
+      color: var(--sw-text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .gradient-bar {
+      margin-top: 1.25rem;
+      height: 68px;
+      border-radius: var(--sw-radius-md);
+      background: var(--sw-gradient-brand);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      color: var(--sw-white);
+      font-family: var(--sw-font-heading);
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: var(--sw-shadow-cta);
+    }
+
+    /* Logo Showcase */
+    .logo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+      padding: 2rem;
+      border-radius: var(--sw-radius-md);
+      border: 1px solid var(--sw-border-soft);
+      background: var(--sw-white);
+      gap: 1rem;
+    }
+
+    .logo-box.ivory {
+      background: var(--sw-ivory);
+    }
+
+    .logo-box img {
+      max-height: 110px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .logo-caption {
+      font-size: 0.85rem;
+      color: var(--sw-text-muted);
+      font-weight: 500;
+    }
+
+    /* Hero Banner Preview */
+    .hero-banner {
+      position: relative;
+      border-radius: var(--sw-radius-lg);
+      overflow: hidden;
+      min-height: 300px;
+      background-image: url('./photography/hero-sunset-wing.jpg');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      padding: 2.5rem 3rem;
+      margin-top: 1.5rem;
+      box-shadow: var(--sw-shadow-card);
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--sw-gradient-hero-overlay);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      color: var(--sw-white);
+      max-width: 520px;
+    }
+
+    .hero-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-brand-row img {
+      height: 44px;
+      filter: brightness(0) invert(1);
+    }
+
+    .hero-brand-row span {
+      font-family: var(--sw-font-heading);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-content p {
+      font-size: 1.15rem;
+      opacity: 0.96;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Typography */
+    .type-specimen-title {
+      font-family: var(--sw-font-heading);
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--sw-charcoal);
+      line-height: 1.2;
+      margin: 0.5rem 0;
+    }
+
+    .type-specimen-body {
+      font-family: var(--sw-font-body);
+      font-size: 1.05rem;
+      color: var(--sw-charcoal);
+      margin: 0.5rem 0;
+    }
+
+    /* Icons */
+    .icon-card {
+      text-align: center;
+      padding: 1.75rem 1.25rem;
+    }
+
+    .icon-card img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      margin-bottom: 0.85rem;
+    }
+
+    .icon-card h3 {
+      font-family: var(--sw-font-heading);
+      font-size: 1.05rem;
+      color: var(--sw-charcoal);
+      margin-bottom: 0.25rem;
+    }
+
+    .icon-card p {
+      font-size: 0.88rem;
+      color: var(--sw-text-muted);
+    }
+
+    /* UI Demo */
+    .ui-demo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    /* Do / Don't */
+    .guideline-box {
+      border-radius: var(--sw-radius-md);
+      overflow: hidden;
+      border: 1px solid var(--sw-border-soft);
+      background: var(--sw-white);
+      box-shadow: var(--sw-shadow-card);
+    }
+
+    .guideline-header {
+      padding: 0.85rem 1.25rem;
+      font-family: var(--sw-font-heading);
+      font-weight: 700;
+      color: var(--sw-white);
+      font-size: 0.98rem;
+    }
+
+    .guideline-header.do {
+      background: var(--sw-coral);
+    }
+
+    .guideline-header.dont {
+      background: var(--sw-charcoal);
+    }
+
+    .guideline-box ul {
+      padding: 1.25rem 1.5rem 1.25rem 2.25rem;
+    }
+
+    .guideline-box li {
+      margin-bottom: 0.65rem;
+      font-size: 0.94rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--sw-charcoal);
+      color: var(--sw-white);
+      font-family: var(--sw-font-heading);
+      font-size: 0.85rem;
+      padding: 0.7rem 1.15rem;
+      border-radius: var(--sw-radius-pill);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .brand-header {
+        padding: 1.5rem;
+      }
+      .brand-header-meta {
+        text-align: left;
+      }
+      .hero-banner {
+        padding: 1.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Header -->
+    <header class="brand-header">
+      <div>
+        <img src="./logo/logo-horizontal.png" alt="SkySworn Logo" />
+      </div>
+      <div class="brand-header-meta">
+        <span class="badge">Brand Kit Oficial</span>
+        <p class="tagline-main">«Every journey, a promise.»</p>
+        <p style="font-size: 0.92rem; color: var(--sw-text-muted);">Tu próximo destino, más cerca.</p>
+      </div>
+    </header>
+
+    <!-- 1. Concepto y Personalidad -->
+    <section>
+      <h2 class="section-title">1. Concepto y Personalidad de Marca</h2>
+      <p class="lead">
+        <strong>Concepto central:</strong> Cada viaje representa una promesa. SkySworn conecta a las personas con sus destinos a través de una experiencia de reserva sencilla, ágil y confiable.
+      </p>
+      <div class="grid-4">
+        <div class="card pillar-card">
+          <h3>Cercana</h3>
+          <p>Trato humano, claro y sin fricciones.</p>
+        </div>
+        <div class="card pillar-card">
+          <h3>Optimista</h3>
+          <p>Inspira entusiasmo por cada destino.</p>
+        </div>
+        <div class="card pillar-card">
+          <h3>Ágil</h3>
+          <p>Procesos rápidos desde la búsqueda hasta el vuelo.</p>
+        </div>
+        <div class="card pillar-card">
+          <h3>Confiable</h3>
+          <p>Transparencia y respaldo en cada reserva.</p>
+        </div>
+      </div>
+
+      <ul class="tagline-list">
+        <li><strong>Principal:</strong> Every journey, a promise.</li>
+        <li><strong>ES:</strong> Tu próximo destino, más cerca.</li>
+        <li>Your journey starts here.</li>
+        <li>Committed to every destination.</li>
+        <li>Beyond the ordinary.</li>
+      </ul>
+    </section>
+
+    <!-- 2. Paleta de Colores -->
+    <section>
+      <h2 class="section-title">2. Paleta de Colores <span style="font-size:0.85rem;font-weight:400;color:var(--sw-text-muted);">(clic para copiar HEX)</span></h2>
+      <div class="grid-3">
+        <div class="swatch-card" data-hex="#D92332">
+          <div class="swatch-color" style="background:#D92332;color:#FFF;">#D92332</div>
+          <div class="swatch-info">
+            <div class="swatch-header"><span class="swatch-name">Rojo</span><span class="swatch-role">Primario</span></div>
+            <p class="swatch-usage">Logotipo, encabezados principales y énfasis de marca.</p>
+          </div>
+        </div>
+        <div class="swatch-card" data-hex="#FF572E">
+          <div class="swatch-color" style="background:#FF572E;color:#FFF;">#FF572E</div>
+          <div class="swatch-info">
+            <div class="swatch-header"><span class="swatch-name">Coral</span><span class="swatch-role">Primario / CTA</span></div>
+            <p class="swatch-usage">Botones principales, estados activos y llamados a la acción.</p>
+          </div>
+        </div>
+        <div class="swatch-card" data-hex="#FF782E">
+          <div class="swatch-color" style="background:#FF782E;color:#FFF;">#FF782E</div>
+          <div class="swatch-info">
+            <div class="swatch-header"><span class="swatch-name">Naranja</span><span class="swatch-role">Secundario</span></div>
+            <p class="swatch-usage">Degradados de marca, botones secundarios y acentos cálidos.</p>
+          </div>
+        </div>
+        <div class="swatch-card" data-hex="#FFB078">
+          <div class="swatch-color" style="background:#FFB078;color:#1F1F24;">#FFB078</div>
+          <div class="swatch-info">
+            <div class="swatch-header"><span class="swatch-name">Durazno</span><span class="swatch-role">Acento suave</span></div>
+            <p class="swatch-usage">Bordes, tarjetas destacadas, badges y detalles visuales.</p>
+          </div>
+        </div>
+        <div class="swatch-card" data-hex="#FFF8F3">
+          <div class="swatch-color" style="background:#FFF8F3;color:#1F1F24;border-bottom:1px solid #f0dfd2;">#FFF8F3</div>
+          <div class="swatch-info">
+            <div class="swatch-header"><span class="swatch-name">Marfil</span><span class="swatch-role">Fondo</span></div>
+            <p class="swatch-usage">Fondo principal del frontend y superficies editoriales limpias.</p>
+          </div>
+        </div>
+        <div class="swatch-card" data-hex="#1F1F24">
+          <div class="swatch-color" style="background:#1F1F24;color:#FFF;">#1F1F24</div>
+          <div class="swatch-info">
+            <div class="swatch-header"><span class="swatch-name">Carbón (soporte)</span><span class="swatch-role">Texto</span></div>
+            <p class="swatch-usage">Textos oscuros de alta legibilidad sobre fondo marfil.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="gradient-bar">
+        <span>Degradado Oficial de Marca</span>
+        <span>#D92332 → #FF572E → #FF782E</span>
+      </div>
+    </section>
+
+    <!-- 3. Logotipo y Aplicaciones -->
+    <section>
+      <h2 class="section-title">3. Logotipo, Emblema y Fotografía Hero</h2>
+      <div class="grid-3">
+        <div class="logo-box">
+          <img src="./logo/logo-horizontal.png" alt="Logotipo horizontal SkySworn" />
+          <span class="logo-caption">Logotipo horizontal principal</span>
+        </div>
+        <div class="logo-box ivory">
+          <img src="./logo/logo-mark.png" alt="Isotipo SkySworn" />
+          <span class="logo-caption">Emblema / Isotipo a color</span>
+        </div>
+        <div class="logo-box">
+          <img src="./logo/app-icon.png" alt="Ícono de aplicación SkySworn" />
+          <span class="logo-caption">Ícono de aplicación (App Icon)</span>
+        </div>
+      </div>
+
+      <div class="hero-banner">
+        <div class="hero-content">
+          <div class="hero-brand-row">
+            <img src="./logo/logo-mark.png" alt="Emblema SkySworn blanco" />
+            <span>SkySworn</span>
+          </div>
+          <p>Tu próximo destino, más cerca. Fotografía luminosa de cielos cálidos y atardeceres sobre las nubes.</p>
+          <button class="sw-btn-primary" type="button">Buscar vuelos</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Tipografía -->
+    <section>
+      <h2 class="section-title">4. Sistema Tipográfico (Google Fonts)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge">Títulos y encabezados</span>
+          <div class="type-specimen-title">Poppins — Bold 700</div>
+          <p style="font-size:0.92rem;color:var(--sw-text-muted);">
+            Geométrica, moderna y amigable; aporta presencia al nombre de marca y titulares.
+          </p>
+          <p style="font-family:var(--sw-font-heading);font-weight:700;margin-top:0.85rem;font-size:1.1rem;">
+            ABCDEFGHIJKLMNÑOPQRSTUVWXYZ 0123456789
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge">Cuerpo e interfaz</span>
+          <div class="type-specimen-title" style="font-family:var(--sw-font-body);font-weight:400;">DM Sans — Regular 400</div>
+          <p class="type-specimen-body" style="font-size:0.92rem;color:var(--sw-text-muted);">
+            Alta legibilidad en pantallas, tablas de horarios, tarifas y formularios de reserva.
+          </p>
+          <p style="font-family:var(--sw-font-body);margin-top:0.85rem;font-size:1.05rem;">
+            BOG → MAD · Salida 18:45 · Tarifa desde $420 USD · Reserva confirmada.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Iconografía y Componentes UI -->
+    <section>
+      <h2 class="section-title">5. Iconografía y Componentes Digitales</h2>
+      <div class="grid-3">
+        <div class="card icon-card">
+          <img src="./icons/search-flights.png" alt="Busca vuelos" />
+          <h3>Busca vuelos</h3>
+          <p>Consulta de rutas, horarios y tarifas con claridad inmediata.</p>
+        </div>
+        <div class="card icon-card">
+          <img src="./icons/easy-booking.png" alt="Reserva fácil" />
+          <h3>Reserva fácil</h3>
+          <p>Flujo directo, limpio y sin fricciones desde la selección al pago.</p>
+        </div>
+        <div class="card icon-card">
+          <img src="./icons/travel-calm.png" alt="Viaja tranquilo" />
+          <h3>Viaja tranquilo</h3>
+          <p>Gestión transparente de itinerarios, equipaje y respaldo en cada reserva.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.25rem;">
+        <h3 style="font-family:var(--sw-font-heading);font-size:1rem;color:var(--sw-red);">Jerarquía de Botones y Estados</h3>
+        <div class="ui-demo">
+          <button class="sw-btn-primary" type="button">Reservar vuelo (Coral #FF572E)</button>
+          <button class="sw-btn-secondary" type="button">Gestionar reserva (Secundario)</button>
+          <span class="badge" style="margin:0;">Vuelo directo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Lineamientos de Uso -->
+    <section>
+      <h2 class="section-title">6. Lineamientos de Uso</h2>
+      <div class="grid-2">
+        <div class="guideline-box">
+          <div class="guideline-header do">Sí hacer (Do)</div>
+          <ul>
+            <li>Ubicar el emblema del avión con estela de ala en la cabecera o en una esquina limpia.</li>
+            <li>Mantener superficies amplias en marfil (<code>#FFF8F3</code>) y reservar coral/naranja para CTA y acentos.</li>
+            <li>Usar fotografía luminosa de cielos cálidos y atardeceres sobre las nubes.</li>
+            <li>Redactar mensajes directos y cercanos centrados en buscar, reservar y gestionar.</li>
+          </ul>
+        </div>
+        <div class="guideline-box">
+          <div class="guideline-header dont">Evitar (Don't)</div>
+          <ul>
+            <li>Redibujar, distorsionar o cambiar los colores oficiales del logotipo.</li>
+            <li>Saturar las pantallas con paletas frías apagadas o exceso de bloques de texto.</li>
+            <li>Usar imágenes genéricas de banco que rompan el tono cálido y optimista.</li>
+            <li>Sobrecargar botones o formularios con colores que compitan con el coral principal.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">HEX copiado</div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let timer;
+    document.querySelectorAll('.swatch-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const hex = card.getAttribute('data-hex');
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(hex).catch(() => {});
+        }
+        toast.textContent = `Copiado: ${hex}`;
+        toast.classList.add('show');
+        clearTimeout(timer);
+        timer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+    });
+  </script>
+</body>
+</html>
