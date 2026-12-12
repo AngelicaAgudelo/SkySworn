@@ -7,30 +7,31 @@
 Monolito modular en **NestJS** con frontend **React + Vite**, organizado como monorepo con `npm workspaces` y TypeScript de punta a punta.
 
 ```mermaid
-graph LR
-  subgraph Navegador
-    FE[frontend<br/>React + Vite + Tailwind]
+flowchart LR
+  subgraph NAV["Navegador"]
+    FE["frontend: React, Vite, Tailwind"]
   end
-  subgraph API[backend · NestJS]
-    SEC[common/<br/>config · pipes · filtro · CORS · throttler · body 10kb]
-    H[common/health]
-    F[flights/ · S1+]
-    RT[realtime/ · S4]
+  subgraph API["backend: NestJS"]
+    SEC["common: config, pipes, filtro, CORS, throttler, body 10kb"]
+    H["common/health"]
+    F["flights (S1 en adelante)"]
+    RT["realtime (S4)"]
   end
-  SH[(shared/<br/>tipos y eventos)]
-  PG[(PostgreSQL 16<br/>fuente de verdad)]
-  RD[(Redis 7<br/>estado efímero)]
+  SH[("shared: tipos y eventos")]
+  PG[("PostgreSQL 16: fuente de verdad")]
+  RD[("Redis 7: estado efímero")]
 
-  FE -- REST /api --> SEC --> H
+  FE -->|"REST /api"| SEC
+  SEC --> H
   SEC --> F
-  F -. eventos internos .-> RT
-  RT -. Socket.io .-> FE
+  F -.->|"eventos internos"| RT
+  RT -.->|"Socket.io"| FE
   H --> PG
   H --> RD
   F --> PG
-  F -- SeatLockPort --> RD
+  F -->|"SeatLockPort"| RD
   SH --- FE
-  SH --- API
+  SH --- SEC
 ```
 
 ## 2. Monorepo
