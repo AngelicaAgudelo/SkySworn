@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-12 |
-| Rama / commit | `feat/hu1-flight-search-realtime` / ver `git log` (commit "feat(s0): …") |
+| Rama / commit | `feat/hu1-flight-search-realtime` / `caf166c` |
 | Autoría | AngelicaAgudelo + IA (Claude Code, ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-12 (orden de ejecución de la etapa 0) |
 
@@ -89,15 +89,15 @@ Todas en `docs/flight_search_and_status/reports/evidence/s0/` (rutas locales ree
 ## 6. Desviaciones respecto al spec y al plan
 | Desviación | Justificación | Aprobada por |
 |---|---|---|
-| `ApiErrorResponse` incluye `message` además de `statusCode`, `error`, `errors` | Mensaje general legible para toasts/errores no asociados a un campo; `errors` siempre presente (vacío si no aplica) | Pendiente |
-| "Enums" como objetos congelados `as const` + tipo unión, no `enum` de TS | Compatibles con `@IsEnum` y con el frontend (esbuild) sin generar código especial; los valores son idénticos al spec | Pendiente |
-| Tipos extra en `shared`: `FlightSearchQuery`, `HealthResponse`, `Airport`, `ApiFieldError`, `DependencyState` | Tipan el query de búsqueda y el health de punta a punta | Pendiente |
-| Throttler global por defecto 100 req/min (configurable `THROTTLE_LIMIT`/`THROTTLE_TTL_MS`) | A1 solo define límites por ruta (S1/S3); el global evita endpoints sin protección | Pendiente |
-| CORS permite solo `GET`, `PATCH`, `OPTIONS` y header `Content-Type` | Son los únicos que usa la HU1 | Pendiente |
-| Frontend en contenedor: build estático servido por nginx (no dev server) | Imagen más pequeña (74 MB) y cercana a producción; el desarrollo usa `npm run dev` | Pendiente |
-| Tailwind 3.4 (no v4), Vitest 3, NestJS 11, Express 5 | Versiones estables con configuración conocida; Vitest 3 por compatibilidad de tipos con Vite 6 | Pendiente |
-| `docs/` y `*.md` excluidos de Prettier | Garantiza que `spec.md` nunca se reformatee | Pendiente |
-| Gate `git diff --stat spec.md`: el archivo no estaba versionado | `spec.md`, `plan.md` y `_TEMPLATE.md` se versionan en este commit (sin cambios de contenido) para que el gate sea verificable desde S1 | Pendiente |
+| `ApiErrorResponse` incluye `message` además de `statusCode`, `error`, `errors` | Mensaje general legible para toasts/errores no asociados a un campo; `errors` siempre presente (vacío si no aplica) | AngelicaAgudelo (2026-12-12) |
+| "Enums" como objetos congelados `as const` + tipo unión, no `enum` de TS | Compatibles con `@IsEnum` y con el frontend (esbuild) sin generar código especial; los valores son idénticos al spec | AngelicaAgudelo (2026-12-12) |
+| Tipos extra en `shared`: `FlightSearchQuery`, `HealthResponse`, `Airport`, `ApiFieldError`, `DependencyState` | Tipan el query de búsqueda y el health de punta a punta | AngelicaAgudelo (2026-12-12) |
+| Throttler global por defecto 100 req/min (configurable `THROTTLE_LIMIT`/`THROTTLE_TTL_MS`) | A1 solo define límites por ruta (S1/S3); el global evita endpoints sin protección | AngelicaAgudelo (2026-12-12) |
+| CORS permite solo `GET`, `PATCH`, `OPTIONS` y header `Content-Type` | Son los únicos que usa la HU1 | AngelicaAgudelo (2026-12-12) |
+| Frontend en contenedor: build estático servido por nginx (no dev server) | Imagen más pequeña (74 MB) y cercana a producción; el desarrollo usa `npm run dev` | AngelicaAgudelo (2026-12-12) |
+| Tailwind 3.4 (no v4), Vitest 3, NestJS 11, Express 5 | Versiones estables con configuración conocida; Vitest 3 por compatibilidad de tipos con Vite 6 | AngelicaAgudelo (2026-12-12) |
+| `docs/` y `*.md` excluidos de Prettier | Garantiza que `spec.md` nunca se reformatee | AngelicaAgudelo (2026-12-12) |
+| Gate `git diff --stat spec.md`: el archivo no estaba versionado | `spec.md`, `plan.md` y `_TEMPLATE.md` se versionan en este commit (sin cambios de contenido) para que el gate sea verificable desde S1 | AngelicaAgudelo (2026-12-12) |
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
