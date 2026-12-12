@@ -1,0 +1,207 @@
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v2.1.9 <repo>/shared
+
+ ❯ test/contracts.test.ts (10 tests | 4 failed) 34ms
+   × shared/types — enums congelados (spec §5) > TripType expone exactamente ONE_WAY y ROUND_TRIP 19ms
+     → expected undefined to deeply equal { ONE_WAY: 'ONE_WAY', …(1) }
+   × shared/types — enums congelados (spec §5) > FlightStatus expone exactamente los 4 estados del spec 3ms
+     → expected undefined to deeply equal { SCHEDULED: 'SCHEDULED', …(3) }
+   × shared/types — AIRPORTS > incluye las rutas del seed con código IATA de 3 letras y ciudad 1ms
+     → Cannot read properties of undefined (reading 'map')
+   × shared/events > nombre del evento y sala congelados 3ms
+     → expected undefined to be 'flight.status_changed' // Object.is equality
+ ❯  TS  test/contracts.test.ts (10 tests | 3 failed)
+   × shared/types — enums congelados (spec §5) > TripType expone exactamente ONE_WAY y ROUND_TRIP
+     → Module '"../src"' has no exported member 'FlightStatus'.
+     → Module '"../src"' has no exported member 'TripType'.
+     → Module '"../src"' has no exported member 'ApiErrorResponse'.
+   × shared/types — enums congelados (spec §5) > FlightStatus expone exactamente los 4 estados del spec
+     → Module '"../src"' has no exported member 'FlightSearchResponseDTO'.
+     → Module '"../src"' has no exported member 'FlightStatusChangedPayload'.
+     → Module '"../src"' has no exported member 'UpdateFlightStatusRequest'.
+   × shared/types — AIRPORTS > incluye las rutas del seed con código IATA de 3 letras y ciudad
+     → Parameter 'a' implicitly has an 'any' type.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/contracts.test.ts > shared/types — enums congelados (spec §5) > TripType expone exactamente ONE_WAY y ROUND_TRIP
+TypeCheckError: Module '"../src"' has no exported member 'FlightStatus'.
+ ❯ test/contracts.test.ts:6:3
+      4|   FLIGHT_STATUS_CHANGED,
+      5|   FLIGHTS_FEED_ROOM,
+      6|   FlightStatus,
+       |   ^
+      7|   TripType,
+      8|   type ApiErrorResponse,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — enums congelados (spec §5) > TripType expone exactamente ONE_WAY y ROUND_TRIP
+TypeCheckError: Module '"../src"' has no exported member 'TripType'.
+ ❯ test/contracts.test.ts:7:3
+      5|   FLIGHTS_FEED_ROOM,
+      6|   FlightStatus,
+      7|   TripType,
+       |   ^
+      8|   type ApiErrorResponse,
+      9|   type FlightDTO,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — enums congelados (spec §5) > TripType expone exactamente ONE_WAY y ROUND_TRIP
+TypeCheckError: Module '"../src"' has no exported member 'ApiErrorResponse'.
+ ❯ test/contracts.test.ts:8:8
+      6|   FlightStatus,
+      7|   TripType,
+      8|   type ApiErrorResponse,
+       |        ^
+      9|   type FlightDTO,
+     10|   type FlightSearchResponseDTO,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — enums congelados (spec §5) > FlightStatus expone exactamente los 4 estados del spec
+TypeCheckError: Module '"../src"' has no exported member 'FlightSearchResponseDTO'.
+ ❯ test/contracts.test.ts:10:8
+      8|   type ApiErrorResponse,
+      9|   type FlightDTO,
+     10|   type FlightSearchResponseDTO,
+       |        ^
+     11|   type FlightStatusChangedPayload,
+     12|   type UpdateFlightStatusRequest,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — enums congelados (spec §5) > FlightStatus expone exactamente los 4 estados del spec
+TypeCheckError: Module '"../src"' has no exported member 'FlightStatusChangedPayload'.
+ ❯ test/contracts.test.ts:11:8
+      9|   type FlightDTO,
+     10|   type FlightSearchResponseDTO,
+     11|   type FlightStatusChangedPayload,
+       |        ^
+     12|   type UpdateFlightStatusRequest,
+     13| } from '../src';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — enums congelados (spec §5) > FlightStatus expone exactamente los 4 estados del spec
+TypeCheckError: Module '"../src"' has no exported member 'UpdateFlightStatusRequest'.
+ ❯ test/contracts.test.ts:12:8
+     10|   type FlightSearchResponseDTO,
+     11|   type FlightStatusChangedPayload,
+     12|   type UpdateFlightStatusRequest,
+       |        ^
+     13| } from '../src';
+     14| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — AIRPORTS > incluye las rutas del seed con código IATA de 3 letras y ciudad
+TypeCheckError: Parameter 'a' implicitly has an 'any' type.
+ ❯ test/contracts.test.ts:77:33
+     75| describe('shared/types — AIRPORTS', () => {
+     76|   it('incluye las rutas del seed con código IATA de 3 letras y ciudad'…
+     77|     const codes = AIRPORTS.map((a) => a.code);
+       |                                 ^
+     78|     expect(codes).toEqual(expect.arrayContaining(['BOG', 'MDE', 'CTG',…
+     79|     for (const airport of AIRPORTS) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — enums congelados (spec §5) > TripType expone exactamente ONE_WAY y ROUND_TRIP
+AssertionError: expected undefined to deeply equal { ONE_WAY: 'ONE_WAY', …(1) }
+
+- Expected: 
+Object {
+  "ONE_WAY": "ONE_WAY",
+  "ROUND_TRIP": "ROUND_TRIP",
+}
+
++ Received: 
+undefined
+
+ ❯ test/contracts.test.ts:17:22
+     15| describe('shared/types — enums congelados (spec §5)', () => {
+     16|   it('TripType expone exactamente ONE_WAY y ROUND_TRIP', () => {
+     17|     expect(TripType).toEqual({ ONE_WAY: 'ONE_WAY', ROUND_TRIP: 'ROUND_…
+       |                      ^
+     18|     expect(Object.isFrozen(TripType)).toBe(true);
+     19|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — enums congelados (spec §5) > FlightStatus expone exactamente los 4 estados del spec
+AssertionError: expected undefined to deeply equal { SCHEDULED: 'SCHEDULED', …(3) }
+
+- Expected: 
+Object {
+  "CANCELLED": "CANCELLED",
+  "DELAYED": "DELAYED",
+  "SCHEDULED": "SCHEDULED",
+  "SOLD_OUT": "SOLD_OUT",
+}
+
++ Received: 
+undefined
+
+ ❯ test/contracts.test.ts:22:26
+     20| 
+     21|   it('FlightStatus expone exactamente los 4 estados del spec', () => {
+     22|     expect(FlightStatus).toEqual({
+       |                          ^
+     23|       SCHEDULED: 'SCHEDULED',
+     24|       DELAYED: 'DELAYED',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — AIRPORTS > incluye las rutas del seed con código IATA de 3 letras y ciudad
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ test/contracts.test.ts:77:28
+     75| describe('shared/types — AIRPORTS', () => {
+     76|   it('incluye las rutas del seed con código IATA de 3 letras y ciudad'…
+     77|     const codes = AIRPORTS.map((a) => a.code);
+       |                            ^
+     78|     expect(codes).toEqual(expect.arrayContaining(['BOG', 'MDE', 'CTG',…
+     79|     for (const airport of AIRPORTS) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  test/contracts.test.ts > shared/events > nombre del evento y sala congelados
+AssertionError: expected undefined to be 'flight.status_changed' // Object.is equality
+
+- Expected: 
+"flight.status_changed"
+
++ Received: 
+undefined
+
+ ❯ test/contracts.test.ts:89:35
+     87| describe('shared/events', () => {
+     88|   it('nombre del evento y sala congelados', () => {
+     89|     expect(FLIGHT_STATUS_CHANGED).toBe('flight.status_changed');
+       |                                   ^
+     90|     expect(FLIGHTS_FEED_ROOM).toBe('flights:feed');
+     91|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 13 passed (20)
+Type Errors  3 failed
+   Start at  15:30:51
+   Duration  5.61s (transform 18ms, setup 0ms, collect 31ms, tests 34ms, environment 0ms, prepare 314ms, typecheck 5.24s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <repo>\shared
+npm error workspace @skysworn/shared@0.1.0
+npm error location <repo>\shared
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c vitest run --typecheck

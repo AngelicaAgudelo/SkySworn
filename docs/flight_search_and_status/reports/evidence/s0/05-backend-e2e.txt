@@ -1,0 +1,12 @@
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+PASS e2e test/app.e2e-spec.ts (7.521 s)
+PASS e2e test/throttler.e2e-spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        10.834 s
+Ran all test suites.

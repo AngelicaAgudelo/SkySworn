@@ -1,0 +1,37 @@
+FAIL unit src/common/config/env.validation.spec.ts
+  ● Test suite failed to run
+
+    src/common/config/env.validation.spec.ts:1:29 - error TS2307: Cannot find module './env.validation' or its corresponding type declarations.
+
+    1 import { validateEnv } from './env.validation';
+                                  ~~~~~~~~~~~~~~~~~~
+
+FAIL unit src/common/filters/all-exceptions.filter.spec.ts
+  ● Test suite failed to run
+
+    src/common/filters/all-exceptions.filter.spec.ts:10:37 - error TS2307: Cannot find module './all-exceptions.filter' or its corresponding type declarations.
+
+    10 import { AllExceptionsFilter } from './all-exceptions.filter';
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+FAIL unit src/common/pipes/validation.pipe.spec.ts
+  ● Test suite failed to run
+
+    src/common/pipes/validation.pipe.spec.ts:5:38 - error TS2307: Cannot find module './validation.pipe' or its corresponding type declarations.
+
+    5 import { createValidationPipe } from './validation.pipe';
+                                           ~~~~~~~~~~~~~~~~~~~
+
+FAIL unit src/common/health/health.service.spec.ts
+  ● Test suite failed to run
+
+    src/common/health/health.service.spec.ts:3:31 - error TS2307: Cannot find module './health.service' or its corresponding type declarations.
+
+    3 import { HealthService } from './health.service';
+                                    ~~~~~~~~~~~~~~~~~~
+
+Test Suites: 4 failed, 4 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        13.595 s
+Ran all test suites.

@@ -1,0 +1,8 @@
+$ node -v; docker compose version
+v22.24.0
+Docker Compose version v5.8.1
+
+$ docker compose ps postgres redis
+NAME                  STATUS
+skysworn-postgres-1   Up 15 minutes (healthy)
+skysworn-redis-1      Up 15 minutes (healthy)

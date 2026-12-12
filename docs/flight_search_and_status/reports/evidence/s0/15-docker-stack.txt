@@ -1,0 +1,13 @@
+$ docker compose up --build -d --wait && docker compose ps
+NAME                  IMAGE                STATUS                    PORTS
+skysworn-backend-1    skysworn-backend     Up 15 seconds (healthy)   127.0.0.1:3000->3000/tcp
+skysworn-frontend-1   skysworn-frontend    Up 4 seconds              127.0.0.1:5173->80/tcp
+skysworn-postgres-1   postgres:16-alpine   Up 13 minutes (healthy)   127.0.0.1:5432->5432/tcp
+skysworn-redis-1      redis:7-alpine       Up 13 minutes (healthy)   127.0.0.1:6379->6379/tcp
+
+$ curl -s localhost:3000/api/health
+{"status":"ok","postgres":"up","redis":"up"}
+$ curl -s -o /dev/null -w "%{http_code}" localhost:5173/
+200
+$ docker compose exec backend whoami
+node

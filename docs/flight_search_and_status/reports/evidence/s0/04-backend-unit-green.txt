@@ -1,0 +1,10 @@
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (17.947 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts (18.301 s)
+PASS unit src/common/config/env.validation.spec.ts (18.872 s)
+PASS unit src/common/health/health.service.spec.ts (19.248 s)
+
+Test Suites: 4 passed, 4 total
+Tests:       24 passed, 24 total
+Snapshots:   0 total
+Time:        20.899 s
+Ran all test suites.

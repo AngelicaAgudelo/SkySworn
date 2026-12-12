@@ -1,0 +1,29 @@
+
+> @skysworn/shared@0.1.0 test:cov
+> vitest run --typecheck --coverage
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v2.1.9 <repo>/shared
+      Coverage enabled with v8
+
+ ✓ test/contracts.test.ts (10 tests) 21ms
+ ✓  TS  test/contracts.test.ts (10 tests)
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+Type Errors  no errors
+   Start at  15:31:15
+   Duration  5.76s (transform 45ms, setup 0ms, collect 74ms, tests 21ms, environment 1ms, prepare 447ms, typecheck 5.18s)
+
+ % Coverage report from v8
+-----------|---------|----------|---------|---------|-------------------
+File       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------|---------|----------|---------|---------|-------------------
+All files  |     100 |      100 |     100 |     100 |                   
+ events.ts |     100 |      100 |     100 |     100 |                   
+ index.ts  |     100 |      100 |     100 |     100 |                   
+ types.ts  |     100 |      100 |     100 |     100 |                   
+-----------|---------|----------|---------|---------|-------------------
