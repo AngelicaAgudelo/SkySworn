@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-12 |
-| Rama / commit | `feat/hu1-flight-search-realtime` / commit `feat(s3)` de esta etapa (ver `git log`) |
+| Rama / commit | `feat/hu1-flight-search-realtime` / `d08d6bf` |
 | Autoría | AngelicaAgudelo + IA (Claude Code, ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-12 (orden de ejecución de la etapa 3) |
 
