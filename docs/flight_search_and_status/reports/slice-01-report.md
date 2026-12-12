@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-12 |
-| Rama / commit | `feat/hu1-flight-search-realtime` / ver `git log` (commit "feat(s1): …") |
+| Rama / commit | `feat/hu1-flight-search-realtime` / `1564288` |
 | Autoría | AngelicaAgudelo + IA (Claude Code, ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-12 (orden de ejecución de la etapa 1) |
 
@@ -78,7 +78,7 @@ Todas en `docs/flight_search_and_status/reports/evidence/s1/` (rutas locales ree
 | `docker compose build backend` + `run … migration:run:prod` / `seed:prod` | imagen construida; "No migrations are pending"; seed +0 (idempotente desde la imagen) | `13-docker-migrate-seed.txt` |
 | `npx prettier --check .` | sin diferencias | — |
 
-**Prueba manual en navegador:** no la realizó la IA. Lo que cubre (barra, validación inline, tarjetas) está verificado con RTL; queda pendiente de la persona (ver §8).
+**Prueba manual en navegador:** realizada por AngelicaAgudelo el 2026-12-12 (`npm run dev`, BOG → MDE para mañana): barra de búsqueda, validación inline y tarjetas conformes. Además, la IA verificó la API en vivo (búsqueda, 9 campos, bloqueos Redis 120 → 118, casos 400).
 
 ## 5. Checklist de completitud S1
 - [x] Migraciones de `flights` y `seats` con constraints e índice compuesto
@@ -90,25 +90,25 @@ Todas en `docs/flight_search_and_status/reports/evidence/s1/` (rutas locales ree
 - [x] `FlightDTO` sin campos internos
 - [x] Solo consultas parametrizadas (sin SQL concatenado) — ver desviación 2
 - [x] Rate limit de búsqueda probado (429)
-- [x] UI: barra de búsqueda con validación inline y tarjetas con todos los datos (RTL; prueba manual pendiente)
+- [x] UI: barra de búsqueda con validación inline y tarjetas con todos los datos (RTL + prueba manual de AngelicaAgudelo, 2026-12-12)
 - [x] Gate común superado
 - [x] Reporte S1 escrito y commit realizado
 
 ## 6. Desviaciones respecto al spec y al plan
 | # | Desviación | Justificación | Aprobada por |
 |---|---|---|---|
-| 1 | Número de vuelo `SK{ruta}{horario}-{MMDD}` (p. ej. `SK011-1213`) | El spec exige `flight_number` único; con fechas relativas un mismo vuelo se repite cada día, así que la fecha forma parte del número. Es la llave de idempotencia del seed | Pendiente |
-| 2 | Los asientos del seed se insertan con `manager.query` (un `INSERT … SELECT` sobre `generate_series`), no con el QueryBuilder | Fila a fila con el QueryBuilder el seed superaba 20 s (70 560 filas). Es SQL estático en `database/seed/`, con todos los valores como parámetros `$1…$7`; sin concatenación. La búsqueda sigue usando solo el QueryBuilder | Pendiente |
-| 3 | `ROUND_TRIP` en S1: se valida `tripType` y el formato de `returnDate`, pero responde `inbound: []` | La obligatoriedad, la coherencia de `returnDate` y el cálculo de `inbound` son T2.1/T2.2. La UI de S1 solo envía `ONE_WAY` | Pendiente |
-| 4 | El error de origen = destino se reporta en el campo `destination` | Un solo campo por error; en la UI aparece bajo "Destino" | Pendiente |
-| 5 | `returnDate` vacío (`returnDate=`) en ONE_WAY también responde 400 | "No debe aceptar" `returnDate`: se rechaza el parámetro presente, aunque venga vacío | Pendiente |
-| 6 | Componentes extra `ui/Select`, `FieldShell` y `fieldStyles.ts` | Los selects de aeropuertos necesitan el mismo patrón de label + error inline que `Input` | Pendiente |
-| 7 | Restricciones de BD adicionales: `arrival_time > departure_time`, `row_number > 0`, `column_letter ~ ^[A-Z]$`, `price_modifier > 0` | Defensa en profundidad; el spec no las prohíbe | Pendiente |
-| 8 | Si Redis no responde, la búsqueda responde 500 "Error interno" (sin degradar) | El spec define `availableSeats` incluyendo los bloqueos; mostrar cupos sin descontarlos podría ofrecer asientos bloqueados | Pendiente |
-| 9 | El botón "Seleccionar" aún no tiene acción en la vista | A7 (toast) y la habilitación por estado son T3.5–T3.6 | Pendiente |
-| 10 | El indicador de estado del servicio (S0) se movió a una línea discreta bajo la vista | La vista de búsqueda reemplaza el bloque provisional de S0 | Pendiente |
-| 11 | `MIGRATIONS` y `ENTITIES` como listas explícitas (sin globs); el global setup de e2e borra y re-migra la BD de pruebas | Las mismas migraciones corren igual en ts-node, Jest y `dist/`; cada ejecución de pruebas parte de un esquema limpio | Pendiente |
-| 12 | El CLI de TypeORM ejecuta `CREATE EXTENSION IF NOT EXISTS "uuid-ossp"` | Lo hace por los `@PrimaryGeneratedColumn('uuid')`; el esquema usa `gen_random_uuid()` nativo. Inofensivo | Pendiente |
+| 1 | Número de vuelo `SK{ruta}{horario}-{MMDD}` (p. ej. `SK011-1213`) | El spec exige `flight_number` único; con fechas relativas un mismo vuelo se repite cada día, así que la fecha forma parte del número. Es la llave de idempotencia del seed | AngelicaAgudelo (2026-12-12) |
+| 2 | Los asientos del seed se insertan con `manager.query` (un `INSERT … SELECT` sobre `generate_series`), no con el QueryBuilder | Fila a fila con el QueryBuilder el seed superaba 20 s (70 560 filas). Es SQL estático en `database/seed/`, con todos los valores como parámetros `$1…$7`; sin concatenación. La búsqueda sigue usando solo el QueryBuilder | AngelicaAgudelo (2026-12-12) |
+| 3 | `ROUND_TRIP` en S1: se valida `tripType` y el formato de `returnDate`, pero responde `inbound: []` | La obligatoriedad, la coherencia de `returnDate` y el cálculo de `inbound` son T2.1/T2.2. La UI de S1 solo envía `ONE_WAY` | AngelicaAgudelo (2026-12-12) |
+| 4 | El error de origen = destino se reporta en el campo `destination` | Un solo campo por error; en la UI aparece bajo "Destino" | AngelicaAgudelo (2026-12-12) |
+| 5 | `returnDate` vacío (`returnDate=`) en ONE_WAY también responde 400 | "No debe aceptar" `returnDate`: se rechaza el parámetro presente, aunque venga vacío | AngelicaAgudelo (2026-12-12) |
+| 6 | Componentes extra `ui/Select`, `FieldShell` y `fieldStyles.ts` | Los selects de aeropuertos necesitan el mismo patrón de label + error inline que `Input` | AngelicaAgudelo (2026-12-12) |
+| 7 | Restricciones de BD adicionales: `arrival_time > departure_time`, `row_number > 0`, `column_letter ~ ^[A-Z]$`, `price_modifier > 0` | Defensa en profundidad; el spec no las prohíbe | AngelicaAgudelo (2026-12-12) |
+| 8 | Si Redis no responde, la búsqueda responde 500 "Error interno" (sin degradar) | El spec define `availableSeats` incluyendo los bloqueos; mostrar cupos sin descontarlos podría ofrecer asientos bloqueados | AngelicaAgudelo (2026-12-12) |
+| 9 | El botón "Seleccionar" aún no tiene acción en la vista | A7 (toast) y la habilitación por estado son T3.5–T3.6 | AngelicaAgudelo (2026-12-12) |
+| 10 | El indicador de estado del servicio (S0) se movió a una línea discreta bajo la vista | La vista de búsqueda reemplaza el bloque provisional de S0 | AngelicaAgudelo (2026-12-12) |
+| 11 | `MIGRATIONS` y `ENTITIES` como listas explícitas (sin globs); el global setup de e2e borra y re-migra la BD de pruebas | Las mismas migraciones corren igual en ts-node, Jest y `dist/`; cada ejecución de pruebas parte de un esquema limpio | AngelicaAgudelo (2026-12-12) |
+| 12 | El CLI de TypeORM ejecuta `CREATE EXTENSION IF NOT EXISTS "uuid-ossp"` | Lo hace por los `@PrimaryGeneratedColumn('uuid')`; el esquema usa `gen_random_uuid()` nativo. Inofensivo | AngelicaAgudelo (2026-12-12) |
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
@@ -120,6 +120,6 @@ Todas en `docs/flight_search_and_status/reports/evidence/s1/` (rutas locales ree
 | Las pruebas e2e comparten la BD de pruebas; el aislamiento es por rutas exclusivas por archivo (`TSA`, `TTA`, `MIG-`, `SK…` en 2030) | Baja | Si crece el número de suites |
 
 ## 8. Riesgos y siguientes pasos
-- **Pendiente humano:** prueba manual en navegador (`npm run dev`, BOG → MDE en mañana) y revisión de este reporte y del commit.
+- **Cerrado:** prueba manual en navegador realizada y desviaciones aprobadas por AngelicaAgudelo (2026-12-12). Nota: el commit `1564288` quedó en español (ya publicado); desde S2 los commits van en inglés.
 - **Riesgo:** "hoy" en UTC (Q6): desde las 19:00 hora de Colombia la fecha local de hoy ya no se puede buscar (deuda conocida del plan).
 - **Siguiente:** S2 — `ROUND_TRIP` (validaciones de `returnDate`, `inbound`, segmented control y dos secciones), requiere aprobación del checklist S2.
