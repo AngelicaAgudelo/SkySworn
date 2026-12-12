@@ -17,8 +17,10 @@ export function FlightCard({ flight, onSelect }: FlightCardProps) {
     >
       <div className="flex flex-1 flex-col gap-2">
         <div className="flex items-center gap-3">
-          <div className="text-center">
-            <p className="font-heading text-2xl font-bold">{formatTime(flight.departureTime)}</p>
+          <div className="w-20 shrink-0 text-center">
+            <p className="font-heading text-2xl font-bold tabular-nums">
+              {formatTime(flight.departureTime)}
+            </p>
             <p className="text-sm font-medium text-sw-muted">{flight.origin}</p>
           </div>
           <div className="flex flex-1 flex-col items-center px-2 text-xs text-sw-muted">
@@ -26,8 +28,8 @@ export function FlightCard({ flight, onSelect }: FlightCardProps) {
             <span aria-hidden="true" className="my-1 h-px w-full bg-sw-peach" />
             <span>Directo</span>
           </div>
-          <div className="text-center">
-            <p className="font-heading text-2xl font-bold">
+          <div className="w-20 shrink-0 text-center">
+            <p className="font-heading text-2xl font-bold tabular-nums">
               {formatTime(flight.arrivalTime)}
               {offset > 0 && (
                 <sup className="ml-0.5 text-xs font-semibold text-sw-orange">+{offset}</sup>
