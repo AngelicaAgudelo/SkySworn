@@ -1,0 +1,27 @@
+
+> skysworn@0.1.0 test:e2e
+> npm run build -w shared && npm run test:e2e -w backend
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+PASS e2e test/seed.e2e-spec.ts (18.295 s)
+PASS e2e test/app.e2e-spec.ts (5.583 s)
+PASS e2e test/flights-throttle.e2e-spec.ts
+PASS e2e test/flights-search.e2e-spec.ts (6.705 s)
+PASS e2e test/throttler.e2e-spec.ts
+PASS e2e test/flights-search-validation.e2e-spec.ts (5.035 s)
+PASS e2e test/migrations.e2e-spec.ts
+PASS e2e test/seat-lock.adapter.e2e-spec.ts
+
+Test Suites: 8 passed, 8 total
+Tests:       52 passed, 52 total
+Snapshots:   0 total
+Time:        47.343 s
+Ran all test suites.
+

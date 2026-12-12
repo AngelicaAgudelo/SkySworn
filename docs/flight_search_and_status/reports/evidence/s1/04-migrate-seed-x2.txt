@@ -1,0 +1,76 @@
+## npm run migration:run -w backend
+
+> @skysworn/backend@0.1.0 migration:run
+> npm run typeorm -- migration:run
+> @skysworn/backend@0.1.0 typeorm
+> typeorm-ts-node-commonjs -d src/database/data-source.ts migration:run
+query: SELECT version()
+query: SELECT * FROM current_schema()
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'migrations'
+query: CREATE TABLE "migrations" ("id" SERIAL NOT NULL, "timestamp" bigint NOT NULL, "name" character varying NOT NULL, CONSTRAINT "PK_8c82d7f526340ab734260ea46be" PRIMARY KEY ("id"))
+query: SELECT * FROM "migrations" "migrations" ORDER BY "id" DESC
+0 migrations are already loaded in the database.
+2 migrations were found in the source code.
+2 migrations are new migrations must be executed.
+query: START TRANSACTION
+query: CREATE TYPE "flight_status" AS ENUM ('SCHEDULED', 'DELAYED', 'CANCELLED', 'SOLD_OUT')
+query: 
+      CREATE TABLE "flights" (
+        "id"             uuid          NOT NULL DEFAULT gen_random_uuid(),
+        "flight_number"  varchar(16)   NOT NULL,
+        "origin"         char(3)       NOT NULL,
+        "destination"    char(3)       NOT NULL,
+        "departure_time" timestamptz   NOT NULL,
+        "arrival_time"   timestamptz   NOT NULL,
+        "base_price"     numeric(12,2) NOT NULL,
+        "status"         "flight_status" NOT NULL DEFAULT 'SCHEDULED',
+        "created_at"     timestamptz   NOT NULL DEFAULT now(),
+        "updated_at"     timestamptz   NOT NULL DEFAULT now(),
+        CONSTRAINT "pk_flights" PRIMARY KEY ("id"),
+        CONSTRAINT "uq_flights_flight_number" UNIQUE ("flight_number"),
+        CONSTRAINT "ck_flights_origin_iata" CHECK ("origin" ~ '^[A-Z]{3}$'),
+        CONSTRAINT "ck_flights_destination_iata" CHECK ("destination" ~ '^[A-Z]{3}$'),
+        CONSTRAINT "ck_flights_route" CHECK ("origin" <> "destination"),
+        CONSTRAINT "ck_flights_times" CHECK ("arrival_time" > "departure_time"),
+        CONSTRAINT "ck_flights_base_price" CHECK ("base_price" > 0)
+      )
+query: CREATE INDEX "ix_flights_route_departure" ON "flights" ("origin", "destination", "departure_time")
+query: INSERT INTO "migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1797033600000,"CreateFlights1797033600000"]
+Migration CreateFlights1797033600000 has been executed successfully.
+query: CREATE TYPE "seat_class" AS ENUM ('ECONOMY', 'BUSINESS')
+query: CREATE TYPE "seat_status" AS ENUM ('AVAILABLE', 'BOOKED')
+query: 
+      CREATE TABLE "seats" (
+        "id"             uuid          NOT NULL DEFAULT gen_random_uuid(),
+        "flight_id"      uuid          NOT NULL,
+        "seat_number"    varchar(4)    NOT NULL,
+        "row_number"     smallint      NOT NULL,
+        "column_letter"  char(1)       NOT NULL,
+        "seat_class"     "seat_class"  NOT NULL,
+        "price_modifier" numeric(5,2)  NOT NULL DEFAULT 1,
+        "status"         "seat_status" NOT NULL DEFAULT 'AVAILABLE',
+        "version"        integer       NOT NULL DEFAULT 1,
+        CONSTRAINT "pk_seats" PRIMARY KEY ("id"),
+        CONSTRAINT "fk_seats_flight" FOREIGN KEY ("flight_id")
+          REFERENCES "flights" ("id") ON DELETE CASCADE,
+        CONSTRAINT "uq_seats_flight_seat_number" UNIQUE ("flight_id", "seat_number"),
+        CONSTRAINT "ck_seats_row_number" CHECK ("row_number" > 0),
+        CONSTRAINT "ck_seats_column_letter" CHECK ("column_letter" ~ '^[A-Z]$'),
+        CONSTRAINT "ck_seats_price_modifier" CHECK ("price_modifier" > 0)
+      )
+query: INSERT INTO "migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1797033600001,"CreateSeats1797033600001"]
+Migration CreateSeats1797033600001 has been executed successfully.
+query: COMMIT
+## npm run seed -w backend (ejecución 1)
+tiempo: 17.5 s
+## npm run seed -w backend (ejecución 2)
+tiempo: 10.8 s
+## conteos
+ flights | seats | vuelos_2330z | primer_dia | ultimo_dia 
+---------+-------+--------------+------------+------------
+     588 | 70560 |          168 | 2026-12-13 | 2026-12-26
+(1 row)
+
+
+

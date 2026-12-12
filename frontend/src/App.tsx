@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MainLayout } from './components/layout/MainLayout';
 import { getHealth } from './services/health.service';
+import { FlightsView } from './views/flights/FlightsView';
 
 type ApiState = 'checking' | 'up' | 'down';
 
@@ -31,16 +32,11 @@ export default function App() {
 
   return (
     <MainLayout>
-      <section className="rounded-sw-lg bg-sw-white p-6 shadow-sw-card">
-        <h1 className="text-2xl font-bold text-sw-red">Tu próximo destino, más cerca.</h1>
-        <p className="mt-2 text-sw-muted">
-          La búsqueda de vuelos estará disponible en la siguiente etapa.
-        </p>
-        <p className="mt-4 inline-flex items-center gap-2 text-sm" role="status">
-          <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${DOT[apiState]}`} />
-          {LABELS[apiState]}
-        </p>
-      </section>
+      <FlightsView />
+      <p className="mt-8 inline-flex items-center gap-2 text-xs text-sw-muted">
+        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${DOT[apiState]}`} />
+        {LABELS[apiState]}
+      </p>
     </MainLayout>
   );
 }

@@ -1,0 +1,45 @@
+## 1) ONE_WAY BOG→MDE en hoy+1 (2026-12-13)
+$ curl -i "localhost:3000/api/flights?tripType=ONE_WAY&origin=BOG&destination=MDE&departureDate=2026-12-13"
+HTTP/1.1 200 OK
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 59
+X-RateLimit-Reset: 60
+Content-Type: application/json; charset=utf-8
+Content-Length: 1043
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"outbound":[{"id":"ee682578-bcfe-4661-a57d-9d3e7b17ec06","flightNumber":"SK011-1213","origin":"BOG","destination":"MDE","departureTime":"2026-12-13T10:15:00.000Z","arrivalTime":"2026-12-13T11:10:00.000Z","basePrice":205000,"status":"SCHEDULED","availableSeats":120},{"id":"6cbb866d-8b43-4ab3-8dcb-0b5e700c9a11","flightNumber":"SK012-1213","origin":"BOG","destination":"MDE","departureTime":"2026-12-13T15:30:00.000Z","arrivalTime":"2026-12-13T16:25:00.000Z","basePrice":242000,"status":"SCHEDULED","availableSeats":120},{"id":"067526e9-d93a-4659-898b-864c4366e3ad","flightNumber":"SK013-1213","origin":"BOG","destination":"MDE","departureTime":"2026-12-13T19:45:00.000Z","arrivalTime":"2026-12-13T20:40:00.000Z","basePrice":290000,"status":"SCHEDULED","availableSeats":120},{"id":"45bac15f-9025-4f37-acd9-a8cdfad6a294","flightNumber":"SK014-1213","origin":"BOG","destination":"MDE","departureTime":"2026-12-13T23:30:00.000Z","arrivalTime":"2026-12-14T00:25:00.000Z","basePrice":229000,"status":"SCHEDULED","availableSeats":120}],"inbound":[]}
+
+## 2) origin = destination
+$ curl -i "localhost:3000/api/flights?tripType=ONE_WAY&origin=BOG&destination=BOG&departureDate=2026-12-13"
+HTTP/1.1 400 Bad Request
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 58
+X-RateLimit-Reset: 60
+Content-Type: application/json; charset=utf-8
+Content-Length: 162
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"destination","message":"El destino debe ser distinto del origen"}]}
+
+## 3) inyección SQL en origin
+$ curl "localhost:3000/api/flights?tripType=ONE_WAY&origin=%27%20OR%201%3D1--&destination=MDE&departureDate=2026-12-13"
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"origin","message":"Debe ser un código IATA de 3 letras (A-Z)"}]}
+HTTP 400
+
+## 4) un bloqueo vigente en Redis descuenta un cupo (y deja de descontar al borrarse)
+vuelo: ee682578-bcfe-4661-a57d-9d3e7b17ec06
+$ redis-cli SET seat-lock:ee682578-bcfe-4661-a57d-9d3e7b17ec06:demo-seat session EX 30
+OK
+con bloqueo:
+availableSeats":119
+$ redis-cli DEL seat-lock:ee682578-bcfe-4661-a57d-9d3e7b17ec06:demo-seat
+1
+sin bloqueo:
+availableSeats":120
+
+## 5) CORS: origen del frontend
+Access-Control-Allow-Origin: http://localhost:5173
+

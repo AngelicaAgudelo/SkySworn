@@ -6,6 +6,7 @@ import { validateEnv } from './common/config/env.validation';
 import { DatabaseModule } from './common/database/database.module';
 import { HealthModule } from './common/health/health.module';
 import { RedisModule } from './common/redis/redis.module';
+import { FlightsModule } from './flights/flights.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { RedisModule } from './common/redis/redis.module';
     DatabaseModule,
     RedisModule,
     HealthModule,
+    FlightsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

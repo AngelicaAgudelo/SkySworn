@@ -1,5 +1,7 @@
 import { Client } from 'pg';
 import Redis from 'ioredis';
+import { DataSource } from 'typeorm';
+import { buildTypeOrmOptions } from '../src/common/database/typeorm.options';
 import { applyTestEnv } from './test-env';
 
 const TIMEOUT_MS = 30_000;
@@ -22,6 +24,18 @@ async function waitFor(name: string, probe: () => Promise<void>): Promise<void> 
   );
 }
 
+/** Esquema limpio en cada ejecución: se borra todo y se aplican las migraciones reales. */
+async function migrateFreshDatabase(): Promise<void> {
+  const dataSource = new DataSource(buildTypeOrmOptions(process.env.DATABASE_URL as string));
+  await dataSource.initialize();
+  try {
+    await dataSource.dropDatabase();
+    await dataSource.runMigrations({ transaction: 'all' });
+  } finally {
+    await dataSource.destroy();
+  }
+}
+
 export default async function globalSetup(): Promise<void> {
   applyTestEnv();
   await waitFor('Postgres', async () => {
@@ -33,6 +47,7 @@ export default async function globalSetup(): Promise<void> {
       await client.end().catch(() => undefined);
     }
   });
+  await migrateFreshDatabase();
   await waitFor('Redis', async () => {
     const redis = new Redis(process.env.REDIS_URL as string, {
       lazyConnect: true,

@@ -50,14 +50,24 @@ SkySworn represents a commitment to making every journey simpler, warmer, and mo
 cp .env.example .env              # variables locales (ver comentarios en el archivo)
 npm install                       # instala los 3 workspaces
 docker compose up -d postgres redis   # Postgres 16 + Redis 7 (esperar "healthy")
+npm run migration:run -w backend  # crea las tablas flights y seats
+npm run seed -w backend           # vuelos hoy+1 … hoy+14 (UTC); idempotente
 npm run dev                       # shared (watch) + API :3000 + web :5173
 ```
-- Web: http://localhost:5173 — header de marca y estado del servicio
+- Web: http://localhost:5173 — búsqueda de vuelos solo ida (p. ej. BOG → MDE en una fecha de mañana en adelante)
 - API: http://localhost:3000/api/health → `{"status":"ok","postgres":"up","redis":"up"}`
+- Búsqueda: `curl "localhost:3000/api/flights?tripType=ONE_WAY&origin=BOG&destination=MDE&departureDate=YYYY-MM-DD"`
+
+El seed siembra 588 vuelos (rutas BOG, MDE, CTG y CLO en ambos sentidos, 3–4 horarios diarios, uno a las 23:30 UTC) con 120 asientos cada uno. Re-ejecutarlo el mismo día no cambia nada; al día siguiente agrega el nuevo día del rango.
 
 ### Stack completo en contenedores
 ```bash
 docker compose up --build -d --wait
+```
+Con el stack en contenedores, las migraciones y el seed se ejecutan desde la imagen del backend:
+```bash
+docker compose exec backend npm run migration:run:prod
+docker compose exec backend npm run seed:prod
 ```
 
 ### Calidad y pruebas

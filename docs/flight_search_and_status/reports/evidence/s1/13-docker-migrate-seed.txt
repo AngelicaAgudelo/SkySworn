@@ -1,0 +1,14 @@
+## docker compose build backend
+#28 resolving provenance for metadata file
+#28 DONE 0.0s
+ Image skysworn-backend Built 
+## docker compose run --rm --no-deps backend npm run migration:run:prod
+
+query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'migrations'
+query: SELECT * FROM "migrations" "migrations" ORDER BY "id" DESC
+No migrations are pending
+## docker compose run --rm --no-deps backend npm run seed:prod
+> @skysworn/backend@0.1.0 seed:prod
+> node dist/database/seed/run-seed.js
+Seed (2026-12-12 UTC): +0 vuelos, +0 asientos. Total en BD: 588 vuelos, 70560 asientos.
+

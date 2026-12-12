@@ -1,0 +1,181 @@
+
+> skysworn@0.1.0 test:cov
+> npm run build -w shared && npm run test:cov --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 test:cov
+> vitest run --typecheck --coverage
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v3.2.7 <repo>/shared
+      Coverage enabled with v8
+
+ ✓ test/contracts.test.ts (10 tests) 15ms
+ ✓  TS  test/contracts.test.ts (10 tests)
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+Type Errors  no errors
+   Start at  16:45:35
+   Duration  5.96s (transform 41ms, setup 0ms, collect 65ms, tests 15ms, environment 0ms, prepare 350ms, typecheck 4.57s)
+
+ % Coverage report from v8
+-----------|---------|----------|---------|---------|-------------------
+File       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------|---------|----------|---------|---------|-------------------
+All files  |     100 |      100 |     100 |     100 |                   
+ events.ts |     100 |      100 |     100 |     100 |                   
+ index.ts  |     100 |      100 |     100 |     100 |                   
+ types.ts  |     100 |      100 |     100 |     100 |                   
+-----------|---------|----------|---------|---------|-------------------
+
+> @skysworn/backend@0.1.0 test:cov
+> jest -c jest-cov.config.ts --coverage --runInBand
+
+● Validation Warning:
+
+  Unknown option "testTimeout" with value 20000 was found.
+  This is probably a typing mistake. Fixing it will remove this message.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+PASS e2e test/seed.e2e-spec.ts (16.8 s)
+PASS e2e test/flights-search.e2e-spec.ts (6.841 s)
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts (5.528 s)
+PASS e2e test/app.e2e-spec.ts
+PASS e2e test/flights-throttle.e2e-spec.ts
+PASS e2e test/throttler.e2e-spec.ts
+PASS e2e test/flights-search-validation.e2e-spec.ts
+PASS unit src/flights/flights.service.spec.ts
+PASS e2e test/seat-lock.adapter.e2e-spec.ts
+PASS e2e test/migrations.e2e-spec.ts
+PASS unit src/common/health/health.controller.spec.ts
+PASS unit src/common/health/health.service.spec.ts
+PASS unit src/common/pipes/validation.pipe.spec.ts
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/seats/seat-lock.keys.spec.ts
+PASS unit src/common/filters/all-exceptions.filter.spec.ts
+PASS unit src/common/config/env.validation.spec.ts
+------------------------------|---------|----------|---------|---------|-------------------
+File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------------------|---------|----------|---------|---------|-------------------
+All files                     |   99.08 |    80.76 |    97.5 |    99.3 |                   
+ src                          |     100 |        0 |     100 |     100 |                   
+  app.factory.ts              |     100 |        0 |     100 |     100 | 13                
+ src/common/config            |   96.66 |       80 |   83.33 |      96 |                   
+  env.validation.ts           |   96.66 |       80 |   83.33 |      96 | 34                
+ src/common/database          |     100 |      100 |     100 |     100 |                   
+  typeorm.options.ts          |     100 |      100 |     100 |     100 |                   
+ src/common/filters           |     100 |    71.42 |     100 |     100 |                   
+  all-exceptions.filter.ts    |     100 |    71.42 |     100 |     100 | 27,60-62,83       
+ src/common/health            |     100 |      100 |     100 |     100 |                   
+  health.controller.ts        |     100 |      100 |     100 |     100 |                   
+  health.service.ts           |     100 |      100 |     100 |     100 |                   
+ src/common/pipes             |     100 |      100 |     100 |     100 |                   
+  validation.pipe.ts          |     100 |      100 |     100 |     100 |                   
+ src/common/redis             |     100 |      100 |     100 |     100 |                   
+  redis.constants.ts          |     100 |      100 |     100 |     100 |                   
+ src/common/security          |     100 |    85.71 |     100 |     100 |                   
+  body-parser.ts              |     100 |    85.71 |     100 |     100 | 17                
+ src/common/validation        |     100 |      100 |     100 |     100 |                   
+  calendar-date.ts            |     100 |      100 |     100 |     100 |                   
+  validators.ts               |     100 |      100 |     100 |     100 |                   
+ src/flights                  |   98.38 |       60 |    92.3 |   98.03 |                   
+  flight.entity.ts            |      95 |        0 |   66.66 |   94.44 | 15                
+  flights.controller.ts       |     100 |      100 |     100 |     100 |                   
+  flights.mapper.ts           |     100 |      100 |     100 |     100 |                   
+  flights.repository.ts       |     100 |      100 |     100 |     100 |                   
+  flights.service.ts          |     100 |      100 |     100 |     100 |                   
+ src/flights/dto              |     100 |      100 |     100 |     100 |                   
+  search-flights-query.dto.ts |     100 |      100 |     100 |     100 |                   
+ src/seats                    |     100 |      100 |     100 |     100 |                   
+  seat-lock.keys.ts           |     100 |      100 |     100 |     100 |                   
+  seat.entity.ts              |     100 |      100 |     100 |     100 |                   
+ src/seats/adapters           |   96.42 |    55.55 |     100 |     100 |                   
+  redis-seat-lock.adapter.ts  |   96.42 |    55.55 |     100 |     100 | 29-33,40          
+ src/seats/ports              |     100 |      100 |     100 |     100 |                   
+  seat-lock.port.ts           |     100 |      100 |     100 |     100 |                   
+------------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 17 passed, 17 total
+Tests:       129 passed, 129 total
+Snapshots:   0 total
+Time:        60.459 s, estimated 70 s
+Ran all test suites in 2 projects.
+
+> @skysworn/frontend@0.1.0 test:cov
+> vitest run --coverage
+
+
+ RUN  v3.2.7 <repo>/frontend
+      Coverage enabled with v8
+
+ ✓ src/services/api.client.test.ts (6 tests) 76ms
+ ✓ src/components/ui/ui.test.tsx (3 tests) 441ms
+   ✓ ui/Button > variante primaria (CTA coral) por defecto y secundaria por token  343ms
+ ✓ src/components/layout/Header.test.tsx (3 tests) 361ms
+   ✓ Header > renderiza el logo oficial con alt "SkySworn" desde el kit de marca  315ms
+ ✓ src/App.test.tsx (3 tests) 1002ms
+   ✓ App > muestra el header de marca y el estado OK del backend  520ms
+   ✓ App > muestra la vista de búsqueda de vuelos  306ms
+ ✓ src/views/flights/components/FlightCard.test.tsx (3 tests) 980ms
+   ✓ FlightCard > muestra horarios, duración, número de vuelo, ruta, cupos y precio  631ms
+ ✓ src/views/flights/components/SearchBar.test.tsx (9 tests) 3002ms
+   ✓ SearchBar (ONE_WAY) > lista los aeropuertos como "IATA — Ciudad"  839ms
+   ✓ SearchBar (ONE_WAY) > el botón está deshabilitado hasta tener datos válidos  628ms
+   ✓ SearchBar (ONE_WAY) > muestra error inline si origen = destino y deshabilita la búsqueda  395ms
+   ✓ SearchBar (ONE_WAY) > al enviar llama onSearch con la consulta ONE_WAY  478ms
+   ✓ SearchBar (ONE_WAY) > mientras carga el botón queda deshabilitado  337ms
+ ✓ src/views/flights/FlightsView.test.tsx (5 tests) 3120ms
+   ✓ FlightsView > busca y muestra las tarjetas en el orden recibido, con el encabezado de la ruta  1470ms
+   ✓ FlightsView > muestra un mensaje cuando no hay vuelos  527ms
+   ✓ FlightsView > muestra el estado de carga mientras espera  470ms
+   ✓ FlightsView > muestra el error de la API con el detalle por campo  466ms
+ ✓ src/services/flights.service.test.ts (2 tests) 29ms
+ ✓ src/views/flights/searchForm.test.ts (7 tests) 20ms
+ ✓ src/views/flights/format.test.ts (6 tests) 17ms
+ ✓ src/utils/dates.test.ts (2 tests) 13ms
+
+ Test Files  11 passed (11)
+      Tests  49 passed (49)
+   Start at  16:46:57
+   Duration  21.64s (transform 1.91s, setup 19.02s, collect 6.08s, tests 9.06s, environment 72.05s, prepare 8.32s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   98.97 |    96.32 |    97.5 |   98.97 |                   
+ src               |     100 |    83.33 |     100 |     100 |                   
+  App.tsx          |     100 |    83.33 |     100 |     100 | 26                
+ ...ponents/layout |     100 |      100 |     100 |     100 |                   
+  Header.tsx       |     100 |      100 |     100 |     100 |                   
+  MainLayout.tsx   |     100 |      100 |     100 |     100 |                   
+ src/components/ui |     100 |      100 |     100 |     100 |                   
+  Button.tsx       |     100 |      100 |     100 |     100 |                   
+  FieldShell.tsx   |     100 |      100 |     100 |     100 |                   
+  Input.tsx        |     100 |      100 |     100 |     100 |                   
+  Select.tsx       |     100 |      100 |     100 |     100 |                   
+  fieldStyles.ts   |     100 |      100 |     100 |     100 |                   
+ src/services      |   96.77 |    96.29 |   83.33 |   96.77 |                   
+  api.client.ts    |     100 |    96.15 |     100 |     100 | 62                
+  ...ts.service.ts |     100 |      100 |     100 |     100 |                   
+  ...th.service.ts |      50 |      100 |       0 |      50 | 5-6               
+ src/utils         |     100 |      100 |     100 |     100 |                   
+  dates.ts         |     100 |      100 |     100 |     100 |                   
+ src/views/flights |     100 |    96.29 |     100 |     100 |                   
+  FlightsView.tsx  |     100 |    88.88 |     100 |     100 | 16,28             
+  format.ts        |     100 |      100 |     100 |     100 |                   
+  searchForm.ts    |     100 |      100 |     100 |     100 |                   
+ ...hts/components |   97.27 |    95.83 |     100 |   97.27 |                   
+  FlightCard.tsx   |     100 |      100 |     100 |     100 |                   
+  SearchBar.tsx    |   95.38 |    95.23 |     100 |   95.38 | 47-49             
+-------------------|---------|----------|---------|---------|-------------------
+

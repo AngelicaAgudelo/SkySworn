@@ -1,6 +1,6 @@
 # Arquitectura — SkySworn
 
-> Versión inicial (S0 de la HU1). Se amplía en cada slice; la versión final llega en S5.
+> Actualizada en S1 de la HU1 (búsqueda solo ida). Se amplía en cada slice; la versión final llega en S5.
 
 ## 1. Visión general
 
@@ -49,7 +49,7 @@ flowchart LR
 
 ## 3. Backend (`backend/src/`)
 
-| Carpeta | Contenido (S0) |
+| Carpeta | Contenido |
 |---|---|
 | `app.factory.ts` | `createApp()`: única forma de construir la app (la usan `main.ts` y las pruebas e2e), con toda la seguridad transversal. |
 | `common/config/` | `validateEnv`: valida el entorno al arrancar con class-validator; si falta `DATABASE_URL`, `REDIS_URL` o `FRONTEND_ORIGIN` la app no inicia. |
@@ -59,7 +59,10 @@ flowchart LR
 | `common/filters/` | `AllExceptionsFilter`: códigos HTTP semánticos; cualquier error no controlado o 5xx → `500 "Error interno"` sin stack, SQL ni mensajes de Postgres/Redis (se registra internamente). |
 | `common/security/` | Body parser JSON/urlencoded con límite de **10 kb**; sus errores (413, JSON malformado) responden con formato A2. |
 | `common/health/` | `GET /api/health` → `{ status, postgres, redis }`, 503 si alguna dependencia no responde en 1,5 s. |
-| `database/` | `data-source.ts` (CLI de TypeORM) y `migrations/` (vacía hasta S1). |
+| `common/validation/` | Fechas de calendario en UTC (`isCalendarDate`, `todayUtc`, `utcDayRange`) y decoradores de class-validator (`IsCalendarDate`, `IsNotBeforeTodayUtc`, `IsDifferentFrom`, `IsAbsentUnless`, `NormalizeIata`). |
+| `database/` | `data-source.ts` (CLI de TypeORM y seed), `entities.ts`, `migrations/` (lista explícita `MIGRATIONS`, sin globs: funciona igual con ts-node, Jest y `dist/`) y `seed/` (siembra idempotente). |
+| `flights/` | `flight.entity.ts`, `dto/search-flights-query.dto.ts`, `flights.repository.ts` (QueryBuilder parametrizado), `flights.mapper.ts` (`toFlightDTO`, único punto de salida), `flights.service.ts`, `flights.controller.ts` (`GET /api/flights`, 60 req/min). |
+| `seats/` | `seat.entity.ts`, `ports/seat-lock.port.ts` (`SEAT_LOCK_PORT`), `adapters/redis-seat-lock.adapter.ts`, `seat-lock.keys.ts` (contrato de llaves). `SeatsModule` exporta solo el puerto. |
 
 ### 3.1 Seguridad transversal
 
@@ -83,11 +86,14 @@ flowchart LR
 
 ## 4. Frontend (`frontend/src/`)
 
-| Carpeta | Contenido (S0) |
+| Carpeta | Contenido |
 |---|---|
 | `styles/` | `index.css` importa `@brand/tokens.css`; Tailwind mapea la paleta a las variables CSS (`bg-sw-ivory`, `text-sw-red`, `shadow-sw-cta`…). |
 | `components/layout/` | `Header` (logo oficial desde `docs/brand` y lema) y `MainLayout`. |
-| `services/` | `api.client.ts` (base URL por `VITE_API_URL`, lanza `ApiError` con `errors[]`), `health.service.ts`. |
+| `services/` | `api.client.ts` (base URL por `VITE_API_URL`, lanza `ApiError` con `errors[]`), `health.service.ts`, `flights.service.ts` (`searchFlights`). |
+| `components/ui/` | `Button` (CTA coral / secundario), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`). |
+| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; cancela la búsqueda anterior con `AbortController`), `components/SearchBar` (selects `IATA — Ciudad`, fecha con `min` = hoy UTC, validación inline), `components/FlightCard`, `searchForm.ts` (validación pura) y `format.ts` (COP, hora de Colombia, duración). |
+| `utils/` | `dates.ts` (`todayUtc`, `isCalendarDate`). |
 
 - **Kit de marca sin duplicar activos:** alias `@brand → docs/brand` y `server.fs.allow` en Vite.
 - **Sin hexadecimales quemados:** `npm run check:hex -w frontend` revisa `src/components` y `src/views`.
@@ -103,3 +109,56 @@ flowchart LR
 ## 6. Contrato de llaves Redis (provisional, Q3)
 
 `seat-lock:{flightId}:{seatId}` con TTL. En S1 el `RedisSeatLockAdapter` las cuenta en modo solo lectura; el Objetivo 2 las escribirá.
+
+Implementación (S1): `seats/seat-lock.keys.ts` construye las llaves y el patrón `seat-lock:{flightId}:*`; rechaza `flightId` que no sea UUID para no generar patrones de SCAN arbitrarios. `RedisSeatLockAdapter.countActiveLocks(flightIds)` usa `SCAN … MATCH … COUNT 200` (nunca `KEYS`) con un cursor por vuelo, enviando los SCAN pendientes de cada ronda en un único pipeline y deduplicando llaves. Redis no devuelve llaves con TTL vencido, así que solo se cuentan bloqueos vigentes.
+
+## 7. Datos (S1)
+
+```mermaid
+erDiagram
+  flights ||--o{ seats : "ON DELETE CASCADE"
+  flights {
+    uuid id PK
+    varchar flight_number UK
+    char origin "CHECK ^[A-Z]{3}$"
+    char destination "CHECK distinto de origin"
+    timestamptz departure_time
+    timestamptz arrival_time "CHECK > departure_time"
+    numeric base_price "CHECK > 0"
+    flight_status status
+  }
+  seats {
+    uuid id PK
+    uuid flight_id FK
+    varchar seat_number "UNIQUE con flight_id"
+    smallint row_number
+    char column_letter
+    seat_class seat_class
+    numeric price_modifier
+    seat_status status "AVAILABLE o BOOKED"
+    int version
+  }
+```
+
+- Índice `ix_flights_route_departure (origin, destination, departure_time)`; el `EXPLAIN` de la búsqueda lo usa (`reports/evidence/s1/05-explain.txt`).
+- Las restricciones viven en la BD además de en la API (defensa en profundidad).
+- **Seed** (`npm run seed -w backend`): días hoy+1 … hoy+14 en UTC, 12 rutas, 3–4 horarios (10:15, 15:30, 19:45 y 23:30 UTC), 120 asientos por vuelo (filas 1–3 BUSINESS). Número de vuelo `SK{ruta}{horario}-{MMDD}`; `ON CONFLICT DO NOTHING` lo hace idempotente. Los asientos se generan con un único `INSERT … SELECT` parametrizado sobre `generate_series` (≈ 70 000 filas en segundos).
+
+## 8. Flujo de búsqueda (S1)
+
+```mermaid
+sequenceDiagram
+  participant UI as FlightsView
+  participant C as FlightsController
+  participant S as FlightsService
+  participant R as FlightsRepository
+  participant L as SeatLockPort (Redis)
+  UI->>C: GET /api/flights?tripType=ONE_WAY&origin&destination&departureDate
+  C->>C: ValidationPipe + SearchFlightsQueryDto (400 por campo)
+  C->>S: search(query)
+  S->>R: findByRouteAndDay(origin, destination, day)
+  R-->>S: vuelos [día 00:00Z, día+1 00:00Z) + total y BOOKED
+  S->>L: countActiveLocks(ids) (una sola llamada)
+  L-->>S: Map(flightId → bloqueos)
+  S-->>UI: { outbound: FlightDTO[] (availableSeats = total − BOOKED − bloqueos), inbound: [] }
+```

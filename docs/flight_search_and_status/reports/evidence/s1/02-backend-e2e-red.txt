@@ -1,0 +1,262 @@
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+FAIL e2e test/flights-search.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/flights-search.e2e-spec.ts:7:38 - error TS2307: Cannot find module '../src/common/validation/calendar-date' or its corresponding type declarations.
+
+    7 import { addDaysUtc, todayUtc } from '../src/common/validation/calendar-date';
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    test/flights-search.e2e-spec.ts:8:29 - error TS2307: Cannot find module '../src/seats/seat-lock.keys' or its corresponding type declarations.
+
+    8 import { seatLockKey } from '../src/seats/seat-lock.keys';
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+FAIL e2e test/seed.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/seed.e2e-spec.ts:3:28 - error TS2307: Cannot find module '../src/common/validation/calendar-date' or its corresponding type declarations.
+
+    3 import { addDaysUtc } from '../src/common/validation/calendar-date';
+                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    test/seed.e2e-spec.ts:4:26 - error TS2307: Cannot find module '../src/database/entities' or its corresponding type declarations.
+
+    4 import { ENTITIES } from '../src/database/entities';
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    test/seed.e2e-spec.ts:5:63 - error TS2307: Cannot find module '../src/database/seed/seed' or its corresponding type declarations.
+
+    5 import { buildSeedFlights, seedDatabase, SEED_AIRPORTS } from '../src/database/seed/seed';
+                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    test/seed.e2e-spec.ts:66:41 - error TS7006: Parameter 'f' implicitly has an 'any' type.
+
+    66     const routes = new Set(flights.map((f) => `${f.origin}-${f.destination}`));
+                                               ~
+    test/seed.e2e-spec.ts:71:39 - error TS7006: Parameter 'f' implicitly has an 'any' type.
+
+    71     const days = new Set(flights.map((f) => f.departureTime.toISOString().slice(0, 10)));
+                                             ~
+    test/seed.e2e-spec.ts:91:26 - error TS7006: Parameter 'f' implicitly has an 'any' type.
+
+    91     expect(flights.some((f) => f.departureTime.toISOString().endsWith('T23:30:00.000Z'))).toBe(true);
+                                ~
+    test/seed.e2e-spec.ts:95:33 - error TS7006: Parameter 'f' implicitly has an 'any' type.
+
+    95     expect(new Set(flights.map((f) => f.flightNumber)).size).toBe(flights.length);
+                                       ~
+
+FAIL e2e test/flights-search-validation.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/flights-search-validation.e2e-spec.ts:5:38 - error TS2307: Cannot find module '../src/common/validation/calendar-date' or its corresponding type declarations.
+
+    5 import { addDaysUtc, todayUtc } from '../src/common/validation/calendar-date';
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+FAIL e2e test/seat-lock.adapter.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/seat-lock.adapter.e2e-spec.ts:3:38 - error TS2307: Cannot find module '../src/seats/adapters/redis-seat-lock.adapter' or its corresponding type declarations.
+
+    3 import { RedisSeatLockAdapter } from '../src/seats/adapters/redis-seat-lock.adapter';
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    test/seat-lock.adapter.e2e-spec.ts:4:29 - error TS2307: Cannot find module '../src/seats/seat-lock.keys' or its corresponding type declarations.
+
+    4 import { seatLockKey } from '../src/seats/seat-lock.keys';
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+FAIL e2e test/migrations.e2e-spec.ts
+  ● Console
+
+    console.log
+      query failed: INSERT INTO flights (flight_number, origin, destination, departure_time, arrival_time, base_price)
+             VALUES ($1, $2, $3, now(), now() + interval '1 hour', $4) RETURNING id -- PARAMETERS: ["MIG-1","BOG","BOG",100]
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      error: error: relation "flights" does not exist
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      query failed: INSERT INTO flights (flight_number, origin, destination, departure_time, arrival_time, base_price)
+             VALUES ($1, $2, $3, now(), now() + interval '1 hour', $4) RETURNING id -- PARAMETERS: ["MIG-2","bog","MDE",100]
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      error: error: relation "flights" does not exist
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      query failed: INSERT INTO flights (flight_number, origin, destination, departure_time, arrival_time, base_price)
+             VALUES ($1, $2, $3, now(), now() + interval '1 hour', $4) RETURNING id -- PARAMETERS: ["MIG-3","B0G","MDE",100]
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      error: error: relation "flights" does not exist
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      query failed: INSERT INTO flights (flight_number, origin, destination, departure_time, arrival_time, base_price)
+             VALUES ($1, $2, $3, now(), now() + interval '1 hour', $4) RETURNING id -- PARAMETERS: ["MIG-4","BOG","MDE",0]
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      error: error: relation "flights" does not exist
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      query failed: INSERT INTO flights (flight_number, origin, destination, departure_time, arrival_time, base_price)
+             VALUES ($1, $2, $3, now(), now() + interval '1 hour', $4) RETURNING id -- PARAMETERS: ["MIG-5","BOG","MDE",100]
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      error: error: relation "flights" does not exist
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      query failed: DELETE FROM flights WHERE flight_number LIKE 'MIG-%'
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+    console.log
+      error: error: relation "flights" does not exist
+
+      at Function.logError (../node_modules/src/platform/PlatformTools.ts:266:17)
+
+  ● Migraciones flights/seats (integración) › tiene el índice compuesto (origin, destination, departure_time)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /\(origin, destination, departure_time\)/
+    Received string:  ""
+
+      27 |       `SELECT indexdef FROM pg_indexes WHERE tablename = 'flights'`,
+      28 |     );
+    > 29 |     expect(rows.map((r) => r.indexdef).join('\n')).toMatch(
+         |                                                    ^
+      30 |       /\(origin, destination, departure_time\)/,
+      31 |     );
+      32 |   });
+
+      at Object.<anonymous> (test/migrations.e2e-spec.ts:29:52)
+
+  ● Migraciones flights/seats (integración) › rechaza origin = destination
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected pattern: /violates check constraint/
+    Received message: "relation \"flights\" does not exist"
+
+      at PostgresQueryRunner.query (../node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+      at async DataSource.query (../node_modules/src/data-source/DataSource.ts:541:20)
+      at async <repo>/backend/test/migrations.e2e-spec.ts:40:5
+      at Object.toThrow (../node_modules/expect/build/index.js:218:22)
+      at test/migrations.e2e-spec.ts:40:33
+
+  ● Migraciones flights/seats (integración) › rechaza IATA en minúsculas
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected pattern: /violates check constraint/
+    Received message: "relation \"flights\" does not exist"
+
+      at PostgresQueryRunner.query (../node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+      at async DataSource.query (../node_modules/src/data-source/DataSource.ts:541:20)
+      at async <repo>/backend/test/migrations.e2e-spec.ts:40:5
+      at Object.toThrow (../node_modules/expect/build/index.js:218:22)
+      at test/migrations.e2e-spec.ts:40:33
+
+  ● Migraciones flights/seats (integración) › rechaza IATA con dígitos
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected pattern: /violates check constraint/
+    Received message: "relation \"flights\" does not exist"
+
+      at PostgresQueryRunner.query (../node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+      at async DataSource.query (../node_modules/src/data-source/DataSource.ts:541:20)
+      at async <repo>/backend/test/migrations.e2e-spec.ts:40:5
+      at Object.toThrow (../node_modules/expect/build/index.js:218:22)
+      at test/migrations.e2e-spec.ts:40:33
+
+  ● Migraciones flights/seats (integración) › rechaza base_price <= 0
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected pattern: /violates check constraint/
+    Received message: "relation \"flights\" does not exist"
+
+      at PostgresQueryRunner.query (../node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+      at async DataSource.query (../node_modules/src/data-source/DataSource.ts:541:20)
+      at async <repo>/backend/test/migrations.e2e-spec.ts:40:5
+      at Object.toThrow (../node_modules/expect/build/index.js:218:22)
+      at test/migrations.e2e-spec.ts:40:33
+
+  ● Migraciones flights/seats (integración) › flight_number es único y los asientos se borran en cascada
+
+    QueryFailedError: relation "flights" does not exist
+
+      42 |
+      43 |   it('flight_number es único y los asientos se borran en cascada', async () => {
+    > 44 |     const [{ id }] = await insert('MIG-5', 'BOG', 'MDE');
+         |                      ^
+      45 |     await expect(insert('MIG-5', 'MDE', 'BOG')).rejects.toThrow(/duplicate key/);
+      46 |
+      47 |     const seat = `INSERT INTO seats (flight_id, seat_number, row_number, column_letter, seat_class)
+
+      at PostgresQueryRunner.query (../node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+      at async DataSource.query (../node_modules/src/data-source/DataSource.ts:541:20)
+      at async Object.<anonymous> (test/migrations.e2e-spec.ts:44:22)
+
+
+  ● Test suite failed to run
+
+    QueryFailedError: relation "flights" does not exist
+
+      12 |
+      13 |   afterAll(async () => {
+    > 14 |     await db.query(`DELETE FROM flights WHERE flight_number LIKE 'MIG-%'`);
+         |     ^
+      15 |     await db.destroy();
+      16 |   });
+      17 |
+
+      at PostgresQueryRunner.query (../node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+      at async DataSource.query (../node_modules/src/data-source/DataSource.ts:541:20)
+      at async Object.<anonymous> (test/migrations.e2e-spec.ts:14:5)
+
+FAIL e2e test/flights-throttle.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/flights-throttle.e2e-spec.ts:4:38 - error TS2307: Cannot find module '../src/common/validation/calendar-date' or its corresponding type declarations.
+
+    4 import { addDaysUtc, todayUtc } from '../src/common/validation/calendar-date';
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+PASS e2e test/app.e2e-spec.ts (6.633 s)
+PASS e2e test/throttler.e2e-spec.ts
+
+Test Suites: 6 failed, 2 passed, 8 total
+Tests:       6 failed, 9 passed, 15 total
+Snapshots:   0 total
+Time:        22.13 s
+Ran all test suites.
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path <repo>\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location <repo>\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest-e2e.config.ts --runInBand
+

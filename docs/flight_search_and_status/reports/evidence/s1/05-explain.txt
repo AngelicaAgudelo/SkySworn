@@ -1,0 +1,27 @@
+ANALYZE
+ANALYZE
+PREPARE
+                                                                                                                       QUERY PLAN                                                                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual rows=4 loops=1)
+   Sort Key: f.departure_time, f.flight_number
+   Sort Method: quicksort  Memory: 25kB
+   ->  HashAggregate (actual rows=4 loops=1)
+         Group Key: f.id
+         Batches: 1  Memory Usage: 24kB
+         ->  Nested Loop Left Join (actual rows=480 loops=1)
+               ->  Bitmap Heap Scan on flights f (actual rows=4 loops=1)
+                     Recheck Cond: ((origin = 'BOG'::bpchar) AND (destination = 'MDE'::bpchar) AND (departure_time >= '2026-12-13 00:00:00+00'::timestamp with time zone) AND (departure_time < '2026-12-14 00:00:00+00'::timestamp with time zone))
+                     Heap Blocks: exact=1
+                     ->  Bitmap Index Scan on ix_flights_route_departure (actual rows=4 loops=1)
+                           Index Cond: ((origin = 'BOG'::bpchar) AND (destination = 'MDE'::bpchar) AND (departure_time >= '2026-12-13 00:00:00+00'::timestamp with time zone) AND (departure_time < '2026-12-14 00:00:00+00'::timestamp with time zone))
+               ->  Bitmap Heap Scan on seats s (actual rows=120 loops=4)
+                     Recheck Cond: (flight_id = f.id)
+                     Heap Blocks: exact=9
+                     ->  Bitmap Index Scan on uq_seats_flight_seat_number (actual rows=120 loops=4)
+                           Index Cond: (flight_id = f.id)
+ Planning Time: 1.805 ms
+ Execution Time: 0.516 ms
+(19 rows)
+
+

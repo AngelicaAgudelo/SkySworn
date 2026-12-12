@@ -1,7 +1,7 @@
-import { join } from 'node:path';
 import type { DataSourceOptions } from 'typeorm';
+import { MIGRATIONS } from '../../database/migrations';
 
-/** Opciones TypeORM compartidas por la app Nest y el CLI de migraciones. */
+/** Opciones TypeORM compartidas por la app Nest, el CLI de migraciones, el seed y las pruebas. */
 export function buildTypeOrmOptions(url: string): DataSourceOptions {
   return {
     type: 'postgres',
@@ -9,7 +9,7 @@ export function buildTypeOrmOptions(url: string): DataSourceOptions {
     // El esquema se gestiona solo con migraciones (T0.6).
     synchronize: false,
     migrationsRun: false,
-    migrations: [join(__dirname, '..', '..', 'database', 'migrations', '*.{ts,js}')],
+    migrations: MIGRATIONS,
     logging: ['error'],
   };
 }

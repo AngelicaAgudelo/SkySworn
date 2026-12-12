@@ -174,19 +174,19 @@ S2 y S3 son independientes entre sí; se ejecutan en orden S2 → S3.
 | `npm run test:cov` | ≥ 80 % en `flights` y `shared` |
 | Prueba manual en navegador | búsqueda y tarjetas visibles |
 
-### Checklist de completitud S1 — ⏳ pendiente de aprobación
-- [ ] Migraciones de `flights` y `seats` con constraints e índice compuesto
-- [ ] Seed idempotente con fechas relativas y vuelo nocturno UTC
-- [ ] `SeatLockPort` + `RedisSeatLockAdapter` probados contra Redis real; esquema de llaves documentado
-- [ ] Todas las validaciones `ONE_WAY` del spec responden 400 con detalle por campo
-- [ ] Rango UTC de 24 h y orden ascendente verificados
-- [ ] `availableSeats` = total − BOOKED − locks, verificado con datos sembrados en la prueba
-- [ ] `FlightDTO` sin campos internos
-- [ ] Solo consultas parametrizadas (sin SQL concatenado)
-- [ ] Rate limit de búsqueda probado (429)
-- [ ] UI: barra de búsqueda con validación inline y tarjetas con todos los datos
-- [ ] Gate común superado
-- [ ] Reporte S1 escrito y commit realizado
+### Checklist de completitud S1 — ✅ completada 2026-12-12 (ver `reports/slice-01-report.md`)
+- [x] Migraciones de `flights` y `seats` con constraints e índice compuesto
+- [x] Seed idempotente con fechas relativas y vuelo nocturno UTC
+- [x] `SeatLockPort` + `RedisSeatLockAdapter` probados contra Redis real; esquema de llaves documentado
+- [x] Todas las validaciones `ONE_WAY` del spec responden 400 con detalle por campo
+- [x] Rango UTC de 24 h y orden ascendente verificados
+- [x] `availableSeats` = total − BOOKED − locks, verificado con datos sembrados en la prueba
+- [x] `FlightDTO` sin campos internos
+- [x] Solo consultas parametrizadas (sin SQL concatenado)
+- [x] Rate limit de búsqueda probado (429)
+- [x] UI: barra de búsqueda con validación inline y tarjetas con todos los datos
+- [x] Gate común superado
+- [x] Reporte S1 escrito y commit realizado
 
 ---
 

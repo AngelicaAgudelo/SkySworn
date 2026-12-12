@@ -1,0 +1,21 @@
+
+> skysworn@0.1.0 typecheck
+> npm run build -w shared && npm run typecheck --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @skysworn/backend@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @skysworn/frontend@0.1.0 typecheck
+> tsc -p tsconfig.json
+
+

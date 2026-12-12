@@ -18,6 +18,7 @@ Registro de cómo se usó asistencia de IA para construir SkySworn, qué se dele
 | Fecha | Slice | Qué hizo la IA | Verificación humana pendiente / realizada |
 |---|---|---|---|
 | 2026-12-12 | S0 | Instaló Node 22 y Docker Desktop (winget); creó el monorepo, `shared`, seguridad transversal del backend, health, frontend con marca, compose y Dockerfiles; escribió pruebas antes del código; documentación inicial y reporte S0. | Revisión del reporte `reports/slice-00-report.md` y del commit. |
+| 2026-12-12 | S1 | Escribió primero las pruebas (unit, e2e contra Postgres/Redis reales, RTL) y guardó el rojo; implementó migraciones `flights`/`seats`, seed idempotente, `SeatLockPort` + `RedisSeatLockAdapter`, `GET /api/flights` ONE_WAY con validación estricta y rate limit, y la UI de búsqueda (SearchBar, FlightCard, FlightsView, ui/Button/Input/Select). Detectó y corrigió: seed lento (pasó a `INSERT … SELECT` parametrizado) y `testTimeout` no heredado en la config de cobertura. Verificó `EXPLAIN`, `curl` y migraciones/seed desde la imagen Docker. | Pendiente: revisión del reporte `reports/slice-01-report.md`, prueba manual en navegador y del commit. |
 
 ## Decisiones tomadas por la IA durante la ejecución (para revisión)
 
