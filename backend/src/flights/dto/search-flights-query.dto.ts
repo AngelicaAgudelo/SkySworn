@@ -12,10 +12,6 @@ const IATA = /^[A-Z]{3}$/;
 const IATA_MESSAGE = 'Debe ser un código IATA de 3 letras (A-Z)';
 const REQUIRED = 'Campo obligatorio';
 
-/**
- * Query de `GET /api/flights` (spec §5 y §7). El ValidationPipe global rechaza
- * cualquier parámetro no declarado aquí (forbidNonWhitelisted).
- */
 export class SearchFlightsQueryDto implements FlightSearchQuery {
   @IsDefined({ message: REQUIRED })
   @IsIn(Object.values(TripType), { message: 'Debe ser ONE_WAY o ROUND_TRIP' })
@@ -39,7 +35,7 @@ export class SearchFlightsQueryDto implements FlightSearchQuery {
   @IsNotBeforeTodayUtc()
   departureDate: string;
 
-  /** ONE_WAY: prohibido (spec §4). ROUND_TRIP: formato validado aquí; obligatoriedad y coherencia en S2. */
+  /** Forbidden in ONE_WAY. ROUND_TRIP presence and ordering rules arrive in S2. */
   @ValidateIf((dto: SearchFlightsQueryDto) => dto.returnDate !== undefined)
   @IsAbsentUnless((dto: SearchFlightsQueryDto) => dto.tripType === TripType.ROUND_TRIP, {
     message: 'No se permite returnDate en un viaje solo ida (ONE_WAY)',

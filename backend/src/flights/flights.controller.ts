@@ -4,7 +4,6 @@ import type { FlightSearchResponseDTO } from '@skysworn/shared';
 import { SearchFlightsQueryDto } from './dto/search-flights-query.dto';
 import { FlightsService } from './flights.service';
 
-/** Límite de búsqueda por IP (supuesto A1). */
 export const SEARCH_THROTTLE = { limit: 60, ttl: 60_000 } as const;
 
 @Controller('flights')

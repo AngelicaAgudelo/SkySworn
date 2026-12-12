@@ -4,7 +4,7 @@ import { DataSource } from 'typeorm';
 import { buildTypeOrmOptions } from '../common/database/typeorm.options';
 import { ENTITIES } from './entities';
 
-// CLI de TypeORM (npm run migration:run -w backend) y seed: carga el .env de la raíz si existe.
+// Used by the TypeORM CLI and the seed: loads the root .env when present.
 for (const file of [
   join(__dirname, '..', '..', '.env'),
   join(__dirname, '..', '..', '..', '.env'),
@@ -13,12 +13,12 @@ for (const file of [
     process.loadEnvFile(file);
     break;
   } catch {
-    // archivo inexistente: se intenta el siguiente / se usan las variables del proceso
+    // Missing file: try the next one, then fall back to the process environment.
   }
 }
 
 if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL no está definida');
+  throw new Error('DATABASE_URL is not defined');
 }
 
 export default new DataSource({

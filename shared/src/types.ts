@@ -1,7 +1,6 @@
 /**
- * Contratos tipados compartidos (spec §5). Los "enums" se modelan como objetos
- * congelados `as const` + tipo unión: funcionan con `@IsEnum` de class-validator
- * en el backend y no requieren emitir código especial en el frontend (Vite/esbuild).
+ * "Enums" are frozen `as const` objects plus a union type: they work with class-validator
+ * `@IsEnum` and need no special code generation in the frontend (Vite/esbuild).
  */
 
 export const TripType = Object.freeze({
@@ -18,36 +17,34 @@ export const FlightStatus = Object.freeze({
 } as const);
 export type FlightStatus = (typeof FlightStatus)[keyof typeof FlightStatus];
 
-/** Vuelo expuesto por la API: solo atributos públicos + conteo agregado de cupos. */
 export interface FlightDTO {
   id: string;
   flightNumber: string;
-  /** Código IATA de 3 letras. */
+  /** 3-letter IATA code. */
   origin: string;
-  /** Código IATA de 3 letras. */
+  /** 3-letter IATA code. */
   destination: string;
-  /** ISO 8601 en UTC. */
+  /** ISO 8601, UTC. */
   departureTime: string;
-  /** ISO 8601 en UTC. */
+  /** ISO 8601, UTC. */
   arrivalTime: string;
-  /** Tarifa base en COP. */
+  /** Base fare in COP. */
   basePrice: number;
   status: FlightStatus;
   availableSeats: number;
 }
 
-/** Respuesta de `GET /api/flights`; `inbound` vacío en `ONE_WAY`. */
+/** `inbound` is empty for `ONE_WAY`. */
 export interface FlightSearchResponseDTO {
   outbound: FlightDTO[];
   inbound: FlightDTO[];
 }
 
-/** Cuerpo de `PATCH /api/flights/:id/status`. */
 export interface UpdateFlightStatusRequest {
   status: FlightStatus;
 }
 
-/** Parámetros de `GET /api/flights` (fechas `YYYY-MM-DD`, evaluadas en UTC). */
+/** Dates are `YYYY-MM-DD`, evaluated in UTC. */
 export interface FlightSearchQuery {
   tripType: TripType;
   origin: string;
@@ -61,7 +58,6 @@ export interface ApiFieldError {
   message: string;
 }
 
-/** Formato único de error de la API (supuesto A2). */
 export interface ApiErrorResponse {
   statusCode: number;
   error: string;
@@ -74,7 +70,6 @@ export interface Airport {
   city: string;
 }
 
-/** Aeropuertos disponibles en la búsqueda (decisión Q8). */
 export const AIRPORTS: readonly Airport[] = Object.freeze([
   { code: 'BOG', city: 'Bogotá' },
   { code: 'MDE', city: 'Medellín' },
@@ -82,7 +77,6 @@ export const AIRPORTS: readonly Airport[] = Object.freeze([
   { code: 'CLO', city: 'Cali' },
 ]);
 
-/** Respuesta de `GET /api/health`. */
 export type DependencyState = 'up' | 'down';
 export interface HealthResponse {
   status: 'ok' | 'error';

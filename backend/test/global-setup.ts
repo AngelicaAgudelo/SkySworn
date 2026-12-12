@@ -19,12 +19,12 @@ async function waitFor(name: string, probe: () => Promise<void>): Promise<void> 
     }
   }
   throw new Error(
-    `${name} de pruebas no disponible tras ${TIMEOUT_MS / 1000}s. ` +
-      `Ejecuta "npm run db:test:up" en la raíz. Último error: ${String(lastError)}`,
+    `Test ${name} not available after ${TIMEOUT_MS / 1000}s. ` +
+      `Run "npm run db:test:up" from the repo root. Last error: ${String(lastError)}`,
   );
 }
 
-/** Esquema limpio en cada ejecución: se borra todo y se aplican las migraciones reales. */
+/** Fresh schema on every run, built with the real migrations. */
 async function migrateFreshDatabase(): Promise<void> {
   const dataSource = new DataSource(buildTypeOrmOptions(process.env.DATABASE_URL as string));
   await dataSource.initialize();

@@ -6,7 +6,7 @@ import { ApiError } from './services/api.client';
 describe('App', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('muestra el header de marca y el estado OK del backend', async () => {
+  it('shows the brand header and the backend OK status', async () => {
     vi.spyOn(healthService, 'getHealth').mockResolvedValue({
       status: 'ok',
       postgres: 'up',
@@ -17,7 +17,7 @@ describe('App', () => {
     expect(await screen.findByText('Servicio disponible')).toBeInTheDocument();
   });
 
-  it('muestra la vista de búsqueda de vuelos', async () => {
+  it('shows the flight search view', async () => {
     vi.spyOn(healthService, 'getHealth').mockResolvedValue({
       status: 'ok',
       postgres: 'up',
@@ -28,7 +28,7 @@ describe('App', () => {
     expect(await screen.findByText('Servicio disponible')).toBeInTheDocument();
   });
 
-  it('informa cuando el backend no está disponible', async () => {
+  it('reports when the backend is unavailable', async () => {
     vi.spyOn(healthService, 'getHealth').mockRejectedValue(
       new ApiError(0, 'No se pudo conectar con el servidor', []),
     );

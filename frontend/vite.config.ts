@@ -4,13 +4,13 @@ import react from '@vitejs/plugin-react';
 
 const r = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-// El kit de marca se consume directamente desde docs/brand (spec §6): alias @brand.
+// The brand kit is read straight from docs/brand (spec §6).
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
       '@brand': r('../docs/brand'),
-      // En el frontend se compila el código fuente de shared (sin paso de build previo).
+      // Compile shared from source, with no prior build step.
       '@skysworn/shared': r('../shared/src/index.ts'),
       '@': r('./src'),
     },

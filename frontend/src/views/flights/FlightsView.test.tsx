@@ -30,12 +30,12 @@ async function fillAndSearch() {
 describe('FlightsView', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('antes de buscar invita a hacer una búsqueda', () => {
+  it('prompts for a search before the first one', () => {
     render(<FlightsView />);
     expect(screen.getByText(/Elige origen, destino y fecha/)).toBeInTheDocument();
   });
 
-  it('busca y muestra las tarjetas en el orden recibido, con el encabezado de la ruta', async () => {
+  it('searches and renders the cards in the received order under the route heading', async () => {
     const spy = vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
       outbound: [
         flight('a', 'SK100-1220', `${DATE}T11:00:00Z`),
@@ -59,21 +59,21 @@ describe('FlightsView', () => {
     expect(screen.getByText(/BOG → MDE/)).toBeInTheDocument();
   });
 
-  it('muestra un mensaje cuando no hay vuelos', async () => {
+  it('shows a message when there are no flights', async () => {
     vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({ outbound: [], inbound: [] });
     render(<FlightsView />);
     await fillAndSearch();
     expect(await screen.findByText(/No encontramos vuelos/)).toBeInTheDocument();
   });
 
-  it('muestra el estado de carga mientras espera', async () => {
+  it('shows the loading state while waiting', async () => {
     vi.spyOn(flightsService, 'searchFlights').mockReturnValue(new Promise(() => undefined));
     render(<FlightsView />);
     await fillAndSearch();
     expect(screen.getByRole('status')).toHaveTextContent('Buscando vuelos');
   });
 
-  it('muestra el error de la API con el detalle por campo', async () => {
+  it('shows the API error with the per-field detail', async () => {
     vi.spyOn(flightsService, 'searchFlights').mockRejectedValue(
       new ApiError(400, 'Parámetros inválidos', [
         { field: 'departureDate', message: 'La fecha no puede ser anterior a hoy' },

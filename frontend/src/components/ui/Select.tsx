@@ -14,7 +14,7 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   error?: string;
 }
 
-/** Select nativo (accesible por teclado) con label y error inline. */
+/** Native select so keyboard access works out of the box. */
 export function Select({
   label,
   options,

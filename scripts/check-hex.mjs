@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Falla (exit 1) si hay colores hexadecimales quemados en los directorios indicados (spec §6).
-// Uso: node scripts/check-hex.mjs <dir> [<dir> ...]
+// Exits 1 when hard-coded hex colors are found in the given directories (spec §6).
+// Usage: node scripts/check-hex.mjs <dir> [<dir> ...]
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -9,7 +9,7 @@ const EXTENSIONS = /\.(tsx?|jsx?|css)$/;
 const dirs = process.argv.slice(2);
 
 if (dirs.length === 0) {
-  console.error('Uso: check-hex.mjs <dir> [<dir> ...]');
+  console.error('Usage: check-hex.mjs <dir> [<dir> ...]');
   process.exit(2);
 }
 
@@ -23,7 +23,7 @@ function* walk(dir) {
 
 const findings = [];
 for (const dir of dirs) {
-  if (!existsSync(dir)) continue; // directorio aún no creado: nada que revisar
+  if (!existsSync(dir)) continue;
   for (const file of walk(dir)) {
     readFileSync(file, 'utf8')
       .split(/\r?\n/)
@@ -36,8 +36,8 @@ for (const dir of dirs) {
 }
 
 if (findings.length > 0) {
-  console.error(`check:hex — ${findings.length} color(es) hexadecimal(es) quemado(s):`);
+  console.error(`check:hex — ${findings.length} hard-coded hex color(s):`);
   for (const f of findings) console.error(`  ${f}`);
   process.exit(1);
 }
-console.log(`check:hex — 0 coincidencias en: ${dirs.join(', ')}`);
+console.log(`check:hex — 0 matches in: ${dirs.join(', ')}`);

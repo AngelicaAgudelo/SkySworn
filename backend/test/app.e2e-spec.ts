@@ -3,7 +3,7 @@ import request from 'supertest';
 import { createApp } from '../src/app.factory';
 import { TEST_ENV } from './test-env';
 
-describe('App (e2e): health y seguridad transversal', () => {
+describe('App (e2e): health and cross-cutting security', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
@@ -16,19 +16,19 @@ describe('App (e2e): health y seguridad transversal', () => {
   });
 
   describe('GET /api/health', () => {
-    it('responde 200 con Postgres y Redis reales arriba', async () => {
+    it('responds 200 with real Postgres and Redis up', async () => {
       const res = await request(app.getHttpServer()).get('/api/health').expect(200);
       expect(res.body).toEqual({ status: 'ok', postgres: 'up', redis: 'up' });
     });
 
-    it('las rutas viven bajo el prefijo /api', async () => {
+    it('routes live under the /api prefix', async () => {
       const res = await request(app.getHttpServer()).get('/health').expect(404);
       expect(res.body).toMatchObject({ statusCode: 404, error: 'Not Found', errors: [] });
     });
   });
 
-  describe('límite de payload', () => {
-    it('un body JSON > 10 kb responde 413 con el formato de error y sin stack', async () => {
+  describe('payload limit', () => {
+    it('a JSON body > 10 kb gets 413 in the error format without a stack', async () => {
       const big = JSON.stringify({ data: 'x'.repeat(11 * 1024) });
       const res = await request(app.getHttpServer())
         .post('/api/health')
@@ -44,7 +44,7 @@ describe('App (e2e): health y seguridad transversal', () => {
       expect(res.text).not.toMatch(/stack|at .*\.js/);
     });
 
-    it('un JSON malformado responde 400 con el formato de error', async () => {
+    it('malformed JSON gets 400 in the error format', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/health')
         .set('Content-Type', 'application/json')
@@ -55,21 +55,21 @@ describe('App (e2e): health y seguridad transversal', () => {
   });
 
   describe('CORS', () => {
-    it('origen no autorizado: sin Access-Control-Allow-Origin', async () => {
+    it('unauthorized origin: no Access-Control-Allow-Origin', async () => {
       const res = await request(app.getHttpServer())
         .get('/api/health')
         .set('Origin', 'https://evil.example.com');
       expect(res.headers['access-control-allow-origin']).toBeUndefined();
     });
 
-    it('origen autorizado: header presente con ese origen', async () => {
+    it('authorized origin: header set to that origin', async () => {
       const res = await request(app.getHttpServer())
         .get('/api/health')
         .set('Origin', TEST_ENV.FRONTEND_ORIGIN);
       expect(res.headers['access-control-allow-origin']).toBe(TEST_ENV.FRONTEND_ORIGIN);
     });
 
-    it('preflight de origen autorizado permite PATCH', async () => {
+    it('preflight from the authorized origin allows PATCH', async () => {
       const res = await request(app.getHttpServer())
         .options('/api/flights/x/status')
         .set('Origin', TEST_ENV.FRONTEND_ORIGIN)
@@ -79,8 +79,8 @@ describe('App (e2e): health y seguridad transversal', () => {
     });
   });
 
-  describe('cabeceras', () => {
-    it('no expone X-Powered-By', async () => {
+  describe('headers', () => {
+    it('does not expose X-Powered-By', async () => {
       const res = await request(app.getHttpServer()).get('/api/health');
       expect(res.headers['x-powered-by']).toBeUndefined();
     });

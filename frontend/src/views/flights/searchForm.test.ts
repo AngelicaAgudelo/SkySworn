@@ -4,12 +4,12 @@ const TODAY = '2026-12-12';
 const valid = { origin: 'BOG', destination: 'MDE', departureDate: '2026-12-20' };
 
 describe('validateSearchForm', () => {
-  it('sin errores para datos válidos (incluida la fecha de hoy)', () => {
+  it('has no errors for valid data (today included)', () => {
     expect(validateSearchForm(valid, TODAY)).toEqual({});
     expect(validateSearchForm({ ...valid, departureDate: TODAY }, TODAY)).toEqual({});
   });
 
-  it('exige los campos obligatorios', () => {
+  it('requires the mandatory fields', () => {
     expect(validateSearchForm({ origin: '', destination: '', departureDate: '' }, TODAY)).toEqual({
       origin: 'Selecciona el origen',
       destination: 'Selecciona el destino',
@@ -17,13 +17,13 @@ describe('validateSearchForm', () => {
     });
   });
 
-  it('origen = destino es un error en destino', () => {
+  it('origin = destination is reported on destination', () => {
     expect(validateSearchForm({ ...valid, destination: 'BOG' }, TODAY)).toEqual({
       destination: 'El destino debe ser distinto del origen',
     });
   });
 
-  it('rechaza fechas pasadas o inválidas', () => {
+  it('rejects past or invalid dates', () => {
     expect(validateSearchForm({ ...valid, departureDate: '2026-12-11' }, TODAY)).toEqual({
       departureDate: 'La fecha no puede ser anterior a hoy',
     });
@@ -32,18 +32,18 @@ describe('validateSearchForm', () => {
     });
   });
 
-  it('rechaza aeropuertos fuera del catálogo', () => {
+  it('rejects airports outside the catalog', () => {
     expect(validateSearchForm({ ...valid, origin: 'XXX' }, TODAY)).toEqual({
       origin: 'Aeropuerto no disponible',
     });
   });
 
-  it('isSearchFormValid refleja la ausencia de errores', () => {
+  it('isSearchFormValid reflects the absence of errors', () => {
     expect(isSearchFormValid(valid, TODAY)).toBe(true);
     expect(isSearchFormValid({ ...valid, origin: '' }, TODAY)).toBe(false);
   });
 
-  it('toSearchQuery arma la consulta ONE_WAY', () => {
+  it('toSearchQuery builds the ONE_WAY query', () => {
     expect(toSearchQuery(valid)).toEqual({ tripType: 'ONE_WAY', ...valid });
   });
 });

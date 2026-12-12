@@ -1,6 +1,5 @@
 import type { Config } from 'jest';
 
-/** Pruebas unitarias: no requieren Postgres ni Redis. */
 export const unitProject: Config = {
   displayName: 'unit',
   rootDir: '.',

@@ -7,7 +7,7 @@ const VALID = {
 };
 
 describe('validateEnv', () => {
-  it('acepta una configuración válida y aplica valores por defecto', () => {
+  it('accepts a valid configuration and applies defaults', () => {
     const env = validateEnv({ ...VALID });
     expect(env.DATABASE_URL).toBe(VALID.DATABASE_URL);
     expect(env.PORT).toBe(3000);
@@ -17,14 +17,14 @@ describe('validateEnv', () => {
     expect(env.THROTTLE_LIMIT).toBe(100);
   });
 
-  it('convierte PORT y STATUS_SIMULATOR_ENABLED desde texto', () => {
+  it('parses PORT and STATUS_SIMULATOR_ENABLED from strings', () => {
     const env = validateEnv({ ...VALID, PORT: '4000', STATUS_SIMULATOR_ENABLED: 'true' });
     expect(env.PORT).toBe(4000);
     expect(env.STATUS_SIMULATOR_ENABLED).toBe(true);
   });
 
   it.each(['DATABASE_URL', 'REDIS_URL', 'FRONTEND_ORIGIN'])(
-    'falla al arrancar si falta %s',
+    'fails at startup when %s is missing',
     (key) => {
       const config: Record<string, unknown> = { ...VALID };
       delete config[key];
@@ -38,7 +38,7 @@ describe('validateEnv', () => {
     ['FRONTEND_ORIGIN', 'localhost:5173'],
     ['PORT', 'abc'],
     ['NODE_ENV', 'staging'],
-  ])('rechaza %s con formato inválido (%s)', (key, value) => {
+  ])('rejects %s with an invalid format (%s)', (key, value) => {
     expect(() => validateEnv({ ...VALID, [key]: value })).toThrow(key);
   });
 });

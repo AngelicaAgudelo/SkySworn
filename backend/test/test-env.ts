@@ -1,4 +1,4 @@
-/** Valores por defecto del entorno de pruebas (puertos de docker-compose.test.yml). */
+/** Defaults point to the docker-compose.test.yml ports. */
 export const TEST_ENV = {
   NODE_ENV: 'test',
   PORT: '3001',
@@ -10,7 +10,7 @@ export const TEST_ENV = {
 
 export function applyTestEnv(): void {
   for (const [key, value] of Object.entries(TEST_ENV)) {
-    // Se respetan variables definidas explícitamente (p. ej. en CI), salvo NODE_ENV.
+    // Explicitly set variables (e.g. in CI) win, except NODE_ENV.
     if (key === 'NODE_ENV' || process.env[`TEST_${key}`] === undefined) {
       process.env[key] = value;
     } else {

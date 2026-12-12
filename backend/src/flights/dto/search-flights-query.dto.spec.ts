@@ -24,46 +24,46 @@ async function fieldsWithError(query: Record<string, unknown>): Promise<string[]
 }
 
 describe('SearchFlightsQueryDto', () => {
-  it('acepta una búsqueda ONE_WAY válida', async () => {
+  it('accepts a valid ONE_WAY search', async () => {
     await expect(transform(valid)).resolves.toMatchObject(valid);
   });
 
-  it('acepta la fecha de hoy (UTC)', async () => {
+  it('accepts today (UTC)', async () => {
     await expect(transform({ ...valid, departureDate: todayUtc() })).resolves.toBeDefined();
   });
 
-  it('normaliza origin/destination con trim y mayúsculas', async () => {
+  it('trims and uppercases origin/destination', async () => {
     const dto = await transform({ ...valid, origin: ' bog ', destination: 'mde' });
     expect(dto.origin).toBe('BOG');
     expect(dto.destination).toBe('MDE');
   });
 
   it.each([
-    ['falta tripType', { tripType: undefined }, 'tripType'],
-    ['tripType fuera del enum', { tripType: 'FOO' }, 'tripType'],
-    ['falta origin', { origin: undefined }, 'origin'],
-    ['origin de 2 letras', { origin: 'BO' }, 'origin'],
-    ['origin con dígito', { origin: 'B0G' }, 'origin'],
-    ['origin con caracter especial', { origin: 'BOG;' }, 'origin'],
-    ['origin con HTML', { origin: '<script>' }, 'origin'],
-    ['origin con inyección SQL', { origin: "' OR 1=1--" }, 'origin'],
-    ['origin repetido (arreglo)', { origin: ['BOG', 'MDE'] }, 'origin'],
-    ['falta destination', { destination: undefined }, 'destination'],
+    ['missing tripType', { tripType: undefined }, 'tripType'],
+    ['tripType outside the enum', { tripType: 'FOO' }, 'tripType'],
+    ['missing origin', { origin: undefined }, 'origin'],
+    ['2-letter origin', { origin: 'BO' }, 'origin'],
+    ['origin with a digit', { origin: 'B0G' }, 'origin'],
+    ['origin with a special character', { origin: 'BOG;' }, 'origin'],
+    ['origin with HTML', { origin: '<script>' }, 'origin'],
+    ['origin with SQL injection', { origin: "' OR 1=1--" }, 'origin'],
+    ['repeated origin (array)', { origin: ['BOG', 'MDE'] }, 'origin'],
+    ['missing destination', { destination: undefined }, 'destination'],
     ['origin = destination', { origin: 'BOG', destination: 'BOG' }, 'destination'],
-    ['iguales tras normalizar', { origin: ' bog ', destination: 'BOG' }, 'destination'],
-    ['falta departureDate', { departureDate: undefined }, 'departureDate'],
-    ['fecha inexistente', { departureDate: '2026-02-30' }, 'departureDate'],
-    ['fecha en texto', { departureDate: 'mañana' }, 'departureDate'],
-    ['fecha con barras', { departureDate: '2026/12/20' }, 'departureDate'],
-    ['fecha pasada', { departureDate: addDaysUtc(todayUtc(), -1) }, 'departureDate'],
-    ['returnDate en ONE_WAY', { returnDate: addDaysUtc(tomorrow, 2) }, 'returnDate'],
-    ['returnDate vacío en ONE_WAY', { returnDate: '' }, 'returnDate'],
-    ['parámetro extra', { foo: '1' }, 'foo'],
-  ])('rechaza: %s → error en %s', async (_label, override, field) => {
+    ['equal after normalization', { origin: ' bog ', destination: 'BOG' }, 'destination'],
+    ['missing departureDate', { departureDate: undefined }, 'departureDate'],
+    ['non-existent date', { departureDate: '2026-02-30' }, 'departureDate'],
+    ['date as free text', { departureDate: 'mañana' }, 'departureDate'],
+    ['date with slashes', { departureDate: '2026/12/20' }, 'departureDate'],
+    ['past date', { departureDate: addDaysUtc(todayUtc(), -1) }, 'departureDate'],
+    ['returnDate in ONE_WAY', { returnDate: addDaysUtc(tomorrow, 2) }, 'returnDate'],
+    ['empty returnDate in ONE_WAY', { returnDate: '' }, 'returnDate'],
+    ['extra parameter', { foo: '1' }, 'foo'],
+  ])('rejects %s → error on %s', async (_label, override, field) => {
     expect(await fieldsWithError({ ...valid, ...override })).toContain(field);
   });
 
-  it('los mensajes de error no repiten el valor recibido', async () => {
+  it('error messages never echo the received value', async () => {
     try {
       await transform({ ...valid, origin: '<script>alert(1)</script>' });
     } catch (error) {

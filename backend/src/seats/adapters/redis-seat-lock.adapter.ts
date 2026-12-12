@@ -7,9 +7,8 @@ import { seatLockPattern } from '../seat-lock.keys';
 const SCAN_COUNT = 200;
 
 /**
- * Adaptador de solo lectura sobre Redis. Usa SCAN (no KEYS, que bloquea el servidor)
- * con un cursor por vuelo; cada ronda envía los SCAN pendientes en un único pipeline.
- * Redis no devuelve llaves con TTL vencido, así que solo se cuentan bloqueos vigentes.
+ * SCAN instead of KEYS (which blocks the server), one cursor per flight, each round sent
+ * as a single pipeline. Redis never returns expired keys, so only active locks count.
  */
 @Injectable()
 export class RedisSeatLockAdapter implements SeatLockPort {
@@ -17,7 +16,7 @@ export class RedisSeatLockAdapter implements SeatLockPort {
 
   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
     const ids = [...new Set(flightIds)];
-    // SCAN puede repetir llaves entre páginas: se deduplican por vuelo.
+    // SCAN may return the same key on more than one page.
     const keys = new Map(ids.map((id) => [id, new Set<string>()]));
     let pending = ids.map((id) => ({ id, cursor: '0' }));
 
@@ -29,7 +28,7 @@ export class RedisSeatLockAdapter implements SeatLockPort {
       const results = (await pipeline.exec()) ?? [];
 
       pending = pending.flatMap(({ id }, i) => {
-        const [error, reply] = results[i] ?? [new Error('Respuesta de SCAN ausente'), null];
+        const [error, reply] = results[i] ?? [new Error('Missing SCAN reply'), null];
         if (error) throw error;
         const [nextCursor, found] = reply as [string, string[]];
         found.forEach((key) => keys.get(id)?.add(key));

@@ -7,7 +7,6 @@ export interface FlightCardProps {
   onSelect?: (flight: FlightDTO) => void;
 }
 
-/** Tarjeta de resultado enfocada en decisión rápida: horario, duración, cupos y precio. */
 export function FlightCard({ flight, onSelect }: FlightCardProps) {
   const offset = dayOffset(flight.departureTime, flight.arrivalTime);
 

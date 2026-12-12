@@ -7,7 +7,7 @@ import { SeatClass } from '../../seats/seat.entity';
 export const SEED_AIRPORTS = ['BOG', 'MDE', 'CTG', 'CLO'] as const;
 export const SEED_DAYS = 14;
 
-/** Rutas base (se siembran en ambos sentidos): duración en minutos y tarifa base en COP. */
+/** Seeded in both directions; duration in minutes, base fare in COP. */
 const ROUTES: { a: string; b: string; minutes: number; fare: number }[] = [
   { a: 'BOG', b: 'MDE', minutes: 55, fare: 230_000 },
   { a: 'BOG', b: 'CTG', minutes: 90, fare: 320_000 },
@@ -17,10 +17,7 @@ const ROUTES: { a: string; b: string; minutes: number; fare: number }[] = [
   { a: 'CTG', b: 'CLO', minutes: 100, fare: 350_000 },
 ];
 
-/**
- * Horarios en UTC (hora de Colombia = UTC−5). El de 23:30Z (18:30 local) cubre el caso
- * borde de vuelos nocturnos UTC; cada horario tiene un factor de tarifa distinto.
- */
+/** UTC departures (Colombia = UTC−5); 23:30Z covers the late-night UTC edge case. */
 const SLOTS: { time: string; factor: number }[] = [
   { time: '10:15', factor: 0.85 },
   { time: '15:30', factor: 1 },
@@ -28,7 +25,6 @@ const SLOTS: { time: string; factor: number }[] = [
   { time: '23:30', factor: 0.95 },
 ];
 
-/** Mapa base A3: 20 filas × 6 columnas; filas 1–3 BUSINESS. */
 const ROWS = 20;
 const COLUMNS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const BUSINESS_ROWS = 3;
@@ -43,11 +39,7 @@ export interface SeedFlight {
   basePrice: number;
 }
 
-/**
- * Plan determinista del seed para `today` (UTC): días hoy+1 … hoy+14, 12 rutas,
- * 4 horarios en rutas pares y 3 en impares. El número de vuelo incluye la fecha
- * (`SK{ruta}{horario}-{MMDD}`) para que sea único y la siembra sea idempotente.
- */
+/** The flight number embeds the date (`SK{route}{slot}-{MMDD}`) so it stays unique and the seed idempotent. */
 export function buildSeedFlights(today: string): SeedFlight[] {
   const directed = ROUTES.flatMap((r) => [
     { origin: r.a, destination: r.b, minutes: r.minutes, fare: r.fare },
@@ -86,7 +78,6 @@ function chunk<T>(items: T[], size: number): T[][] {
 async function insertFlights(manager: EntityManager, flights: SeedFlight[]): Promise<number> {
   let inserted = 0;
   for (const part of chunk(flights, 200)) {
-    // INSERT … ON CONFLICT DO NOTHING RETURNING id: parametrizado y solo cuenta filas nuevas.
     const result = await manager
       .createQueryBuilder()
       .insert()
@@ -101,10 +92,8 @@ async function insertFlights(manager: EntityManager, flights: SeedFlight[]): Pro
 }
 
 /**
- * Mapa base de asientos para los vuelos indicados en UNA sentencia basada en conjuntos
- * (vuelos × filas × columnas). Generarlo fila a fila con el QueryBuilder (~70 000 filas)
- * tarda decenas de segundos. Es SQL estático: todos los valores viajan como parámetros
- * ($1…$6), sin concatenación.
+ * One set-based statement (flights × rows × columns): inserting ~70,000 rows one by one
+ * through the QueryBuilder takes tens of seconds. Static SQL; every value is a parameter.
  */
 const INSERT_SEAT_MAP = `
   WITH inserted AS (
@@ -143,7 +132,6 @@ export interface SeedResult {
   seatsInserted: number;
 }
 
-/** Siembra idempotente: re-ejecutarla el mismo día no crea ni modifica filas. */
 export async function seedDatabase(
   dataSource: DataSource,
   { today }: { today: string },

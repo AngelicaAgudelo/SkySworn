@@ -2,7 +2,6 @@ import dataSource from '../data-source';
 import { todayUtc } from '../../common/validation/calendar-date';
 import { seedDatabase } from './seed';
 
-/** `npm run seed -w backend`: siembra vuelos hoy+1 … hoy+14 (UTC). Idempotente. */
 async function main(): Promise<void> {
   await dataSource.initialize();
   try {
@@ -12,8 +11,8 @@ async function main(): Promise<void> {
       `SELECT (SELECT COUNT(*) FROM flights)::int AS flights, (SELECT COUNT(*) FROM seats)::int AS seats`,
     );
     console.log(
-      `Seed (${today} UTC): +${result.flightsInserted} vuelos, +${result.seatsInserted} asientos. ` +
-        `Total en BD: ${flights} vuelos, ${seats} asientos.`,
+      `Seed (${today} UTC): +${result.flightsInserted} flights, +${result.seatsInserted} seats. ` +
+        `Database total: ${flights} flights, ${seats} seats.`,
     );
   } finally {
     await dataSource.destroy();
@@ -21,6 +20,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error('Seed fallido:', error instanceof Error ? error.message : error);
+  console.error('Seed failed:', error instanceof Error ? error.message : error);
   process.exit(1);
 });

@@ -34,7 +34,6 @@ function isFieldErrorArray(value: unknown): value is ApiFieldError[] {
   );
 }
 
-/** Convierte cualquier excepción en un `ApiErrorResponse` seguro (sin detalles internos). */
 export function toErrorResponse(exception: unknown): ApiErrorResponse {
   if (!(exception instanceof HttpException)) {
     return { statusCode: 500, error: statusText(500), message: DEFAULT_MESSAGES[500], errors: [] };
@@ -43,7 +42,7 @@ export function toErrorResponse(exception: unknown): ApiErrorResponse {
   const statusCode = exception.getStatus();
   const error = statusText(statusCode);
 
-  // Nunca se reenvía el texto de un 5xx: podría contener detalles de Postgres/Redis.
+  // Never forward a 5xx message: it may contain Postgres/Redis internals.
   if (statusCode >= 500) {
     return { statusCode, error, message: DEFAULT_MESSAGES[500], errors: [] };
   }
@@ -66,7 +65,6 @@ export function toErrorResponse(exception: unknown): ApiErrorResponse {
   return { statusCode, error, message, errors };
 }
 
-/** Filtro global (T0.8): códigos semánticos y cero fuga de stack/SQL/errores internos. */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);

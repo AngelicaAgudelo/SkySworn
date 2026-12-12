@@ -19,19 +19,19 @@ function setup(props: Partial<Parameters<typeof SearchBar>[0]> = {}) {
 }
 
 describe('SearchBar (ONE_WAY)', () => {
-  it('lista los aeropuertos como "IATA — Ciudad"', () => {
+  it('lists airports as "IATA — Ciudad"', () => {
     const { origin } = setup();
     expect(screen.getAllByRole('option', { name: 'BOG — Bogotá' })).toHaveLength(2);
     expect(origin.options.length).toBeGreaterThan(4);
   });
 
-  it('el date picker bloquea días anteriores a hoy UTC (min)', () => {
+  it('the date picker blocks days before today UTC (min)', () => {
     const { date } = setup();
     expect(date).toHaveAttribute('min', TODAY);
     expect(date).toHaveAttribute('type', 'date');
   });
 
-  it('por defecto el min es la fecha UTC actual', () => {
+  it('defaults min to the current UTC date', () => {
     render(<SearchBar onSearch={vi.fn()} />);
     expect(screen.getByLabelText('Fecha de ida')).toHaveAttribute(
       'min',
@@ -39,7 +39,7 @@ describe('SearchBar (ONE_WAY)', () => {
     );
   });
 
-  it('el botón está deshabilitado hasta tener datos válidos', async () => {
+  it('keeps the button disabled until the data is valid', async () => {
     const { user, origin, destination, date, submit } = setup();
     expect(submit).toBeDisabled();
     await user.selectOptions(origin, 'BOG');
@@ -50,7 +50,7 @@ describe('SearchBar (ONE_WAY)', () => {
     expect(submit).toBeEnabled();
   });
 
-  it('muestra error inline si origen = destino y deshabilita la búsqueda', async () => {
+  it('shows an inline error when origin = destination and disables search', async () => {
     const { user, origin, destination, date, submit } = setup();
     await user.selectOptions(origin, 'BOG');
     fireEvent.change(date, { target: { value: '2026-12-20' } });
@@ -60,18 +60,18 @@ describe('SearchBar (ONE_WAY)', () => {
     expect(submit).toBeDisabled();
   });
 
-  it('no muestra errores de campos que el usuario no ha tocado', () => {
+  it('hides errors for untouched fields', () => {
     setup();
     expect(screen.queryByText('Selecciona el origen')).not.toBeInTheDocument();
   });
 
-  it('muestra error inline con fecha pasada', () => {
+  it('shows an inline error for a past date', () => {
     const { date } = setup();
     fireEvent.change(date, { target: { value: '2026-12-01' } });
     expect(screen.getByText('La fecha no puede ser anterior a hoy')).toBeInTheDocument();
   });
 
-  it('al enviar llama onSearch con la consulta ONE_WAY', async () => {
+  it('calls onSearch with the ONE_WAY query on submit', async () => {
     const { user, origin, destination, date, submit, onSearch } = setup();
     await user.selectOptions(origin, 'BOG');
     await user.selectOptions(destination, 'CTG');
@@ -85,7 +85,7 @@ describe('SearchBar (ONE_WAY)', () => {
     });
   });
 
-  it('mientras carga el botón queda deshabilitado', async () => {
+  it('disables the button while loading', async () => {
     const { user, origin, destination, date } = setup({ loading: true });
     await user.selectOptions(origin, 'BOG');
     await user.selectOptions(destination, 'CTG');

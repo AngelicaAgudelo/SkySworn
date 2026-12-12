@@ -36,19 +36,19 @@ async function getErrorBody(value: unknown): Promise<ApiErrorResponse> {
 describe('createValidationPipe', () => {
   const valid = { code: 'BOG', name: 'Bogotá', child: { value: 1 } };
 
-  it('transforma a la clase del DTO cuando el input es válido', async () => {
+  it('transforms into the DTO class when the input is valid', async () => {
     const result = await createValidationPipe().transform(valid, metadata);
     expect(result).toBeInstanceOf(SampleDto);
   });
 
-  it('rechaza campos extra (forbidNonWhitelisted) con el campo señalado', async () => {
+  it('rejects extra fields (forbidNonWhitelisted) naming the field', async () => {
     const body = await getErrorBody({ ...valid, foo: 1 });
     expect(body.statusCode).toBe(400);
     expect(body.error).toBe('Bad Request');
     expect(body.errors).toEqual([{ field: 'foo', message: 'Campo no permitido' }]);
   });
 
-  it('reporta cada campo inválido, incluidos los anidados, con su mensaje', async () => {
+  it('reports every invalid field, nested ones included, with its message', async () => {
     const body = await getErrorBody({ code: 'B0G', name: 'x', child: { value: 'a' } });
     expect(body.errors).toEqual(
       expect.arrayContaining([

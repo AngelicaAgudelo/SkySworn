@@ -5,7 +5,6 @@ export const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3
   '',
 );
 
-/** Error de la API con el detalle por campo del formato A2. */
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -39,7 +38,6 @@ function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
   return typeof value === 'object' && value !== null && 'statusCode' in value && 'message' in value;
 }
 
-/** Cliente HTTP base: JSON en 2xx; `ApiError` en cualquier otro caso. */
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';

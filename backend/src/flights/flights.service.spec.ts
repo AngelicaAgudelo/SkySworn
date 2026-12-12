@@ -21,7 +21,7 @@ function row(overrides: Partial<FlightWithSeatCounts> = {}): FlightWithSeatCount
 }
 
 describe('toFlightDTO', () => {
-  it('expone exactamente los 9 campos públicos con fechas ISO', () => {
+  it('exposes exactly the 9 public fields with ISO dates', () => {
     const dto = toFlightDTO(row(), 2);
     expect(Object.keys(dto).sort()).toEqual(
       [
@@ -44,7 +44,7 @@ describe('toFlightDTO', () => {
     });
   });
 
-  it('availableSeats nunca es negativo', () => {
+  it('availableSeats is never negative', () => {
     expect(toFlightDTO(row({ totalSeats: 2, bookedSeats: 1 }), 5).availableSeats).toBe(0);
   });
 });
@@ -56,7 +56,7 @@ describe('FlightsService.search', () => {
 
   beforeEach(() => jest.resetAllMocks());
 
-  it('ONE_WAY: consulta la ruta del día, descuenta bloqueos y devuelve inbound vacío', async () => {
+  it('ONE_WAY: queries the route for the day, subtracts locks and returns an empty inbound', async () => {
     const a = row();
     const b = row({ id: '22222222-2222-4222-8222-222222222222', bookedSeats: 0 });
     repository.findByRouteAndDay.mockResolvedValue([a, b]);
@@ -76,7 +76,7 @@ describe('FlightsService.search', () => {
     expect(result.inbound).toEqual([]);
   });
 
-  it('sin resultados no consulta Redis', async () => {
+  it('skips Redis when there are no results', async () => {
     repository.findByRouteAndDay.mockResolvedValue([]);
     const result = await service.search({
       tripType: TripType.ONE_WAY,

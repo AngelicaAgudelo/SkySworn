@@ -6,7 +6,7 @@ import { buildSeedFlights, seedDatabase, SEED_AIRPORTS } from '../src/database/s
 
 const TODAY = '2030-01-10';
 
-describe('Seed (integración)', () => {
+describe('Seed (integration)', () => {
   let db: DataSource;
 
   async function counts() {
@@ -29,7 +29,7 @@ describe('Seed (integración)', () => {
     await db.destroy();
   });
 
-  it('es idempotente: ejecutarlo 2 veces deja el mismo número de filas', async () => {
+  it('is idempotent: running it twice leaves the same row counts', async () => {
     const first = await seedDatabase(db, { today: TODAY });
     const afterFirst = await counts();
     const second = await seedDatabase(db, { today: TODAY });
@@ -41,7 +41,7 @@ describe('Seed (integración)', () => {
     expect(afterSecond).toEqual(afterFirst);
   }, 60_000);
 
-  it('cada vuelo sembrado tiene 120 asientos AVAILABLE; filas 1–3 BUSINESS', async () => {
+  it('every seeded flight has 120 AVAILABLE seats; rows 1–3 are BUSINESS', async () => {
     const rows: { flight_id: string; total: number; available: number; business: number }[] =
       await db.query(`
         SELECT s.flight_id,
@@ -58,23 +58,23 @@ describe('Seed (integración)', () => {
   });
 });
 
-describe('buildSeedFlights (plan del seed)', () => {
+describe('buildSeedFlights (seed plan)', () => {
   const flights = buildSeedFlights(TODAY);
 
-  it('cubre BOG, MDE, CTG y CLO en ambos sentidos', () => {
+  it('covers BOG, MDE, CTG and CLO in both directions', () => {
     expect(SEED_AIRPORTS).toEqual(['BOG', 'MDE', 'CTG', 'CLO']);
     const routes = new Set(flights.map((f) => `${f.origin}-${f.destination}`));
     expect(routes.size).toBe(12);
   });
 
-  it('usa fechas relativas hoy+1 … hoy+14 (UTC)', () => {
+  it('uses relative dates today+1 … today+14 (UTC)', () => {
     const days = new Set(flights.map((f) => f.departureTime.toISOString().slice(0, 10)));
     expect(days.size).toBe(14);
     expect([...days].sort()[0]).toBe(addDaysUtc(TODAY, 1));
     expect([...days].sort()[13]).toBe(addDaysUtc(TODAY, 14));
   });
 
-  it('cada ruta/día tiene 3–4 horarios con tarifas distintas', () => {
+  it('each route/day has 3–4 departures with different fares', () => {
     const groups = new Map<string, number[]>();
     for (const f of flights) {
       const key = `${f.origin}-${f.destination}-${f.departureTime.toISOString().slice(0, 10)}`;
@@ -87,13 +87,13 @@ describe('buildSeedFlights (plan del seed)', () => {
     }
   });
 
-  it('incluye vuelos a las 23:30 UTC', () => {
+  it('includes 23:30 UTC flights', () => {
     expect(flights.some((f) => f.departureTime.toISOString().endsWith('T23:30:00.000Z'))).toBe(
       true,
     );
   });
 
-  it('números de vuelo únicos, llegada posterior a salida y tarifas positivas', () => {
+  it('unique flight numbers, arrival after departure and positive fares', () => {
     expect(new Set(flights.map((f) => f.flightNumber)).size).toBe(flights.length);
     for (const f of flights) {
       expect(f.arrivalTime.getTime()).toBeGreaterThan(f.departureTime.getTime());

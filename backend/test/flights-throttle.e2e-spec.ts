@@ -3,12 +3,11 @@ import request from 'supertest';
 import { createApp } from '../src/app.factory';
 import { addDaysUtc, todayUtc } from '../src/common/validation/calendar-date';
 
-/** A1: la búsqueda admite 60 req/min por IP; la petición 61 responde 429. */
 describe('GET /api/flights — rate limit (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    // Instancia propia: el contador del throttler vive en memoria por app.
+    // Own app instance: the throttler counter lives in memory per app.
     app = await createApp({ logger: false });
     await app.init();
   });
@@ -17,7 +16,7 @@ describe('GET /api/flights — rate limit (e2e)', () => {
     await app.close();
   });
 
-  it('la petición 61 en un minuto → 429 con el formato de error', async () => {
+  it('request 61 within a minute → 429 in the error format', async () => {
     const server = app.getHttpServer();
     const query = {
       tripType: 'ONE_WAY',

@@ -2,7 +2,7 @@
   "name": "skysworn",
   "version": "0.1.0",
   "private": true,
-  "description": "SkySworn — sistema de reservas de vuelos (monorepo)",
+  "description": "SkySworn — flight booking system (monorepo)",
   "workspaces": [
     "shared",
     "backend",

@@ -12,13 +12,13 @@ import {
   type UpdateFlightStatusRequest,
 } from '../src';
 
-describe('shared/types — enums congelados (spec §5)', () => {
-  it('TripType expone exactamente ONE_WAY y ROUND_TRIP', () => {
+describe('shared/types — frozen enums (spec §5)', () => {
+  it('TripType exposes exactly ONE_WAY and ROUND_TRIP', () => {
     expect(TripType).toEqual({ ONE_WAY: 'ONE_WAY', ROUND_TRIP: 'ROUND_TRIP' });
     expect(Object.isFrozen(TripType)).toBe(true);
   });
 
-  it('FlightStatus expone exactamente los 4 estados del spec', () => {
+  it('FlightStatus exposes exactly the 4 spec statuses', () => {
     expect(FlightStatus).toEqual({
       SCHEDULED: 'SCHEDULED',
       DELAYED: 'DELAYED',
@@ -28,7 +28,7 @@ describe('shared/types — enums congelados (spec §5)', () => {
     expect(Object.isFrozen(FlightStatus)).toBe(true);
   });
 
-  it('los tipos de los enums son la unión de sus valores', () => {
+  it('enum types are the union of their values', () => {
     expectTypeOf<TripType>().toEqualTypeOf<'ONE_WAY' | 'ROUND_TRIP'>();
     expectTypeOf<FlightStatus>().toEqualTypeOf<
       'SCHEDULED' | 'DELAYED' | 'CANCELLED' | 'SOLD_OUT'
@@ -37,7 +37,7 @@ describe('shared/types — enums congelados (spec §5)', () => {
 });
 
 describe('shared/types — DTOs', () => {
-  it('FlightDTO tiene exactamente los 9 campos públicos', () => {
+  it('FlightDTO has exactly the 9 public fields', () => {
     expectTypeOf<FlightDTO>().toEqualTypeOf<{
       id: string;
       flightNumber: string;
@@ -51,18 +51,18 @@ describe('shared/types — DTOs', () => {
     }>();
   });
 
-  it('FlightSearchResponseDTO agrupa outbound e inbound', () => {
+  it('FlightSearchResponseDTO groups outbound and inbound', () => {
     expectTypeOf<FlightSearchResponseDTO>().toEqualTypeOf<{
       outbound: FlightDTO[];
       inbound: FlightDTO[];
     }>();
   });
 
-  it('UpdateFlightStatusRequest solo admite status', () => {
+  it('UpdateFlightStatusRequest only accepts status', () => {
     expectTypeOf<UpdateFlightStatusRequest>().toEqualTypeOf<{ status: FlightStatus }>();
   });
 
-  it('ApiErrorResponse sigue el formato A2', () => {
+  it('ApiErrorResponse follows the A2 format', () => {
     expectTypeOf<ApiErrorResponse>().toEqualTypeOf<{
       statusCode: number;
       error: string;
@@ -73,7 +73,7 @@ describe('shared/types — DTOs', () => {
 });
 
 describe('shared/types — AIRPORTS', () => {
-  it('incluye las rutas del seed con código IATA de 3 letras y ciudad', () => {
+  it('includes the seed airports with a 3-letter IATA code and city', () => {
     const codes = AIRPORTS.map((a) => a.code);
     expect(codes).toEqual(expect.arrayContaining(['BOG', 'MDE', 'CTG', 'CLO']));
     for (const airport of AIRPORTS) {
@@ -85,12 +85,12 @@ describe('shared/types — AIRPORTS', () => {
 });
 
 describe('shared/events', () => {
-  it('nombre del evento y sala congelados', () => {
+  it('frozen event and room names', () => {
     expect(FLIGHT_STATUS_CHANGED).toBe('flight.status_changed');
     expect(FLIGHTS_FEED_ROOM).toBe('flights:feed');
   });
 
-  it('FlightStatusChangedPayload tiene flightId, status y updatedAt', () => {
+  it('FlightStatusChangedPayload has flightId, status and updatedAt', () => {
     expectTypeOf<FlightStatusChangedPayload>().toEqualTypeOf<{
       flightId: string;
       status: FlightStatus;

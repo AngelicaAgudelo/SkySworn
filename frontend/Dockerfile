@@ -10,7 +10,7 @@ COPY frontend/package.json frontend/
 RUN npm ci --workspace shared --workspace frontend --include-workspace-root
 COPY shared shared
 COPY frontend frontend
-# El kit de marca se consume directamente desde docs/brand (alias @brand de Vite).
+# The brand kit is read straight from docs/brand (Vite @brand alias).
 COPY docs/brand docs/brand
 COPY scripts scripts
 RUN npm run build -w shared && npm run build -w frontend

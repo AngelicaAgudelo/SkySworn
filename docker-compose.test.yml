@@ -1,4 +1,4 @@
-# Postgres y Redis efímeros para pruebas e2e/integración (datos en tmpfs, puertos distintos).
+# Ephemeral Postgres and Redis for e2e/integration tests (tmpfs data, separate ports).
 #   npm run db:test:up   /   npm run db:test:down
 name: skysworn-test
 

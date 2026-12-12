@@ -9,7 +9,7 @@ import { jsonBodyParser, urlencodedBodyParser } from './common/security/body-par
 
 export const API_PREFIX = 'api';
 
-/** Crea la app con toda la seguridad transversal (usada por main.ts y por las pruebas e2e). */
+/** Shared by main.ts and the e2e tests so both run with the same security setup. */
 export async function createApp(options: NestApplicationOptions = {}): Promise<INestApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     ...options,
@@ -21,7 +21,6 @@ export async function createApp(options: NestApplicationOptions = {}): Promise<I
   app.disable('x-powered-by');
   app.use(jsonBodyParser, urlencodedBodyParser);
   app.enableCors({
-    // Solo el origen del frontend recibe Access-Control-Allow-Origin (T0.9).
     origin: (origin, callback) => callback(null, origin === allowedOrigin),
     methods: ['GET', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type'],

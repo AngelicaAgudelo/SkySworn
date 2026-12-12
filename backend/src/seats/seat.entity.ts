@@ -12,11 +12,10 @@ import { Flight, numericTransformer } from '../flights/flight.entity';
 export const SeatClass = Object.freeze({ ECONOMY: 'ECONOMY', BUSINESS: 'BUSINESS' } as const);
 export type SeatClass = (typeof SeatClass)[keyof typeof SeatClass];
 
-/** Solo estados persistentes: los bloqueos temporales viven en Redis (spec §3). */
+/** Persistent states only: temporary locks live in Redis (spec §3). */
 export const SeatStatus = Object.freeze({ AVAILABLE: 'AVAILABLE', BOOKED: 'BOOKED' } as const);
 export type SeatStatus = (typeof SeatStatus)[keyof typeof SeatStatus];
 
-/** Tabla `seats` (spec §3). En el Objetivo 1 solo se usa para calcular la capacidad. */
 @Entity({ name: 'seats' })
 @Unique('uq_seats_flight_seat_number', ['flightId', 'seatNumber'])
 export class Seat {
@@ -65,7 +64,7 @@ export class Seat {
   })
   status: SeatStatus;
 
-  /** Bloqueo optimista para la reserva (Objetivo 3). */
+  /** Optimistic locking for bookings (Objective 3). */
   @VersionColumn()
   version: number;
 }

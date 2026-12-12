@@ -16,7 +16,6 @@ function toApiError(error: unknown): ApiError {
   return error instanceof ApiError ? error : new ApiError(0, 'Ocurrió un error inesperado');
 }
 
-/** Vista de búsqueda y resultados de vuelos (S1: solo ida). */
 export function FlightsView() {
   const [state, setState] = useState<ViewState>({ kind: 'idle' });
   const controllerRef = useRef<AbortController | null>(null);
@@ -24,7 +23,7 @@ export function FlightsView() {
   useEffect(() => () => controllerRef.current?.abort(), []);
 
   const handleSearch = async (query: FlightSearchQuery) => {
-    // Una búsqueda nueva cancela la anterior: nunca se pinta una respuesta vieja.
+    // A new search aborts the previous one so a stale response is never rendered.
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;

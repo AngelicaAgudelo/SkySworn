@@ -5,7 +5,7 @@ const CONSTRAINT_MESSAGES: Record<string, string> = {
   whitelistValidation: 'Campo no permitido',
 };
 
-/** Aplana los errores de class-validator (incluidos anidados) a `{ field, message }`. */
+/** Flattens class-validator errors, nested ones included, into `{ field, message }`. */
 export function flattenValidationErrors(
   errors: ValidationError[],
   parentPath = '',
@@ -20,7 +20,6 @@ export function flattenValidationErrors(
   });
 }
 
-/** ValidationPipe global (spec §7): whitelist + forbidNonWhitelisted + errores con formato A2. */
 export function createValidationPipe(): ValidationPipe {
   return new ValidationPipe({
     whitelist: true,

@@ -1,9 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-/**
- * Los colores de Tailwind apuntan a las variables CSS de docs/brand/tokens.css:
- * la paleta vive en un único lugar y en los componentes no hay hexadecimales.
- */
+/** Colors point to the CSS variables in docs/brand/tokens.css, so components hold no hex values. */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {

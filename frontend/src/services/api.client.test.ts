@@ -13,7 +13,7 @@ function mockFetch(response: { ok?: boolean; status?: number; body?: unknown }) 
 describe('apiRequest', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('arma la URL con la base configurada y parsea JSON en 2xx', async () => {
+  it('builds the URL from the configured base and parses JSON on 2xx', async () => {
     const fetchMock = mockFetch({ body: { status: 'ok' } });
     await expect(apiRequest('/health')).resolves.toEqual({ status: 'ok' });
     expect(fetchMock).toHaveBeenCalledWith(
@@ -22,13 +22,13 @@ describe('apiRequest', () => {
     );
   });
 
-  it('serializa query params omitiendo valores vacíos', async () => {
+  it('serializes query params, skipping empty values', async () => {
     const fetchMock = mockFetch({ body: {} });
     await apiRequest('/flights', { query: { origin: 'BOG', returnDate: undefined, extra: '' } });
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3000/api/flights?origin=BOG');
   });
 
-  it('envía cuerpo JSON con Content-Type', async () => {
+  it('sends a JSON body with Content-Type', async () => {
     const fetchMock = mockFetch({ body: {} });
     await apiRequest('/flights/1/status', { method: 'PATCH', body: { status: 'DELAYED' } });
     const init = fetchMock.mock.calls[0][1];
@@ -37,7 +37,7 @@ describe('apiRequest', () => {
     expect(init.headers['Content-Type']).toBe('application/json');
   });
 
-  it('en 400 lanza ApiError con status, mensaje y errors[] por campo', async () => {
+  it('throws ApiError with status, message and per-field errors[] on 400', async () => {
     const errors = [{ field: 'origin', message: 'Código IATA inválido' }];
     mockFetch({
       ok: false,
@@ -49,7 +49,7 @@ describe('apiRequest', () => {
     expect(error).toMatchObject({ status: 400, message: 'Parámetros inválidos', errors });
   });
 
-  it('si el error no trae JSON válido usa un mensaje genérico', async () => {
+  it('falls back to a generic message when the error body is not valid JSON', async () => {
     const invalidJson = { ok: false, status: 502, json: () => Promise.reject(new Error('x')) };
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(invalidJson));
     const error = await apiRequest('/health').catch((e: unknown) => e);
@@ -60,7 +60,7 @@ describe('apiRequest', () => {
     });
   });
 
-  it('un fallo de red se convierte en ApiError con status 0', async () => {
+  it('turns a network failure into ApiError with status 0', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     const error = await apiRequest('/health').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);

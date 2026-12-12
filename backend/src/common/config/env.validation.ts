@@ -4,10 +4,7 @@ import { IsBoolean, IsIn, IsInt, Matches, Max, Min, validateSync } from 'class-v
 
 const NODE_ENVS = ['development', 'production', 'test'] as const;
 
-/**
- * Variables de entorno requeridas por el backend. Se validan al arrancar:
- * si falta o es inválida alguna, la aplicación no inicia (T0.5).
- */
+/** Validated at startup: the app refuses to boot if any variable is missing or invalid. */
 export class EnvironmentVariables {
   @IsIn(NODE_ENVS)
   NODE_ENV: (typeof NODE_ENVS)[number] = 'development';
@@ -18,10 +15,10 @@ export class EnvironmentVariables {
   @Max(65535)
   PORT = 3000;
 
-  @Matches(/^postgres(ql)?:\/\/\S+$/, { message: 'debe ser una URL postgres://' })
+  @Matches(/^postgres(ql)?:\/\/\S+$/, { message: 'must be a postgres:// URL' })
   DATABASE_URL: string;
 
-  @Matches(/^rediss?:\/\/\S+$/, { message: 'debe ser una URL redis://' })
+  @Matches(/^rediss?:\/\/\S+$/, { message: 'must be a redis:// URL' })
   REDIS_URL: string;
 
   @Matches(/^https?:\/\/[^\s/]+$/, { message: 'debe ser un origen http(s)://host[:puerto]' })
@@ -49,7 +46,7 @@ export function validateEnv(config: Record<string, unknown>): EnvironmentVariabl
     const detail = errors
       .map((e) => `${e.property} (${Object.values(e.constraints ?? {}).join('; ')})`)
       .join(', ');
-    throw new Error(`Configuración de entorno inválida: ${detail}`);
+    throw new Error(`Invalid environment configuration: ${detail}`);
   }
   return env;
 }

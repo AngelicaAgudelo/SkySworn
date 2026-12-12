@@ -14,7 +14,7 @@ import { FlightsModule } from './flights/flights.module';
       isGlobal: true,
       cache: true,
       validate: validateEnv,
-      // En pruebas solo cuenta el entorno del proceso (test/test-env.ts).
+      // Tests rely only on the process environment (test/test-env.ts).
       ignoreEnvFile: process.env.NODE_ENV === 'test',
       envFilePath: ['.env', '../.env'],
     }),

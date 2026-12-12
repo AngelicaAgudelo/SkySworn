@@ -29,7 +29,7 @@ describe('AllExceptionsFilter', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it('un error no controlado responde 500 genérico sin stack, SQL ni secretos', () => {
+  it('answers an unhandled error with a generic 500 without stack, SQL or secrets', () => {
     const { host, status, json } = createHost();
     filter.catch(
       new Error('relation "flights" does not exist — password authentication failed'),
@@ -47,13 +47,13 @@ describe('AllExceptionsFilter', () => {
     expect(serialized).not.toMatch(/stack|relation|password/i);
   });
 
-  it('registra internamente el error no controlado', () => {
+  it('logs the unhandled error internally', () => {
     const { host } = createHost();
     filter.catch(new Error('boom'), host);
     expect(Logger.prototype.error).toHaveBeenCalled();
   });
 
-  it('conserva el código semántico y los errores por campo de la validación', () => {
+  it('keeps the semantic status and the per-field validation errors', () => {
     const { host, status, json } = createHost();
     const errors = [{ field: 'origin', message: 'Código IATA inválido' }];
     filter.catch(
@@ -74,7 +74,7 @@ describe('AllExceptionsFilter', () => {
     });
   });
 
-  it('normaliza HttpException con mensaje simple', () => {
+  it('normalizes an HttpException with a plain message', () => {
     const { host, status, json } = createHost();
     filter.catch(new NotFoundException('Vuelo no encontrado'), host);
     expect(status).toHaveBeenCalledWith(404);
@@ -86,7 +86,7 @@ describe('AllExceptionsFilter', () => {
     });
   });
 
-  it('normaliza HttpException con respuesta de texto', () => {
+  it('normalizes an HttpException with a string response', () => {
     const { host, json } = createHost();
     filter.catch(new HttpException('Conflicto', HttpStatus.CONFLICT), host);
     expect(json).toHaveBeenCalledWith({
@@ -97,7 +97,7 @@ describe('AllExceptionsFilter', () => {
     });
   });
 
-  it('traduce el 429 del throttler a un mensaje claro', () => {
+  it('maps the throttler 429 to a clear message', () => {
     const { host, status, json } = createHost();
     filter.catch(new ThrottlerException(), host);
     expect(status).toHaveBeenCalledWith(429);
@@ -108,7 +108,7 @@ describe('AllExceptionsFilter', () => {
     });
   });
 
-  it('nunca expone detalles de un HttpException 5xx', () => {
+  it('never exposes details of a 5xx HttpException', () => {
     const { host, json } = createHost();
     filter.catch(new HttpException('SELECT * FROM flights failed', 502), host);
     expect(JSON.stringify(json.mock.calls[0][0])).not.toContain('SELECT');

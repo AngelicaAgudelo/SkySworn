@@ -1,6 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-/** T1.1 — tabla `flights` con integridad en la BD (no solo en la API). */
 export class CreateFlights1797033600000 implements MigrationInterface {
   name = 'CreateFlights1797033600000';
 

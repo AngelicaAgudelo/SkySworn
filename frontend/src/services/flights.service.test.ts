@@ -3,7 +3,7 @@ import { searchFlights } from './flights.service';
 describe('searchFlights', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('arma el query string de GET /api/flights y devuelve la respuesta', async () => {
+  it('builds the GET /api/flights query string and returns the response', async () => {
     const body = { outbound: [], inbound: [] };
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body });
     vi.stubGlobal('fetch', fetchMock);
@@ -22,7 +22,7 @@ describe('searchFlights', () => {
     expect(fetchMock.mock.calls[0][1].method).toBe('GET');
   });
 
-  it('no envía returnDate cuando no viene', async () => {
+  it('omits returnDate when absent', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
     vi.stubGlobal('fetch', fetchMock);
     await searchFlights({

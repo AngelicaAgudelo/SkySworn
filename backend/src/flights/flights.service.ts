@@ -11,7 +11,6 @@ export class FlightsService {
     @Inject(SEAT_LOCK_PORT) private readonly seatLocks: SeatLockPort,
   ) {}
 
-  /** Búsqueda ONE_WAY (S1). `inbound` se calcula para ROUND_TRIP en S2. */
   async search(query: FlightSearchQuery): Promise<FlightSearchResponseDTO> {
     const outbound = await this.repository.findByRouteAndDay(
       query.origin,

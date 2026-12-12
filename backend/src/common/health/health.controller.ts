@@ -7,7 +7,6 @@ import { HealthService } from './health.service';
 export class HealthController {
   constructor(private readonly health: HealthService) {}
 
-  /** 200 si Postgres y Redis responden; 503 si alguno está caído (T0.10). */
   @Get()
   async check(@Res({ passthrough: true }) res: Response): Promise<HealthResponse> {
     const result = await this.health.check();

@@ -1,4 +1,4 @@
-/* Tokens oficiales de marca (fuente única: docs/brand/tokens.css). */
+/* Single source of truth for brand tokens: docs/brand/tokens.css. */
 @import '@brand/tokens.css';
 
 @tailwind base;

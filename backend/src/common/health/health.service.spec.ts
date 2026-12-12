@@ -11,11 +11,11 @@ function build(opts: { pg?: () => Promise<unknown>; redis?: () => Promise<unknow
 }
 
 describe('HealthService', () => {
-  it('reporta ok cuando Postgres y Redis responden', async () => {
+  it('reports ok when Postgres and Redis respond', async () => {
     await expect(build({}).check()).resolves.toEqual({ status: 'ok', postgres: 'up', redis: 'up' });
   });
 
-  it('reporta postgres down si la consulta falla', async () => {
+  it('reports postgres down when the query fails', async () => {
     const service = build({ pg: async () => Promise.reject(new Error('ECONNREFUSED')) });
     await expect(service.check()).resolves.toEqual({
       status: 'error',
@@ -24,7 +24,7 @@ describe('HealthService', () => {
     });
   });
 
-  it('reporta redis down si el ping falla', async () => {
+  it('reports redis down when the ping fails', async () => {
     const service = build({ redis: async () => Promise.reject(new Error('Connection is closed')) });
     await expect(service.check()).resolves.toEqual({
       status: 'error',
@@ -33,7 +33,7 @@ describe('HealthService', () => {
     });
   });
 
-  it('reporta down si una dependencia no responde dentro del timeout', async () => {
+  it('reports down when a dependency does not answer within the timeout', async () => {
     const service = build({ redis: () => new Promise(() => undefined) });
     await expect(service.check()).resolves.toEqual({
       status: 'error',

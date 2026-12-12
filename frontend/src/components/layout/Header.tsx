@@ -2,7 +2,6 @@ import logoUrl from '@brand/logo/logo-horizontal.png';
 
 export const BRAND_TAGLINE = 'Every journey, a promise.';
 
-/** Encabezado con el logotipo oficial (desde docs/brand) y el lema de marca. */
 export function Header() {
   return (
     <header className="border-b border-sw-border bg-sw-white">

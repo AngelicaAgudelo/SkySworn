@@ -17,11 +17,10 @@ const EMPTY: SearchFormValues = { origin: '', destination: '', departureDate: ''
 export interface SearchBarProps {
   onSearch: (query: FlightSearchQuery) => void;
   loading?: boolean;
-  /** Fecha mínima seleccionable (`YYYY-MM-DD`, UTC). Por defecto, hoy UTC. */
+  /** `YYYY-MM-DD` in UTC; defaults to today UTC. */
   today?: string;
 }
 
-/** Barra de búsqueda (S1: solo ida) con validación inline por campo. */
 export function SearchBar({ onSearch, loading = false, today = todayUtc() }: SearchBarProps) {
   const [values, setValues] = useState<SearchFormValues>(EMPTY);
   const [touched, setTouched] = useState<Partial<Record<SearchFormField, boolean>>>({});
@@ -29,8 +28,7 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
   const errors = useMemo(() => validateSearchForm(values, today), [values, today]);
   const isValid = Object.keys(errors).length === 0;
 
-  // Un error se muestra cuando el usuario ya tocó el campo; origen = destino se avisa
-  // en cuanto ambos tienen valor, sin esperar al envío.
+  // Errors show once a field is touched; origin = destination shows as soon as both are set.
   const visibleError = (field: SearchFormField): string | undefined => {
     const sameRoute = field === 'destination' && values.origin !== '' && values.destination !== '';
     return touched[field] || sameRoute ? errors[field] : undefined;

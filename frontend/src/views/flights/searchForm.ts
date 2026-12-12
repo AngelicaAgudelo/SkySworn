@@ -1,7 +1,6 @@
 import { AIRPORTS, TripType, type FlightSearchQuery } from '@skysworn/shared';
 import { isCalendarDate } from '../../utils/dates';
 
-/** Valores del formulario de búsqueda (S1: solo ida). */
 export interface SearchFormValues {
   origin: string;
   destination: string;
@@ -19,10 +18,7 @@ function airportError(code: string, missing: string): string | undefined {
   return undefined;
 }
 
-/**
- * Validación del cliente (misma regla que el servidor, que siempre revalida):
- * campos obligatorios, origen ≠ destino y fecha real no anterior a hoy UTC.
- */
+/** Mirrors the server rules; the server always revalidates. */
 export function validateSearchForm(values: SearchFormValues, today: string): SearchFormErrors {
   const errors: SearchFormErrors = {};
 

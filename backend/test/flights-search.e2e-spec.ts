@@ -13,11 +13,11 @@ import {
   insertFlight,
 } from './support/flights.fixtures';
 
-/** Rutas exclusivas de este archivo para no chocar con otros datos de prueba. */
+/** Routes reserved for this file so it never clashes with other test data. */
 const ORIGIN = 'TSA';
 const DESTINATION = 'TSB';
 
-describe('GET /api/flights — búsqueda ONE_WAY (e2e)', () => {
+describe('GET /api/flights — ONE_WAY search (e2e)', () => {
   let app: INestApplication;
   let db: DataSource;
   let redis: Redis;
@@ -33,7 +33,7 @@ describe('GET /api/flights — búsqueda ONE_WAY (e2e)', () => {
     redis = getRedis(app);
     await deleteFlightsOnRoutes(db, [ORIGIN, DESTINATION]);
 
-    // Insertados en desorden para verificar el ORDER BY.
+    // Inserted out of order to exercise the ORDER BY.
     const fixtures = [
       { key: 'noon', flightNumber: 'TS-NOON', departureTime: `${day}T12:00:00Z`, bookedSeats: 3 },
       { key: 'night', flightNumber: 'TS-NIGHT', departureTime: `${day}T23:30:00Z` },
@@ -49,7 +49,7 @@ describe('GET /api/flights — búsqueda ONE_WAY (e2e)', () => {
       ids[f.key] = flight.id;
     }
 
-    // 2 bloqueos vigentes del vuelo "noon", 1 de otro vuelo y 1 que vence enseguida.
+    // 2 active locks on "noon", 1 on another flight and 1 that expires right away.
     await redis.set(seatLockKey(ids.noon, 'seat-a'), 'session-1', 'EX', 60);
     await redis.set(seatLockKey(ids.noon, 'seat-b'), 'session-2', 'EX', 60);
     await redis.set(seatLockKey(ids.night, 'seat-c'), 'session-3', 'EX', 60);
@@ -72,14 +72,14 @@ describe('GET /api/flights — búsqueda ONE_WAY (e2e)', () => {
     return res.body as FlightSearchResponseDTO;
   }
 
-  it('devuelve solo los vuelos de la ruta en el rango UTC [día 00:00Z, día+1 00:00Z), ordenados', async () => {
+  it('returns only the route flights within [day 00:00Z, day+1 00:00Z) UTC, ordered', async () => {
     const { outbound } = await search();
     expect(outbound.map((f) => f.flightNumber)).toEqual(['TS-MIDNIGHT', 'TS-NOON', 'TS-NIGHT']);
     const times = outbound.map((f) => Date.parse(f.departureTime));
     expect([...times].sort((a, b) => a - b)).toEqual(times);
   });
 
-  it('incluye el vuelo de las 23:30Z y excluye el de las 00:30Z del día siguiente', async () => {
+  it('includes the 23:30Z flight and excludes the next-day 00:30Z one', async () => {
     const { outbound } = await search();
     const numbers = outbound.map((f) => f.flightNumber);
     expect(numbers).toContain('TS-NIGHT');
@@ -87,19 +87,19 @@ describe('GET /api/flights — búsqueda ONE_WAY (e2e)', () => {
     expect(numbers).not.toContain('TS-PREV');
   });
 
-  it('availableSeats = total − BOOKED − bloqueos vigentes (120 − 3 − 2 = 115)', async () => {
+  it('availableSeats = total − BOOKED − active locks (120 − 3 − 2 = 115)', async () => {
     const { outbound } = await search();
     const noon = outbound.find((f) => f.id === ids.noon);
     expect(noon?.availableSeats).toBe(115);
   });
 
-  it('un bloqueo de otro vuelo solo descuenta en ese vuelo', async () => {
+  it('a lock on another flight only counts for that flight', async () => {
     const { outbound } = await search();
     expect(outbound.find((f) => f.id === ids.night)?.availableSeats).toBe(119);
     expect(outbound.find((f) => f.id === ids.midnight)?.availableSeats).toBe(120);
   });
 
-  it('el FlightDTO expone exactamente los 9 campos públicos', async () => {
+  it('FlightDTO exposes exactly the 9 public fields', async () => {
     const { outbound } = await search();
     expect(Object.keys(outbound[0]).sort()).toEqual(
       [
@@ -126,11 +126,11 @@ describe('GET /api/flights — búsqueda ONE_WAY (e2e)', () => {
     expect(typeof outbound[0].basePrice).toBe('number');
   });
 
-  it('ONE_WAY devuelve inbound = []', async () => {
+  it('ONE_WAY returns inbound = []', async () => {
     expect((await search()).inbound).toEqual([]);
   });
 
-  it("origin=' tsa ' se normaliza y se acepta", async () => {
+  it("origin=' tsa ' is normalized and accepted", async () => {
     const res = await request(app.getHttpServer())
       .get('/api/flights')
       .query({ tripType: 'ONE_WAY', origin: ' tsa ', destination: 'tsb', departureDate: day })
@@ -138,7 +138,7 @@ describe('GET /api/flights — búsqueda ONE_WAY (e2e)', () => {
     expect((res.body as FlightSearchResponseDTO).outbound).toHaveLength(3);
   });
 
-  it('una ruta sin vuelos devuelve listas vacías', async () => {
+  it('a route without flights returns empty lists', async () => {
     expect(await search('TSB', 'TSZ')).toEqual({ outbound: [], inbound: [] });
   });
 });

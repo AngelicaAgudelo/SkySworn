@@ -1,6 +1,6 @@
-# Entorno local de SkySworn: Postgres + Redis + backend + frontend.
-#   Solo infraestructura (recomendado en desarrollo): docker compose up -d postgres redis
-#   Stack completo:                                  docker compose up --build -d
+# SkySworn local environment: Postgres + Redis + backend + frontend.
+#   Infrastructure only (recommended for development): docker compose up -d postgres redis
+#   Full stack:                                         docker compose up --build -d
 name: skysworn
 
 services:

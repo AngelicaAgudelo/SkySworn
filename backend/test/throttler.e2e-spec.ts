@@ -1,12 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 
-describe('Throttler global (e2e)', () => {
+describe('Global throttler (e2e)', () => {
   let app: INestApplication;
   const previous = process.env.THROTTLE_LIMIT;
 
   beforeAll(async () => {
-    // ConfigModule lee el entorno al importar AppModule: se fija antes de la importación dinámica.
+    // ConfigModule reads the environment when AppModule is imported, so set it before the dynamic import.
     process.env.THROTTLE_LIMIT = '3';
     const { createApp } = await import('../src/app.factory');
     app = await createApp({ logger: false });
@@ -19,7 +19,7 @@ describe('Throttler global (e2e)', () => {
     else process.env.THROTTLE_LIMIT = previous;
   });
 
-  it('la petición que excede el límite por IP responde 429 con el formato de error', async () => {
+  it('the request over the per-IP limit gets 429 in the error format', async () => {
     const server = app.getHttpServer();
     for (let i = 0; i < 3; i += 1) {
       await request(server).get('/api/health').expect(200);

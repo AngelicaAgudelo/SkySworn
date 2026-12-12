@@ -2,10 +2,10 @@ import type { Config } from 'jest';
 import base, { unitProject } from './jest.config';
 import { e2eProject } from './jest-e2e.config';
 
-/** Cobertura combinada (unit + e2e) con el gate del plan: ≥ 80 % de líneas. */
+/** Combined unit + e2e coverage with the plan gate: ≥ 80 % lines. */
 const config: Config = {
   projects: [unitProject, e2eProject],
-  // testTimeout es global en modo "projects": no se hereda de e2eProject.
+  // testTimeout is global in "projects" mode: it is not inherited from e2eProject.
   testTimeout: e2eProject.testTimeout,
   collectCoverageFrom: base.collectCoverageFrom,
   coverageReporters: base.coverageReporters,

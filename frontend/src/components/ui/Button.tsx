@@ -3,7 +3,6 @@ import type { ButtonHTMLAttributes } from 'react';
 type Variant = 'primary' | 'secondary';
 
 const VARIANTS: Record<Variant, string> = {
-  // CTA de marca: Coral, hover Naranja (tokens --sw-cta-bg / --sw-cta-bg-hover).
   primary:
     'bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none',
   secondary:

@@ -1,5 +1,5 @@
 import { Flight } from '../flights/flight.entity';
 import { Seat } from '../seats/seat.entity';
 
-/** Entidades para DataSources fuera de Nest (CLI de migraciones, seed, pruebas). */
+/** For DataSources created outside Nest (migration CLI, seed, tests). */
 export const ENTITIES = [Flight, Seat];

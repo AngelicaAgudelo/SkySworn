@@ -6,7 +6,6 @@ import {
 import { Transform } from 'class-transformer';
 import { isCalendarDate, todayUtc } from './calendar-date';
 
-/** `YYYY-MM-DD` estricto y día real del calendario (rechaza 2026-02-30, "mañana", 2026/12/20…). */
 export function IsCalendarDate(options?: ValidationOptions): PropertyDecorator {
   return (target, propertyName) =>
     registerDecorator({
@@ -18,7 +17,7 @@ export function IsCalendarDate(options?: ValidationOptions): PropertyDecorator {
     });
 }
 
-/** La fecha no puede ser anterior a hoy (UTC). Solo evalúa fechas ya válidas. */
+/** Only checks values that are already valid calendar dates. */
 export function IsNotBeforeTodayUtc(options?: ValidationOptions): PropertyDecorator {
   return (target, propertyName) =>
     registerDecorator({
@@ -27,13 +26,12 @@ export function IsNotBeforeTodayUtc(options?: ValidationOptions): PropertyDecora
       propertyName: propertyName as string,
       options: { message: 'La fecha no puede ser anterior a hoy (UTC)', ...options },
       validator: {
-        // Comparación lexicográfica válida para YYYY-MM-DD.
+        // Lexicographic order matches chronological order for YYYY-MM-DD.
         validate: (value: unknown) => !isCalendarDate(value) || value >= todayUtc(),
       },
     });
 }
 
-/** El valor debe ser distinto del de otra propiedad del mismo objeto. */
 export function IsDifferentFrom(property: string, options?: ValidationOptions): PropertyDecorator {
   return (target, propertyName) =>
     registerDecorator({
@@ -49,7 +47,7 @@ export function IsDifferentFrom(property: string, options?: ValidationOptions): 
     });
 }
 
-/** El campo solo puede venir (aunque sea vacío) cuando `allowed(objeto)` es verdadero. */
+/** The property may be present, even empty, only when `allowed(object)` is true. */
 export function IsAbsentUnless<T extends object>(
   allowed: (object: T) => boolean,
   options?: ValidationOptions,
@@ -67,6 +65,6 @@ export function IsAbsentUnless<T extends object>(
     });
 }
 
-/** Sanitiza códigos IATA: trim + mayúsculas (solo si es string; arreglos u otros tipos se rechazan después). */
+/** Only strings are normalized; arrays and other types are rejected by the validators. */
 export const NormalizeIata = (): PropertyDecorator =>
   Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value));

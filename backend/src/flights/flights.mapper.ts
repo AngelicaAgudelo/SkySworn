@@ -1,10 +1,7 @@
 import type { FlightDTO } from '@skysworn/shared';
 import type { FlightWithSeatCounts } from './flights.repository';
 
-/**
- * Único punto de salida de un vuelo hacia la API: solo los 9 campos públicos (spec §7).
- * `availableSeats = max(0, total − BOOKED − bloqueos vigentes)`.
- */
+/** The only way a flight leaves the API: the 9 public fields of the contract (spec §7). */
 export function toFlightDTO(flight: FlightWithSeatCounts, activeLocks: number): FlightDTO {
   return {
     id: flight.id,

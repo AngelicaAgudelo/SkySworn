@@ -16,7 +16,7 @@ const flight: FlightDTO = {
 };
 
 describe('FlightCard', () => {
-  it('muestra horarios, duración, número de vuelo, ruta, cupos y precio', () => {
+  it('shows times, duration, flight number, route, seats and price', () => {
     render(<FlightCard flight={flight} />);
     const card = screen.getByRole('article', { name: 'Vuelo SK101-1220' });
     const q = within(card);
@@ -32,7 +32,7 @@ describe('FlightCard', () => {
     expect(q.getByRole('button', { name: 'Seleccionar' })).toBeEnabled();
   });
 
-  it('indica +1 cuando la llegada es al día siguiente (hora local)', () => {
+  it('marks +1 when arrival falls on the next local day', () => {
     render(
       <FlightCard
         flight={{
@@ -45,7 +45,7 @@ describe('FlightCard', () => {
     expect(screen.getByText('+1')).toBeInTheDocument();
   });
 
-  it('"Seleccionar" notifica el vuelo elegido', async () => {
+  it('"Seleccionar" reports the chosen flight', async () => {
     const onSelect = vi.fn();
     render(<FlightCard flight={flight} onSelect={onSelect} />);
     await userEvent.click(screen.getByRole('button', { name: 'Seleccionar' }));

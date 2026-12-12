@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { errorId } from './fieldStyles';
 
-/** Label + control + mensaje de error inline (rojo de marca, asociado por aria-describedby). */
+/** The inline error is linked to the control through aria-describedby. */
 export function FieldShell({
   id,
   label,

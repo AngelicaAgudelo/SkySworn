@@ -1,6 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-/** T1.2 — tabla `seats` (mapa de asientos por vuelo; solo estados persistentes). */
 export class CreateSeats1797033600001 implements MigrationInterface {
   name = 'CreateSeats1797033600001';
 

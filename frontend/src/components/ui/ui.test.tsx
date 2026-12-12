@@ -4,7 +4,7 @@ import { Input } from './Input';
 import { Select } from './Select';
 
 describe('ui/Button', () => {
-  it('variante primaria (CTA coral) por defecto y secundaria por token', () => {
+  it('defaults to the primary (coral CTA) variant and themes the secondary one with tokens', () => {
     render(
       <>
         <Button>Buscar</Button>
@@ -17,8 +17,8 @@ describe('ui/Button', () => {
   });
 });
 
-describe('ui/Input y ui/Select', () => {
-  it('asocian label y error inline accesible', () => {
+describe('ui/Input and ui/Select', () => {
+  it('link the label and an accessible inline error', () => {
     render(
       <>
         <Input label="Fecha" error="Fecha inválida" />
@@ -37,7 +37,7 @@ describe('ui/Input y ui/Select', () => {
     expect(screen.getByText('Requerido').className).toContain('text-sw-red');
   });
 
-  it('sin error no marca aria-invalid', () => {
+  it('does not set aria-invalid without an error', () => {
     render(<Input label="Fecha" />);
     expect(screen.getByLabelText('Fecha')).toHaveAttribute('aria-invalid', 'false');
   });

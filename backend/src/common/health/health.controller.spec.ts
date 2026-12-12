@@ -10,14 +10,14 @@ function build(result: HealthResponse) {
 }
 
 describe('HealthController', () => {
-  it('responde 503 si alguna dependencia está caída', async () => {
+  it('responds 503 when a dependency is down', async () => {
     const body: HealthResponse = { status: 'error', postgres: 'down', redis: 'up' };
     const { controller, res } = build(body);
     await expect(controller.check(res)).resolves.toEqual(body);
     expect(res.status).toHaveBeenCalledWith(503);
   });
 
-  it('no altera el código (200) cuando todo está arriba', async () => {
+  it('keeps 200 when everything is up', async () => {
     const { controller, res } = build({ status: 'ok', postgres: 'up', redis: 'up' });
     await controller.check(res);
     expect(res.status).not.toHaveBeenCalled();

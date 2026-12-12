@@ -27,7 +27,7 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      // Prevención de XSS (spec §7): prohibido inyectar HTML sin escapar.
+      // XSS prevention (spec §7): no unescaped HTML injection.
       'no-restricted-syntax': [
         'error',
         {

@@ -20,7 +20,7 @@ export interface FlightFixture {
 
 const COLUMNS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-/** Inserta un vuelo y su mapa de asientos (los primeros `bookedSeats` quedan BOOKED). */
+/** The first `bookedSeats` seats are created as BOOKED. */
 export async function insertFlight(
   dataSource: DataSource,
   fixture: FlightFixture,
@@ -57,7 +57,6 @@ export async function insertFlight(
   return flight;
 }
 
-/** Borra los vuelos (y en cascada sus asientos) de las rutas usadas por una prueba. */
 export async function deleteFlightsOnRoutes(dataSource: DataSource, airports: string[]) {
   await dataSource
     .createQueryBuilder()

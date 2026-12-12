@@ -6,7 +6,6 @@ import { utcDayRange } from '../common/validation/calendar-date';
 import { SeatStatus } from '../seats/seat.entity';
 import { Flight } from './flight.entity';
 
-/** Vuelo con los conteos agregados de su mapa de asientos. */
 export interface FlightWithSeatCounts {
   id: string;
   flightNumber: string;
@@ -28,11 +27,6 @@ interface RawFlightRow extends Omit<FlightWithSeatCounts, 'basePrice'> {
 export class FlightsRepository {
   constructor(@InjectRepository(Flight) private readonly flights: Repository<Flight>) {}
 
-  /**
-   * Vuelos de la ruta que salen en `[day 00:00Z, day+1 00:00Z)`, por hora de salida ascendente,
-   * con el total de asientos y los BOOKED en una sola consulta parametrizada
-   * (usa el índice `(origin, destination, departure_time)`).
-   */
   async findByRouteAndDay(
     origin: string,
     destination: string,

@@ -7,7 +7,6 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
-/** Input con label y error inline accesible. */
 export function Input({ label, error, id, className = '', ...props }: InputProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;

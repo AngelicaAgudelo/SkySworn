@@ -1,4 +1,4 @@
-/** Las horas se muestran en hora de Colombia (A5); la búsqueda sigue en UTC (Q6). */
+/** Times are shown in Colombia time (A5); searching stays in UTC (Q6). */
 export const DISPLAY_TIME_ZONE = 'America/Bogota';
 
 const priceFormatter = new Intl.NumberFormat('es-CO', {
@@ -15,7 +15,6 @@ const timeFormatter = new Intl.DateTimeFormat('es-CO', {
   timeZone: DISPLAY_TIME_ZONE,
 });
 
-/** `YYYY-MM-DD` de un instante en la zona de visualización. */
 const localDayFormatter = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric',
   month: '2-digit',
@@ -23,7 +22,7 @@ const localDayFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: DISPLAY_TIME_ZONE,
 });
 
-/** Un día de calendario `YYYY-MM-DD` se interpreta en UTC para no desfasarlo. */
+/** Parsed as UTC so the calendar day never shifts. */
 const dayLabelFormatter = new Intl.DateTimeFormat('es-CO', {
   weekday: 'short',
   day: 'numeric',
@@ -48,7 +47,6 @@ export function formatDuration(departureIso: string, arrivalIso: string): string
   return `${hours} h ${String(rest).padStart(2, '0')} min`;
 }
 
-/** Días de diferencia entre la fecha local de llegada y la de salida (p. ej. +1). */
 export function dayOffset(departureIso: string, arrivalIso: string): number {
   const day = (iso: string) => Date.parse(`${localDayFormatter.format(new Date(iso))}T00:00:00Z`);
   return Math.round((day(arrivalIso) - day(departureIso)) / 86_400_000);

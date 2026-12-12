@@ -24,8 +24,8 @@ class RedisLifecycle implements OnModuleDestroy {
           connectTimeout: 2_000,
           enableOfflineQueue: true,
         });
-        // Sin listener, ioredis registra cada fallo de reconexión como "Unhandled error event".
-        client.on('error', (error) => logger.warn(`Conexión con Redis: ${error.message}`));
+        // Without a listener ioredis reports every reconnection failure as an "Unhandled error event".
+        client.on('error', (error) => logger.warn(`Redis connection: ${error.message}`));
         return client;
       },
     },

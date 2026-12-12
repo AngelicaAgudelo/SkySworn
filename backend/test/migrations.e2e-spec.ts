@@ -1,12 +1,11 @@
 import { DataSource } from 'typeorm';
 import { buildTypeOrmOptions } from '../src/common/database/typeorm.options';
 
-/** T1.1/T1.2: el esquema creado por migraciones protege la integridad aunque falle la app. */
-describe('Migraciones flights/seats (integración)', () => {
+describe('flights/seats migrations (integration)', () => {
   let db: DataSource;
 
   beforeAll(async () => {
-    // logging: false — los errores de constraint son el resultado esperado de estas pruebas.
+    // logging: false — constraint errors are the expected outcome here.
     db = new DataSource({
       ...buildTypeOrmOptions(process.env.DATABASE_URL as string),
       logging: false,
@@ -26,7 +25,7 @@ describe('Migraciones flights/seats (integración)', () => {
       [n, origin, destination, price],
     );
 
-  it('tiene el índice compuesto (origin, destination, departure_time)', async () => {
+  it('has the composite index (origin, destination, departure_time)', async () => {
     const rows: { indexdef: string }[] = await db.query(
       `SELECT indexdef FROM pg_indexes WHERE tablename = 'flights'`,
     );
@@ -37,14 +36,14 @@ describe('Migraciones flights/seats (integración)', () => {
 
   it.each([
     ['origin = destination', () => insert('MIG-1', 'BOG', 'BOG')],
-    ['IATA en minúsculas', () => insert('MIG-2', 'bog', 'MDE')],
-    ['IATA con dígitos', () => insert('MIG-3', 'B0G', 'MDE')],
+    ['lowercase IATA', () => insert('MIG-2', 'bog', 'MDE')],
+    ['IATA with digits', () => insert('MIG-3', 'B0G', 'MDE')],
     ['base_price <= 0', () => insert('MIG-4', 'BOG', 'MDE', 0)],
-  ])('rechaza %s', async (_label, run) => {
+  ])('rejects %s', async (_label, run) => {
     await expect(run()).rejects.toThrow(/violates check constraint/);
   });
 
-  it('flight_number es único y los asientos se borran en cascada', async () => {
+  it('flight_number is unique and seats are deleted in cascade', async () => {
     const [{ id }] = await insert('MIG-5', 'BOG', 'MDE');
     await expect(insert('MIG-5', 'MDE', 'BOG')).rejects.toThrow(/duplicate key/);
 

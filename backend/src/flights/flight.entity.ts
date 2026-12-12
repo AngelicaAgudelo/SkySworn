@@ -9,13 +9,13 @@ import {
 import { FlightStatus } from '@skysworn/shared';
 import type { Seat } from '../seats/seat.entity';
 
-/** `numeric` llega como string desde pg: se convierte a number al leer. */
+/** pg returns `numeric` columns as strings. */
 export const numericTransformer = {
   to: (value: number) => value,
   from: (value: string | null) => (value === null ? null : Number(value)),
 };
 
-/** Tabla `flights` (spec §3). El esquema lo definen las migraciones, no la entidad. */
+/** The schema is owned by the migrations, not by this entity. */
 @Entity({ name: 'flights' })
 export class Flight {
   @PrimaryGeneratedColumn('uuid')

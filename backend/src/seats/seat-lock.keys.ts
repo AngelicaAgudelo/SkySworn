@@ -1,10 +1,9 @@
 /**
- * Contrato de llaves de bloqueo temporal de asientos en Redis (decisión Q3, provisional
- * hasta el Objetivo 2):
+ * Redis contract for temporary seat locks (decision Q3, provisional until Objective 2):
  *
- *   seat-lock:{flightId}:{seatId}   (valor: id de sesión; TTL = duración del bloqueo)
+ *   seat-lock:{flightId}:{seatId}   (value: session id; TTL = lock duration)
  *
- * El Objetivo 1 solo las lee para descontarlas de `availableSeats`.
+ * Objective 1 only reads them to subtract them from `availableSeats`.
  */
 export const SEAT_LOCK_PREFIX = 'seat-lock';
 
@@ -12,8 +11,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KEY = /^seat-lock:([0-9a-f-]{36}):.+$/i;
 
 function assertFlightId(flightId: string): void {
-  // Evita construir patrones de SCAN arbitrarios (`*`, `?`, `[`…).
-  if (!UUID.test(flightId)) throw new Error('flightId inválido para una llave de bloqueo');
+  // Prevents building arbitrary SCAN patterns (`*`, `?`, `[`…).
+  if (!UUID.test(flightId)) throw new Error('Invalid flightId for a seat lock key');
 }
 
 export function seatLockKey(flightId: string, seatId: string): string {

@@ -3,8 +3,7 @@ import Redis from 'ioredis';
 import { RedisSeatLockAdapter } from '../src/seats/adapters/redis-seat-lock.adapter';
 import { seatLockKey } from '../src/seats/seat-lock.keys';
 
-/** Integración contra el Redis real de pruebas (docker-compose.test.yml). */
-describe('RedisSeatLockAdapter (integración)', () => {
+describe('RedisSeatLockAdapter (integration)', () => {
   let redis: Redis;
   let adapter: RedisSeatLockAdapter;
   const created: string[] = [];
@@ -25,13 +24,12 @@ describe('RedisSeatLockAdapter (integración)', () => {
     await redis.quit();
   });
 
-  it('cuenta los bloqueos por vuelo con varias llaves y vuelos', async () => {
+  it('counts locks per flight across several keys and flights', async () => {
     const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
-    // > 1 página de SCAN para el vuelo A.
+    // More than one SCAN page for flight A.
     for (let i = 0; i < 250; i += 1) await lock(a, `seat-${i}`);
     await lock(b, 'seat-1');
     await lock(b, 'seat-2');
-    // Llave con otro formato que no debe contarse.
     await redis.set(`seat-lock-other:${c}:x`, '1', 'EX', 60);
     created.push(`seat-lock-other:${c}:x`);
 
@@ -41,7 +39,7 @@ describe('RedisSeatLockAdapter (integración)', () => {
     expect(counts.get(c)).toBe(0);
   });
 
-  it('no cuenta bloqueos con TTL vencido', async () => {
+  it('ignores locks whose TTL expired', async () => {
     const flight = randomUUID();
     await lock(flight, 'vigente');
     await lock(flight, 'vencido', 30);
@@ -49,7 +47,7 @@ describe('RedisSeatLockAdapter (integración)', () => {
     expect((await adapter.countActiveLocks([flight])).get(flight)).toBe(1);
   });
 
-  it('ids repetidos se cuentan una sola vez y una lista vacía no consulta Redis', async () => {
+  it('counts repeated ids once and skips Redis for an empty list', async () => {
     const flight = randomUUID();
     await lock(flight, 'x');
     const counts = await adapter.countActiveLocks([flight, flight]);

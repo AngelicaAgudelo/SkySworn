@@ -5,9 +5,9 @@ import { statusText } from '../filters/all-exceptions.filter';
 export const BODY_LIMIT = '10kb';
 
 /**
- * Envuelve un parser de Express para que sus errores (413 por tamaño, 400 por JSON
- * malformado) respondan con el formato `ApiErrorResponse` y sin stack: estos errores
- * ocurren antes del pipeline de Nest y no pasan por el filtro global.
+ * Express parsers run before the Nest pipeline, so their errors (413 for size, 400 for
+ * malformed JSON) never reach the global filter: this wrapper returns them as
+ * `ApiErrorResponse` without a stack.
  */
 function safeParser(parser: RequestHandler): RequestHandler {
   return (req, res, next) => {
