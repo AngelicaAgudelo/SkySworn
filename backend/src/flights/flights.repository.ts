@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import type { FlightStatus } from '@skysworn/shared';
+import { SeatStatus, type FlightStatus } from '@skysworn/shared';
 import { utcDayRange } from '../common/validation/calendar-date';
-import { SeatStatus } from '../seats/seat.entity';
 import { Flight } from './flight.entity';
 
 export interface FlightWithSeatCounts {

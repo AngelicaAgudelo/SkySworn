@@ -83,3 +83,48 @@ export interface HealthResponse {
   postgres: DependencyState;
   redis: DependencyState;
 }
+
+export const SeatClass = Object.freeze({
+  ECONOMY: 'ECONOMY',
+  BUSINESS: 'BUSINESS',
+} as const);
+export type SeatClass = (typeof SeatClass)[keyof typeof SeatClass];
+
+/** Effective status: PostgreSQL stores only AVAILABLE and BOOKED; LOCKED comes from Redis. */
+export const SeatStatus = Object.freeze({
+  AVAILABLE: 'AVAILABLE',
+  LOCKED: 'LOCKED',
+  BOOKED: 'BOOKED',
+} as const);
+export type SeatStatus = (typeof SeatStatus)[keyof typeof SeatStatus];
+
+export interface SeatDTO {
+  id: string;
+  flightId: string;
+  /** e.g. `3A`. */
+  seatNumber: string;
+  rowNumber: number;
+  columnLetter: string;
+  seatClass: SeatClass;
+  /** Multiplies the flight base fare. */
+  priceModifier: number;
+  status: SeatStatus;
+  /** `hashSessionId` of the holder, never the raw sessionId (Q2); `null` unless LOCKED. */
+  lockedBy: string | null;
+  /** ISO 8601; `null` unless LOCKED. */
+  lockExpiresAt: string | null;
+}
+
+/** Seats ordered by `rowNumber`, then `columnLetter`. */
+export interface FlightSeatMapDTO {
+  flightId: string;
+  flightNumber: string;
+  origin: string;
+  destination: string;
+  /** ISO 8601, UTC. */
+  departureTime: string;
+  /** Base fare in COP. */
+  basePrice: number;
+  status: FlightStatus;
+  seats: SeatDTO[];
+}

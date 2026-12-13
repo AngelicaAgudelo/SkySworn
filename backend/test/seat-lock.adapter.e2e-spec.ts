@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import Redis from 'ioredis';
 import { RedisSeatLockAdapter } from '../src/seats/adapters/redis-seat-lock.adapter';
 import { SeatLockUnavailableError } from '../src/seats/seat-lock.errors';
+import { lockKey } from '../src/seats/seat-lock.keys';
 import { putSeatLock } from './support/flights.fixtures';
 
 describe('RedisSeatLockAdapter (integration)', () => {
@@ -70,6 +71,71 @@ describe('RedisSeatLockAdapter (integration)', () => {
     spy.mockRestore();
   });
 
+  describe('getFlightLocks', () => {
+    async function putLock(flightId: string, value: string, ttlMs = 60_000) {
+      const seatId = randomUUID();
+      const key = lockKey(flightId, seatId);
+      await redis.set(key, value, 'PX', ttlMs);
+      created.push(key);
+      return seatId;
+    }
+
+    function lockValue(sessionId: string, expiresInMs: number) {
+      const expiresAt = new Date(Date.now() + expiresInMs).toISOString();
+      return { value: JSON.stringify({ sessionId, expiresAt }), expiresAt };
+    }
+
+    it('returns every active lock of the flight with its seat, holder and expiry', async () => {
+      const flight = randomUUID();
+      const [s1, s2] = [randomUUID(), randomUUID()];
+      const first = lockValue(s1, 60_000);
+      const second = lockValue(s2, 90_000);
+      const seatA = await putLock(flight, first.value);
+      const seatB = await putLock(flight, second.value);
+      await putLock(randomUUID(), lockValue(randomUUID(), 60_000).value);
+
+      const locks = await adapter.getFlightLocks(flight);
+
+      expect(locks).toHaveLength(2);
+      expect(locks).toEqual(
+        expect.arrayContaining([
+          { seatId: seatA, sessionId: s1, expiresAt: first.expiresAt },
+          { seatId: seatB, sessionId: s2, expiresAt: second.expiresAt },
+        ]),
+      );
+    });
+
+    it('reads more than one SCAN page', async () => {
+      const flight = randomUUID();
+      for (let i = 0; i < 230; i += 1) {
+        await putLock(flight, lockValue(randomUUID(), 60_000).value);
+      }
+      expect(await adapter.getFlightLocks(flight)).toHaveLength(230);
+    });
+
+    it('drops locks whose expiresAt already passed, even if the key still lives (Q10)', async () => {
+      const flight = randomUUID();
+      const live = await putLock(flight, lockValue(randomUUID(), 60_000).value);
+      await putLock(flight, lockValue(randomUUID(), -1).value);
+
+      expect((await adapter.getFlightLocks(flight)).map((l) => l.seatId)).toEqual([live]);
+    });
+
+    it('drops values that do not follow the contract', async () => {
+      const flight = randomUUID();
+      const live = await putLock(flight, lockValue(randomUUID(), 60_000).value);
+      await putLock(flight, 'not-json');
+      await putLock(flight, JSON.stringify({ sessionId: 42, expiresAt: 'soon' }));
+      await putLock(flight, JSON.stringify({ sessionId: randomUUID() }));
+
+      expect((await adapter.getFlightLocks(flight)).map((l) => l.seatId)).toEqual([live]);
+    });
+
+    it('returns an empty list for a flight without locks', async () => {
+      expect(await adapter.getFlightLocks(randomUUID())).toEqual([]);
+    });
+  });
+
   it('reports an unreachable Redis as SeatLockUnavailableError', async () => {
     const down = new Redis('redis://127.0.0.1:1', {
       lazyConnect: true,
@@ -78,9 +144,13 @@ describe('RedisSeatLockAdapter (integration)', () => {
     });
     down.on('error', () => undefined);
     try {
-      await expect(
-        new RedisSeatLockAdapter(down).countActiveLocks([randomUUID()]),
-      ).rejects.toBeInstanceOf(SeatLockUnavailableError);
+      const unreachable = new RedisSeatLockAdapter(down);
+      await expect(unreachable.countActiveLocks([randomUUID()])).rejects.toBeInstanceOf(
+        SeatLockUnavailableError,
+      );
+      await expect(unreachable.getFlightLocks(randomUUID())).rejects.toBeInstanceOf(
+        SeatLockUnavailableError,
+      );
     } finally {
       down.disconnect();
     }

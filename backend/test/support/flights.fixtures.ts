@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import type Redis from 'ioredis';
-import { FlightStatus } from '@skysworn/shared';
+import { FlightStatus, SeatClass, SeatStatus } from '@skysworn/shared';
 import { REDIS_CLIENT } from '../../src/common/redis/redis.constants';
 import { Flight } from '../../src/flights/flight.entity';
 import { lockKey } from '../../src/seats/seat-lock.keys';
-import { Seat, SeatClass, SeatStatus } from '../../src/seats/seat.entity';
+import { Seat } from '../../src/seats/seat.entity';
 
 export interface FlightFixture {
   flightNumber: string;

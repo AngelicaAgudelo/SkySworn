@@ -1,0 +1,71 @@
+import { createHash } from 'node:crypto';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import {
+  FlightStatus,
+  hashSessionId,
+  SeatClass,
+  SeatStatus,
+  type FlightSeatMapDTO,
+  type SeatDTO,
+} from '../src';
+
+describe('shared/types — seat enums (HU2 spec §2)', () => {
+  it('SeatClass exposes exactly ECONOMY and BUSINESS', () => {
+    expect(SeatClass).toEqual({ ECONOMY: 'ECONOMY', BUSINESS: 'BUSINESS' });
+    expect(Object.isFrozen(SeatClass)).toBe(true);
+    expectTypeOf<SeatClass>().toEqualTypeOf<'ECONOMY' | 'BUSINESS'>();
+  });
+
+  it('SeatStatus exposes the 3 effective statuses, LOCKED included', () => {
+    expect(SeatStatus).toEqual({ AVAILABLE: 'AVAILABLE', LOCKED: 'LOCKED', BOOKED: 'BOOKED' });
+    expect(Object.isFrozen(SeatStatus)).toBe(true);
+    expectTypeOf<SeatStatus>().toEqualTypeOf<'AVAILABLE' | 'LOCKED' | 'BOOKED'>();
+  });
+});
+
+describe('shared/types — seat map DTOs (HU2 spec §4)', () => {
+  it('SeatDTO has exactly the 10 public fields', () => {
+    expectTypeOf<SeatDTO>().toEqualTypeOf<{
+      id: string;
+      flightId: string;
+      seatNumber: string;
+      rowNumber: number;
+      columnLetter: string;
+      seatClass: SeatClass;
+      priceModifier: number;
+      status: SeatStatus;
+      lockedBy: string | null;
+      lockExpiresAt: string | null;
+    }>();
+  });
+
+  it('FlightSeatMapDTO is the flight summary plus its ordered seats', () => {
+    expectTypeOf<FlightSeatMapDTO>().toEqualTypeOf<{
+      flightId: string;
+      flightNumber: string;
+      origin: string;
+      destination: string;
+      departureTime: string;
+      basePrice: number;
+      status: FlightStatus;
+      seats: SeatDTO[];
+    }>();
+  });
+});
+
+describe('hashSessionId (Q2)', () => {
+  const sessionId = '0f8e3b1c-6a2d-4c55-9e7a-2b1f4d6c8a90';
+
+  it('is the lowercase SHA-256 hex digest of the sessionId', async () => {
+    const expected = createHash('sha256').update(sessionId, 'utf8').digest('hex');
+    await expect(hashSessionId(sessionId)).resolves.toBe(expected);
+  });
+
+  it('never returns the sessionId itself and differs per session', async () => {
+    const other = '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f';
+    const [a, b] = await Promise.all([hashSessionId(sessionId), hashSessionId(other)]);
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(a).not.toContain(sessionId);
+    expect(a).not.toBe(b);
+  });
+});

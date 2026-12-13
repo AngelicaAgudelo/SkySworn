@@ -52,7 +52,10 @@ describe('toFlightDTO', () => {
 });
 
 const repository = { findByRouteAndDay: jest.fn(), updateStatus: jest.fn() };
-const seatLocks: jest.Mocked<SeatLockPort> = { countActiveLocks: jest.fn() };
+const seatLocks: jest.Mocked<SeatLockPort> = {
+  countActiveLocks: jest.fn(),
+  getFlightLocks: jest.fn(),
+};
 const events = { emit: jest.fn() };
 const service = new FlightsService(
   repository as unknown as FlightsRepository,
