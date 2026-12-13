@@ -31,22 +31,36 @@ test.describe('passengers', () => {
     await expect(page.getByTestId('passenger-count')).toHaveText('5 pasajeros');
   });
 
-  test(`keeps the almost full flight with ${ALMOST_FULL_FREE_SEATS} passengers and hides it with ${ALMOST_FULL_FREE_SEATS + 1}`, async ({
+  test('raising the stepper after a search re-runs it: the almost full flight leaves and the seat map opens for the new count', async ({
     page,
   }) => {
-    const route = { origin: 'BOG', destination: 'MDE', departureDate: dayFromToday(1) };
     await setPassengers(page, ALMOST_FULL_FREE_SEATS);
-    await search(page, route);
+    await search(page, { origin: 'BOG', destination: 'MDE', departureDate: dayFromToday(1) });
     await expect(departures(page)).toContainText([ALMOST_FULL_DEPARTURE]);
-    const almostFull = section(page, 'Vuelos de ida')
-      .getByRole('article')
-      .filter({ hasText: ALMOST_FULL_DEPARTURE });
-    await expect(almostFull).toContainText(`${ALMOST_FULL_FREE_SEATS} cupos disponibles`);
+    await expect(
+      section(page, 'Vuelos de ida')
+        .getByRole('article')
+        .filter({ hasText: ALMOST_FULL_DEPARTURE }),
+    ).toContainText(`${ALMOST_FULL_FREE_SEATS} cupos disponibles`);
 
+    const reSearch = page.waitForResponse((response) =>
+      response.url().includes(`passengers=${ALMOST_FULL_FREE_SEATS + 1}`),
+    );
     await page.getByRole('button', { name: 'Agregar un pasajero' }).click();
-    await page.getByRole('button', { name: 'Buscar vuelos' }).click();
+    await reSearch;
     await expect(departures(page).first()).toBeVisible();
     await expect(departures(page)).not.toContainText([ALMOST_FULL_DEPARTURE]);
+    await page.screenshot({ path: test.info().outputPath('stepper-raised-after-search.png') });
+
+    await section(page, 'Vuelos de ida')
+      .getByRole('article')
+      .first()
+      .getByRole('button', { name: 'Seleccionar' })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`\\?passengers=${ALMOST_FULL_FREE_SEATS + 1}$`));
+    await expect(page.getByTestId('selection-progress')).toHaveText(
+      `Asientos seleccionados: 0 de ${ALMOST_FULL_FREE_SEATS + 1}`,
+    );
   });
 
   test('"Seleccionar" opens the seat map of that flight with the passengers', async ({ page }) => {

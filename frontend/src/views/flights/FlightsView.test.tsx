@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FLIGHT_STATUS_CHANGED, type FlightDTO, type FlightStatus } from '@skysworn/shared';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -264,13 +264,134 @@ describe('FlightsView', () => {
         `/flights/${inboundId}/seats?passengers=2`,
       );
     });
+  });
 
-    it('uses the passengers of the search on screen, not the stepper edited afterwards', async () => {
-      const user = await searchWith(2, 'ONE_WAY');
+  describe('passengers stepper after a search', () => {
+    const roomy = { ...flight('roomy', 'SK011-1220', `${DATE}T10:15:00Z`), availableSeats: 96 };
+    const almostFull = {
+      ...flight('almost', 'SK013-1220', `${DATE}T19:45:00Z`),
+      availableSeats: 4,
+    };
+
+    function mockSeatAwareSearch() {
+      return vi.spyOn(flightsService, 'searchFlights').mockImplementation(async (query) => ({
+        outbound: [roomy, almostFull].filter((f) => f.availableSeats >= (query.passengers ?? 1)),
+        inbound: [],
+      }));
+    }
+
+    async function setPassengers(user: ReturnType<typeof userEvent.setup>, passengers: number) {
+      for (let i = 1; i < passengers; i += 1) {
+        await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+      }
+    }
+
+    async function fillRoute(user: ReturnType<typeof userEvent.setup>) {
+      await user.selectOptions(screen.getByLabelText('Origen'), 'BOG');
+      await user.selectOptions(screen.getByLabelText('Destino'), 'MDE');
+      fireEvent.change(screen.getByLabelText('Fecha de ida'), { target: { value: DATE } });
+    }
+
+    async function searchWithFour() {
+      const spy = mockSeatAwareSearch();
+      renderView();
+      const user = userEvent.setup();
+      await setPassengers(user, 4);
+      await fillRoute(user);
+      await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+      expect(await screen.findByRole('article', { name: 'Vuelo SK013-1220' })).toBeInTheDocument();
+      return { spy, user };
+    }
+
+    it('re-runs the search with the new count: raising 4 to 5 drops the 4-seat flight', async () => {
+      const { spy, user } = await searchWithFour();
       await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
-      const card = await screen.findByRole('article', { name: 'Vuelo SK100-1220' });
+
+      expect(spy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ passengers: 5 }),
+        expect.any(AbortSignal),
+      );
+      await waitFor(() =>
+        expect(screen.queryByRole('article', { name: 'Vuelo SK013-1220' })).not.toBeInTheDocument(),
+      );
+      expect(screen.getByRole('article', { name: 'Vuelo SK011-1220' })).toBeInTheDocument();
+      expect(screen.getByTestId('passenger-count')).toHaveTextContent('5');
+    });
+
+    it('"Seleccionar" then opens the seat map with the new count', async () => {
+      const { user } = await searchWithFour();
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+      await waitFor(() =>
+        expect(screen.queryByRole('article', { name: 'Vuelo SK013-1220' })).not.toBeInTheDocument(),
+      );
+      const card = screen.getByRole('article', { name: 'Vuelo SK011-1220' });
       await user.click(within(card).getByRole('button', { name: 'Seleccionar' }));
-      expect(screen.getByTestId('seat-map-route')).toHaveTextContent('?passengers=2');
+      expect(screen.getByTestId('seat-map-route')).toHaveTextContent(
+        '/flights/roomy/seats?passengers=5',
+      );
+    });
+
+    it('lowering the count brings the 4-seat flight back', async () => {
+      const { user } = await searchWithFour();
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+      await waitFor(() =>
+        expect(screen.queryByRole('article', { name: 'Vuelo SK013-1220' })).not.toBeInTheDocument(),
+      );
+      await user.click(screen.getByRole('button', { name: 'Quitar un pasajero' }));
+      expect(await screen.findByRole('article', { name: 'Vuelo SK013-1220' })).toBeInTheDocument();
+    });
+
+    it('re-runs a search that is still loading so a stale count never lands', async () => {
+      const spy = vi
+        .spyOn(flightsService, 'searchFlights')
+        .mockReturnValueOnce(new Promise(() => undefined))
+        .mockResolvedValueOnce({ outbound: [roomy], inbound: [] });
+      renderView();
+      const user = userEvent.setup();
+      await fillRoute(user);
+      await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+
+      expect(spy).toHaveBeenCalledTimes(2);
+      expect(spy.mock.calls[0][1]?.aborted).toBe(true);
+      expect(spy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ passengers: 2 }),
+        expect.any(AbortSignal),
+      );
+      expect(await screen.findByRole('article', { name: 'Vuelo SK011-1220' })).toBeInTheDocument();
+    });
+
+    it('does not search when the stepper changes before the first search', async () => {
+      const spy = mockSeatAwareSearch();
+      renderView();
+      const user = userEvent.setup();
+      await fillRoute(user);
+      await setPassengers(user, 3);
+      expect(spy).not.toHaveBeenCalled();
+      expect(screen.getByText(/Elige origen, destino y fecha/)).toBeInTheDocument();
+    });
+
+    it('does not search after a failed search', async () => {
+      const spy = vi
+        .spyOn(flightsService, 'searchFlights')
+        .mockRejectedValue(new ApiError(503, 'Servicio no disponible'));
+      renderView();
+      const user = userEvent.setup();
+      await fillRoute(user);
+      await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+      await screen.findByRole('alert');
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not search with an invalid form and drops the results that no longer match the count', async () => {
+      const { spy, user } = await searchWithFour();
+      await user.selectOptions(screen.getByLabelText('Destino'), 'BOG');
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('article')).not.toBeInTheDocument();
+      expect(screen.getByText(/Elige origen, destino y fecha/)).toBeInTheDocument();
     });
   });
 

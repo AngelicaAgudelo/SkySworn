@@ -53,7 +53,7 @@ export function FlightsView() {
   };
   const dismissToast = useCallback(() => setToast(null), []);
 
-  // The count comes from the search on screen: the stepper may have changed since.
+  // The stepper re-runs the search on screen, so its count always matches the stepper.
   const handleSelect = (flight: FlightDTO) => {
     const current = stateRef.current;
     if (current.kind !== 'success') return;
@@ -86,6 +86,20 @@ export function FlightsView() {
   };
 
   const handleSearch = (query: FlightSearchQuery) => runSearch(query, { silent: false });
+
+  // Not silent: the cards on screen were filtered with the previous count and must not stay
+  // selectable, nor survive a failed re-run, under the new one.
+  const handlePassengersChange = (query: FlightSearchQuery | null) => {
+    const { kind } = stateRef.current;
+    if (kind !== 'loading' && kind !== 'success') return;
+    if (query) {
+      void runSearch(query, { silent: false });
+      return;
+    }
+    controllerRef.current?.abort();
+    lastQueryRef.current = null;
+    setState({ kind: 'idle' });
+  };
 
   const handleStatusChanged = (payload: FlightStatusChangedPayload) => {
     const current = stateRef.current;
@@ -121,7 +135,11 @@ export function FlightsView() {
           <img src={searchFlightsIcon} alt="" className="h-12 w-12 shrink-0 object-contain" />
           Tu próximo destino, más cerca.
         </h1>
-        <SearchBar onSearch={handleSearch} loading={state.kind === 'loading'} />
+        <SearchBar
+          onSearch={handleSearch}
+          onPassengersChange={handlePassengersChange}
+          loading={state.kind === 'loading'}
+        />
       </section>
 
       <section aria-live="polite" className="flex flex-col gap-3">

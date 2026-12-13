@@ -26,12 +26,19 @@ const TRIP_TYPE_OPTIONS = [
 
 export interface SearchBarProps {
   onSearch: (query: FlightSearchQuery) => void;
+  /** Called on every stepper change with the form's query, or `null` while the form is invalid. */
+  onPassengersChange?: (query: FlightSearchQuery | null) => void;
   loading?: boolean;
   /** `YYYY-MM-DD` in UTC; defaults to today UTC. */
   today?: string;
 }
 
-export function SearchBar({ onSearch, loading = false, today = todayUtc() }: SearchBarProps) {
+export function SearchBar({
+  onSearch,
+  onPassengersChange,
+  loading = false,
+  today = todayUtc(),
+}: SearchBarProps) {
   const [values, setValues] = useState<SearchFormValues>(EMPTY_SEARCH_FORM);
   const [touched, setTouched] = useState<Partial<Record<SearchFormField, boolean>>>({});
 
@@ -59,8 +66,12 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
     setTouched((prev) => ({ ...prev, [field]: true }));
   };
 
-  const changePassengers = (passengers: number) =>
-    setValues((prev) => withPassengers(prev, passengers));
+  const changePassengers = (passengers: number) => {
+    const next = withPassengers(values, passengers);
+    setValues(next);
+    const nextIsValid = Object.keys(validateSearchForm(next, today)).length === 0;
+    onPassengersChange?.(nextIsValid ? toSearchQuery(next) : null);
+  };
 
   const swap = () => {
     setValues(swapRoute);
