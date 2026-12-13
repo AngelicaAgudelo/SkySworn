@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { getHealth } from './services/health.service';
+import { CheckoutView } from './views/checkout/CheckoutView';
 import { FlightsView } from './views/flights/FlightsView';
 import { NotFoundView } from './views/not-found/NotFoundView';
 import { SeatMapView } from './views/seats/SeatMapView';
@@ -38,6 +39,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<FlightsView />} />
         <Route path="/flights/:flightId/seats" element={<SeatMapView />} />
+        <Route path="/flights/:flightId/checkout" element={<CheckoutView />} />
         <Route path="*" element={<NotFoundView />} />
       </Routes>
       <p className="mt-8 inline-flex items-center gap-2 text-xs text-sw-muted">

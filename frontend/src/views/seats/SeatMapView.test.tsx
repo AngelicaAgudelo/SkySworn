@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import {
   FLIGHT_JOIN,
   FLIGHT_STATUS_CHANGED,
@@ -20,12 +20,23 @@ import { lastSocket } from '../../test/fakeSocket';
 import { BOOKED, buildSeatMap, FLIGHT_ID, LOCKED_BY_OTHER } from '../../test/seatMap';
 import { SeatMapView } from './SeatMapView';
 
+function CheckoutProbe() {
+  const location = useLocation();
+  return (
+    <p>
+      Checkout {location.pathname}
+      {location.search}
+    </p>
+  );
+}
+
 function renderView(search = '') {
   return render(
     <MemoryRouter initialEntries={[`/flights/${FLIGHT_ID}/seats${search}`]}>
       <Routes>
         <Route path="/" element={<p>Búsqueda</p>} />
         <Route path="/flights/:flightId/seats" element={<SeatMapView />} />
+        <Route path="/flights/:flightId/checkout" element={<CheckoutProbe />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -235,7 +246,7 @@ describe('SeatMapView — locking seats', () => {
     );
   });
 
-  it('enables "Continuar al pago" only with N of N seats and keeps the locks (Q8)', async () => {
+  it('enables "Continuar al pago" only with N of N seats and opens the checkout with N (HU3 T1.1)', async () => {
     await openMap('?passengers=2', { '1A': MINE() });
     const continueButton = () => within(panel()).getByRole('button', { name: 'Continuar al pago' });
     expect(continueButton()).toBeDisabled();
@@ -245,9 +256,12 @@ describe('SeatMapView — locking seats', () => {
 
     expect(screen.getByTestId('selection-progress')).toHaveTextContent('2 de 2');
     expect(continueButton()).toBeEnabled();
+    const release = vi.spyOn(seatsService, 'releaseSeat');
     await userEvent.click(continueButton());
-    expect(screen.getByTestId('toast-region')).toHaveTextContent('Pago disponible próximamente');
-    expect(seatButton('1A')).toHaveAccessibleName(/seleccionado por ti$/);
+    expect(
+      screen.getByText(`Checkout /flights/${FLIGHT_ID}/checkout?passengers=2`),
+    ).toBeInTheDocument();
+    expect(release).not.toHaveBeenCalled();
   });
 
   it('with N of N seats an available seat sends no request and says why', async () => {

@@ -59,6 +59,15 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: 'Buscar vuelos' })).not.toBeInTheDocument();
   });
 
+  it('renders the checkout view at /flights/:flightId/checkout', async () => {
+    mockHealthy();
+    vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(buildSeatMap());
+    renderAt(`/flights/${FLIGHT_ID}/checkout?passengers=1`);
+    expect(
+      await screen.findByRole('heading', { name: 'No tienes asientos reservados en este vuelo' }),
+    ).toBeInTheDocument();
+  });
+
   it('reports when the backend is unavailable', async () => {
     vi.spyOn(healthService, 'getHealth').mockRejectedValue(
       new ApiError(0, 'No se pudo conectar con el servidor', []),

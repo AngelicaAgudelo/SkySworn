@@ -1,0 +1,8 @@
+/** In-app paths; the passengers count travels in the query so a reload keeps it. */
+export function seatMapPath(flightId: string, passengers: number): string {
+  return `/flights/${encodeURIComponent(flightId)}/seats?passengers=${passengers}`;
+}
+
+export function checkoutPath(flightId: string, passengers: number): string {
+  return `/flights/${encodeURIComponent(flightId)}/checkout?passengers=${passengers}`;
+}

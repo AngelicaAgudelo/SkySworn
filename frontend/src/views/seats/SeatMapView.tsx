@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   DEFAULT_PASSENGERS,
   FlightStatus,
@@ -13,20 +13,21 @@ import {
 } from '@skysworn/shared';
 import { BrandIcon } from '../../components/ui/BrandIcon';
 import { Button } from '../../components/ui/Button';
-import { buttonClassName } from '../../components/ui/buttonStyles';
-import { StatusBadge } from '../../components/ui/StatusBadge';
+import { buttonClassName, TEXT_LINK_CLASS } from '../../components/ui/buttonStyles';
 import { Toast, type ToastMessage } from '../../components/ui/Toast';
 import { useHighlight } from '../../hooks/useHighlight';
 import { useSeatMapSocket } from '../../hooks/useSeatMapSocket';
 import { useSessionId } from '../../hooks/useSessionId';
-import { ApiError } from '../../services/api.client';
+import { checkoutPath } from '../../routes';
+import { ApiError, toApiError } from '../../services/api.client';
 import { getSeatMap, lockSeat, releaseSeat } from '../../services/seats.service';
 import { serverNow } from '../../services/serverClock';
-import { formatDepartureDay, formatPrice, formatTime } from '../flights/format';
 import { AircraftSeatGrid } from './components/AircraftSeatGrid';
+import { FlightSummary } from './components/FlightSummary';
 import { LockSummaryPanel } from './components/LockSummaryPanel';
 import { SeatLegend } from './components/SeatLegend';
 import { SeatMapSkeleton } from './components/SeatMapSkeleton';
+import { expiryMessage, formatSeatList } from './lockMessages';
 import { seatAppearance } from './seatAppearance';
 import { applySeatLocked, applySeatReleased, findSeat } from './seatEvents';
 
@@ -41,10 +42,6 @@ const HIGHLIGHT_MS = 2000;
 /** Largest delay accepted by 32-bit timers (2^31 - 1 ms, ~24.8 days). */
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
-function toApiError(error: unknown): ApiError {
-  return error instanceof ApiError ? error : new ApiError(0, 'Ocurrió un error inesperado');
-}
-
 /** 403 or 404 on a release: the lock expired or changed hands, so the seat is not ours. */
 function lockIsGone(error: ApiError): boolean {
   return error.status === 403 || error.status === 404;
@@ -54,18 +51,10 @@ function releasedSeat(seat: SeatDTO): SeatDTO {
   return { ...seat, status: SeatStatus.AVAILABLE, lockedBy: null, lockExpiresAt: null };
 }
 
-const seatList = new Intl.ListFormat('es', { type: 'conjunction' });
-
 function releaseFailureMessage(seatNumbers: string[]): string {
   return seatNumbers.length === 1
     ? `No pudimos liberar el asiento ${seatNumbers[0]}`
-    : `No pudimos liberar los asientos ${seatList.format(seatNumbers)}`;
-}
-
-function expiryMessage(seatNumbers: string[]): string {
-  return seatNumbers.length === 1
-    ? `Se venció el tiempo de reserva del asiento ${seatNumbers[0]}`
-    : `Se venció el tiempo de reserva de los asientos ${seatList.format(seatNumbers)}`;
+    : `No pudimos liberar los asientos ${formatSeatList(seatNumbers)}`;
 }
 
 function lockExpiry(seat: SeatDTO): number | undefined {
@@ -78,28 +67,6 @@ function lockExpiry(seat: SeatDTO): number | undefined {
 function nextLockExpiry(map: FlightSeatMapDTO): number | undefined {
   const expiries = map.seats.flatMap((seat) => lockExpiry(seat) ?? []);
   return expiries.length > 0 ? Math.min(...expiries) : undefined;
-}
-
-function FlightSummary({ map }: { map: FlightSeatMapDTO }) {
-  return (
-    <p
-      data-testid="flight-summary"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"
-    >
-      <StatusBadge status={map.status} />
-      <span className="font-semibold text-sw-charcoal">{map.flightNumber}</span>
-      <span className="font-semibold text-sw-charcoal">
-        {map.origin} → {map.destination}
-      </span>
-      <span>
-        {formatDepartureDay(map.departureTime)} · {formatTime(map.departureTime)} (hora Colombia)
-      </span>
-      <span>
-        Tarifa base{' '}
-        <span className="font-heading font-bold text-sw-red">{formatPrice(map.basePrice)}</span>
-      </span>
-    </p>
-  );
 }
 
 export function SeatMapView() {
@@ -116,6 +83,7 @@ export function SeatMapView() {
   const stateRef = useRef(state);
   const expireLocksRef = useRef(() => {});
   const { highlightedIds, highlight } = useHighlight(HIGHLIGHT_MS);
+  const navigate = useNavigate();
 
   useEffect(() => {
     stateRef.current = state;
@@ -310,10 +278,7 @@ export function SeatMapView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/"
-        className="self-start rounded-sw-sm font-heading text-sm font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"
-      >
+      <Link to="/" className={`self-start text-sm ${TEXT_LINK_CLASS}`}>
         Volver a la búsqueda
       </Link>
 
@@ -392,7 +357,7 @@ export function SeatMapView() {
                 disabled={cancelled}
                 onRelease={(seat) => void releaseSeats([seat])}
                 onReleaseAll={() => void releaseSeats(mySeats)}
-                onContinue={() => showToast('Pago disponible próximamente')}
+                onContinue={() => navigate(checkoutPath(flightId, passengers))}
               />
             </div>
           </div>
