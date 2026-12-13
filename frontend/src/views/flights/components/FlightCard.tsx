@@ -7,9 +7,11 @@ import { dayOffset, formatDuration, formatPrice, formatSeats, formatTime } from 
 export interface FlightCardProps {
   flight: FlightDTO;
   onSelect?: (flight: FlightDTO) => void;
+  /** Briefly set after a realtime status change. */
+  highlighted?: boolean;
 }
 
-export function FlightCard({ flight, onSelect }: FlightCardProps) {
+export function FlightCard({ flight, onSelect, highlighted = false }: FlightCardProps) {
   const offset = dayOffset(flight.departureTime, flight.arrivalTime);
   const status = effectiveStatus(flight);
   const selectable = canSelectFlight(flight);
@@ -22,7 +24,10 @@ export function FlightCard({ flight, onSelect }: FlightCardProps) {
   return (
     <article
       aria-label={`Vuelo ${flight.flightNumber}`}
-      className="flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"
+      data-highlighted={highlighted || undefined}
+      className={`flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between ${
+        highlighted ? 'border-sw-orange ring-2 ring-sw-orange' : 'border-sw-border ring-0'
+      }`}
     >
       <div className="flex flex-1 flex-col gap-2">
         <div className="flex items-center gap-3">
@@ -55,7 +60,7 @@ export function FlightCard({ flight, onSelect }: FlightCardProps) {
         </p>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+      <div className="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-52 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
         <div className="sm:text-right">
           <p className="text-xs text-sw-muted">Tarifa desde</p>
           <p data-testid="flight-price" className="font-heading text-xl font-bold text-sw-red">

@@ -1,0 +1,390 @@
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/frontend
+
+ ✓ src/services/api.client.test.ts (6 tests) 29ms
+ ✓ src/components/ui/SegmentedControl.test.tsx (4 tests) 757ms
+   ✓ ui/SegmentedControl > renders an accessible radiogroup with one checked radio  320ms
+ ✓ src/views/flights/components/FlightCard.test.tsx (9 tests) 1083ms
+   ✓ FlightCard > shows times, duration, flight number, route, seats and price  439ms
+ ✓ src/views/flights/components/StatusSimulator.test.tsx (5 tests) 2127ms
+   ✓ StatusSimulator > is collapsed until opened  649ms
+   ✓ StatusSimulator > applies the chosen status and reports the updated flight  542ms
+   ✓ StatusSimulator > shows the API error and does not report an update  513ms
+ ✓ src/views/flights/components/SearchBar.test.tsx (16 tests) 3678ms
+   ✓ SearchBar (ONE_WAY) > lists airports as "IATA — Ciudad"  470ms
+   ✓ SearchBar (ONE_WAY) > keeps the button disabled until the data is valid  319ms
+   ✓ SearchBar (ONE_WAY) > calls onSearch with the ONE_WAY query on submit  324ms
+   ✓ SearchBar (ROUND_TRIP) > requires the return date before enabling the search  316ms
+   ✓ SearchBar (ROUND_TRIP) > shows an inline error when the departure ends up after the return  388ms
+   ✓ SearchBar (ROUND_TRIP) > switching back to ONE_WAY clears the return value and its error  457ms
+   ✓ SearchBar (ROUND_TRIP) > calls onSearch with the ROUND_TRIP query on submit  348ms
+ ✓ src/App.test.tsx (3 tests) 623ms
+   ✓ App > shows the brand header and the backend OK status  372ms
+ ✓ src/components/ui/ui.test.tsx (3 tests) 388ms
+ ❯ src/views/flights/FlightsView.test.tsx (22 tests | 10 failed) 9342ms
+   ✓ FlightsView > prompts for a search before the first one 177ms
+   ✓ FlightsView > searches and renders the cards in the received order under the route heading  879ms
+   ✓ FlightsView > shows a message when there are no flights  432ms
+   ✓ FlightsView > shows the loading state while waiting  348ms
+   ✓ FlightsView > shows the API error with the per-field detail  395ms
+   ✓ FlightsView > ONE_WAY renders only the outbound section  423ms
+   ✓ FlightsView > ROUND_TRIP > renders two sections with their route headings and cards  573ms
+   ✓ FlightsView > ROUND_TRIP > shows the empty message per section  512ms
+   ✓ FlightsView > "Seleccionar" announces that seat selection is coming soon  410ms
+   ✓ FlightsView > status simulator > updates the card in place with the PATCH response  1027ms
+   ✓ FlightsView > status simulator > is hidden when STATUS_SIMULATOR_ENABLED is not "true"  362ms
+   ✓ FlightsView > status simulator > is hidden when there are no flights to change  352ms
+   × FlightsView > realtime > updates the card in place, highlights it and announces the change 366ms
+     → No socket was opened
+   × FlightsView > realtime > updates a flight in the return section 396ms
+     → No socket was opened
+   × FlightsView > realtime > keeps the search filters untouched 641ms
+     → No socket was opened
+   × FlightsView > realtime > ignores events for flights that are not on screen 506ms
+     → No socket was opened
+   × FlightsView > realtime > ignores events before the first search 15ms
+     → No socket was opened
+   × FlightsView > realtime > the highlight fades after about 2 seconds 421ms
+     → No socket was opened
+   × FlightsView > realtime > re-queries with the current filters after a reconnect and keeps results on screen 321ms
+     → No socket was opened
+   × FlightsView > realtime > a failed refresh keeps the current results 355ms
+     → No socket was opened
+   × FlightsView > realtime > retries a search that failed while the server was down 411ms
+     → No socket was opened
+   × FlightsView > realtime > does not query on reconnect before any search 14ms
+     → No socket was opened
+ ✓ src/components/layout/Header.test.tsx (3 tests) 377ms
+   ✓ Header > renders the official brand kit logo with alt "SkySworn"  334ms
+ ✓ src/components/ui/Toast.test.tsx (2 tests) 125ms
+ ✓ src/components/ui/StatusBadge.test.tsx (4 tests) 156ms
+ ✓ src/views/flights/searchForm.test.ts (15 tests) 20ms
+ ✓ src/services/flights.service.test.ts (4 tests) 20ms
+ ✓ src/views/flights/flightStatus.test.ts (14 tests) 14ms
+ ❯ src/views/flights/results.test.ts (10 tests | 7 failed) 30ms
+   ✓ replaceFlight > replaces the flight in outbound without mutating the input 5ms
+   ✓ replaceFlight > replaces the flight in inbound 1ms
+   ✓ replaceFlight > returns the same object for an unknown flight 0ms
+   × applyStatusChange > updates the status in outbound and keeps the other fields 13ms
+     → (0 , applyStatusChange) is not a function
+   × applyStatusChange > updates the status in inbound and keeps outbound by reference 1ms
+     → (0 , applyStatusChange) is not a function
+   × applyStatusChange > returns the same object for an unknown flight 2ms
+     → (0 , applyStatusChange) is not a function
+   × applyStatusChange > returns the same object when the status does not change 1ms
+     → (0 , applyStatusChange) is not a function
+   × applyStatusChange > does not mutate the input 1ms
+     → (0 , applyStatusChange) is not a function
+   × findFlight > finds a flight in either list 1ms
+     → (0 , findFlight) is not a function
+   × findFlight > returns undefined for an unknown id 1ms
+     → (0 , findFlight) is not a function
+ ✓ src/views/flights/format.test.ts (6 tests) 14ms
+ ✓ src/utils/dates.test.ts (2 tests) 10ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hooks/useFlightSocket.test.ts [ src/hooks/useFlightSocket.test.ts ]
+Error: Failed to resolve import "./useFlightSocket" from "src/hooks/useFlightSocket.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <repo>/frontend/src/hooks/useFlightSocket.test.ts:8:32
+  5  |  } from "@skysworn/shared";
+  6  |  import { fakeSockets, lastSocket } from "../test/fakeSocket";
+  7  |  import { useFlightSocket } from "./useFlightSocket";
+     |                                   ^
+  8  |  const payload = {
+  9  |    flightId: "a",
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/18]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > updates the card in place, highlights it and announces the change
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:241:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ sendStatus src/views/flights/FlightsView.test.tsx:240:7
+ ❯ src/views/flights/FlightsView.test.tsx:270:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/18]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > updates a flight in the return section
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:241:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ sendStatus src/views/flights/FlightsView.test.tsx:240:7
+ ❯ src/views/flights/FlightsView.test.tsx:307:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/18]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > keeps the search filters untouched
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:241:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ sendStatus src/views/flights/FlightsView.test.tsx:240:7
+ ❯ src/views/flights/FlightsView.test.tsx:316:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/18]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > ignores events for flights that are not on screen
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:241:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ sendStatus src/views/flights/FlightsView.test.tsx:240:7
+ ❯ src/views/flights/FlightsView.test.tsx:327:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/18]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > ignores events before the first search
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:241:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ sendStatus src/views/flights/FlightsView.test.tsx:240:7
+ ❯ src/views/flights/FlightsView.test.tsx:336:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/18]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > the highlight fades after about 2 seconds
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:241:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ sendStatus src/views/flights/FlightsView.test.tsx:240:7
+ ❯ src/views/flights/FlightsView.test.tsx:344:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/18]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > re-queries with the current filters after a reconnect and keeps results on screen
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:249:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ reconnect src/views/flights/FlightsView.test.tsx:248:7
+ ❯ src/views/flights/FlightsView.test.tsx:361:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/18]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > a failed refresh keeps the current results
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:249:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ reconnect src/views/flights/FlightsView.test.tsx:248:7
+ ❯ src/views/flights/FlightsView.test.tsx:379:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/18]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > retries a search that failed while the server was down
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:249:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ reconnect src/views/flights/FlightsView.test.tsx:248:7
+ ❯ src/views/flights/FlightsView.test.tsx:398:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/18]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > does not query on reconnect before any search
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ src/views/flights/FlightsView.test.tsx:249:9
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ reconnect src/views/flights/FlightsView.test.tsx:248:7
+ ❯ src/views/flights/FlightsView.test.tsx:407:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/18]⎯
+
+ FAIL  src/views/flights/results.test.ts > applyStatusChange > updates the status in outbound and keeps the other fields
+TypeError: (0 , applyStatusChange) is not a function
+ ❯ src/views/flights/results.test.ts:37:18
+     35|   it('updates the status in outbound and keeps the other fields', () =…
+     36|     const full = { ...f('a'), flightNumber: 'SK1', availableSeats: 7 }…
+     37|     const next = applyStatusChange({ outbound: [full], inbound: [] }, …
+       |                  ^
+     38|     expect(next.outbound[0]).toEqual({ ...full, status: 'DELAYED' });
+     39|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/18]⎯
+
+ FAIL  src/views/flights/results.test.ts > applyStatusChange > updates the status in inbound and keeps outbound by reference
+TypeError: (0 , applyStatusChange) is not a function
+ ❯ src/views/flights/results.test.ts:42:18
+     40| 
+     41|   it('updates the status in inbound and keeps outbound by reference', …
+     42|     const next = applyStatusChange(results, change('c', 'CANCELLED'));
+       |                  ^
+     43|     expect(next.inbound[0].status).toBe('CANCELLED');
+     44|     expect(next.outbound).toBe(results.outbound);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/18]⎯
+
+ FAIL  src/views/flights/results.test.ts > applyStatusChange > returns the same object for an unknown flight
+TypeError: (0 , applyStatusChange) is not a function
+ ❯ src/views/flights/results.test.ts:48:12
+     46| 
+     47|   it('returns the same object for an unknown flight', () => {
+     48|     expect(applyStatusChange(results, change('zzz', 'CANCELLED'))).toB…
+       |            ^
+     49|   });
+     50| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/18]⎯
+
+ FAIL  src/views/flights/results.test.ts > applyStatusChange > returns the same object when the status does not change
+TypeError: (0 , applyStatusChange) is not a function
+ ❯ src/views/flights/results.test.ts:52:12
+     50| 
+     51|   it('returns the same object when the status does not change', () => {
+     52|     expect(applyStatusChange(results, change('a', 'SCHEDULED'))).toBe(…
+       |            ^
+     53|   });
+     54| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/18]⎯
+
+ FAIL  src/views/flights/results.test.ts > applyStatusChange > does not mutate the input
+TypeError: (0 , applyStatusChange) is not a function
+ ❯ src/views/flights/results.test.ts:57:5
+     55|   it('does not mutate the input', () => {
+     56|     const snapshot = structuredClone(results);
+     57|     applyStatusChange(results, change('b', 'SOLD_OUT'));
+       |     ^
+     58|     expect(results).toEqual(snapshot);
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/18]⎯
+
+ FAIL  src/views/flights/results.test.ts > findFlight > finds a flight in either list
+TypeError: (0 , findFlight) is not a function
+ ❯ src/views/flights/results.test.ts:66:12
+     64| 
+     65|   it('finds a flight in either list', () => {
+     66|     expect(findFlight(results, 'a')).toBe(results.outbound[0]);
+       |            ^
+     67|     expect(findFlight(results, 'c')).toBe(results.inbound[0]);
+     68|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/18]⎯
+
+ FAIL  src/views/flights/results.test.ts > findFlight > returns undefined for an unknown id
+TypeError: (0 , findFlight) is not a function
+ ❯ src/views/flights/results.test.ts:71:12
+     69| 
+     70|   it('returns undefined for an unknown id', () => {
+     71|     expect(findFlight(results, 'zzz')).toBeUndefined();
+       |            ^
+     72|   });
+     73| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/18]⎯
+
+
+ Test Files  3 failed | 15 passed (18)
+      Tests  17 failed | 111 passed (128)
+   Start at  23:53:59
+   Duration  31.98s (transform 2.73s, setup 32.48s, collect 9.02s, tests 18.79s, environment 104.32s, prepare 10.06s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <repo>\frontend
+npm error workspace @skysworn/frontend@0.1.0
+npm error location <repo>\frontend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c vitest run

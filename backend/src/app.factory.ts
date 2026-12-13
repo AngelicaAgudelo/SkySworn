@@ -6,6 +6,7 @@ import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { createValidationPipe } from './common/pipes/validation.pipe';
 import { jsonBodyParser, urlencodedBodyParser } from './common/security/body-parser';
+import { OriginRestrictedIoAdapter } from './realtime/origin-restricted-io.adapter';
 
 export const API_PREFIX = 'api';
 
@@ -26,6 +27,7 @@ export async function createApp(options: NestApplicationOptions = {}): Promise<I
     allowedHeaders: ['Content-Type'],
     maxAge: 600,
   });
+  app.useWebSocketAdapter(new OriginRestrictedIoAdapter(app, allowedOrigin));
   app.setGlobalPrefix(API_PREFIX);
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new AllExceptionsFilter());

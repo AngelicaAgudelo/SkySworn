@@ -14,6 +14,7 @@ const config: Config = {
     './src/common/': { lines: 80 },
     './src/flights/': { lines: 80 },
     './src/seats/': { lines: 80 },
+    './src/realtime/': { lines: 80 },
   },
 };
 

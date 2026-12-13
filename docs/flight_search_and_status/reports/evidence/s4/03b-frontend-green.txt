@@ -1,0 +1,66 @@
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/frontend
+
+ ✓ src/components/ui/ui.test.tsx (3 tests) 395ms
+   ✓ ui/Button > defaults to the primary (coral CTA) variant and themes the secondary one with tokens  303ms
+ ✓ src/components/ui/SegmentedControl.test.tsx (4 tests) 987ms
+   ✓ ui/SegmentedControl > renders an accessible radiogroup with one checked radio  356ms
+   ✓ ui/SegmentedControl > moves selection and focus with the arrow keys, wrapping around  422ms
+ ✓ src/App.test.tsx (3 tests) 696ms
+   ✓ App > shows the brand header and the backend OK status  463ms
+ ✓ src/views/flights/components/FlightCard.test.tsx (9 tests) 1090ms
+   ✓ FlightCard > shows times, duration, flight number, route, seats and price  448ms
+ ✓ src/views/flights/components/StatusSimulator.test.tsx (5 tests) 1868ms
+   ✓ StatusSimulator > is collapsed until opened  570ms
+   ✓ StatusSimulator > applies the chosen status and reports the updated flight  462ms
+   ✓ StatusSimulator > shows the API error and does not report an update  410ms
+ ✓ src/views/flights/components/SearchBar.test.tsx (16 tests) 4272ms
+   ✓ SearchBar (ONE_WAY) > lists airports as "IATA — Ciudad"  581ms
+   ✓ SearchBar (ONE_WAY) > keeps the button disabled until the data is valid  373ms
+   ✓ SearchBar (ONE_WAY) > shows an inline error when origin = destination and disables search  402ms
+   ✓ SearchBar (ROUND_TRIP) > requires the return date before enabling the search  337ms
+   ✓ SearchBar (ROUND_TRIP) > shows an inline error when the departure ends up after the return  525ms
+   ✓ SearchBar (ROUND_TRIP) > switching back to ONE_WAY clears the return value and its error  480ms
+   ✓ SearchBar (ROUND_TRIP) > calls onSearch with the ROUND_TRIP query on submit  318ms
+ ✓ src/views/flights/FlightsView.test.tsx (22 tests) 9041ms
+   ✓ FlightsView > searches and renders the cards in the received order under the route heading  956ms
+   ✓ FlightsView > shows a message when there are no flights  430ms
+   ✓ FlightsView > shows the loading state while waiting  335ms
+   ✓ FlightsView > shows the API error with the per-field detail  368ms
+   ✓ FlightsView > ONE_WAY renders only the outbound section  360ms
+   ✓ FlightsView > ROUND_TRIP > renders two sections with their route headings and cards  744ms
+   ✓ FlightsView > ROUND_TRIP > shows the empty message per section  564ms
+   ✓ FlightsView > "Seleccionar" announces that seat selection is coming soon  442ms
+   ✓ FlightsView > status simulator > updates the card in place with the PATCH response  774ms
+   ✓ FlightsView > status simulator > is hidden when STATUS_SIMULATOR_ENABLED is not "true"  345ms
+   ✓ FlightsView > status simulator > is hidden when there are no flights to change  380ms
+   ✓ FlightsView > realtime > updates the card in place, highlights it and announces the change  410ms
+   ✓ FlightsView > realtime > updates a flight in the return section  518ms
+   ✓ FlightsView > realtime > keeps the search filters untouched  358ms
+   ✓ FlightsView > realtime > ignores events for flights that are not on screen  338ms
+   ✓ FlightsView > realtime > the highlight fades after about 2 seconds  348ms
+   ✓ FlightsView > realtime > re-queries with the current filters after a reconnect and keeps results on screen  399ms
+   ✓ FlightsView > realtime > a failed refresh keeps the current results  319ms
+   ✓ FlightsView > realtime > retries a search that failed while the server was down  403ms
+ ✓ src/components/layout/Header.test.tsx (3 tests) 369ms
+   ✓ Header > renders the official brand kit logo with alt "SkySworn"  316ms
+ ✓ src/components/ui/StatusBadge.test.tsx (4 tests) 185ms
+ ✓ src/components/ui/Toast.test.tsx (2 tests) 116ms
+ ✓ src/hooks/useFlightSocket.test.ts (5 tests) 78ms
+ ✓ src/services/api.client.test.ts (6 tests) 52ms
+ ✓ src/services/flights.service.test.ts (4 tests) 21ms
+ ✓ src/views/flights/searchForm.test.ts (15 tests) 21ms
+ ✓ src/views/flights/format.test.ts (6 tests) 14ms
+ ✓ src/views/flights/results.test.ts (10 tests) 14ms
+ ✓ src/utils/dates.test.ts (2 tests) 10ms
+ ✓ src/views/flights/flightStatus.test.ts (14 tests) 14ms
+
+ Test Files  18 passed (18)
+      Tests  133 passed (133)
+   Start at  00:05:45
+   Duration  29.05s (transform 2.07s, setup 29.37s, collect 8.11s, tests 19.25s, environment 94.10s, prepare 11.00s)
+

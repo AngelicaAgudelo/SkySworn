@@ -1,0 +1,97 @@
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v3.2.7 <repo>/shared
+
+ ❯ test/contracts.test.ts (11 tests | 1 failed) 34ms
+   ✓ shared/types — frozen enums (spec §5) > TripType exposes exactly ONE_WAY and ROUND_TRIP 5ms
+   ✓ shared/types — frozen enums (spec §5) > FlightStatus exposes exactly the 4 spec statuses 1ms
+   ✓ shared/types — frozen enums (spec §5) > enum types are the union of their values 1ms
+   ✓ shared/types — DTOs > FlightDTO has exactly the 9 public fields 0ms
+   ✓ shared/types — DTOs > FlightSearchResponseDTO groups outbound and inbound 0ms
+   ✓ shared/types — DTOs > UpdateFlightStatusRequest only accepts status 0ms
+   ✓ shared/types — DTOs > ApiErrorResponse follows the A2 format 0ms
+   ✓ shared/types — AIRPORTS > includes the seed airports with a 3-letter IATA code and city 3ms
+   ✓ shared/events > frozen event and room names 1ms
+   × shared/events > client → server room events (A8) 19ms
+     → expected undefined to be 'flights:subscribe' // Object.is equality
+   ✓ shared/events > FlightStatusChangedPayload has flightId, status and updatedAt 0ms
+ ❯  TS  test/contracts.test.ts (11 tests)
+   ✓ shared/types — frozen enums (spec §5) > TripType exposes exactly ONE_WAY and ROUND_TRIP
+   ✓ shared/types — frozen enums (spec §5) > FlightStatus exposes exactly the 4 spec statuses
+   ✓ shared/types — frozen enums (spec §5) > enum types are the union of their values
+   ✓ shared/types — DTOs > FlightDTO has exactly the 9 public fields
+   ✓ shared/types — DTOs > FlightSearchResponseDTO groups outbound and inbound
+   ✓ shared/types — DTOs > UpdateFlightStatusRequest only accepts status
+   ✓ shared/types — DTOs > ApiErrorResponse follows the A2 format
+   ✓ shared/types — AIRPORTS > includes the seed airports with a 3-letter IATA code and city
+   ✓ shared/events > frozen event and room names
+   ✓ shared/events > client → server room events (A8)
+   ✓ shared/events > FlightStatusChangedPayload has flightId, status and updatedAt
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/contracts.test.ts > shared/types — frozen enums (spec §5)
+TypeCheckError: Module '"../src"' has no exported member 'FLIGHTS_SUBSCRIBE'.
+ ❯ test/contracts.test.ts:6:3
+      4|   FLIGHT_STATUS_CHANGED,
+      5|   FLIGHTS_FEED_ROOM,
+      6|   FLIGHTS_SUBSCRIBE,
+       |   ^
+      7|   FLIGHTS_UNSUBSCRIBE,
+      8|   FlightStatus,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/contracts.test.ts > shared/types — frozen enums (spec §5)
+TypeCheckError: Module '"../src"' has no exported member 'FLIGHTS_UNSUBSCRIBE'.
+ ❯ test/contracts.test.ts:7:3
+      5|   FLIGHTS_FEED_ROOM,
+      6|   FLIGHTS_SUBSCRIBE,
+      7|   FLIGHTS_UNSUBSCRIBE,
+       |   ^
+      8|   FlightStatus,
+      9|   TripType,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/contracts.test.ts > shared/events > client → server room events (A8)
+AssertionError: expected undefined to be 'flights:subscribe' // Object.is equality
+
+- Expected: 
+"flights:subscribe"
+
++ Received: 
+undefined
+
+ ❯ test/contracts.test.ts:96:31
+     94| 
+     95|   it('client → server room events (A8)', () => {
+     96|     expect(FLIGHTS_SUBSCRIBE).toBe('flights:subscribe');
+       |                               ^
+     97|     expect(FLIGHTS_UNSUBSCRIBE).toBe('flights:unsubscribe');
+     98|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  1 failed | 21 passed (22)
+Type Errors  no errors
+   Start at  23:45:26
+   Duration  6.07s (transform 49ms, setup 0ms, collect 94ms, tests 34ms, environment 0ms, prepare 698ms, typecheck 5.67s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <repo>\shared
+npm error workspace @skysworn/shared@0.1.0
+npm error location <repo>\shared
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c vitest run --typecheck

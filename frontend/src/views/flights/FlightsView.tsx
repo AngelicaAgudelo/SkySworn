@@ -1,19 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FlightDTO, FlightSearchQuery, FlightSearchResponseDTO } from '@skysworn/shared';
+import type {
+  FlightDTO,
+  FlightSearchQuery,
+  FlightSearchResponseDTO,
+  FlightStatusChangedPayload,
+} from '@skysworn/shared';
+import { STATUS_LABELS } from '../../components/ui/statusLabels';
 import { Toast, type ToastMessage } from '../../components/ui/Toast';
 import { isStatusSimulatorEnabled } from '../../config';
+import { useFlightSocket } from '../../hooks/useFlightSocket';
+import { useHighlight } from '../../hooks/useHighlight';
 import { ApiError } from '../../services/api.client';
 import { searchFlights } from '../../services/flights.service';
 import { FlightResultsSection } from './components/FlightResultsSection';
 import { SearchBar } from './components/SearchBar';
 import { StatusSimulator } from './components/StatusSimulator';
-import { replaceFlight } from './results';
+import { applyStatusChange, findFlight, replaceFlight } from './results';
 
 type ViewState =
   | { kind: 'idle' }
   | { kind: 'loading' }
   | { kind: 'error'; error: ApiError }
   | { kind: 'success'; query: FlightSearchQuery; results: FlightSearchResponseDTO };
+
+const HIGHLIGHT_MS = 2000;
 
 function toApiError(error: unknown): ApiError {
   return error instanceof ApiError ? error : new ApiError(0, 'Ocurrió un error inesperado');
@@ -23,9 +33,15 @@ export function FlightsView() {
   const [state, setState] = useState<ViewState>({ kind: 'idle' });
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
+  const lastQueryRef = useRef<FlightSearchQuery | null>(null);
+  const stateRef = useRef(state);
   const toastIdRef = useRef(0);
+  const { highlightedIds, highlight } = useHighlight(HIGHLIGHT_MS);
 
   useEffect(() => () => controllerRef.current?.abort(), []);
+  useEffect(() => {
+    stateRef.current = state;
+  });
 
   const showToast = (message: string) => {
     toastIdRef.current += 1;
@@ -43,19 +59,48 @@ export function FlightsView() {
         : current,
     );
 
-  const handleSearch = async (query: FlightSearchQuery) => {
+  /** A silent run keeps the current screen while waiting and when it fails. */
+  const runSearch = async (query: FlightSearchQuery, { silent }: { silent: boolean }) => {
     // A new search aborts the previous one so a stale response is never rendered.
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
-    setState({ kind: 'loading' });
+    lastQueryRef.current = query;
+    if (!silent) setState({ kind: 'loading' });
     try {
       const results = await searchFlights(query, controller.signal);
       if (!controller.signal.aborted) setState({ kind: 'success', query, results });
     } catch (error) {
-      if (!controller.signal.aborted) setState({ kind: 'error', error: toApiError(error) });
+      if (controller.signal.aborted || silent) return;
+      setState({ kind: 'error', error: toApiError(error) });
     }
   };
+
+  const handleSearch = (query: FlightSearchQuery) => runSearch(query, { silent: false });
+
+  const handleStatusChanged = (payload: FlightStatusChangedPayload) => {
+    const current = stateRef.current;
+    if (current.kind !== 'success') return;
+    const flight = findFlight(current.results, payload.flightId);
+    if (!flight) return;
+    setState((latest) =>
+      latest.kind === 'success'
+        ? { ...latest, results: applyStatusChange(latest.results, payload) }
+        : latest,
+    );
+    highlight(flight.id);
+    showToast(`Vuelo ${flight.flightNumber} ahora está ${STATUS_LABELS[payload.status]}`);
+  };
+
+  // Events missed while offline are recovered by asking the API again with the same filters.
+  const handleReconnect = () => {
+    const query = lastQueryRef.current;
+    const { kind } = stateRef.current;
+    if (!query || kind === 'loading') return;
+    void runSearch(query, { silent: kind === 'success' });
+  };
+
+  useFlightSocket({ onStatusChanged: handleStatusChanged, onReconnect: handleReconnect });
 
   return (
     <div className="flex flex-col gap-6">
@@ -112,6 +157,7 @@ export function FlightsView() {
               flights={state.results.outbound}
               emptyMessage="No encontramos vuelos para esta ruta y fecha."
               onSelect={handleSelect}
+              highlightedIds={highlightedIds}
             />
             {state.query.returnDate && (
               <FlightResultsSection
@@ -122,6 +168,7 @@ export function FlightsView() {
                 flights={state.results.inbound}
                 emptyMessage="No encontramos vuelos de regreso para esta fecha."
                 onSelect={handleSelect}
+                highlightedIds={highlightedIds}
               />
             )}
           </div>

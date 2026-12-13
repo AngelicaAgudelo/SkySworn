@@ -1,6 +1,6 @@
 # Arquitectura — SkySworn
 
-> Actualizada en S3 de la HU1 (cambio de estado). Se amplía en cada slice; la versión final llega en S5.
+> Actualizada en S4 de la HU1 (tiempo real). Se amplía en cada slice; la versión final llega en S5.
 
 ## 1. Visión general
 
@@ -38,7 +38,7 @@ flowchart LR
 
 | Workspace | Paquete | Rol |
 |---|---|---|
-| `shared/` | `@skysworn/shared` | Contratos congelados del spec §5 (`TripType`, `FlightStatus`, `FlightDTO`, `FlightSearchResponseDTO`, `UpdateFlightStatusRequest`, `FLIGHT_STATUS_CHANGED`, `FLIGHTS_FEED_ROOM`, `FlightStatusChangedPayload`) y extras: `AIRPORTS` (Q8), `ApiErrorResponse` (A2), `HealthResponse`. |
+| `shared/` | `@skysworn/shared` | Contratos congelados del spec §5 (`TripType`, `FlightStatus`, `FlightDTO`, `FlightSearchResponseDTO`, `UpdateFlightStatusRequest`, `FLIGHT_STATUS_CHANGED`, `FLIGHTS_FEED_ROOM`, `FlightStatusChangedPayload`) y extras: `FLIGHTS_SUBSCRIBE` / `FLIGHTS_UNSUBSCRIBE` (A8), `AIRPORTS` (Q8), `ApiErrorResponse` (A2), `HealthResponse`. |
 | `backend/` | `@skysworn/backend` | API NestJS bajo el prefijo `/api`. |
 | `frontend/` | `@skysworn/frontend` | SPA React. |
 
@@ -62,6 +62,7 @@ flowchart LR
 | `common/validation/` | Fechas de calendario en UTC (`isCalendarDate`, `todayUtc`, `utcDayRange`) y decoradores de class-validator (`IsCalendarDate`, `IsNotBeforeTodayUtc`, `IsDifferentFrom`, `IsAbsentUnless`, `NormalizeIata`). |
 | `database/` | `data-source.ts` (CLI de TypeORM y seed), `entities.ts`, `migrations/` (lista explícita `MIGRATIONS`, sin globs: funciona igual con ts-node, Jest y `dist/`) y `seed/` (siembra idempotente). |
 | `flights/` | `flight.entity.ts`, `dto/search-flights-query.dto.ts`, `dto/update-flight-status.dto.ts`, `flights.repository.ts` (QueryBuilder parametrizado; `updateStatus` es un único `UPDATE … RETURNING` en CTE con el conteo de asientos), `flights.mapper.ts` (`toFlightDTO`, único punto de salida), `flights.service.ts` (emite `flight.status_changed` tras persistir), `flights.controller.ts` (`GET /api/flights` 60 req/min, `PATCH /api/flights/:id/status` 20 req/min), `status-simulator.guard.ts` (flag `STATUS_SIMULATOR_ENABLED`: apagado → 404 idéntico al de una ruta inexistente). |
+| `realtime/` | `realtime.gateway.ts` (`RealtimeGateway`: `flights:subscribe` / `flights:unsubscribe` entran y salen de la sala `flights:feed` y responden con ack `true`; `@OnEvent(flight.status_changed)` reenvía a la sala exactamente `{ flightId, status, updatedAt }`), `origin-restricted-io.adapter.ts` (adaptador Socket.io: CORS y handshake solo desde `FRONTEND_ORIGIN`, mensajes ≤ 10 kb). |
 | `seats/` | `seat.entity.ts`, `ports/seat-lock.port.ts` (`SEAT_LOCK_PORT`), `adapters/redis-seat-lock.adapter.ts`, `seat-lock.keys.ts` (contrato de llaves). `SeatsModule` exporta solo el puerto. |
 
 ### 3.1 Seguridad transversal
@@ -71,6 +72,7 @@ flowchart LR
 | Validación de entrada | ValidationPipe global con whitelist + forbidNonWhitelisted |
 | Errores sin fuga de información | Filtro global; mensajes 5xx genéricos |
 | CORS | Solo `FRONTEND_ORIGIN` recibe `Access-Control-Allow-Origin`; métodos `GET`, `PATCH`, `OPTIONS` |
+| Origen del WebSocket | El navegador no aplica CORS al upgrade de WebSocket: `OriginRestrictedIoAdapter` rechaza con 403 cualquier handshake (polling o websocket) cuyo `Origin` no sea `FRONTEND_ORIGIN`, incluido el que no trae `Origin` |
 | Tamaño de payload | 10 kb (413) |
 | Rate limiting | `ThrottlerGuard` global (por defecto 100 req/min por IP, configurable con `THROTTLE_LIMIT`/`THROTTLE_TTL_MS`); límites por ruta en S1 (búsqueda 60/min) y S3 (PATCH 20/min) |
 | Cabeceras | `X-Powered-By` deshabilitado |
@@ -91,9 +93,10 @@ flowchart LR
 | `styles/` | `index.css` importa `@brand/tokens.css`; Tailwind mapea la paleta a las variables CSS (`bg-sw-ivory`, `text-sw-red`, `shadow-sw-cta`…). |
 | `components/layout/` | `Header` (logo oficial desde `docs/brand` y lema) y `MainLayout`. |
 | `services/` | `api.client.ts` (base URL por `VITE_API_URL`, lanza `ApiError` con `errors[]`), `health.service.ts`, `flights.service.ts` (`searchFlights`, `updateFlightStatus`). |
+| `hooks/` | `useFlightSocket` (una conexión por vista montada contra el origen de `VITE_API_URL`; se suscribe a `flights:feed` en cada `connect`; `onReconnect` solo tras una desconexión; handlers por ref, sin reconectar al re-renderizar; desconecta al desmontar), `useHighlight` (ids resaltados durante un tiempo; repetir reinicia el plazo). |
 | `config.ts` | `isStatusSimulatorEnabled()`: lee `STATUS_SIMULATOR_ENABLED`, la misma variable del backend (Vite usa el `.env` raíz con `envDir` y la expone con `envPrefix`). |
 | `components/ui/` | `Button` (CTA coral / secundario; deshabilitado en marfil con texto atenuado), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`), `SegmentedControl` (`role="radiogroup"` con tabindex itinerante y flechas), `StatusBadge` (A tiempo / Retrasado durazno / Cancelado rojo / Agotado contorno rojo), `Toast` (región `aria-live="polite"` siempre montada, se cierra a los 4 s). |
-| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; cancela la búsqueda anterior con `AbortController`), `components/SearchBar` (tipo de viaje "Solo ida" / "Ida y vuelta", selects `IATA — Ciudad`, fecha de ida con `min` = hoy UTC, fecha de regreso con `min` = fecha de ida, validación inline), `components/FlightResultsSection` (sección con encabezado de ruta y mensaje de vacío propio), `components/FlightCard` (badge del estado efectivo; botón deshabilitado con el motivo y sin conteo de cupos si no se puede seleccionar), `components/StatusSimulator` (panel `<details>` plegable: vuelo cargado + estado → PATCH → reemplaza la tarjeta con la respuesta), `flightStatus.ts` (`effectiveStatus`, `canSelectFlight`: Q4), `results.ts` (`replaceFlight`, inmutable), `searchForm.ts` (validación pura y `withTripType`, que limpia el regreso al pasar a solo ida) y `format.ts` (COP, hora de Colombia, duración). |
+| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; cancela la búsqueda anterior con `AbortController`), `components/SearchBar` (tipo de viaje "Solo ida" / "Ida y vuelta", selects `IATA — Ciudad`, fecha de ida con `min` = hoy UTC, fecha de regreso con `min` = fecha de ida, validación inline), `components/FlightResultsSection` (sección con encabezado de ruta y mensaje de vacío propio), `components/FlightCard` (badge del estado efectivo; botón deshabilitado con el motivo y sin conteo de cupos si no se puede seleccionar), `components/StatusSimulator` (panel `<details>` plegable: vuelo cargado + estado → PATCH → reemplaza la tarjeta con la respuesta), `flightStatus.ts` (`effectiveStatus`, `canSelectFlight`: Q4), `results.ts` (`replaceFlight`, `findFlight`, `applyStatusChange`: inmutables; devuelven la misma referencia si no hay cambio), `searchForm.ts` (validación pura y `withTripType`, que limpia el regreso al pasar a solo ida) y `format.ts` (COP, hora de Colombia, duración). |
 | `utils/` | `dates.ts` (`todayUtc`, `isCalendarDate`). |
 
 - **Kit de marca sin duplicar activos:** alias `@brand → docs/brand` y `server.fs.allow` en Vite.
@@ -186,8 +189,31 @@ sequenceDiagram
   R-->>S: fila actualizada o null (404)
   S->>E: emit(flight.status_changed, { flightId, status, updatedAt })
   S-->>UI: FlightDTO con cupos (incluye bloqueos Redis)
-  Note over E: S4 conecta aquí el listener de Socket.io
+  Note over E: RealtimeGateway lo reenvía por Socket.io (sección 10)
 ```
 
 - La UI trata `availableSeats = 0` como agotado y la cancelación siempre gana (`effectiveStatus`); solo SCHEDULED y DELAYED con cupos permiten seleccionar.
 - "Seleccionar" muestra el toast "Selección de asientos disponible próximamente" (A7) hasta el Objetivo 2.
+
+## 10. Tiempo real (S4)
+
+```mermaid
+sequenceDiagram
+  participant A as Pestaña A (simulador)
+  participant S as FlightsService
+  participant E as EventEmitter2
+  participant G as RealtimeGateway
+  participant B as Pestañas suscritas (A, B, …)
+  B->>G: connect (Origin = FRONTEND_ORIGIN) + flights:subscribe
+  G-->>B: ack true (join flights:feed)
+  A->>S: PATCH /api/flights/:id/status
+  S->>E: emit(flight.status_changed) tras persistir
+  E->>G: @OnEvent
+  G->>B: to(flights:feed).emit(flight.status_changed, payload)
+  B->>B: applyStatusChange + resaltado 2 s + toast aria-live
+```
+
+- **Actualización in-place:** `FlightsView` aplica el evento solo si el vuelo está en pantalla (ida o vuelta); los eventos de otros vuelos se ignoran sin toast. Los filtros viven en `SearchBar` y no se tocan.
+- **Toast único por evento:** la pestaña que hace el PATCH también recibe el evento; el toast sale del evento, no de la respuesta HTTP, así que se anuncia una sola vez sin importar cuál llegue primero.
+- **Reconexión:** Socket.io reconecta solo; en cada `connect` posterior a una caída el hook vuelve a suscribirse y la vista repite `GET /api/flights` con la última consulta. Con resultados en pantalla la re-consulta es silenciosa (sin "Buscando…", y si falla se conservan los resultados); si la última búsqueda había fallado, se reintenta de forma visible.
+- **Sin orden de eventos:** dos eventos del mismo vuelo se aplican en el orden de llegada (deuda del plan, severidad baja).

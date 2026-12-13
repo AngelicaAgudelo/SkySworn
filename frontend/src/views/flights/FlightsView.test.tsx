@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { FlightDTO } from '@skysworn/shared';
+import { FLIGHT_STATUS_CHANGED, type FlightDTO, type FlightStatus } from '@skysworn/shared';
 import { FlightsView } from './FlightsView';
 import * as flightsService from '../../services/flights.service';
 import { ApiError } from '../../services/api.client';
+import { lastSocket } from '../../test/fakeSocket';
 
 const flight = (
   id: string,
@@ -229,6 +230,184 @@ describe('FlightsView', () => {
       await fillAndSearch();
       await screen.findByText(/No encontramos vuelos/);
       expect(screen.queryByText('Simulador de estado')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('realtime', () => {
+    afterEach(() => vi.useRealTimers());
+
+    const sendStatus = (flightId: string, status: FlightStatus) =>
+      act(() =>
+        lastSocket().serverSend(FLIGHT_STATUS_CHANGED, {
+          flightId,
+          status,
+          updatedAt: '2099-12-20T10:00:00.000Z',
+        }),
+      );
+    const reconnect = () =>
+      act(() => {
+        lastSocket().serverSend('connect');
+        lastSocket().serverSend('disconnect', 'transport close');
+        lastSocket().serverSend('connect');
+      });
+
+    async function searchOneWay(flights: FlightDTO[]) {
+      const spy = vi
+        .spyOn(flightsService, 'searchFlights')
+        .mockResolvedValue({ outbound: flights, inbound: [] });
+      render(<FlightsView />);
+      await fillAndSearch();
+      await screen.findAllByRole('article');
+      return spy;
+    }
+
+    it('updates the card in place, highlights it and announces the change', async () => {
+      await searchOneWay([
+        flight('a', 'SK100-1220', `${DATE}T11:00:00Z`),
+        flight('b', 'SK101-1220', `${DATE}T16:30:00Z`),
+      ]);
+
+      sendStatus('b', 'CANCELLED');
+
+      const card = screen.getByRole('article', { name: 'Vuelo SK101-1220' });
+      expect(within(card).getByText('Cancelado')).toBeInTheDocument();
+      expect(within(card).getByRole('button', { name: 'Vuelo cancelado' })).toBeDisabled();
+      expect(card).toHaveAttribute('data-highlighted', 'true');
+      expect(screen.getByRole('article', { name: 'Vuelo SK100-1220' })).not.toHaveAttribute(
+        'data-highlighted',
+      );
+      expect(screen.getByTestId('toast-region')).toHaveAttribute('aria-live', 'polite');
+      expect(screen.getByTestId('toast-region')).toHaveTextContent(
+        'Vuelo SK101-1220 ahora está Cancelado',
+      );
+    });
+
+    it('updates a flight in the return section', async () => {
+      vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+        outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
+        inbound: [
+          flight('r', 'SK200-1223', `${RETURN_DATE}T08:00:00Z`, {
+            origin: 'MDE',
+            destination: 'BOG',
+          }),
+        ],
+      });
+      render(<FlightsView />);
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+      await user.selectOptions(screen.getByLabelText('Origen'), 'BOG');
+      await user.selectOptions(screen.getByLabelText('Destino'), 'MDE');
+      fireEvent.change(screen.getByLabelText('Fecha de ida'), { target: { value: DATE } });
+      fireEvent.change(screen.getByLabelText('Fecha de regreso'), {
+        target: { value: RETURN_DATE },
+      });
+      await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+      const inbound = await screen.findByRole('region', { name: /Vuelos de vuelta/ });
+
+      sendStatus('r', 'DELAYED');
+
+      expect(within(inbound).getByText('Retrasado')).toBeInTheDocument();
+      expect(screen.getByLabelText('Fecha de regreso')).toHaveValue(RETURN_DATE);
+    });
+
+    it('keeps the search filters untouched', async () => {
+      await searchOneWay([flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)]);
+
+      sendStatus('a', 'DELAYED');
+
+      expect(screen.getByLabelText('Origen')).toHaveValue('BOG');
+      expect(screen.getByLabelText('Destino')).toHaveValue('MDE');
+      expect(screen.getByLabelText('Fecha de ida')).toHaveValue(DATE);
+      expect(screen.getByRole('radio', { name: 'Solo ida' })).toBeChecked();
+    });
+
+    it('ignores events for flights that are not on screen', async () => {
+      await searchOneWay([flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)]);
+
+      sendStatus('elsewhere', 'CANCELLED');
+
+      expect(screen.getByText('A tiempo')).toBeInTheDocument();
+      expect(screen.getByRole('article')).not.toHaveAttribute('data-highlighted');
+      expect(screen.getByTestId('toast-region')).toBeEmptyDOMElement();
+    });
+
+    it('ignores events before the first search', () => {
+      render(<FlightsView />);
+      sendStatus('a', 'CANCELLED');
+      expect(screen.getByTestId('toast-region')).toBeEmptyDOMElement();
+    });
+
+    it('the highlight fades after about 2 seconds', async () => {
+      await searchOneWay([flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)]);
+      vi.useFakeTimers();
+
+      sendStatus('a', 'DELAYED');
+      const card = screen.getByRole('article');
+      expect(card).toHaveAttribute('data-highlighted', 'true');
+
+      act(() => vi.advanceTimersByTime(1900));
+      expect(card).toHaveAttribute('data-highlighted', 'true');
+      act(() => vi.advanceTimersByTime(200));
+      expect(card).not.toHaveAttribute('data-highlighted');
+    });
+
+    it('re-queries with the current filters after a reconnect and keeps results on screen', async () => {
+      const a = flight('a', 'SK100-1220', `${DATE}T11:00:00Z`);
+      const spy = await searchOneWay([a]);
+      let resolveRefresh: (value: { outbound: FlightDTO[]; inbound: FlightDTO[] }) => void = () =>
+        undefined;
+      spy.mockReturnValueOnce(new Promise((resolve) => (resolveRefresh = resolve)));
+
+      reconnect();
+
+      expect(spy).toHaveBeenCalledTimes(2);
+      expect(spy).toHaveBeenLastCalledWith(
+        { tripType: 'ONE_WAY', origin: 'BOG', destination: 'MDE', departureDate: DATE },
+        expect.any(AbortSignal),
+      );
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(screen.getByRole('article')).toBeInTheDocument();
+
+      await act(async () =>
+        resolveRefresh({ outbound: [{ ...a, status: 'SOLD_OUT' }], inbound: [] }),
+      );
+      expect(screen.getByText('Agotado')).toBeInTheDocument();
+    });
+
+    it('a failed refresh keeps the current results', async () => {
+      const spy = await searchOneWay([flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)]);
+      spy.mockRejectedValueOnce(new ApiError(0, 'No se pudo conectar con el servidor'));
+
+      reconnect();
+      await act(async () => undefined);
+
+      expect(screen.getByRole('article')).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('retries a search that failed while the server was down', async () => {
+      const spy = vi
+        .spyOn(flightsService, 'searchFlights')
+        .mockRejectedValueOnce(new ApiError(0, 'No se pudo conectar con el servidor'))
+        .mockResolvedValueOnce({
+          outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
+          inbound: [],
+        });
+      render(<FlightsView />);
+      await fillAndSearch();
+      await screen.findByRole('alert');
+
+      reconnect();
+
+      expect(await screen.findByRole('article')).toBeInTheDocument();
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not query on reconnect before any search', () => {
+      const spy = vi.spyOn(flightsService, 'searchFlights');
+      render(<FlightsView />);
+      reconnect();
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 });

@@ -301,15 +301,15 @@ S2 y S3 son independientes entre sí; se ejecutan en orden S2 → S3.
 | Manual: 2 ventanas + simulador | cambio visible al instante en ambas, sin recarga |
 | Manual: detener el backend 5 s y levantarlo | la vista re-consulta y reconcilia |
 
-### Checklist de completitud S4 — ⏳ pendiente de aprobación
-- [ ] Gateway con sala `flights:feed` y listener del bus interno
-- [ ] Evento recibido por todos los clientes suscritos (probado con 2 clientes reales)
-- [ ] Actualización in-place en outbound/inbound conservando filtros
-- [ ] Eventos de vuelos fuera de pantalla ignorados
-- [ ] Re-consulta automática tras reconexión
-- [ ] Resaltado y toast accesible
-- [ ] Gate común superado (cobertura de `realtime` ≥ 80 %)
-- [ ] Reporte S4 escrito y commit realizado
+### Checklist de completitud S4 — ✅ completada 2026-12-13 (ver `reports/slice-04-report.md`)
+- [x] Gateway con sala `flights:feed` y listener del bus interno
+- [x] Evento recibido por todos los clientes suscritos (probado con 2 clientes reales)
+- [x] Actualización in-place en outbound/inbound conservando filtros
+- [x] Eventos de vuelos fuera de pantalla ignorados
+- [x] Re-consulta automática tras reconexión
+- [x] Resaltado y toast accesible
+- [x] Gate común superado (cobertura de `realtime` ≥ 80 %)
+- [x] Reporte S4 escrito y commit realizado
 
 ---
 

@@ -3,6 +3,8 @@ import {
   AIRPORTS,
   FLIGHT_STATUS_CHANGED,
   FLIGHTS_FEED_ROOM,
+  FLIGHTS_SUBSCRIBE,
+  FLIGHTS_UNSUBSCRIBE,
   FlightStatus,
   TripType,
   type ApiErrorResponse,
@@ -88,6 +90,11 @@ describe('shared/events', () => {
   it('frozen event and room names', () => {
     expect(FLIGHT_STATUS_CHANGED).toBe('flight.status_changed');
     expect(FLIGHTS_FEED_ROOM).toBe('flights:feed');
+  });
+
+  it('client → server room events (A8)', () => {
+    expect(FLIGHTS_SUBSCRIBE).toBe('flights:subscribe');
+    expect(FLIGHTS_UNSUBSCRIBE).toBe('flights:unsubscribe');
   });
 
   it('FlightStatusChangedPayload has flightId, status and updatedAt', () => {

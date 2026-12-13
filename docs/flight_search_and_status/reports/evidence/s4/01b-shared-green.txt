@@ -1,0 +1,18 @@
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v3.2.7 <repo>/shared
+
+ ✓ test/contracts.test.ts (11 tests) 15ms
+ ✓  TS  test/contracts.test.ts (11 tests)
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+Type Errors  no errors
+   Start at  23:45:45
+   Duration  7.69s (transform 46ms, setup 0ms, collect 87ms, tests 15ms, environment 1ms, prepare 716ms, typecheck 7.33s)
+

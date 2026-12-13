@@ -8,6 +8,7 @@ import { DatabaseModule } from './common/database/database.module';
 import { HealthModule } from './common/health/health.module';
 import { RedisModule } from './common/redis/redis.module';
 import { FlightsModule } from './flights/flights.module';
+import { RealtimeModule } from './realtime/realtime.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { FlightsModule } from './flights/flights.module';
     RedisModule,
     HealthModule,
     FlightsModule,
+    RealtimeModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
