@@ -7,11 +7,21 @@ export interface CheckoutSummaryPanelProps {
   totals: CheckoutTotals;
   /** The form is incomplete, a lock was lost or the flight was cancelled. */
   payDisabled: boolean;
+  /** The purchase request is in flight. */
+  submitting: boolean;
+  submitError: string | undefined;
+  onPay: () => void;
 }
 
 const ROW = 'flex items-baseline justify-between gap-4 text-sm text-sw-charcoal';
 
-export function CheckoutSummaryPanel({ totals, payDisabled }: CheckoutSummaryPanelProps) {
+export function CheckoutSummaryPanel({
+  totals,
+  payDisabled,
+  submitting,
+  submitError,
+  onPay,
+}: CheckoutSummaryPanelProps) {
   const titleId = useId();
   return (
     <section
@@ -38,10 +48,19 @@ export function CheckoutSummaryPanel({ totals, payDisabled }: CheckoutSummaryPan
           {formatPrice(totals.total)}
         </span>
       </p>
-      {/* S1 is read-only: the purchase is sent from S2 on. */}
-      <Button disabled={payDisabled} className="w-full">
+      <Button
+        disabled={payDisabled || submitting}
+        aria-busy={submitting}
+        className="w-full"
+        onClick={onPay}
+      >
         Confirmar y pagar
       </Button>
+      {submitError && (
+        <p role="alert" className="text-sm font-semibold text-sw-red">
+          {submitError}
+        </p>
+      )}
     </section>
   );
 }

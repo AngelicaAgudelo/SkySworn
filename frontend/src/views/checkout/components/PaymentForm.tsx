@@ -3,6 +3,7 @@ import { contactEmailError, paymentErrors, type PaymentInput } from '@skysworn/s
 import { BrandIcon } from '../../../components/ui/BrandIcon';
 import { Input } from '../../../components/ui/Input';
 import { formatCardNumber, formatExpiry } from '../cardFormat';
+import type { PaymentFieldErrors } from '../serverErrors';
 import { useTouched } from './useTouched';
 
 type Field = keyof PaymentInput | 'contactEmail';
@@ -12,6 +13,8 @@ export interface PaymentFormProps {
   payment: PaymentInput;
   /** Expiry is checked against this instant (the server clock). */
   now: Date;
+  /** Errors the API returned; shown until the next edit. */
+  serverErrors?: PaymentFieldErrors;
   onContactEmailChange: (contactEmail: string) => void;
   onPaymentChange: (payment: PaymentInput) => void;
 }
@@ -20,6 +23,7 @@ export function PaymentForm({
   contactEmail,
   payment,
   now,
+  serverErrors = {},
   onContactEmailChange,
   onPaymentChange,
 }: PaymentFormProps) {
@@ -48,7 +52,7 @@ export function PaymentForm({
         type="email"
         autoComplete="email"
         value={contactEmail}
-        error={shown('contactEmail', contactEmailError(contactEmail))}
+        error={shown('contactEmail', contactEmailError(contactEmail)) ?? serverErrors.contactEmail}
         onChange={(event) => onContactEmailChange(event.target.value)}
         onBlur={() => touch('contactEmail')}
       />
@@ -56,7 +60,7 @@ export function PaymentForm({
         label="Titular de la tarjeta"
         autoComplete="cc-name"
         value={payment.cardHolder}
-        error={shown('cardHolder', errors.cardHolder)}
+        error={shown('cardHolder', errors.cardHolder) ?? serverErrors.cardHolder}
         onChange={(event) => update({ cardHolder: event.target.value })}
         onBlur={() => touch('cardHolder')}
       />
@@ -65,7 +69,7 @@ export function PaymentForm({
         inputMode="numeric"
         autoComplete="cc-number"
         value={payment.cardNumber}
-        error={shown('cardNumber', errors.cardNumber)}
+        error={shown('cardNumber', errors.cardNumber) ?? serverErrors.cardNumber}
         onChange={(event) => update({ cardNumber: formatCardNumber(event.target.value) })}
         onBlur={() => touch('cardNumber')}
       />
@@ -76,7 +80,7 @@ export function PaymentForm({
           autoComplete="cc-exp"
           placeholder="MM/AA"
           value={payment.expiry}
-          error={shown('expiry', errors.expiry)}
+          error={shown('expiry', errors.expiry) ?? serverErrors.expiry}
           onChange={(event) => update({ expiry: formatExpiry(event.target.value) })}
           onBlur={() => touch('expiry')}
         />
@@ -86,7 +90,7 @@ export function PaymentForm({
           autoComplete="cc-csc"
           maxLength={4}
           value={payment.cvv}
-          error={shown('cvv', errors.cvv)}
+          error={shown('cvv', errors.cvv) ?? serverErrors.cvv}
           onChange={(event) => update({ cvv: event.target.value.replace(/\D/g, '') })}
           onBlur={() => touch('cvv')}
         />

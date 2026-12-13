@@ -5,7 +5,7 @@ import { Input } from '../../../components/ui/Input';
 import { SegmentedControl, type SegmentedOption } from '../../../components/ui/SegmentedControl';
 import { formatPrice } from '../../flights/format';
 import { SEAT_CLASS_LABELS } from '../../seats/seatAppearance';
-import { passengerErrors, type PassengerDraft } from '../checkoutForm';
+import { passengerErrors, type PassengerDraft, type PassengerErrors } from '../checkoutForm';
 import { useTouched } from './useTouched';
 
 /** 0 to MAX_EXTRA_BAGGAGE bags. */
@@ -22,6 +22,8 @@ export interface PassengerFormCardProps {
   basePrice: number;
   extraBaggageFeeCop: number;
   passenger: PassengerDraft;
+  /** Errors the API returned for this passenger; shown until the next edit. */
+  serverErrors?: PassengerErrors;
   onChange: (passenger: PassengerDraft) => void;
 }
 
@@ -30,6 +32,7 @@ export function PassengerFormCard({
   basePrice,
   extraBaggageFeeCop,
   passenger,
+  serverErrors = {},
   onChange,
 }: PassengerFormCardProps) {
   const titleId = useId();
@@ -55,7 +58,7 @@ export function PassengerFormCard({
           label="Nombre completo"
           autoComplete="name"
           value={passenger.fullName}
-          error={shown('fullName', errors.fullName)}
+          error={shown('fullName', errors.fullName) ?? serverErrors.fullName}
           onChange={(event) => update({ fullName: event.target.value })}
           onBlur={() => touch('fullName')}
         />
@@ -63,7 +66,7 @@ export function PassengerFormCard({
           label="Número de documento"
           autoComplete="off"
           value={passenger.documentNumber}
-          error={shown('documentNumber', errors.documentNumber)}
+          error={shown('documentNumber', errors.documentNumber) ?? serverErrors.documentNumber}
           onChange={(event) => update({ documentNumber: event.target.value })}
           onBlur={() => touch('documentNumber')}
         />

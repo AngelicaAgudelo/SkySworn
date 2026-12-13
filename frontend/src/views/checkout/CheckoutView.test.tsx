@@ -10,11 +10,13 @@ import {
   SEAT_RELEASED,
   SeatReleaseReason,
   SeatStatus,
+  type BookingConfirmationDTO,
   type FlightSeatMapDTO,
   type SeatDTO,
 } from '@skysworn/shared';
 import { SESSION_ID_STORAGE_KEY } from '../../hooks/useSessionId';
 import { ApiError } from '../../services/api.client';
+import * as bookingsService from '../../services/bookings.service';
 import { resetServerClock } from '../../services/serverClock';
 import * as seatsService from '../../services/seats.service';
 import { lastSocket } from '../../test/fakeSocket';
@@ -42,6 +44,7 @@ function renderView(search = '?passengers=2') {
         <Route path="/" element={<LocationProbe name="Búsqueda" />} />
         <Route path="/flights/:flightId/seats" element={<LocationProbe name="Mapa" />} />
         <Route path="/flights/:flightId/checkout" element={<CheckoutView />} />
+        <Route path="/bookings/:pnrCode" element={<LocationProbe name="Boleto" />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -517,5 +520,141 @@ describe('CheckoutView — losing the locks', () => {
 
     expect(screen.getByRole('heading', { name: 'Completa tu compra' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('CheckoutView — purchase (S2)', () => {
+  const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  async function openFilled() {
+    const opened = await openCheckout();
+    await fillPassenger('1A — Business', 'Ana Pérez', '1032456789');
+    await fillPassenger('10C — Economy', 'Luis Gómez', 'ab12345');
+    await userEvent.click(within(card('10C — Economy')).getByRole('radio', { name: '1 maleta' }));
+    await fillPayment();
+    return opened;
+  }
+
+  it('sends the booking with the session and an idempotency key, busy while in flight, then opens the ticket', async () => {
+    await openFilled();
+    let resolve!: (value: BookingConfirmationDTO) => void;
+    const createBooking = vi
+      .spyOn(bookingsService, 'createBooking')
+      .mockReturnValue(new Promise((r) => (resolve = r)));
+
+    await userEvent.click(payButton());
+
+    expect(payButton()).toHaveAttribute('aria-busy', 'true');
+    expect(payButton()).toBeDisabled();
+    expect(createBooking).toHaveBeenCalledTimes(1);
+    const [body, headers] = createBooking.mock.calls[0];
+    expect(body).toEqual({
+      flightId: FLIGHT_ID,
+      contactEmail: 'ana@example.com',
+      passengers: [
+        {
+          seatId: seatId('1A'),
+          fullName: 'Ana Pérez',
+          documentNumber: '1032456789',
+          extraBaggageCount: 0,
+        },
+        {
+          seatId: seatId('10C'),
+          fullName: 'Luis Gómez',
+          documentNumber: 'ab12345',
+          extraBaggageCount: 1,
+        },
+      ],
+      payment: {
+        cardHolder: 'Ana Pérez',
+        cardNumber: '4242424242424242',
+        expiry: '12/99',
+        cvv: '123',
+      },
+    });
+    expect(headers).toEqual({
+      sessionId: SESSION_ID,
+      idempotencyKey: expect.stringMatching(UUID_V4),
+    });
+
+    await act(async () => resolve({ pnrCode: 'ABC234' } as BookingConfirmationDTO));
+
+    expect(await screen.findByText('Boleto /bookings/ABC234')).toBeInTheDocument();
+  });
+
+  it('a 409 for lost locks names the seats, links back to the map and keeps what was typed (Q13)', async () => {
+    await openFilled();
+    vi.spyOn(bookingsService, 'createBooking').mockRejectedValue(
+      new ApiError(409, 'Ya no tienes reservados estos asientos', [
+        { field: 'seatIds', message: '10C' },
+      ]),
+    );
+
+    await userEvent.click(payButton());
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Ya no tienes reservado el asiento 10C');
+    expect(within(alert).getByRole('link', { name: 'Volver al mapa de asientos' })).toHaveAttribute(
+      'href',
+      `/flights/${FLIGHT_ID}/seats?passengers=2`,
+    );
+    expect(payButton()).toBeDisabled();
+    expect(payButton()).not.toHaveAttribute('aria-busy', 'true');
+    expect(within(card('10C — Economy')).getByLabelText('Nombre completo')).toHaveValue(
+      'Luis Gómez',
+    );
+  });
+
+  it('a 400 puts each server error on its field', async () => {
+    await openFilled();
+    vi.spyOn(bookingsService, 'createBooking').mockRejectedValue(
+      new ApiError(400, 'Parámetros inválidos', [
+        {
+          field: 'passengers.1.documentNumber',
+          message: 'Usa de 5 a 20 letras o números, sin espacios ni símbolos',
+        },
+        { field: 'payment.expiry', message: 'La tarjeta está vencida' },
+      ]),
+    );
+
+    await userEvent.click(payButton());
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Vencimiento (MM/AA)')).toHaveAccessibleDescription(
+        'La tarjeta está vencida',
+      ),
+    );
+    expect(
+      within(card('10C — Economy')).getByLabelText('Número de documento'),
+    ).toHaveAccessibleDescription('Usa de 5 a 20 letras o números, sin espacios ni símbolos');
+    expect(
+      within(card('1A — Business')).getByLabelText('Número de documento'),
+    ).not.toHaveAccessibleDescription();
+    expect(screen.getByRole('alert')).toHaveTextContent('Revisa los datos marcados');
+
+    await userEvent.type(screen.getByLabelText('CVV'), '{backspace}3');
+    expect(screen.getByLabelText('Vencimiento (MM/AA)')).not.toHaveAccessibleDescription();
+  });
+
+  it('any other failure is shown, and the retry reuses the same idempotency key', async () => {
+    await openFilled();
+    const createBooking = vi
+      .spyOn(bookingsService, 'createBooking')
+      .mockRejectedValueOnce(new ApiError(0, 'No se pudo conectar con el servidor'))
+      .mockResolvedValueOnce({ pnrCode: 'XYZ789' } as BookingConfirmationDTO);
+
+    await userEvent.click(payButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudo conectar con el servidor',
+    );
+    expect(payButton()).toBeEnabled();
+
+    await userEvent.click(payButton());
+
+    expect(await screen.findByText('Boleto /bookings/XYZ789')).toBeInTheDocument();
+    expect(createBooking.mock.calls[1][1].idempotencyKey).toBe(
+      createBooking.mock.calls[0][1].idempotencyKey,
+    );
   });
 });

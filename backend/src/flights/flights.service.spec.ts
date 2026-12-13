@@ -59,6 +59,8 @@ const seatLocks: jest.Mocked<SeatLockPort> = {
   releaseLock: jest.fn(),
   getSessionLocks: jest.fn(),
   claimExpiredLocks: jest.fn(),
+  verifyOwnership: jest.fn(),
+  releaseBookedLocks: jest.fn(),
 };
 const events = { emit: jest.fn() };
 const service = new FlightsService(

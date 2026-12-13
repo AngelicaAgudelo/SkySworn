@@ -25,6 +25,7 @@ import {
 import {
   ACQUIRE_LOCK_SCRIPT,
   CLAIM_EXPIRED_LOCKS_SCRIPT,
+  RELEASE_BOOKED_LOCKS_SCRIPT,
   RELEASE_LOCK_SCRIPT,
 } from './seat-lock.scripts';
 
@@ -32,6 +33,7 @@ const SCAN_COUNT = 200;
 const ACQUIRE_COMMAND = 'skyswornAcquireSeatLock';
 const RELEASE_COMMAND = 'skyswornReleaseSeatLock';
 const CLAIM_COMMAND = 'skyswornClaimExpiredSeatLocks';
+const RELEASE_BOOKED_COMMAND = 'skyswornReleaseBookedSeatLocks';
 const RELEASE_OUTCOMES: ReadonlySet<string> = new Set(['RELEASED', 'NOT_OWNER', 'NOT_FOUND']);
 
 type ScriptReply = [outcome: string, expiresAt?: string];
@@ -41,6 +43,18 @@ interface SeatLockCommands {
   [ACQUIRE_COMMAND](...args: string[]): Promise<ScriptReply>;
   [RELEASE_COMMAND](...args: string[]): Promise<string>;
   [CLAIM_COMMAND](...args: string[]): Promise<[read: number, claimed: string[]]>;
+  [RELEASE_BOOKED_COMMAND](...args: string[]): Promise<string>;
+}
+
+/** The session in a lock value, or null when the value is missing or unreadable. */
+function holderOf(value: string | null): string | null {
+  if (value === null) return null;
+  try {
+    const { sessionId } = (JSON.parse(value) ?? {}) as Record<string, unknown>;
+    return typeof sessionId === 'string' ? sessionId : null;
+  } catch {
+    return null;
+  }
 }
 
 function parseLock(key: string, value: string | null, now: number): ActiveSeatLock | null {
@@ -68,6 +82,10 @@ export class RedisSeatLockAdapter implements SeatLockPort {
     redis.defineCommand(ACQUIRE_COMMAND, { numberOfKeys: 4, lua: ACQUIRE_LOCK_SCRIPT });
     redis.defineCommand(RELEASE_COMMAND, { numberOfKeys: 4, lua: RELEASE_LOCK_SCRIPT });
     redis.defineCommand(CLAIM_COMMAND, { numberOfKeys: 2, lua: CLAIM_EXPIRED_LOCKS_SCRIPT });
+    redis.defineCommand(RELEASE_BOOKED_COMMAND, {
+      numberOfKeys: 3,
+      lua: RELEASE_BOOKED_LOCKS_SCRIPT,
+    });
   }
 
   private get commands(): SeatLockCommands {
@@ -133,6 +151,39 @@ export class RedisSeatLockAdapter implements SeatLockPort {
         return lock?.sessionId === sessionId ? [lock] : [];
       });
     });
+  }
+
+  /** One MGET: Redis answers it atomically, and an expired key reads as null. */
+  async verifyOwnership(
+    flightId: string,
+    sessionId: string,
+    seatIds: readonly string[],
+  ): Promise<string[]> {
+    const keys = seatIds.map((seatId) => lockKey(flightId, seatId));
+    if (keys.length === 0) return [];
+    const values = await this.unavailableOnError(() => this.redis.mget(keys));
+    return seatIds.filter((_, i) => holderOf(values[i] ?? null) !== sessionId);
+  }
+
+  async releaseBookedLocks(
+    flightId: string,
+    sessionId: string,
+    seatIds: readonly string[],
+  ): Promise<void> {
+    if (seatIds.length === 0) return;
+    // Validates every id before any of them reaches a key.
+    seatIds.forEach((seatId) => expirationMember(flightId, seatId));
+    await this.unavailableOnError(() =>
+      this.commands[RELEASE_BOOKED_COMMAND](
+        sessionLocksKey(flightId, sessionId),
+        EXPIRATIONS_KEY,
+        HOLDERS_KEY,
+        sessionId,
+        flightLockKeyPrefix(flightId),
+        flightId,
+        ...seatIds,
+      ),
+    );
   }
 
   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {

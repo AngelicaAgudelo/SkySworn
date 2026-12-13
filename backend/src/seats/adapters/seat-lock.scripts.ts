@@ -133,3 +133,36 @@ for _, member in ipairs(members) do
 end
 return { #members, claimed }
 `;
+
+/**
+ * Post-commit cleanup of booked seats (HU3 spec §2, Q6). Same single-node key building as the
+ * claim script.
+ *
+ * KEYS[1] session index, KEYS[2] expirations index, KEYS[3] holders index
+ * ARGV[1] sessionId, ARGV[2] lock key prefix of the flight, ARGV[3] flightId, ARGV[4..] seatIds
+ *
+ * The lock key goes only if the session still holds it; the expirations and holders entries go
+ * only while they name the session, so an expired lock never reaches the expiration worker.
+ */
+export const RELEASE_BOOKED_LOCKS_SCRIPT = `
+local sessionKey, expirationsKey, holdersKey = KEYS[1], KEYS[2], KEYS[3]
+local sessionId, lockPrefix, flightId = ARGV[1], ARGV[2], ARGV[3]
+
+for i = 4, #ARGV do
+  local seatId = ARGV[i]
+  local value = redis.call('GET', lockPrefix .. seatId)
+  if value then
+    local ok, lock = pcall(cjson.decode, value)
+    if ok and type(lock) == 'table' and lock.sessionId == sessionId then
+      redis.call('DEL', lockPrefix .. seatId)
+    end
+  end
+  redis.call('SREM', sessionKey, seatId)
+  local member = flightId .. ':' .. seatId
+  if redis.call('HGET', holdersKey, member) == sessionId then
+    redis.call('ZREM', expirationsKey, member)
+    redis.call('HDEL', holdersKey, member)
+  end
+end
+return 'OK'
+`;

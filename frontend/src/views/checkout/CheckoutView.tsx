@@ -1,12 +1,14 @@
 import { useEffect, useId, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
+  cardNumberDigits,
   DEFAULT_PASSENGERS,
   FlightStatus,
   hashSessionId,
   parsePassengers,
   SeatReleaseReason,
   SeatStatus,
+  type CreateBookingRequest,
   type FlightSeatMapDTO,
   type FlightStatusChangedPayload,
   type PaymentInput,
@@ -19,8 +21,9 @@ import { Button } from '../../components/ui/Button';
 import { buttonClassName, TEXT_LINK_CLASS } from '../../components/ui/buttonStyles';
 import { useSeatMapSocket } from '../../hooks/useSeatMapSocket';
 import { useSessionId } from '../../hooks/useSessionId';
-import { seatMapPath } from '../../routes';
+import { bookingPath, seatMapPath } from '../../routes';
 import { toApiError, type ApiError } from '../../services/api.client';
+import { createBooking } from '../../services/bookings.service';
 import { getSeatMap } from '../../services/seats.service';
 import { serverNow } from '../../services/serverClock';
 import { FlightSummary } from '../seats/components/FlightSummary';
@@ -33,6 +36,7 @@ import {
   isCheckoutComplete,
   type PassengerDraft,
 } from './checkoutForm';
+import { type FieldErrors, passengerFieldErrors, paymentFieldErrors } from './serverErrors';
 import { CheckoutSkeleton } from './components/CheckoutSkeleton';
 import { CheckoutSummaryPanel } from './components/CheckoutSummaryPanel';
 import { PassengerFormCard } from './components/PassengerFormCard';
@@ -88,7 +92,53 @@ export function CheckoutView() {
   const [drafts, setDrafts] = useState<ReadonlyMap<string, PassengerDraft>>(new Map());
   const [contactEmail, setContactEmail] = useState('');
   const [payment, setPayment] = useState<PaymentInput>(EMPTY_PAYMENT);
+  // S2: one key per visit, reused by every retry (Q11; S3 keeps it across F5).
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string>();
+  const [serverErrors, setServerErrors] = useState<FieldErrors>(new Map());
+  const navigate = useNavigate();
   const held = state.kind === 'ready' ? state.held : NO_SEATS;
+
+  /** Server errors describe what was sent: any edit makes them stale. */
+  const edited = () => {
+    setServerErrors(new Map());
+    setSubmitError(undefined);
+  };
+
+  const pay = async () => {
+    const request: CreateBookingRequest = {
+      flightId,
+      contactEmail,
+      passengers: held.map((seat) => ({
+        seatId: seat.id,
+        ...(drafts.get(seat.id) ?? EMPTY_PASSENGER),
+      })),
+      payment: { ...payment, cardNumber: cardNumberDigits(payment.cardNumber) },
+    };
+    setSubmitting(true);
+    edited();
+    try {
+      const booking = await createBooking(request, { sessionId, idempotencyKey });
+      navigate(bookingPath(booking.pnrCode));
+    } catch (error) {
+      const apiError = toApiError(error);
+      const lostNumbers = new Set(
+        apiError.errors.filter((e) => e.field === 'seatIds').map((e) => e.message),
+      );
+      const lostIds = held.filter((seat) => lostNumbers.has(seat.seatNumber)).map((s) => s.id);
+      if (apiError.status === 409 && lostIds.length > 0) {
+        // Q13 and A1: the same alert as a lock lost live, with the link back to the map.
+        markLost(lostIds, 'gone');
+      } else if (apiError.status === 400) {
+        setServerErrors(new Map(apiError.errors.map((e) => [e.field, e.message])));
+        setSubmitError('Revisa los datos marcados');
+      } else {
+        setSubmitError(apiError.message);
+      }
+      setSubmitting(false);
+    }
+  };
 
   /** The first reason a seat was lost is the one kept. */
   const markLost = (seatIds: string[], reason: LossReason) =>
@@ -241,11 +291,22 @@ export function CheckoutView() {
           drafts={drafts}
           contactEmail={contactEmail}
           payment={payment}
-          onDraftChange={(seatId, draft) =>
-            setDrafts((current) => new Map(current).set(seatId, draft))
-          }
-          onContactEmailChange={setContactEmail}
-          onPaymentChange={setPayment}
+          serverErrors={serverErrors}
+          submitting={submitting}
+          submitError={submitError}
+          onDraftChange={(seatId, draft) => {
+            edited();
+            setDrafts((current) => new Map(current).set(seatId, draft));
+          }}
+          onContactEmailChange={(value) => {
+            edited();
+            setContactEmail(value);
+          }}
+          onPaymentChange={(value) => {
+            edited();
+            setPayment(value);
+          }}
+          onPay={() => void pay()}
         />
       )}
     </div>
@@ -260,9 +321,14 @@ interface ReadyCheckoutProps {
   drafts: ReadonlyMap<string, PassengerDraft>;
   contactEmail: string;
   payment: PaymentInput;
+  /** Field errors of the last 400, keyed by API path (`passengers.0.fullName`). */
+  serverErrors: FieldErrors;
+  submitting: boolean;
+  submitError: string | undefined;
   onDraftChange: (seatId: string, draft: PassengerDraft) => void;
   onContactEmailChange: (contactEmail: string) => void;
   onPaymentChange: (payment: PaymentInput) => void;
+  onPay: () => void;
 }
 
 function ReadyCheckout({
@@ -273,9 +339,13 @@ function ReadyCheckout({
   drafts,
   contactEmail,
   payment,
+  serverErrors,
+  submitting,
+  submitError,
   onDraftChange,
   onContactEmailChange,
   onPaymentChange,
+  onPay,
 }: ReadyCheckoutProps) {
   const passengersTitleId = useId();
   const now = new Date(serverNow());
@@ -330,13 +400,14 @@ function ReadyCheckout({
             <h2 id={passengersTitleId} className="font-heading text-xl font-bold text-sw-charcoal">
               Pasajeros
             </h2>
-            {held.map((seat) => (
+            {held.map((seat, index) => (
               <PassengerFormCard
                 key={seat.id}
                 seat={seat}
                 basePrice={map.basePrice}
                 extraBaggageFeeCop={map.extraBaggageFeeCop}
                 passenger={drafts.get(seat.id) ?? EMPTY_PASSENGER}
+                serverErrors={passengerFieldErrors(serverErrors, index)}
                 onChange={(draft) => onDraftChange(seat.id, draft)}
               />
             ))}
@@ -345,6 +416,7 @@ function ReadyCheckout({
             contactEmail={contactEmail}
             payment={payment}
             now={now}
+            serverErrors={paymentFieldErrors(serverErrors)}
             onContactEmailChange={onContactEmailChange}
             onPaymentChange={onPaymentChange}
           />
@@ -353,6 +425,9 @@ function ReadyCheckout({
           <CheckoutSummaryPanel
             totals={totals}
             payDisabled={!complete || cancelled || lostSeats.length > 0}
+            submitting={submitting}
+            submitError={submitError}
+            onPay={onPay}
           />
         </div>
       </div>

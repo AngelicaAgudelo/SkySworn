@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { BookingStatus, CardBrand, hashSessionId } from '@skysworn/shared';
 import { Booking } from '../src/bookings/booking.entity';
 import { BookingItem } from '../src/bookings/booking-item.entity';
+import { SafeTypeOrmLogger } from '../src/common/database/typeorm.logger';
 import { buildTypeOrmOptions } from '../src/common/database/typeorm.options';
 import { addDaysUtc, todayUtc } from '../src/common/validation/calendar-date';
 import { ENTITIES } from '../src/database/entities';
@@ -56,14 +57,13 @@ describe('bookings migration (integration)', () => {
   }
 
   beforeAll(async () => {
-    // logging: false — constraint errors are the expected outcome here.
+    // Silent logger: constraint errors are the expected outcome here.
     db = new DataSource({
       ...buildTypeOrmOptions(process.env.DATABASE_URL as string),
       entities: ENTITIES,
-      logging: false,
+      logger: new SafeTypeOrmLogger(false),
     });
     await db.initialize();
-    await deleteTestBookings();
     await deleteFlightsOnRoutes(db, [ORIGIN, DESTINATION]);
     flight = await insertFlight(db, {
       flightNumber: 'BK-MIG-1',
@@ -80,7 +80,6 @@ describe('bookings migration (integration)', () => {
   });
 
   afterAll(async () => {
-    await deleteTestBookings();
     await deleteFlightsOnRoutes(db, [ORIGIN, DESTINATION]);
     await db.destroy();
   });

@@ -538,6 +538,99 @@ describe('RedisSeatLockAdapter (integration)', () => {
     });
   });
 
+  describe('verifyOwnership and releaseBookedLocks (HU3 T2.4, Q6)', () => {
+    const flightId = randomUUID();
+
+    async function acquire(seatId: string, sessionId: string) {
+      created.push(lockKey(flightId, seatId), sessionLocksKey(flightId, sessionId));
+      const result = await adapter.acquireLock({
+        flightId,
+        seatId,
+        sessionId,
+        maxSeats: 6,
+        ttlSeconds: 300,
+      });
+      expect(result.outcome).toBe('ACQUIRED');
+    }
+
+    const member = (seatId: string) => expirationMember(flightId, seatId);
+
+    afterAll(async () => {
+      const ours = (await redis.zrange(EXPIRATIONS_KEY, 0, -1)).filter((m) =>
+        m.startsWith(`${flightId}:`),
+      );
+      if (ours.length > 0) {
+        await redis.zrem(EXPIRATIONS_KEY, ...ours);
+        await redis.hdel(HOLDERS_KEY, ...ours);
+      }
+    });
+
+    it('returns the seats the session does not hold: missing, foreign or corrupt locks', async () => {
+      const [mine, missing, foreign, corrupt] = [
+        randomUUID(),
+        randomUUID(),
+        randomUUID(),
+        randomUUID(),
+      ];
+      const sessionId = randomUUID();
+      await acquire(mine, sessionId);
+      await acquire(foreign, randomUUID());
+      await redis.set(lockKey(flightId, corrupt), 'not json', 'EX', 60);
+      created.push(lockKey(flightId, corrupt));
+
+      expect(await adapter.verifyOwnership(flightId, sessionId, [mine])).toEqual([]);
+      expect(
+        await adapter.verifyOwnership(flightId, sessionId, [mine, missing, foreign, corrupt]),
+      ).toEqual([missing, foreign, corrupt]);
+    });
+
+    it('releases only the booked seats of the session, with every index entry', async () => {
+      const [bookedA, bookedB, kept] = [randomUUID(), randomUUID(), randomUUID()];
+      const sessionId = randomUUID();
+      for (const seatId of [bookedA, bookedB, kept]) await acquire(seatId, sessionId);
+
+      await adapter.releaseBookedLocks(flightId, sessionId, [bookedA, bookedB]);
+
+      for (const seatId of [bookedA, bookedB]) {
+        expect(await redis.exists(lockKey(flightId, seatId))).toBe(0);
+        expect(await redis.zscore(EXPIRATIONS_KEY, member(seatId))).toBeNull();
+        expect(await redis.hget(HOLDERS_KEY, member(seatId))).toBeNull();
+      }
+      expect(await redis.exists(lockKey(flightId, kept))).toBe(1);
+      expect(await redis.smembers(sessionLocksKey(flightId, sessionId))).toEqual([kept]);
+      expect(await redis.hget(HOLDERS_KEY, member(kept))).toBe(sessionId);
+    });
+
+    it('never touches a lock another session took in the meantime (Q6)', async () => {
+      const seatId = randomUUID();
+      const [buyer, other] = [randomUUID(), randomUUID()];
+      await acquire(seatId, other);
+      await redis.sadd(sessionLocksKey(flightId, buyer), seatId);
+
+      await adapter.releaseBookedLocks(flightId, buyer, [seatId]);
+
+      expect(JSON.parse((await redis.get(lockKey(flightId, seatId))) as string).sessionId).toBe(
+        other,
+      );
+      expect(await redis.zscore(EXPIRATIONS_KEY, member(seatId))).not.toBeNull();
+      expect(await redis.hget(HOLDERS_KEY, member(seatId))).toBe(other);
+      expect(await redis.smembers(sessionLocksKey(flightId, buyer))).toEqual([]);
+    });
+
+    it('drops the index entries of a booked lock whose key already expired', async () => {
+      const seatId = randomUUID();
+      const sessionId = randomUUID();
+      await acquire(seatId, sessionId);
+      await redis.del(lockKey(flightId, seatId));
+
+      await adapter.releaseBookedLocks(flightId, sessionId, [seatId]);
+
+      expect(await redis.zscore(EXPIRATIONS_KEY, member(seatId))).toBeNull();
+      expect(await redis.hget(HOLDERS_KEY, member(seatId))).toBeNull();
+      expect(await redis.exists(sessionLocksKey(flightId, sessionId))).toBe(0);
+    });
+  });
+
   it('reports an unreachable Redis as SeatLockUnavailableError', async () => {
     const down = new Redis('redis://127.0.0.1:1', {
       lazyConnect: true,
@@ -575,6 +668,12 @@ describe('RedisSeatLockAdapter (integration)', () => {
       await expect(unreachable.claimExpiredLocks(10)).rejects.toBeInstanceOf(
         SeatLockUnavailableError,
       );
+      await expect(
+        unreachable.verifyOwnership(randomUUID(), randomUUID(), [randomUUID()]),
+      ).rejects.toBeInstanceOf(SeatLockUnavailableError);
+      await expect(
+        unreachable.releaseBookedLocks(randomUUID(), randomUUID(), [randomUUID()]),
+      ).rejects.toBeInstanceOf(SeatLockUnavailableError);
     } finally {
       down.disconnect();
     }

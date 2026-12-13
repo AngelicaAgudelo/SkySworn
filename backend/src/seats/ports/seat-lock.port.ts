@@ -69,4 +69,22 @@ export interface SeatLockPort {
    * several sweeps run at the same time; an entry whose lock is still alive is left in place.
    */
   claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult>;
+
+  /** The seats among `seatIds` whose lock is gone or held by another session (HU3 spec §3). */
+  verifyOwnership(
+    flightId: string,
+    sessionId: string,
+    seatIds: readonly string[],
+  ): Promise<string[]>;
+
+  /**
+   * After a purchase commits (Q6): deletes only the lock keys the session still holds and the
+   * index entries that point at the session, in one atomic step. A lock another session took
+   * in the meantime stays untouched.
+   */
+  releaseBookedLocks(
+    flightId: string,
+    sessionId: string,
+    seatIds: readonly string[],
+  ): Promise<void>;
 }

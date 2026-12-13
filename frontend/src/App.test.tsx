@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import * as healthService from './services/health.service';
+import * as bookingsService from './services/bookings.service';
 import * as seatsService from './services/seats.service';
 import { buildSeatMap, FLIGHT_ID } from './test/seatMap';
 import { ApiError } from './services/api.client';
@@ -65,6 +66,17 @@ describe('App', () => {
     renderAt(`/flights/${FLIGHT_ID}/checkout?passengers=1`);
     expect(
       await screen.findByRole('heading', { name: 'No tienes asientos reservados en este vuelo' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renders the ticket view at /bookings/:pnrCode', async () => {
+    mockHealthy();
+    vi.spyOn(bookingsService, 'getBookingByPnr').mockRejectedValue(
+      new ApiError(404, 'Reserva no encontrada'),
+    );
+    renderAt('/bookings/ABC234');
+    expect(
+      await screen.findByRole('heading', { name: 'Boleto no encontrado' }),
     ).toBeInTheDocument();
   });
 

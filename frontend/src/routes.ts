@@ -6,3 +6,7 @@ export function seatMapPath(flightId: string, passengers: number): string {
 export function checkoutPath(flightId: string, passengers: number): string {
   return `/flights/${encodeURIComponent(flightId)}/checkout?passengers=${passengers}`;
 }
+
+export function bookingPath(pnrCode: string): string {
+  return `/bookings/${encodeURIComponent(pnrCode)}`;
+}

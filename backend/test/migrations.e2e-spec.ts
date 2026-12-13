@@ -1,14 +1,15 @@
 import { DataSource } from 'typeorm';
+import { SafeTypeOrmLogger } from '../src/common/database/typeorm.logger';
 import { buildTypeOrmOptions } from '../src/common/database/typeorm.options';
 
 describe('flights/seats migrations (integration)', () => {
   let db: DataSource;
 
   beforeAll(async () => {
-    // logging: false — constraint errors are the expected outcome here.
+    // Silent logger: constraint errors are the expected outcome here.
     db = new DataSource({
       ...buildTypeOrmOptions(process.env.DATABASE_URL as string),
-      logging: false,
+      logger: new SafeTypeOrmLogger(false),
     });
     await db.initialize();
   });
