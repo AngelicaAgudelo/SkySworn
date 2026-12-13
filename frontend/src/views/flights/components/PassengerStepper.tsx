@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { MAX_PASSENGERS, MIN_PASSENGERS } from '@skysworn/shared';
 import { BrandIcon } from '../../../components/ui/BrandIcon';
+import { FIELD_HEIGHT_CLASS } from '../../../components/ui/fieldStyles';
 
 const STEP_BUTTON_CLASS =
   'flex h-8 w-8 items-center justify-center rounded-sw-pill text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:text-sw-muted disabled:opacity-50 disabled:hover:bg-transparent';
@@ -37,9 +38,9 @@ export function PassengerStepper({ value, onChange, className = '' }: PassengerS
       <div
         role="group"
         aria-labelledby={labelId}
-        className="flex h-[2.875rem] items-center gap-1 rounded-sw-sm border border-sw-border bg-sw-white pl-3 pr-1"
+        className={`flex ${FIELD_HEIGHT_CLASS} items-center gap-1 rounded-sw-sm border border-sw-border bg-sw-white pl-3 pr-1`}
       >
-        <BrandIcon name="passenger" className="mr-auto h-5 w-5 text-sw-red" />
+        <BrandIcon name="passenger" className="mr-2 h-5 w-5 text-sw-red" />
         <button
           type="button"
           aria-label="Quitar un pasajero"

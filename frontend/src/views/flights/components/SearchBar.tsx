@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { AIRPORTS, TripType, type FlightSearchQuery } from '@skysworn/shared';
 import { BrandIcon } from '../../../components/ui/BrandIcon';
 import { Button } from '../../../components/ui/Button';
+import { FIELD_HEIGHT_CLASS } from '../../../components/ui/fieldStyles';
 import { Input } from '../../../components/ui/Input';
 import { SegmentedControl } from '../../../components/ui/SegmentedControl';
 import { Select } from '../../../components/ui/Select';
@@ -104,10 +105,14 @@ export function SearchBar({
       </div>
       <div
         className={`grid gap-4 sm:grid-cols-2 lg:items-start ${
-          isRoundTrip ? 'lg:grid-cols-[2fr_1fr_1fr]' : 'lg:grid-cols-[2fr_1fr_auto_auto]'
+          isRoundTrip ? 'lg:grid-cols-4' : 'lg:grid-cols-[2fr_1fr_auto_auto]'
         }`}
       >
-        <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:col-span-2 lg:col-span-1">
+        <div
+          className={`grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:col-span-2 ${
+            isRoundTrip ? '' : 'lg:col-span-1'
+          }`}
+        >
           <Select
             label="Origen"
             options={AIRPORT_OPTIONS}
@@ -120,7 +125,7 @@ export function SearchBar({
             onClick={swap}
             aria-label="Invertir origen y destino"
             title="Invertir origen y destino"
-            className="mt-6 flex h-[2.875rem] w-10 items-center justify-center rounded-sw-pill border border-sw-border bg-sw-white text-sw-red transition-colors hover:border-sw-orange hover:bg-sw-ivory"
+            className={`mt-6 flex ${FIELD_HEIGHT_CLASS} w-10 items-center justify-center rounded-sw-pill border border-sw-border bg-sw-white text-sw-red transition-colors hover:border-sw-orange hover:bg-sw-ivory`}
           >
             <BrandIcon name="swap" className="h-5 w-5" />
           </button>
@@ -153,12 +158,14 @@ export function SearchBar({
         <PassengerStepper
           value={values.passengers}
           onChange={changePassengers}
-          className={isRoundTrip ? 'lg:col-start-2' : undefined}
+          className={isRoundTrip ? 'lg:col-span-2' : undefined}
         />
         <Button
           type="submit"
           disabled={!isValid || loading}
-          className={`w-full lg:mt-6 ${isRoundTrip ? 'sm:mt-6' : 'sm:col-span-2 lg:col-span-1 lg:w-auto'}`}
+          className={`w-full lg:mt-6 ${
+            isRoundTrip ? 'sm:mt-6 lg:col-span-2' : 'sm:col-span-2 lg:col-span-1 lg:w-auto'
+          }`}
         >
           {loading ? 'Buscando…' : 'Buscar vuelos'}
         </Button>
