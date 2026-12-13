@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-13 |
-| Rama / commit | `feat/hu2-seat-map-locking` / C4 `fcbf12a`, corrección de Redis `af899d2`, backend `96a9de1`, frontend `3805cdd`; documentación en el commit siguiente |
+| Rama / commit | `feat/hu2-seat-map-locking` / C4 `fcbf12a`, corrección de Redis `af899d2`, backend `96a9de1`, frontend `3805cdd`, documentación `bed9acc`; cierre en el commit siguiente |
 | Autoría | AngelicaAgudelo + IA (Claude Code, ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-13 (incluye las discrepancias 2 a 8 y C4 centrado) |
 
@@ -103,23 +103,26 @@ Todas están en `reports/evidence/s3/`.
 ## 6. Desviaciones respecto al plan
 | # | Desviación | Justificación | Aprobada por |
 |---|---|---|---|
-| 1 | `SEAT_LOCKED` y `SeatLockedPayload` se agregan a `shared` en S3; el plan los ubicaba en T5.1 (S5). Los demás eventos siguen en S5. | T3.4 exige emitir `seat.locked` en el bus interno; sin la constante compartida, el nombre quedaría repetido como texto. | IA; pendiente de revisión |
-| 2 | El score de `locks:expirations` está en **milisegundos** Unix (el spec dice "timestamp Unix" sin unidad). | Coincide exactamente con el `expiresAt` en ISO con milisegundos (lo comprueba la e2e) y con lo que usará `ZRANGEBYSCORE` en el worker de S6. | IA; pendiente de revisión |
-| 3 | `maxSeats: null` se rechaza con 400; solo la ausencia del campo equivale al tope de 6. | Validación estricta del spec §6: `null` no es un entero de 1 a 6. | IA; pendiente de revisión |
-| 4 | Con N de N, el frontend no envía la petición y muestra "Ya elegiste todos tus asientos". Las peticiones en vuelo cuentan para ese límite. | Discrepancia 6 aprobada; el servidor sigue aplicando el tope (`23`). El texto evita "los 1 asientos". | Discrepancia aprobada; el texto, IA |
+| 1 | `SEAT_LOCKED` y `SeatLockedPayload` se agregan a `shared` en S3; el plan los ubicaba en T5.1 (S5). Los demás eventos siguen en S5. | T3.4 exige emitir `seat.locked` en el bus interno; sin la constante compartida, el nombre quedaría repetido como texto. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 2 | El score de `locks:expirations` está en **milisegundos** Unix (el spec dice "timestamp Unix" sin unidad). | Coincide exactamente con el `expiresAt` en ISO con milisegundos (lo comprueba la e2e) y con lo que usará `ZRANGEBYSCORE` en el worker de S6. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 3 | `maxSeats: null` se rechaza con 400; solo la ausencia del campo equivale al tope de 6. | Validación estricta del spec §6: `null` no es un entero de 1 a 6. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 4 | Con N de N, el frontend no envía la petición y muestra "Ya elegiste todos tus asientos". Las peticiones en vuelo cuentan para ese límite. | Discrepancia 6 aprobada; el servidor sigue aplicando el tope (`23`). El texto evita "los 1 asientos". | Discrepancia aprobada; el texto, IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
 | 5 | Corrección fuera del alcance (`af899d2`): `RedisLifecycle` no vuelve a cerrar un cliente ya cerrado. | Al agregar una e2e de "Redis caído", Jest avisó "did not exit". Causa medida con un script aislado: cerrar de nuevo un cliente ioredis en estado `end` deja el proceso vivo unos 2 s. Pasaba en cualquier archivo con Redis caído que corriera último; desde la corrección ninguno lo muestra. | IA (regla de `~/AGENTS.md`); pendiente de revisión |
-| 6 | "Asientos seleccionados: N de M" pasa del encabezado al panel "Tu selección", que va junto al mapa en escritorio y debajo en pantallas angostas. | T3.9 ubica el progreso en el panel; tenerlo en ambos lugares lo duplicaría. | IA; pendiente de revisión |
-| 7 | El precio de cada asiento se redondea a pesos una vez (`Math.round(basePrice × priceModifier)`), y el total suma esos precios. | El COP no tiene centavos; así la suma de la lista coincide siempre con el total mostrado. | IA; pendiente de revisión |
+| 6 | "Asientos seleccionados: N de M" pasa del encabezado al panel "Tu selección", que va junto al mapa en escritorio y debajo en pantallas angostas. | T3.9 ubica el progreso en el panel; tenerlo en ambos lugares lo duplicaría. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 7 | El precio de cada asiento se redondea a pesos una vez (`Math.round(basePrice × priceModifier)`), y el total suma esos precios. | El COP no tiene centavos; así la suma de la lista coincide siempre con el total mostrado. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
 | 8 | `getSessionLocks` (puerto y adaptador) existe y está probado, pero ningún flujo lo usa todavía. | El spec §7 lo incluye en la interfaz de `SeatLockPort`, y T3.2 lo pide. | Plan (T3.2) |
-| 9 | La spec de Playwright se escribió después de las pruebas RTL y de la implementación del frontend. Su rojo se obtuvo corriéndola con la implementación apartada (`git stash` de los 4 archivos modificados). | Es un rojo real contra el producto sin la funcionalidad, no uno simulado. | IA; pendiente de revisión |
-| 10 | La spec de bloqueo usa vuelos BOG → CLO, no el vuelo casi lleno de BOG → MDE. | Playwright comparte el Redis de pruebas y los bloqueos duran 5 minutos: bloquear el vuelo casi lleno rompería las specs que cuentan sus 4 asientos libres. | IA; pendiente de revisión |
+| 9 | La spec de Playwright se escribió después de las pruebas RTL y de la implementación del frontend. Su rojo se obtuvo corriéndola con la implementación apartada (`git stash` de los 4 archivos modificados). | Es un rojo real contra el producto sin la funcionalidad, no uno simulado. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 10 | La spec de bloqueo usa vuelos BOG → CLO, no el vuelo casi lleno de BOG → MDE. | Playwright comparte el Redis de pruebas y los bloqueos duran 5 minutos: bloquear el vuelo casi lleno rompería las specs que cuentan sus 4 asientos libres. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+
+### 6.1 Cierre de S3 (2026-12-13)
+La persona responsable del repositorio aprobó las desviaciones 1 a 4, 6, 7, 9 y 10 y **dio por cerrada S3**. La 8 ya estaba cubierta por el plan (T3.2). La 5 (corrección del cierre de Redis, `af899d2`) no se nombró en la aprobación y queda pendiente de confirmación. También se aprobó la deuda de la sección 7, que pasa a S7 con prioridad en diferenciar el *hover* de un asiento libre del color de "bloqueado por otro" (T7.2).
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
 |---|---|---|
 | Hasta S5, una segunda pestaña no ve los bloqueos de la primera hasta que hace clic (409 + recarga del mapa) o recarga la página | — | S5 |
-| En pantallas angostas el panel queda debajo de las 20 filas: "Continuar al pago" exige mucho desplazamiento | Media (UX) | S7 (T7.1: panel fijo abajo o resumen compacto) |
-| El *hover* de un asiento disponible es Durazno, igual que el relleno de "bloqueado por otro" (lo pide el spec §5); al pasar el mouse, un asiento libre puede confundirse con uno ajeno | Baja (UX) | S7 (T7.2, revisar con la persona responsable) |
+| En pantallas angostas el panel queda debajo de las 20 filas: "Continuar al pago" exige mucho desplazamiento | Media (UX) | S7 (T7.1: panel fijo abajo o resumen compacto; aprobada) |
+| El *hover* de un asiento disponible es Durazno, igual que el relleno de "bloqueado por otro" (lo pide el spec §5); al pasar el mouse, un asiento libre puede confundirse con uno ajeno | Baja (UX) | S7 (T7.2, aprobada como prioritaria) |
 | `iso8601` en Lua es una implementación propia del calendario (Redis no trae `os.date`) | Baja (cubierta por la e2e que compara el ISO con el score en ms) | — |
 
 ## 8. Riesgos y siguientes pasos
