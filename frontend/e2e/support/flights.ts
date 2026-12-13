@@ -36,20 +36,23 @@ export function section(page: Page, title: 'Vuelos de ida' | 'Vuelos de vuelta')
   return page.getByRole('region', { name: title });
 }
 
-const SUBSCRIBE = 'flights:subscribe';
-
-/** Resolves once `flights:subscribe` reached the server, over long-polling or over the WebSocket. */
-export function waitForFeedSubscription(page: Page): Promise<void> {
+/** Resolves once a client → server socket.io event reached the server, over long-polling or the WebSocket. */
+export function waitForSocketEvent(page: Page, event: string): Promise<void> {
+  const marker = `"${event}"`;
   return new Promise((resolve) => {
     page.on('request', (request) => {
-      if (request.method() === 'POST' && request.postData()?.includes(SUBSCRIBE)) {
+      if (request.method() === 'POST' && request.postData()?.includes(marker)) {
         void request.response().then(() => resolve());
       }
     });
     page.on('websocket', (socket) => {
       socket.on('framesent', ({ payload }) => {
-        if (String(payload).includes(SUBSCRIBE)) resolve();
+        if (String(payload).includes(marker)) resolve();
       });
     });
   });
+}
+
+export function waitForFeedSubscription(page: Page): Promise<void> {
+  return waitForSocketEvent(page, 'flights:subscribe');
 }

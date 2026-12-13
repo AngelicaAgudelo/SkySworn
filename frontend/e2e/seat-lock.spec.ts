@@ -77,6 +77,8 @@ test.describe('seat locking', () => {
     const url = `/flights/${flightId}/seats?passengers=1`;
     const tabA = await (await browser.newContext()).newPage();
     const tabB = await (await browser.newContext()).newPage();
+    // Tab B is cut off from the realtime channel, so its map goes stale and its click collides.
+    await tabB.route('**/socket.io/**', (route) => route.abort());
     await tabA.goto(url);
     await tabB.goto(url);
     const [seat] = await seatNamesAvailable(tabA, 1);
@@ -85,7 +87,6 @@ test.describe('seat locking', () => {
     await tabA.getByRole('button', { name: `${seat}, disponible` }).click();
     await expect(tabA.getByRole('button', { name: `${seat}, seleccionado por ti` })).toBeVisible();
 
-    // Tab B still shows the stale map (no realtime until S5): its click collides.
     await tabB.getByRole('button', { name: `${seat}, disponible` }).click();
     await expect(tabB.getByTestId('toast-region')).toHaveText(
       'Este asiento acaba de ser seleccionado por otro pasajero',

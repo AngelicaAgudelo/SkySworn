@@ -53,6 +53,10 @@ export interface AircraftSeatGridProps {
   myLockHash?: string;
   /** Ids of the seats whose lock request is in flight. */
   pendingSeatIds?: ReadonlySet<string>;
+  /** Seats another passenger just changed. */
+  highlightedSeatIds?: ReadonlySet<string>;
+  /** Every seat stays still, e.g. the flight was cancelled. */
+  disabled?: boolean;
   onSelect?: (seat: SeatDTO) => void;
 }
 
@@ -60,6 +64,8 @@ export function AircraftSeatGrid({
   seats,
   myLockHash,
   pendingSeatIds,
+  highlightedSeatIds,
+  disabled = false,
   onSelect,
 }: AircraftSeatGridProps) {
   const idPrefix = useId();
@@ -72,6 +78,8 @@ export function AircraftSeatGrid({
         seat={seat}
         appearance={seatAppearance(seat, myLockHash)}
         pending={pendingSeatIds?.has(seat.id)}
+        highlighted={highlightedSeatIds?.has(seat.id)}
+        disabled={disabled}
         onSelect={onSelect}
       />
     );

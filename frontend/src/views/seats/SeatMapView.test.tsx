@@ -1,10 +1,21 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { hashSessionId, SeatStatus, type SeatDTO } from '@skysworn/shared';
+import {
+  FLIGHT_JOIN,
+  FLIGHT_STATUS_CHANGED,
+  FlightStatus,
+  hashSessionId,
+  SEAT_LOCKED,
+  SEAT_RELEASED,
+  SeatReleaseReason,
+  SeatStatus,
+  type SeatDTO,
+} from '@skysworn/shared';
 import { SESSION_ID_STORAGE_KEY } from '../../hooks/useSessionId';
 import { ApiError } from '../../services/api.client';
 import * as seatsService from '../../services/seats.service';
+import { lastSocket } from '../../test/fakeSocket';
 import { BOOKED, buildSeatMap, FLIGHT_ID, LOCKED_BY_OTHER } from '../../test/seatMap';
 import { SeatMapView } from './SeatMapView';
 
@@ -582,5 +593,266 @@ describe('SeatMapView — releasing seats', () => {
     await userEvent.click(removeButton('1A'));
 
     expect(continueButton).toBeDisabled();
+  });
+});
+
+describe('SeatMapView — realtime', () => {
+  const SESSION_ID = '5d2c7a10-3b4e-4f61-8a9b-0c1d2e3f4a5b';
+  const OTHER_HASH = 'b'.repeat(64);
+  const EXPIRES_AT = '2026-12-13T10:05:00.000Z';
+  let myHash: string;
+
+  beforeAll(async () => {
+    myHash = await hashSessionId(SESSION_ID);
+  });
+
+  beforeEach(() => sessionStorage.setItem(SESSION_ID_STORAGE_KEY, SESSION_ID));
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    sessionStorage.clear();
+  });
+
+  const MINE = (): Partial<SeatDTO> => ({
+    status: SeatStatus.LOCKED,
+    lockedBy: myHash,
+    lockExpiresAt: EXPIRES_AT,
+  });
+
+  const seatId = (seatNumber: string) =>
+    (buildSeatMap().seats.find((s) => s.seatNumber === seatNumber) as SeatDTO).id;
+  const seatButton = (seatNumber: string) =>
+    screen.getByRole('button', { name: new RegExp(`^Asiento ${seatNumber},`) });
+  const panel = () => screen.getByRole('region', { name: 'Tu selección' });
+
+  async function openMap(
+    search = '?passengers=2',
+    overrides: Record<string, Partial<SeatDTO>> = {},
+    flight: Parameters<typeof buildSeatMap>[1] = {},
+  ) {
+    const getSeatMap = vi
+      .spyOn(seatsService, 'getSeatMap')
+      .mockResolvedValue(buildSeatMap(overrides, flight));
+    renderView(search);
+    await screen.findByRole('heading', { name: 'Elige tus asientos' });
+    await waitFor(() =>
+      expect(within(panel()).queryAllByRole('listitem')).toHaveLength(
+        Object.values(overrides).filter((o) => o.lockedBy === myHash).length,
+      ),
+    );
+    const socket = lastSocket();
+    act(() => socket.serverSend('connect'));
+    return { getSeatMap, socket };
+  }
+
+  const sendLocked = (seatNumber: string, lockedBy: string, flightId = FLIGHT_ID) =>
+    act(() =>
+      lastSocket().serverSend(SEAT_LOCKED, {
+        flightId,
+        seatId: seatId(seatNumber),
+        lockedBy,
+        lockExpiresAt: EXPIRES_AT,
+      }),
+    );
+  const sendReleased = (
+    seatNumber: string,
+    reason: SeatReleaseReason = SeatReleaseReason.MANUAL,
+    flightId = FLIGHT_ID,
+  ) =>
+    act(() =>
+      lastSocket().serverSend(SEAT_RELEASED, { flightId, seatId: seatId(seatNumber), reason }),
+    );
+  const sendStatus = (status: FlightStatus, flightId = FLIGHT_ID) =>
+    act(() =>
+      lastSocket().serverSend(FLIGHT_STATUS_CHANGED, {
+        flightId,
+        status,
+        updatedAt: '2026-12-13T10:00:00.000Z',
+      }),
+    );
+
+  it('joins the room of this flight once connected', async () => {
+    const { socket } = await openMap();
+    expect(socket.emitted.filter(([event]) => event === FLIGHT_JOIN)).toEqual([
+      [FLIGHT_JOIN, { flightId: FLIGHT_ID }],
+    ]);
+  });
+
+  it('a seat locked by another passenger turns locked at once, with a transition', async () => {
+    await openMap();
+
+    sendLocked('5C', OTHER_HASH);
+
+    const seat = seatButton('5C');
+    expect(seat).toHaveAccessibleName('Asiento 5C, Economy, bloqueado por otro pasajero');
+    expect(seat).toBeDisabled();
+    expect(seat).toHaveAttribute('data-highlighted', 'true');
+    expect(seatButton('5D')).not.toHaveAttribute('data-highlighted');
+  });
+
+  it('a seat released by another passenger turns available at once, with a transition', async () => {
+    await openMap('?passengers=2', { '7B': LOCKED_BY_OTHER });
+
+    sendReleased('7B');
+
+    const seat = seatButton('7B');
+    expect(seat).toHaveAccessibleName('Asiento 7B, Economy, disponible');
+    expect(seat).toBeEnabled();
+    expect(seat).toHaveAttribute('data-highlighted', 'true');
+  });
+
+  it('the transition fades after about 2 seconds', async () => {
+    await openMap();
+    vi.useFakeTimers();
+
+    sendLocked('5C', OTHER_HASH);
+    expect(seatButton('5C')).toHaveAttribute('data-highlighted', 'true');
+
+    act(() => vi.advanceTimersByTime(1900));
+    expect(seatButton('5C')).toHaveAttribute('data-highlighted', 'true');
+    act(() => vi.advanceTimersByTime(200));
+    expect(seatButton('5C')).not.toHaveAttribute('data-highlighted');
+  });
+
+  it('the echo of an own lock or release changes nothing and has no transition', async () => {
+    await openMap('?passengers=2', { '1A': MINE() });
+
+    sendLocked('1A', myHash);
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, seleccionado por ti');
+    expect(seatButton('1A')).not.toHaveAttribute('data-highlighted');
+
+    sendReleased('2B');
+    expect(seatButton('2B')).toHaveAccessibleName('Asiento 2B, Business, disponible');
+    expect(seatButton('2B')).not.toHaveAttribute('data-highlighted');
+  });
+
+  it('applying the same event twice is idempotent', async () => {
+    await openMap();
+
+    sendLocked('5C', OTHER_HASH);
+    sendLocked('5C', OTHER_HASH);
+    sendReleased('5C');
+    sendReleased('5C');
+
+    expect(seatButton('5C')).toHaveAccessibleName('Asiento 5C, Economy, disponible');
+  });
+
+  it('an own seat released by the server leaves the selection', async () => {
+    await openMap('?passengers=2', { '1A': MINE(), '10C': MINE() });
+
+    sendReleased('1A', SeatReleaseReason.EXPIRED);
+
+    expect(screen.getByTestId('selection-progress')).toHaveTextContent(
+      'Asientos seleccionados: 1 de 2',
+    );
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
+  });
+
+  it('never changes a BOOKED seat', async () => {
+    await openMap('?passengers=2', { '4A': BOOKED });
+
+    sendLocked('4A', OTHER_HASH);
+    sendReleased('4A');
+
+    expect(seatButton('4A')).toHaveAccessibleName('Asiento 4A, Economy, ocupado');
+  });
+
+  it('ignores events of another flight', async () => {
+    await openMap('?passengers=2', { '7B': LOCKED_BY_OTHER });
+    const elsewhere = '33333333-3333-4333-8333-333333333333';
+
+    sendLocked('5C', OTHER_HASH, elsewhere);
+    sendReleased('7B', SeatReleaseReason.MANUAL, elsewhere);
+    sendStatus(FlightStatus.CANCELLED, elsewhere);
+
+    expect(seatButton('5C')).toHaveAccessibleName('Asiento 5C, Economy, disponible');
+    expect(seatButton('7B')).toHaveAccessibleName(
+      'Asiento 7B, Economy, bloqueado por otro pasajero',
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('after a reconnect, joins again and refreshes the map without the skeleton', async () => {
+    const { getSeatMap, socket } = await openMap();
+    let resolve!: (value: ReturnType<typeof buildSeatMap>) => void;
+    getSeatMap.mockReturnValueOnce(new Promise((r) => (resolve = r)));
+
+    act(() => {
+      socket.serverSend('disconnect', 'transport close');
+      socket.serverSend('connect');
+    });
+
+    expect(getSeatMap).toHaveBeenCalledTimes(2);
+    expect(socket.emitted.filter(([event]) => event === FLIGHT_JOIN)).toHaveLength(2);
+    expect(screen.queryByTestId('seat-map-skeleton')).not.toBeInTheDocument();
+
+    await act(async () => resolve(buildSeatMap({ '5C': LOCKED_BY_OTHER })));
+
+    expect(seatButton('5C')).toHaveAccessibleName(
+      'Asiento 5C, Economy, bloqueado por otro pasajero',
+    );
+  });
+
+  it('a failed refresh after a reconnect keeps the current map', async () => {
+    const { getSeatMap, socket } = await openMap();
+    getSeatMap.mockRejectedValueOnce(new ApiError(0, 'No se pudo conectar con el servidor'));
+
+    act(() => {
+      socket.serverSend('disconnect', 'transport close');
+      socket.serverSend('connect');
+    });
+    await act(async () => undefined);
+
+    expect(screen.getByRole('heading', { name: 'Elige tus asientos' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('a delay updates the flight status badge and keeps the map usable', async () => {
+    await openMap();
+
+    sendStatus(FlightStatus.DELAYED);
+
+    expect(within(screen.getByTestId('flight-summary')).getByText('Retrasado')).toBeInTheDocument();
+    expect(seatButton('5C')).toBeEnabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  describe('cancelled flight', () => {
+    async function expectLockedDown() {
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('Este vuelo fue cancelado');
+      expect(
+        within(screen.getByTestId('flight-summary')).getByText('Cancelado'),
+      ).toBeInTheDocument();
+      expect(seatButton('5C')).toBeDisabled();
+      expect(seatButton('1A')).toBeDisabled();
+      expect(within(panel()).getByRole('button', { name: 'Liberar asiento 1A' })).toBeDisabled();
+      expect(within(panel()).getByRole('button', { name: 'Liberar todos' })).toBeDisabled();
+      expect(within(panel()).getByRole('button', { name: 'Continuar al pago' })).toBeDisabled();
+      return alert;
+    }
+
+    it('a live cancellation blocks every interaction and offers the way back', async () => {
+      await openMap('?passengers=1', { '1A': MINE() });
+      const lock = vi.spyOn(seatsService, 'lockSeat');
+      const release = vi.spyOn(seatsService, 'releaseSeat');
+
+      sendStatus(FlightStatus.CANCELLED);
+
+      const alert = await expectLockedDown();
+      await userEvent.click(seatButton('5C'));
+      expect(lock).not.toHaveBeenCalled();
+      expect(release).not.toHaveBeenCalled();
+
+      await userEvent.click(within(alert).getByRole('link', { name: 'Volver a la búsqueda' }));
+      expect(screen.getByText('Búsqueda')).toBeInTheDocument();
+    });
+
+    it('a map that loads already cancelled is blocked the same way', async () => {
+      await openMap('?passengers=1', { '1A': MINE() }, { status: FlightStatus.CANCELLED });
+
+      await expectLockedDown();
+    });
   });
 });

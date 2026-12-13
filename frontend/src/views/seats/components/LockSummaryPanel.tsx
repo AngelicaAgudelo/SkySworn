@@ -18,6 +18,8 @@ export interface LockSummaryPanelProps {
   basePrice: number;
   /** Seats with a request in flight: their controls wait for it. */
   pendingSeatIds: ReadonlySet<string>;
+  /** Every control stays still, e.g. the flight was cancelled. */
+  disabled?: boolean;
   onRelease: (seat: SeatDTO) => void;
   onReleaseAll: () => void;
   onContinue: () => void;
@@ -28,6 +30,7 @@ export function LockSummaryPanel({
   passengers,
   basePrice,
   pendingSeatIds,
+  disabled = false,
   onRelease,
   onReleaseAll,
   onContinue,
@@ -60,7 +63,7 @@ export function LockSummaryPanel({
                   type="button"
                   aria-label={`Liberar asiento ${seat.seatNumber}`}
                   title={`Liberar asiento ${seat.seatNumber}`}
-                  disabled={pendingSeatIds.has(seat.id)}
+                  disabled={disabled || pendingSeatIds.has(seat.id)}
                   aria-busy={pendingSeatIds.has(seat.id) || undefined}
                   onClick={() => onRelease(seat)}
                   className={`${TEXT_ACTION} flex h-8 w-8 items-center justify-center text-xl leading-none`}
@@ -75,7 +78,7 @@ export function LockSummaryPanel({
       {seats.length > 0 && (
         <button
           type="button"
-          disabled={busy}
+          disabled={disabled || busy}
           onClick={onReleaseAll}
           className={`${TEXT_ACTION} -mt-2 self-end px-2 py-1 text-sm`}
         >
@@ -92,7 +95,7 @@ export function LockSummaryPanel({
         </span>
       </p>
       <Button
-        disabled={seats.length !== passengers || busy}
+        disabled={disabled || seats.length !== passengers || busy}
         onClick={onContinue}
         className="w-full"
       >

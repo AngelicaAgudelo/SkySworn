@@ -2,14 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   DEFAULT_PASSENGERS,
+  FlightStatus,
   parsePassengers,
   SeatStatus,
   type FlightSeatMapDTO,
+  type FlightStatusChangedPayload,
   type SeatDTO,
+  type SeatLockedPayload,
+  type SeatReleasedPayload,
 } from '@skysworn/shared';
 import { Button } from '../../components/ui/Button';
+import { buttonClassName } from '../../components/ui/buttonStyles';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Toast, type ToastMessage } from '../../components/ui/Toast';
+import { useHighlight } from '../../hooks/useHighlight';
+import { useSeatMapSocket } from '../../hooks/useSeatMapSocket';
 import { useSessionId } from '../../hooks/useSessionId';
 import { ApiError } from '../../services/api.client';
 import { getSeatMap, lockSeat, releaseSeat } from '../../services/seats.service';
@@ -19,6 +26,7 @@ import { LockSummaryPanel } from './components/LockSummaryPanel';
 import { SeatLegend } from './components/SeatLegend';
 import { SeatMapSkeleton } from './components/SeatMapSkeleton';
 import { seatAppearance } from './seatAppearance';
+import { applySeatLocked, applySeatReleased, findSeat } from './seatEvents';
 
 type ViewState =
   | { kind: 'loading' }
@@ -26,6 +34,8 @@ type ViewState =
   | { kind: 'success'; map: FlightSeatMapDTO };
 
 type PendingAction = 'lock' | 'release';
+
+const HIGHLIGHT_MS = 2000;
 
 function toApiError(error: unknown): ApiError {
   return error instanceof ApiError ? error : new ApiError(0, 'Ocurrió un error inesperado');
@@ -81,6 +91,12 @@ export function SeatMapView() {
   const [pending, setPendingMap] = useState<ReadonlyMap<string, PendingAction>>(new Map());
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastIdRef = useRef(0);
+  const stateRef = useRef(state);
+  const { highlightedIds, highlight } = useHighlight(HIGHLIGHT_MS);
+
+  useEffect(() => {
+    stateRef.current = state;
+  });
 
   const showToast = (message: string) => {
     toastIdRef.current += 1;
@@ -88,6 +104,7 @@ export function SeatMapView() {
   };
   const dismissToast = useCallback(() => setToast(null), []);
 
+  const cancelled = state.kind === 'success' && state.map.status === FlightStatus.CANCELLED;
   const pendingSeatIds: ReadonlySet<string> = new Set(pending.keys());
   const pendingLocks = [...pending.values()].filter((action) => action === 'lock').length;
   const mySeats =
@@ -173,11 +190,55 @@ export function SeatMapView() {
   };
 
   const onSeatClick = (seat: SeatDTO) => {
-    if (pending.has(seat.id)) return;
+    if (cancelled || pending.has(seat.id)) return;
     const appearance = seatAppearance(seat, sessionHash);
     if (appearance === 'mine') void releaseSeats([seat]);
     else if (appearance === 'available') void lockAvailableSeat(seat);
   };
+
+  const updateMap = (update: (map: FlightSeatMapDTO) => FlightSeatMapDTO) =>
+    setState((current) =>
+      current.kind === 'success' ? { kind: 'success', map: update(current.map) } : current,
+    );
+
+  /** The current map, or `undefined` while loading or when the event is about another flight. */
+  const liveMap = (eventFlightId: string) => {
+    const current = stateRef.current;
+    return current.kind === 'success' && eventFlightId === flightId ? current.map : undefined;
+  };
+
+  // Only changes made by someone else get the transition: own changes are already on screen.
+  const handleSeatLocked = (payload: SeatLockedPayload) => {
+    const map = liveMap(payload.flightId);
+    if (!map || applySeatLocked(map, payload) === map) return;
+    updateMap((latest) => applySeatLocked(latest, payload));
+    if (payload.lockedBy !== sessionHash) highlight(payload.seatId);
+  };
+
+  const handleSeatReleased = (payload: SeatReleasedPayload) => {
+    const map = liveMap(payload.flightId);
+    if (!map || applySeatReleased(map, payload) === map) return;
+    const holder = findSeat(map, payload.seatId)?.lockedBy;
+    updateMap((latest) => applySeatReleased(latest, payload));
+    if (holder !== sessionHash) highlight(payload.seatId);
+  };
+
+  const handleStatusChanged = ({ flightId: changed, status }: FlightStatusChangedPayload) => {
+    if (!liveMap(changed)) return;
+    updateMap((latest) => ({ ...latest, status }));
+  };
+
+  // Events missed while offline are recovered by reading the whole map again.
+  const handleReconnect = () => {
+    if (stateRef.current.kind === 'success') void refreshMap();
+  };
+
+  useSeatMapSocket(flightId, {
+    onSeatLocked: handleSeatLocked,
+    onSeatReleased: handleSeatReleased,
+    onStatusChanged: handleStatusChanged,
+    onReconnect: handleReconnect,
+  });
 
   useEffect(() => {
     const previous = document.title;
@@ -240,16 +301,32 @@ export function SeatMapView() {
             <h1 className="text-2xl font-bold text-sw-red sm:text-3xl">Elige tus asientos</h1>
             <FlightSummary map={state.map} />
           </header>
+          {cancelled && (
+            // As wide as the cabin and the panel below it: max-w-lg, gap-6 and w-80 side by side.
+            <div
+              role="alert"
+              className="flex w-full max-w-lg flex-wrap items-center justify-between gap-3 rounded-sw-md border border-sw-red bg-sw-white p-4 text-sw-red lg:max-w-[53.5rem]"
+            >
+              <p className="font-semibold">
+                Este vuelo fue cancelado. Ya no es posible elegir asientos.
+              </p>
+              <Link to="/" className={buttonClassName('secondary')}>
+                Volver a la búsqueda
+              </Link>
+            </div>
+          )}
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
             <section
               aria-label="Mapa de la cabina"
-              className="flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6"
+              className={`flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card transition-opacity sm:p-6 ${cancelled ? 'opacity-60' : ''}`}
             >
               <SeatLegend />
               <AircraftSeatGrid
                 seats={state.map.seats}
                 myLockHash={sessionHash}
                 pendingSeatIds={pendingSeatIds}
+                highlightedSeatIds={highlightedIds}
+                disabled={cancelled}
                 onSelect={onSeatClick}
               />
             </section>
@@ -259,6 +336,7 @@ export function SeatMapView() {
                 passengers={passengers}
                 basePrice={state.map.basePrice}
                 pendingSeatIds={pendingSeatIds}
+                disabled={cancelled}
                 onRelease={(seat) => void releaseSeats([seat])}
                 onReleaseAll={() => void releaseSeats(mySeats)}
                 onContinue={() => showToast('Pago disponible próximamente')}

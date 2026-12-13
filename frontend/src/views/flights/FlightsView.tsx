@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DEFAULT_PASSENGERS,
+  type FlightAvailabilityChangedPayload,
   type FlightDTO,
   type FlightSearchQuery,
   type FlightSearchResponseDTO,
@@ -18,7 +19,13 @@ import { searchFlights } from '../../services/flights.service';
 import { FlightResultsSection } from './components/FlightResultsSection';
 import { SearchBar } from './components/SearchBar';
 import { StatusSimulator } from './components/StatusSimulator';
-import { applyStatusChange, findFlight, replaceFlight } from './results';
+import {
+  applyAvailabilityChange,
+  applyStatusChange,
+  findFlight,
+  replaceFlight,
+  withRoomFor,
+} from './results';
 
 type ViewState =
   | { kind: 'idle' }
@@ -115,6 +122,18 @@ export function FlightsView() {
     showToast(`Vuelo ${flight.flightNumber} ahora está ${STATUS_LABELS[payload.status]}`);
   };
 
+  const handleAvailabilityChanged = (payload: FlightAvailabilityChangedPayload) => {
+    const current = stateRef.current;
+    if (current.kind !== 'success') return;
+    if (applyAvailabilityChange(current.results, payload) === current.results) return;
+    setState((latest) =>
+      latest.kind === 'success'
+        ? { ...latest, results: applyAvailabilityChange(latest.results, payload) }
+        : latest,
+    );
+    highlight(payload.flightId);
+  };
+
   // Events missed while offline are recovered by asking the API again with the same filters.
   const handleReconnect = () => {
     const query = lastQueryRef.current;
@@ -123,7 +142,16 @@ export function FlightsView() {
     void runSearch(query, { silent: kind === 'success' });
   };
 
-  useFlightSocket({ onStatusChanged: handleStatusChanged, onReconnect: handleReconnect });
+  useFlightSocket({
+    onStatusChanged: handleStatusChanged,
+    onAvailabilityChanged: handleAvailabilityChanged,
+    onReconnect: handleReconnect,
+  });
+
+  const shown =
+    state.kind === 'success'
+      ? withRoomFor(state.results, state.query.passengers ?? DEFAULT_PASSENGERS)
+      : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -175,9 +203,10 @@ export function FlightsView() {
           <div className="flex flex-col gap-8">
             {state.kind === 'success' &&
               isStatusSimulatorEnabled() &&
-              state.results.outbound.length + state.results.inbound.length > 0 && (
+              shown &&
+              shown.outbound.length + shown.inbound.length > 0 && (
                 <StatusSimulator
-                  flights={[...state.results.outbound, ...state.results.inbound]}
+                  flights={[...shown.outbound, ...shown.inbound]}
                   onUpdated={handleFlightUpdated}
                 />
               )}
@@ -186,7 +215,7 @@ export function FlightsView() {
               origin={state.query.origin}
               destination={state.query.destination}
               day={state.query.departureDate}
-              flights={state.kind === 'success' ? state.results.outbound : null}
+              flights={shown?.outbound ?? null}
               emptyMessage="No encontramos vuelos para esta ruta y fecha."
               emptySuggestion="Prueba otra fecha o intenta invertir la ruta."
               onSelect={handleSelect}
@@ -198,7 +227,7 @@ export function FlightsView() {
                 origin={state.query.destination}
                 destination={state.query.origin}
                 day={state.query.returnDate}
-                flights={state.kind === 'success' ? state.results.inbound : null}
+                flights={shown?.inbound ?? null}
                 emptyMessage="No encontramos vuelos de regreso para esta fecha."
                 emptySuggestion="Prueba otra fecha de regreso."
                 onSelect={handleSelect}
