@@ -5,7 +5,9 @@ describe('searchFlights', () => {
 
   it('builds the GET /api/flights query string and returns the response', async () => {
     const body = { outbound: [], inbound: [] };
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => body });
     vi.stubGlobal('fetch', fetchMock);
 
     const result = await searchFlights({
@@ -23,7 +25,9 @@ describe('searchFlights', () => {
   });
 
   it('omits returnDate when absent', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => ({}) });
     vi.stubGlobal('fetch', fetchMock);
     await searchFlights({
       tripType: 'ONE_WAY',
@@ -41,9 +45,12 @@ describe('updateFlightStatus', () => {
 
   it('sends PATCH /api/flights/:id/status with a JSON body and returns the flight', async () => {
     const flight = { id: 'abc', status: 'DELAYED' };
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue({ ok: true, status: 200, json: async () => flight });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      json: async () => flight,
+    });
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(updateFlightStatus('abc', 'DELAYED')).resolves.toEqual(flight);
@@ -56,7 +63,9 @@ describe('updateFlightStatus', () => {
   });
 
   it('encodes the id in the path', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => ({}) });
     vi.stubGlobal('fetch', fetchMock);
     await updateFlightStatus('../health', 'DELAYED');
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3000/api/flights/..%2Fhealth/status');

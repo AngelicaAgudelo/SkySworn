@@ -2,6 +2,7 @@ import type { SeatDTO } from '@skysworn/shared';
 import { Button } from '../../../components/ui/Button';
 import { formatPrice } from '../../flights/format';
 import { SEAT_CLASS_LABELS } from '../seatAppearance';
+import { LockCountdown } from './LockCountdown';
 
 const TEXT_ACTION =
   'rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent';
@@ -37,6 +38,11 @@ export function LockSummaryPanel({
 }: LockSummaryPanelProps) {
   const total = seats.reduce((sum, seat) => sum + seatPrice(basePrice, seat), 0);
   const busy = seats.some((seat) => pendingSeatIds.has(seat.id));
+  // Spec §5: the countdown follows the lock that expires first.
+  const nearestExpiry = seats
+    .map((seat) => seat.lockExpiresAt)
+    .filter((expiresAt): expiresAt is string => expiresAt !== null)
+    .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
   return (
     <section
       aria-label="Tu selección"
@@ -48,6 +54,7 @@ export function LockSummaryPanel({
           {seats.length} de {passengers}
         </span>
       </p>
+      {nearestExpiry && <LockCountdown expiresAt={nearestExpiry} />}
       {seats.length > 0 && (
         <ul className="flex flex-col divide-y divide-sw-border">
           {seats.map((seat) => (

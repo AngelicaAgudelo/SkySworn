@@ -20,6 +20,7 @@ import { useSeatMapSocket } from '../../hooks/useSeatMapSocket';
 import { useSessionId } from '../../hooks/useSessionId';
 import { ApiError } from '../../services/api.client';
 import { getSeatMap, lockSeat, releaseSeat } from '../../services/seats.service';
+import { serverNow } from '../../services/serverClock';
 import { formatDepartureDay, formatPrice, formatTime } from '../flights/format';
 import { AircraftSeatGrid } from './components/AircraftSeatGrid';
 import { LockSummaryPanel } from './components/LockSummaryPanel';
@@ -36,6 +37,8 @@ type ViewState =
 type PendingAction = 'lock' | 'release';
 
 const HIGHLIGHT_MS = 2000;
+/** Largest delay accepted by 32-bit timers (2^31 - 1 ms, ~24.8 days). */
+const MAX_TIMEOUT_MS = 2_147_483_647;
 
 function toApiError(error: unknown): ApiError {
   return error instanceof ApiError ? error : new ApiError(0, 'Ocurrió un error inesperado');
@@ -56,6 +59,24 @@ function releaseFailureMessage(seatNumbers: string[]): string {
   return seatNumbers.length === 1
     ? `No pudimos liberar el asiento ${seatNumbers[0]}`
     : `No pudimos liberar los asientos ${seatList.format(seatNumbers)}`;
+}
+
+function expiryMessage(seatNumbers: string[]): string {
+  return seatNumbers.length === 1
+    ? `Se venció el tiempo de reserva del asiento ${seatNumbers[0]}`
+    : `Se venció el tiempo de reserva de los asientos ${seatList.format(seatNumbers)}`;
+}
+
+function lockExpiry(seat: SeatDTO): number | undefined {
+  return seat.status === SeatStatus.LOCKED && seat.lockExpiresAt
+    ? Date.parse(seat.lockExpiresAt)
+    : undefined;
+}
+
+/** The first lock to expire on the map, in ms on the server clock. */
+function nextLockExpiry(map: FlightSeatMapDTO): number | undefined {
+  const expiries = map.seats.flatMap((seat) => lockExpiry(seat) ?? []);
+  return expiries.length > 0 ? Math.min(...expiries) : undefined;
 }
 
 function FlightSummary({ map }: { map: FlightSeatMapDTO }) {
@@ -92,10 +113,12 @@ export function SeatMapView() {
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastIdRef = useRef(0);
   const stateRef = useRef(state);
+  const expireLocksRef = useRef(() => {});
   const { highlightedIds, highlight } = useHighlight(HIGHLIGHT_MS);
 
   useEffect(() => {
     stateRef.current = state;
+    expireLocksRef.current = expireLocks;
   });
 
   const showToast = (message: string) => {
@@ -227,6 +250,31 @@ export function SeatMapView() {
     if (!liveMap(changed)) return;
     updateMap((latest) => ({ ...latest, status }));
   };
+
+  /**
+   * Q10: a lock ends when its expiry passes on the server clock, without waiting for the
+   * worker; its `seat.released` (EXPIRED) arrives later and changes nothing.
+   */
+  const expireLocks = () => {
+    const current = stateRef.current;
+    if (current.kind !== 'success') return;
+    const now = serverNow();
+    const expired = current.map.seats.filter((seat) => (lockExpiry(seat) ?? Infinity) <= now);
+    if (expired.length === 0) return;
+
+    replaceSeats(expired.map(releasedSeat));
+    const own = expired.filter((seat) => seat.lockedBy === sessionHash);
+    expired.filter((seat) => !own.includes(seat)).forEach((seat) => highlight(seat.id));
+    if (own.length > 0) showToast(expiryMessage(own.map((seat) => seat.seatNumber)));
+  };
+
+  const nextExpiry = state.kind === 'success' ? nextLockExpiry(state.map) : undefined;
+  useEffect(() => {
+    if (nextExpiry === undefined) return;
+    const delay = Math.min(MAX_TIMEOUT_MS, Math.max(0, nextExpiry - serverNow()));
+    const timer = setTimeout(() => expireLocksRef.current(), delay);
+    return () => clearTimeout(timer);
+  }, [nextExpiry]);
 
   // Events missed while offline are recovered by reading the whole map again.
   const handleReconnect = () => {

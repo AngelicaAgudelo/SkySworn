@@ -49,6 +49,6 @@ export function buildSeatMap(
 export const LOCKED_BY_OTHER: Partial<SeatDTO> = {
   status: SeatStatus.LOCKED,
   lockedBy: 'a'.repeat(64),
-  lockExpiresAt: '2026-12-13T10:05:00Z',
+  lockExpiresAt: '2099-12-13T10:05:00Z',
 };
 export const BOOKED: Partial<SeatDTO> = { status: SeatStatus.BOOKED };

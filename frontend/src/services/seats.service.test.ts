@@ -5,7 +5,9 @@ describe('getSeatMap', () => {
 
   it('sends GET /api/flights/:flightId/seats and returns the seat map', async () => {
     const body = { flightId: 'abc', seats: [] };
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => body });
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(getSeatMap('abc')).resolves.toEqual(body);
@@ -16,7 +18,9 @@ describe('getSeatMap', () => {
   });
 
   it('encodes the flight id in the path', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => ({}) });
     vi.stubGlobal('fetch', fetchMock);
     await getSeatMap('../health');
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3000/api/flights/..%2Fhealth/seats');
@@ -28,7 +32,9 @@ describe('lockSeat', () => {
 
   it('sends POST /api/flights/:flightId/seats/:seatId/lock with the session and the cap', async () => {
     const seat = { id: 's1', status: 'LOCKED' };
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => seat });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => seat });
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(lockSeat('f1', 's1', { sessionId: 'abc', maxSeats: 2 })).resolves.toEqual(seat);
@@ -41,7 +47,9 @@ describe('lockSeat', () => {
   });
 
   it('encodes both ids in the path', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => ({}) });
     vi.stubGlobal('fetch', fetchMock);
     await lockSeat('../a', 'b/c', { sessionId: 'abc' });
     expect(fetchMock.mock.calls[0][0]).toBe(
@@ -55,7 +63,9 @@ describe('releaseSeat', () => {
 
   it('sends DELETE /api/flights/:flightId/seats/:seatId/lock with the session in x-session-id', async () => {
     const body = { flightId: 'f1', seatId: 's1', status: 'AVAILABLE' };
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => body });
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(releaseSeat('f1', 's1', 'abc')).resolves.toEqual(body);
@@ -68,7 +78,9 @@ describe('releaseSeat', () => {
   });
 
   it('encodes both ids in the path', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => ({}) });
     vi.stubGlobal('fetch', fetchMock);
     await releaseSeat('../a', 'b/c', 'abc');
     expect(fetchMock.mock.calls[0][0]).toBe(

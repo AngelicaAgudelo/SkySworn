@@ -14,6 +14,7 @@ import {
 } from '@skysworn/shared';
 import { SESSION_ID_STORAGE_KEY } from '../../hooks/useSessionId';
 import { ApiError } from '../../services/api.client';
+import { recordServerDate, resetServerClock } from '../../services/serverClock';
 import * as seatsService from '../../services/seats.service';
 import { lastSocket } from '../../test/fakeSocket';
 import { BOOKED, buildSeatMap, FLIGHT_ID, LOCKED_BY_OTHER } from '../../test/seatMap';
@@ -141,7 +142,7 @@ describe('SeatMapView', () => {
 
 describe('SeatMapView — locking seats', () => {
   const SESSION_ID = '0f8e3b1c-6a2d-4c55-9e7a-2b1f4d6c8a90';
-  const EXPIRES_AT = '2026-12-13T10:05:00.000Z';
+  const EXPIRES_AT = '2099-12-13T10:05:00.000Z';
   let myHash: string;
 
   beforeAll(async () => {
@@ -327,7 +328,7 @@ describe('SeatMapView — locking seats', () => {
 
 describe('SeatMapView — releasing seats', () => {
   const SESSION_ID = '0f8e3b1c-6a2d-4c55-9e7a-2b1f4d6c8a90';
-  const EXPIRES_AT = '2026-12-13T10:05:00.000Z';
+  const EXPIRES_AT = '2099-12-13T10:05:00.000Z';
   let myHash: string;
 
   beforeAll(async () => {
@@ -599,7 +600,7 @@ describe('SeatMapView — releasing seats', () => {
 describe('SeatMapView — realtime', () => {
   const SESSION_ID = '5d2c7a10-3b4e-4f61-8a9b-0c1d2e3f4a5b';
   const OTHER_HASH = 'b'.repeat(64);
-  const EXPIRES_AT = '2026-12-13T10:05:00.000Z';
+  const EXPIRES_AT = '2099-12-13T10:05:00.000Z';
   let myHash: string;
 
   beforeAll(async () => {
@@ -854,5 +855,162 @@ describe('SeatMapView — realtime', () => {
 
       await expectLockedDown();
     });
+  });
+});
+
+describe('SeatMapView — lock expiry and countdown (S6)', () => {
+  const SESSION_ID = '7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+  const OTHER_HASH = 'c'.repeat(64);
+  const T0 = Date.parse('2026-12-13T12:00:00.000Z');
+  let myHash: string;
+
+  beforeAll(async () => {
+    myHash = await hashSessionId(SESSION_ID);
+  });
+
+  beforeEach(() => {
+    sessionStorage.setItem(SESSION_ID_STORAGE_KEY, SESSION_ID);
+    // Keeps RTL's polling alive while the clock is under test control.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(T0);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    sessionStorage.clear();
+    resetServerClock();
+  });
+
+  /** A lock that expires `ms` after T0 on the server clock. */
+  const lockedFor = (lockedBy: string, ms: number): Partial<SeatDTO> => ({
+    status: SeatStatus.LOCKED,
+    lockedBy,
+    lockExpiresAt: new Date(T0 + ms).toISOString(),
+  });
+  const mineFor = (ms: number) => lockedFor(myHash, ms);
+
+  const seatId = (seatNumber: string) =>
+    (buildSeatMap().seats.find((s) => s.seatNumber === seatNumber) as SeatDTO).id;
+  const seatButton = (seatNumber: string) =>
+    screen.getByRole('button', { name: new RegExp(`^Asiento ${seatNumber},`) });
+  const panel = () => screen.getByRole('region', { name: 'Tu selección' });
+  const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+  /** `ownSeats`: how many own seats the panel lists once loaded (expired ones never show). */
+  async function openMap(
+    search: string,
+    overrides: Record<string, Partial<SeatDTO>>,
+    ownSeats = Object.values(overrides).filter((o) => o.lockedBy === myHash).length,
+  ) {
+    vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(buildSeatMap(overrides));
+    renderView(search);
+    await screen.findByRole('heading', { name: 'Elige tus asientos' });
+    await waitFor(() => expect(within(panel()).queryAllByRole('listitem')).toHaveLength(ownSeats));
+    act(() => lastSocket().serverSend('connect'));
+  }
+
+  const sendReleased = (seatNumber: string) =>
+    act(() =>
+      lastSocket().serverSend(SEAT_RELEASED, {
+        flightId: FLIGHT_ID,
+        seatId: seatId(seatNumber),
+        reason: SeatReleaseReason.EXPIRED,
+      }),
+    );
+
+  it('the panel counts down to the nearest expiry among own seats', async () => {
+    await openMap('?passengers=3', {
+      '10C': mineFor(240_500),
+      '1A': mineFor(120_500),
+      '5D': lockedFor(OTHER_HASH, 30_500),
+    });
+
+    expect(within(panel()).getByRole('timer')).toHaveTextContent('02:00');
+  });
+
+  it('shows no countdown without own seats', async () => {
+    await openMap('?passengers=2', { '5D': lockedFor(OTHER_HASH, 30_500) });
+
+    expect(within(panel()).queryByRole('timer')).not.toBeInTheDocument();
+  });
+
+  it('the countdown turns red in the last minute', async () => {
+    await openMap('?passengers=1', { '1A': mineFor(61_000) });
+    expect(within(panel()).getByRole('timer')).not.toHaveClass('text-sw-red');
+
+    tick(2000);
+
+    expect(within(panel()).getByRole('timer')).toHaveClass('text-sw-red');
+  });
+
+  it('at 00:00 an own seat leaves the selection, turns available and says so; the server event changes nothing more', async () => {
+    await openMap('?passengers=2', { '1A': mineFor(5000), '10C': mineFor(240_000) });
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, seleccionado por ti');
+
+    tick(5100);
+
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
+    expect(seatButton('1A')).not.toHaveAttribute('data-highlighted');
+    expect(screen.getByTestId('selection-progress')).toHaveTextContent(
+      'Asientos seleccionados: 1 de 2',
+    );
+    expect(within(panel()).getByRole('timer')).toHaveTextContent('03:54');
+    expect(screen.getByTestId('toast-region')).toHaveTextContent(
+      'Se venció el tiempo de reserva del asiento 1A',
+    );
+
+    sendReleased('1A');
+
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
+    expect(seatButton('1A')).not.toHaveAttribute('data-highlighted');
+  });
+
+  it('own seats that expire together get one message naming them all', async () => {
+    await openMap('?passengers=2', { '1A': mineFor(3000), '1B': mineFor(3000) });
+
+    tick(3100);
+
+    expect(screen.getByTestId('toast-region')).toHaveTextContent(
+      'Se venció el tiempo de reserva de los asientos 1A y 1B',
+    );
+    expect(within(panel()).queryByRole('timer')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continuar al pago' })).toBeDisabled();
+  });
+
+  it('a seat whose lock by another passenger expired turns available on time, with the transition', async () => {
+    await openMap('?passengers=1', { '5D': lockedFor(OTHER_HASH, 4000) });
+
+    tick(3900);
+    expect(seatButton('5D')).toHaveAccessibleName(/bloqueado/);
+    tick(200);
+
+    expect(seatButton('5D')).toHaveAccessibleName('Asiento 5D, Economy, disponible');
+    expect(seatButton('5D')).toBeEnabled();
+    expect(seatButton('5D')).toHaveAttribute('data-highlighted', 'true');
+    expect(screen.getByTestId('toast-region')).toBeEmptyDOMElement();
+  });
+
+  it('a lock that already expired when the map loads shows as available', async () => {
+    await openMap('?passengers=1', { '5D': lockedFor(OTHER_HASH, -1000), '1A': mineFor(-1000) }, 0);
+
+    expect(seatButton('5D')).toHaveAccessibleName('Asiento 5D, Economy, disponible');
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
+    expect(within(panel()).queryByRole('timer')).not.toBeInTheDocument();
+  });
+
+  it('expires on the server clock, not on a local clock 2 minutes behind', async () => {
+    const serverT0 = T0 + 120_000;
+    recordServerDate(new Date(serverT0).toUTCString(), T0, T0);
+    await openMap('?passengers=1', {
+      '1A': { ...mineFor(0), lockExpiresAt: new Date(serverT0 + 90_500).toISOString() },
+    });
+
+    expect(within(panel()).getByRole('timer').textContent).toMatch(/^01:(29|30)$/);
+    tick(88_000);
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, seleccionado por ti');
+
+    tick(3500);
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
   });
 });

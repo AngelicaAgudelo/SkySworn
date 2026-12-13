@@ -24,3 +24,24 @@ export const E2E_WEB_ENV = {
   VITE_API_URL: E2E_API_URL,
   STATUS_SIMULATOR_ENABLED: 'true',
 };
+
+/**
+ * A second API and web server with a short lock TTL, for the expiration spec only (D8). Its own
+ * Redis database keeps the main API's expiration worker from claiming these locks.
+ */
+export const E2E_EXPIRY_TTL_SECONDS = 6;
+export const E2E_EXPIRY_API_PORT = 3101;
+export const E2E_EXPIRY_WEB_PORT = 5181;
+export const E2E_EXPIRY_WEB_ORIGIN = `http://localhost:${E2E_EXPIRY_WEB_PORT}`;
+export const E2E_EXPIRY_API_URL = `http://localhost:${E2E_EXPIRY_API_PORT}/api`;
+
+export const E2E_EXPIRY_API_ENV = {
+  ...E2E_API_ENV,
+  PORT: String(E2E_EXPIRY_API_PORT),
+  REDIS_URL: 'redis://localhost:6380/1',
+  FRONTEND_ORIGIN: E2E_EXPIRY_WEB_ORIGIN,
+  SEAT_LOCK_TTL_SECONDS: String(E2E_EXPIRY_TTL_SECONDS),
+  SEAT_LOCK_SWEEP_INTERVAL_MS: '200',
+};
+
+export const E2E_EXPIRY_WEB_ENV = { ...E2E_WEB_ENV, VITE_API_URL: E2E_EXPIRY_API_URL };

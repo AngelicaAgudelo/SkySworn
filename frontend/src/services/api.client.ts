@@ -1,4 +1,5 @@
 import type { ApiErrorResponse, ApiFieldError } from '@skysworn/shared';
+import { recordServerDate } from './serverClock';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api').replace(
   /\/$/,
@@ -44,6 +45,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
 
   let response: Response;
+  const sentAt = Date.now();
   try {
     response = await fetch(buildUrl(path, options.query), {
       method: options.method ?? 'GET',
@@ -54,6 +56,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   } catch {
     throw new ApiError(0, 'No se pudo conectar con el servidor');
   }
+  recordServerDate(response.headers.get('Date'), sentAt, Date.now());
 
   const payload: unknown = await response.json().catch(() => undefined);
   if (!response.ok) {
