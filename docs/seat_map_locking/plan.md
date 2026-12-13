@@ -220,7 +220,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `curl -i "…/api/flights?…&passengers=7"` | 400 con `errors[{ field: 'passengers' }]` |
 | Navegador | captura del stepper y de la navegación al mapa |
 
-### Checklist de completitud S2 — ⏳ pendiente de aprobación
+### Checklist de completitud S2 — 🟢 aprobado 2026-12-13, en curso
 - [ ] `passengers` validado de forma estricta (1 a 6) en la API, con 1 por defecto
 - [ ] Vuelos sin cupo suficiente excluidos en el backend (desviación Q16 documentada)
 - [ ] Stepper integrado en la barra de búsqueda, con ícono y límites
