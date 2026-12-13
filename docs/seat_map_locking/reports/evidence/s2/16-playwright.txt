@@ -1,0 +1,24 @@
+
+Running 19 tests using 1 worker
+
+  ✓   1 [chrome] › e2e\one-way.spec.ts:10:3 › one-way search › shows skeletons while loading, then the sorted outbound flights (4.1s)
+  ✓   2 [chrome] › e2e\one-way.spec.ts:36:3 › one-way search › swaps origin and destination and searches the reverse route (1.9s)
+  ✓   3 [chrome] › e2e\one-way.spec.ts:49:3 › one-way search › suggests another date or the reverse route when nothing is found (1.7s)
+  ✓   4 [chrome] › e2e\one-way.spec.ts:58:3 › one-way search › has no WCAG 2 A/AA violations on the results page (3.6s)
+  ✓   5 [chrome] › e2e\one-way.spec.ts:68:3 › one-way search › stays usable at 640 px wide, the width of two windows side by side (1.8s)
+  ✓   6 [chrome] › e2e\passengers.spec.ts:24:3 › passengers › the stepper stays between 1 and 6 (2.0s)
+  ✓   7 [chrome] › e2e\passengers.spec.ts:34:3 › passengers › keeps the almost full flight with 4 passengers and hides it with 5 (2.6s)
+  ✓   8 [chrome] › e2e\passengers.spec.ts:52:3 › passengers › "Seleccionar" opens the seat map of that flight with the passengers (2.5s)
+  ✓   9 [chrome] › e2e\passengers.spec.ts:68:3 › passengers › "Seleccionar" on a return flight opens its own seat map (2.3s)
+  ✓  10 [chrome] › e2e\passengers.spec.ts:86:3 › passengers › a malformed passengers count in the URL falls back to 1 (2.4s)
+  ✓  11 [chrome] › e2e\passengers.spec.ts:100:3 › passengers › the search bar has no WCAG 2 A/AA violations and fits 625, 800 and 1280 px (3.9s)
+  ✓  12 [chrome] › e2e\realtime.spec.ts:26:1 › a status change in one tab updates the other tab live, without reloading (4.5s)
+  ✓  13 [chrome] › e2e\round-trip.spec.ts:9:3 › round-trip search › shows the outbound and inbound flights in separate sections (2.6s)
+  ✓  14 [chrome] › e2e\round-trip.spec.ts:25:3 › round-trip search › blocks return dates before the departure (1.5s)
+  ✓  15 [chrome] › e2e\round-trip.spec.ts:38:3 › round-trip search › going back to one-way hides the return date and searches one leg (2.0s)
+  ✓  16 [chrome] › e2e\seat-map.spec.ts:30:3 › seat map (read only) › shows the legend, the cabin with its aisle and the seeded BOOKED seats (2.0s)
+  ✓  17 [chrome] › e2e\seat-map.spec.ts:60:3 › seat map (read only) › has no WCAG 2 A/AA violations (3.9s)
+  ✓  18 [chrome] › e2e\seat-map.spec.ts:68:3 › seat map (read only) › fits 625 px wide, the width of two windows side by side (1.8s)
+  ✓  19 [chrome] › e2e\seat-map.spec.ts:78:3 › seat map (read only) › answers an unknown flight with a way back to the search (1.4s)
+
+  19 passed (1.8m)

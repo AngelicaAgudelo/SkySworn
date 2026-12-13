@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0 y S1 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md` y `reports/slice-01-report.md`); S2 a S7 siguen en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); S3 a S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -40,7 +40,7 @@ Se divide en **8 etapas verticales (S0 a S7)**. Cada una funciona de punta a pun
 | Q4 | La adquisición del bloqueo es **un solo script Lua**. En una sola operación atómica: limpia los miembros vencidos de `session_locks`, verifica el tope `min(maxSeats ?? 6, 6)`, ejecuta `SET NX EX`, agrega el asiento al Set con `SADD` y renueva su TTL con `EXPIRE`, y registra el vencimiento con `ZADD` en `locks:expirations`. Si la misma sesión pide un asiento que ya tiene, devuelve su bloqueo vigente |
 | Q5 | "Liberar todos" se hace en el cliente con hasta 6 DELETE en paralelo, sin endpoint nuevo. Si alguno falla, ese asiento sigue como "mío" y se muestra un toast |
 | Q6 | El seed marca asientos BOOKED de forma determinista e idempotente y deja al menos un vuelo casi lleno. Se ajustan las aserciones de HU1 que asumen 120 asientos libres |
-| Q7 | Se dibujan íconos SVG lineales propios (equipaje, swap, asiento y candado) en `docs/brand/icons/`, con el mismo trazo del kit y `currentColor`. Se actualizan `BRAND_GUIDELINES.md`, `README.md` y `brand-kit.html` |
+| Q7 | Se dibujan íconos SVG lineales propios (equipaje, swap, asiento y candado; pasajero agregado y aprobado en S2) en `docs/brand/icons/`, con el mismo trazo del kit y `currentColor`. Se actualizan `BRAND_GUIDELINES.md`, `README.md` y `brand-kit.html` |
 | Q8 | "Continuar al pago" solo se habilita con N de N asientos. Muestra el toast "Pago disponible próximamente" y conserva los bloqueos |
 | Q9 | Volver a bloquear un asiento propio **no renueva** el TTL: devuelve el mismo `lockExpiresAt` |
 | Q10 | Cuando el contador llega a 00:00, el cliente marca el asiento como vencido y después reconcilia con `seat.released` (EXPIRED). Las lecturas ignoran los bloqueos cuyo `expiresAt` ya pasó |
@@ -196,7 +196,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 
 ## S2: Selector de pasajeros y navegación desde HU1
 **Objetivo:** elegir de 1 a 6 pasajeros en la búsqueda, ver solo los vuelos con cupo suficiente (Q16) y abrir el mapa del vuelo elegido.
-**Demostrable:** con 3 pasajeros, el vuelo casi lleno del seed desaparece de los resultados; "Seleccionar" abre `/flights/{id}/seats?passengers=3`.
+**Demostrable:** con 4 pasajeros el vuelo casi lleno del seed (4 libres) aparece y con 5 desaparece de los resultados; "Seleccionar" abre `/flights/{id}/seats?passengers=N`.
 
 ### Tareas
 | ID | Tarea | Ruta principal |
@@ -205,12 +205,12 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | T2.2 | `FlightsService.search` excluye los vuelos con `availableSeats < passengers` (Q16) | `backend/src/flights/` |
 | T2.3 | Stepper `-` / N / `+` con el ícono de pasajero en `SearchBar`, junto a las fechas | `views/flights/components/` |
 | T2.4 | "Seleccionar" (en ida o en vuelta) navega a la ruta del mapa con `passengers`; se retira el toast A7 | `FlightsView`, `FlightCard` |
-| T2.5 | Íconos SVG de equipaje y swap; el botón swap de `SearchBar` usa el ícono | `docs/brand/icons/`, `SearchBar` |
+| T2.5 | Íconos SVG de pasajero, equipaje y swap (alineados a `docs/brand/`); el stepper usa el de pasajero y el botón swap de `SearchBar` el de swap | `docs/brand/icons/`, `SearchBar` |
 | T2.6 | SeatMapView lee `passengers` de la URL (A8) y muestra "0 de N" | `views/seats/` |
 
 ### Pruebas primero (rojo)
 - **DTO:** `passengers` con los valores 0, 7, 1.5, `abc` y `1e0` → 400; sin el parámetro → 1.
-- **e2e:** con `passengers=3` se excluye el vuelo con 2 asientos libres; con `passengers=2` aparece.
+- **e2e:** con un vuelo de `ALMOST_FULL_AVAILABLE_SEATS` (4) libres, como el del seed: con `passengers=4` aparece y con `passengers=5` se excluye (límite exacto).
 - **RTL:** el stepper no baja de 1 ni pasa de 6; "Seleccionar" navega con el `flightId` y `passengers` correctos, tanto en la lista de ida como en la de vuelta.
 - **Playwright:** buscar con 2 pasajeros → seleccionar → el mapa muestra "Asientos seleccionados: 0 de 2".
 
@@ -220,15 +220,15 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `curl -i "…/api/flights?…&passengers=7"` | 400 con `errors[{ field: 'passengers' }]` |
 | Navegador | captura del stepper y de la navegación al mapa |
 
-### Checklist de completitud S2 — 🟢 aprobado 2026-12-13
-- [ ] `passengers` validado de forma estricta (1 a 6) en la API, con 1 por defecto
-- [ ] Vuelos sin cupo suficiente excluidos en el backend (desviación Q16 documentada)
-- [ ] Stepper integrado en la barra de búsqueda, con ícono y límites
-- [ ] Navegación por `flightId` individual desde ONE_WAY y ROUND_TRIP
-- [ ] Íconos de equipaje y swap en el kit y consumidos por el frontend
-- [ ] Playwright del flujo en verde, con captura
-- [ ] Gate común superado
-- [ ] Reporte S2, commit y push
+### Checklist de completitud S2 — ✅ completada (2026-12-13)
+- [x] `passengers` validado de forma estricta (1 a 6) en la API, con 1 por defecto
+- [x] Vuelos sin cupo suficiente excluidos en el backend (desviación Q16 documentada)
+- [x] Stepper integrado en la barra de búsqueda, con ícono y límites
+- [x] Navegación por `flightId` individual desde ONE_WAY y ROUND_TRIP
+- [x] Íconos de pasajero, equipaje y swap en el kit y consumidos por el frontend
+- [x] Playwright del flujo en verde, con captura
+- [x] Gate común superado
+- [x] Reporte S2, commit y push
 
 ---
 

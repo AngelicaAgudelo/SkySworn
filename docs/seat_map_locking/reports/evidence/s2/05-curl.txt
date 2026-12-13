@@ -1,0 +1,18 @@
+$ curl -i "localhost:3001/api/flights?tripType=ONE_WAY&origin=BOG&destination=MDE&departureDate=2026-12-14&passengers=7"
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Content-Length: 160
+
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"passengers","message":"Debe ser un número entero entre 1 y 6"}]}
+
+$ curl -s "…&passengers=4" | node -e (flightNumber, availableSeats)
+SK011-1214 96
+SK012-1214 84
+SK013-1214 4
+SK014-1214 102
+
+$ curl -s "…&passengers=5" | node -e (flightNumber, availableSeats)
+SK011-1214 96
+SK012-1214 84
+SK014-1214 102
+
