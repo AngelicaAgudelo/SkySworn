@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0 a S7 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md` a `reports/slice-07-report.md`; correcciones C1 a C3 de S2 en la sección 6.1 de su reporte y C4 en S3). HU2 lista para revisión final y apertura manual del PR (Q15).
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0 a S7 están **✅ completadas y cerradas** (2026-12-13, `reports/slice-00-report.md` a `reports/slice-07-report.md`; correcciones C1 a C3 de S2 en la sección 6.1 de su reporte y C4 en S3). HU2 lista para revisión manual en `http://localhost:5173` y apertura manual del PR (Q15).
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -416,7 +416,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | Docker desde cero | stack sano y demo funcional |
 | Gate común | en verde |
 
-### Checklist de completitud S7 = DoD del spec — ✅ completada (2026-12-13, ver `reports/slice-07-report.md`; checklist aprobado con D1 a D8; pendiente de revisión final y PR manual)
+### Checklist de completitud S7 = DoD del spec — ✅ completada y cerrada (2026-12-13, ver `reports/slice-07-report.md`; checklist aprobado con D1 a D8 y desviación 1 aprobada en su sección 6.1)
 - [x] Íconos de equipaje, swap, asiento y candado en `docs/brand/` y consumidos por el frontend (excepción aprobada: el de equipaje existe en `docs/brand/`, pero su uso en la UI queda diferido a HU3; `seat.svg` renderizado junto al título de `SeatMapView`)
 - [x] Selector de pasajeros (1 a 6) con validación de cupo y navegación por `flightId`
 - [x] Mapa interactivo con la marca, multi-asiento, panel inferior `sticky` en `< lg`, *hover* diferenciado con `sw-peach-soft`, contador sincronizado y "Continuar" condicionado

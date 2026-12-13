@@ -5,7 +5,7 @@
 | Fecha | 2026-12-13 |
 | Rama / commit | `feat/hu2-seat-map-locking` / código y pruebas `4071547`; documentación y evidencias en el commit siguiente |
 | Autoría | AngelicaAgudelo + IA (Antigravity / Gemini 4 Neon, ver `docs/ia.md`) |
-| Checklist aprobado el | 2026-12-13, con las propuestas D1 a D8 tal como se plantearon |
+| Checklist aprobado el | 2026-12-13, con las propuestas D1 a D8 tal como se plantearon; desviación 1 aprobada y S7 cerrada el mismo día (sección 6.1) |
 
 ## 1. Resumen
 S7 cierra la **HU2 (Selección de Pasajeros y Bloqueo Temporal de Múltiples Asientos)** resolviendo la deuda UX/UI y de accesibilidad heredada de S3 y S4, automatizando el escenario integral de dos pestañas de punta a punta y verificando el stack Docker completo desde cero.
@@ -92,7 +92,10 @@ Las propuestas D1 a D8 se aprobaron antes de implementar y no se repiten aquí.
 
 | # | Desviación | Justificación | Aprobada por |
 |---|---|---|---|
-| 1 | `Toast` incorpora la prop opcional `placement?: 'bottom' \| 'above-sticky'` (usada como `"above-sticky"` en `SeatMapView`, que aplica `top-20 lg:bottom-6 lg:top-auto`). | Al revisar la captura de Playwright `17-pw-hu2-flow-a-after-expiry.png` en `640 px`, el `Toast` inferior cubría *"Continuar al pago"* dentro del nuevo panel `sticky bottom-0`. Ubicarlo arriba solo en `< lg` mantiene despejado el panel sin afectar `FlightsView` ni el diseño de escritorio. | IA (pendiente de aprobación en revisión final) |
+| 1 | `Toast` incorpora la prop opcional `placement?: 'bottom' \| 'above-sticky'` (usada como `"above-sticky"` en `SeatMapView`, que aplica `top-20 lg:bottom-6 lg:top-auto`). | Al revisar la captura de Playwright `17-pw-hu2-flow-a-after-expiry.png` en `640 px`, el `Toast` inferior cubría *"Continuar al pago"* dentro del nuevo panel `sticky bottom-0`. Ubicarlo arriba solo en `< lg` mantiene despejado el panel sin afectar `FlightsView` ni el diseño de escritorio. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+
+### 6.1 Cierre de S7 (2026-12-13)
+La persona responsable del repositorio aprobó la desviación 1 (`placement="above-sticky"` en `Toast.tsx`) y **dio por cerrada S7** sin pendientes. HU2 queda lista para revisión manual en `http://localhost:5173` y apertura manual del PR hacia `main` (Q15).
 
 ## 7. Deuda técnica remanente al cerrar HU2
 La deuda de pantallas angostas (S3), *hover* Durazno (S3) y `axe` sobre el panel con asientos propios (S4) quedó **cerrada en S7**. Quedan únicamente las deudas de baja prioridad o fuera del alcance de HU2 ya aceptadas en etapas anteriores:
@@ -109,4 +112,4 @@ La deuda de pantallas angostas (S3), *hover* Durazno (S3) y `axe` sobre el panel
 
 ## 8. Riesgos y siguientes pasos
 - **Estado del entorno:** el stack Docker completo (`postgres`, `redis`, `backend :3000`, `frontend :5173`) queda **levantado y sano** desde un arranque limpio, con Redis sin bloqueos residuales, listo para revisión manual.
-- **Siguiente paso:** revisión final de este reporte, aprobación de la desviación 1 (`Toast` `placement="above-sticky"`) y apertura manual del PR de `feat/hu2-seat-map-locking` hacia `main` por la persona responsable del repositorio.
+- **Siguiente paso:** revisión manual rápida en `http://localhost:5173` y apertura manual del PR de `feat/hu2-seat-map-locking` hacia `main` por la persona responsable del repositorio (Q15).
