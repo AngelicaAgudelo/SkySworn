@@ -8,11 +8,27 @@ export interface ToastMessage {
 
 const DURATION_MS = 4000;
 
+const PLACEMENT = {
+  bottom: 'bottom-6',
+  // Keeps narrow-viewport toasts clear of a sticky bottom bar while staying at the bottom on desktop.
+  'above-sticky': 'top-20 lg:bottom-6 lg:top-auto',
+} as const;
+
+export type ToastPlacement = keyof typeof PLACEMENT;
+
 /**
  * The live region is always mounted so screen readers announce the first message too.
  * Pass a stable `onDismiss`: a new identity restarts the timer.
  */
-export function Toast({ toast, onDismiss }: { toast: ToastMessage | null; onDismiss: () => void }) {
+export function Toast({
+  toast,
+  onDismiss,
+  placement = 'bottom',
+}: {
+  toast: ToastMessage | null;
+  onDismiss: () => void;
+  placement?: ToastPlacement;
+}) {
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(onDismiss, DURATION_MS);
@@ -24,7 +40,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastMessage | null; onDism
       data-testid="toast-region"
       aria-live="polite"
       aria-atomic="true"
-      className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
+      className={`pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 ${PLACEMENT[placement]}`}
     >
       {toast && (
         <p className="rounded-sw-md bg-sw-charcoal px-4 py-3 text-sm text-sw-white shadow-sw-card">

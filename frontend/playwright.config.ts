@@ -10,7 +10,7 @@ import {
   E2E_WEB_PORT,
 } from './e2e/support/env.ts';
 
-const EXPIRY_SPEC = /seat-expiry\.spec\.ts/;
+const EXPIRY_SPEC = /(seat-expiry|hu2-full-flow)\.spec\.ts/;
 
 // Full stack: Vite dev server + built API on the docker-compose.test.yml Postgres/Redis.
 export default defineConfig({

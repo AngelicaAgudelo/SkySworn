@@ -11,6 +11,7 @@ import {
   type SeatLockedPayload,
   type SeatReleasedPayload,
 } from '@skysworn/shared';
+import { BrandIcon } from '../../components/ui/BrandIcon';
 import { Button } from '../../components/ui/Button';
 import { buttonClassName } from '../../components/ui/buttonStyles';
 import { StatusBadge } from '../../components/ui/StatusBadge';
@@ -346,7 +347,10 @@ export function SeatMapView() {
       {state.kind === 'success' && (
         <>
           <header className="flex flex-col gap-2">
-            <h1 className="text-2xl font-bold text-sw-red sm:text-3xl">Elige tus asientos</h1>
+            <div className="flex items-center gap-2.5">
+              <BrandIcon name="seat" className="h-7 w-7 text-sw-red" />
+              <h1 className="text-2xl font-bold text-sw-red sm:text-3xl">Elige tus asientos</h1>
+            </div>
             <FlightSummary map={state.map} />
           </header>
           {cancelled && (
@@ -378,7 +382,8 @@ export function SeatMapView() {
                 onSelect={onSeatClick}
               />
             </section>
-            <div className="w-full max-w-lg lg:sticky lg:top-6 lg:w-80">
+            {/* Single summary landmark: sticky at the viewport bottom on narrow screens, sidebar on desktop (D1). */}
+            <div className="sticky bottom-0 z-30 w-full max-w-lg bg-sw-ivory py-2 lg:bottom-auto lg:top-6 lg:w-80 lg:bg-transparent lg:p-0">
               <LockSummaryPanel
                 seats={mySeats}
                 passengers={passengers}
@@ -393,7 +398,7 @@ export function SeatMapView() {
           </div>
         </>
       )}
-      <Toast toast={toast} onDismiss={dismissToast} />
+      <Toast toast={toast} onDismiss={dismissToast} placement="above-sticky" />
     </div>
   );
 }

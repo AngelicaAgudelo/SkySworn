@@ -1014,3 +1014,79 @@ describe('SeatMapView — lock expiry and countdown (S6)', () => {
     expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
   });
 });
+
+describe('SeatMapView — polish and accessibility (S7)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('renders the seat brand icon next to the seat map heading', async () => {
+    vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(buildSeatMap());
+    renderView('?passengers=2');
+
+    const heading = await screen.findByRole('heading', { name: 'Elige tus asientos' });
+    const header = heading.closest('header')!;
+    expect(within(header).getByTestId('icon-seat')).toBeInTheDocument();
+  });
+
+  it('keeps the summary panel sticky on narrow screens with a bounded seat list and keyboard scroll margin', async () => {
+    const map = buildSeatMap();
+    const first = map.seats.find((s) => s.seatNumber === '1A')!;
+    const sessionId = '11111111-1111-4111-8111-111111111111';
+    sessionStorage.setItem(SESSION_ID_STORAGE_KEY, sessionId);
+    const hash = await hashSessionId(sessionId);
+    vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(
+      buildSeatMap({
+        [first.seatNumber]: {
+          status: SeatStatus.LOCKED,
+          lockedBy: hash,
+          lockExpiresAt: '2099-01-01T00:00:00.000Z',
+        },
+      }),
+    );
+
+    renderView('?passengers=2');
+    const panel = await screen.findByRole('region', { name: 'Tu selección' });
+    expect(panel.parentElement).toHaveClass('sticky', 'bottom-0', 'z-30');
+    expect(await within(panel).findByRole('list')).toHaveClass('max-h-28', 'overflow-y-auto');
+    expect(screen.getByRole('button', { name: 'Asiento 1B, Business, disponible' })).toHaveClass(
+      'scroll-mb-64',
+    );
+  });
+
+  it('locks and releases a seat via keyboard (Enter and Space) and updates aria-pressed', async () => {
+    const sessionId = '22222222-2222-4222-8222-222222222222';
+    sessionStorage.setItem(SESSION_ID_STORAGE_KEY, sessionId);
+    const hash = await hashSessionId(sessionId);
+    const map = buildSeatMap();
+    const seat1A = map.seats.find((s) => s.seatNumber === '1A')!;
+    vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(map);
+    const lockSpy = vi.spyOn(seatsService, 'lockSeat').mockResolvedValue({
+      ...seat1A,
+      status: SeatStatus.LOCKED,
+      lockedBy: hash,
+      lockExpiresAt: '2099-01-01T00:00:00.000Z',
+    });
+    const releaseSpy = vi.spyOn(seatsService, 'releaseSeat').mockResolvedValue({
+      flightId: FLIGHT_ID,
+      seatId: seat1A.id,
+      status: SeatStatus.AVAILABLE,
+    });
+
+    const user = userEvent.setup();
+    renderView('?passengers=2');
+    const button = await screen.findByRole('button', { name: 'Asiento 1A, Business, disponible' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+
+    button.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(lockSpy).toHaveBeenCalledTimes(1));
+    const mine = screen.getByRole('button', { name: 'Asiento 1A, Business, seleccionado por ti' });
+    expect(mine).toHaveAttribute('aria-pressed', 'true');
+
+    mine.focus();
+    await user.keyboard(' ');
+    await waitFor(() => expect(releaseSpy).toHaveBeenCalledTimes(1));
+    expect(
+      screen.getByRole('button', { name: 'Asiento 1A, Business, disponible' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
+});

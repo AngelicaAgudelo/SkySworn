@@ -46,7 +46,7 @@ export function LockSummaryPanel({
   return (
     <section
       aria-label="Tu selección"
-      className="flex flex-col gap-4 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6"
+      className="flex flex-col gap-3 rounded-sw-lg border border-sw-border bg-sw-white p-3 shadow-sw-card sm:p-4 lg:gap-4 lg:p-6"
     >
       <p data-testid="selection-progress" className="text-sm text-sw-charcoal">
         Asientos seleccionados:{' '}
@@ -56,7 +56,7 @@ export function LockSummaryPanel({
       </p>
       {nearestExpiry && <LockCountdown expiresAt={nearestExpiry} />}
       {seats.length > 0 && (
-        <ul className="flex flex-col divide-y divide-sw-border">
+        <ul className="flex max-h-28 flex-col divide-y divide-sw-border overflow-y-auto lg:max-h-none">
           {seats.map((seat) => (
             <li key={seat.id} className="flex items-center justify-between gap-4 py-2 text-sm">
               <span className="font-semibold text-sw-charcoal">

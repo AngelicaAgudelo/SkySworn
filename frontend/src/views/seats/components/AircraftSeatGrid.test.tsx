@@ -60,4 +60,32 @@ describe('AircraftSeatGrid', () => {
     expect(within(seat).getByTestId('icon-lock')).toBeInTheDocument();
     expect(within(seatButton('2C')).queryByTestId('icon-lock')).not.toBeInTheDocument();
   });
+
+  it('sets aria-pressed only on interactive seats and distinguishes available hover from blocked peach', () => {
+    const myHash = 'b'.repeat(64);
+    const map = buildSeatMap({
+      '1B': { status: 'LOCKED', lockedBy: myHash, lockExpiresAt: '2099-01-01T00:00:00.000Z' },
+      '2B': LOCKED_BY_OTHER,
+      '5C': BOOKED,
+    });
+    render(<AircraftSeatGrid seats={map.seats} myLockHash={myHash} />);
+
+    const available = seatButton('1A');
+    const mine = seatButton('1B');
+    const other = seatButton('2B');
+    const booked = seatButton('5C');
+
+    expect(available).toHaveAttribute('aria-pressed', 'false');
+    expect(mine).toHaveAttribute('aria-pressed', 'true');
+    expect(other).not.toHaveAttribute('aria-pressed');
+    expect(booked).not.toHaveAttribute('aria-pressed');
+
+    expect(available).toHaveClass(
+      'hover:border-sw-coral',
+      'hover:bg-sw-peach-soft',
+      'hover:-translate-y-px',
+    );
+    expect(available).not.toHaveClass('hover:bg-sw-peach');
+    expect(other).toHaveClass('bg-sw-peach');
+  });
 });
