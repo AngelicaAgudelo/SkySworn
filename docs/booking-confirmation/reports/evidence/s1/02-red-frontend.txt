@@ -1,0 +1,354 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/views/checkout/cardFormat.test.ts (0 test)
+ ❯ src/views/checkout/CheckoutView.test.tsx (0 test)
+ ❯ src/App.test.tsx (6 tests | 1 failed) 2156ms
+   ❯ App (6)
+     × renders the checkout view at /flights/:flightId/checkout 1022ms
+ ❯ src/views/seats/SeatMapView.test.tsx (59 tests | 1 failed) 12093ms
+   ❯ SeatMapView — locking seats (9)
+     × enables "Continuar al pago" only with N of N seats and opens the checkout with N (HU3 T1.1) 231ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/checkout/cardFormat.test.ts [ src/views/checkout/cardFormat.test.ts ]
+Error: Failed to resolve import "./cardFormat" from "src/views/checkout/cardFormat.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/checkout/cardFormat.test.ts:1:47
+  1  |  import { formatCardNumber, formatExpiry } from "./cardFormat";
+     |                                                  ^
+  2  |  describe("formatCardNumber", () => {
+  3  |    it.each([
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/views/checkout/CheckoutView.test.tsx [ src/views/checkout/CheckoutView.test.tsx ]
+Error: Failed to resolve import "./CheckoutView" from "src/views/checkout/CheckoutView.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/checkout/CheckoutView.test.tsx:22:29
+  19 |  import { lastSocket } from "../../test/fakeSocket";
+  20 |  import { buildSeatMap, FLIGHT_ID, LOCKED_BY_OTHER } from "../../test/seatMap";
+  21 |  import { CheckoutView } from "./CheckoutView";
+     |                                ^
+  22 |  const SESSION_ID = "0f8e3b1c-6a2d-4c55-9e7a-2b1f4d6c8a90";
+  23 |  const OTHER_HASH = "b".repeat(64);
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > App > renders the checkout view at /flights/:flightId/checkout
+TestingLibraryElementError: Unable to find role="heading" and name "No tienes asientos reservados en este vuelo"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-sw-ivory text-sw-charcoal"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"border-b border-sw-border bg-sw-white"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"inline-flex items-center rounded-sw-sm"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"SkySworn"[39m
+              [33mclass[39m=[32m"h-10 w-44 -translate-x-[7.4%] object-cover sm:h-12 sm:w-52"[39m
+              [33msrc[39m=[32m"/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/logo/logo-horizontal.png"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-sm italic text-sw-muted"[39m
+          [36m>[39m
+            [0mEvery journey, a promise.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"mx-auto max-w-6xl px-4 py-8"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33mclass[39m=[32m"flex flex-col items-start gap-4 rounded-sw-md bg-sw-white p-6 shadow-sw-card"[39m
+        [36m>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+          [36m>[39m
+            [0mPágina no encontrada[0m
+          [36m</h1>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0mVolver a la búsqueda[0m
+          [36m</a>[39m
+        [36m</section>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-8 inline-flex items-center gap-2 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"h-2 w-2 rounded-full bg-sw-orange"[39m
+          [36m/>[39m
+          [0mServicio disponible[0m
+        [36m</p>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-screen bg-sw-ivory text-sw-charcoal"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"border-b border-sw-border bg-sw-white"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"inline-flex items-center rounded-sw-sm"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"SkySworn"[39m
+              [33mclass[39m=[32m"h-10 w-44 -translate-x-[7.4%] object-cover sm:h-12 sm:w-52"[39m
+              [33msrc[39m=[32m"/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/logo/logo-horizontal.png"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-sm italic text-sw-muted"[39m
+          [36m>[39m
+            [0mEvery journey, a promise.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<main[39m
+        [33mclass[39m=[32m"mx-auto max-w-6xl px-4 py-8"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33mclass[39m=[32m"flex flex-col items-start gap-4 rounded-sw-md bg-sw-white p-6 shadow-sw-card"[39m
+        [36m>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+          [36m>[39m
+            [0mPágina no encontrada[0m
+          [36m</h1>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [0mVolver a la búsqueda[0m
+          [36m</a>[39m
+        [36m</section>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"mt-8 inline-flex items-center gap-2 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"h-2 w-2 rounded-full bg-sw-orange"[39m
+          [36m/>[39m
+          [0mServicio disponible[0m
+        [36m</p>[39m
+      [36m</main>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper ../node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/App.test.tsx:67:20
+     65|     renderAt(`/flights/${FLIGHT_ID}/checkout?passengers=1`);
+     66|     expect(
+     67|       await screen.findByRole('heading', { name: 'No tienes asientos r…
+       |                    ^
+     68|     ).toBeInTheDocument();
+     69|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — locking seats > enables "Continuar al pago" only with N of N seats and opens the checkout with N (HU3 T1.1)
+TestingLibraryElementError: Unable to find an element with the text: Checkout /flights/11111111-1111-4111-8111-111111111111/checkout?passengers=2. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-6"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"self-start rounded-sw-sm font-heading text-sm font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"[39m
+        [33mdata-discover[39m=[32m"true"[39m
+        [33mhref[39m=[32m"/"[39m
+      [36m>[39m
+        [0mVolver a la búsqueda[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"flex flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-2.5"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"inline-block shrink-0 bg-current h-7 w-7 text-sw-red"[39m
+            [33mdata-testid[39m=[32m"icon-seat"[39m
+            [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M7%2013V6a3%203%200%200%201%203-3h4a3%203%200%200%201%203%203v7'/%3e%3cpath%20d='M4%2011v4a3%203%200%200%200%203%203h10a3%203%200%200%200%203-3v-4'/%3e%3cpath%20d='M7%2013h10'/%3e%3cpath%20d='M8%2018v3M16%2018v3'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+          [36m/>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+          [36m>[39m
+            [0mElige tus asientos[0m
+          [36m</h1>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"[39m
+          [33mdata-testid[39m=[32m"flight-summary"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"[39m
+          [36m>[39m
+            [0mA tiempo[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK013-1215[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mBOG[0m
+            [0m → [0m
+            [0mMDE[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mmar, 15 de dic[0m
+            [0m · [0m
+            [0m19:45[0m
+            [0m (hora Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mTarifa base[0m
+            [0m [0m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-heading font-bold text-sw-red"[39m
+            [36m>[39m
+              [0m$ 276.000[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-6 lg:flex-row lg:items-start"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Mapa de la cabina"[39m
+          [33mclass[39m=[32m"flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card transition-opacity sm:p-6 "[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Leyenda de asientos"[39m
+            [33mclass[39m=[32m"grid grid-cols-2 gap-x-4 gap-y-2 text-sm"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-muted bg-sw-ivory text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"available"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m/>[39m
+              [36m<span>[39m
+                [0mDisponible[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-coral bg-sw-coral text-sw-white"[39m
+                [33mdata-appearance[39m=[32m"mine"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                [36m>[39m
+                  [0m✓[0m
+                [36m</span>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mSeleccionado por ti[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-peach bg-sw-peach text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"other"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"inline-block shrink-0 bg-current h-4 w-4"[39m
+                  [33mdata-testid[39m=[32m"icon-lock"[39m
+                  [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3crect%20x='5'%20y='10'%20width='14'%20height='11'%20rx='3'/%3e%3cpath%20d='M8%2010V7a4%204%200%200%201%208%200v3'/%3e%3cpath%20d='M12%2014.5v2.5'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+                [36m/>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mBloqueado por otro pasajero[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-neutral bg-sw-neutral text-sw-muted"[39m
+                [33mdata-appearance[39m=[32m...
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/seats/SeatMapView.test.tsx:262:14
+    260|     await userEvent.click(continueButton());
+    261|     expect(
+    262|       screen.getByText(`Checkout /flights/${FLIGHT_ID}/checkout?passen…
+       |              ^
+    263|     ).toBeInTheDocument();
+    264|     expect(release).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  2 failed | 63 passed (65)
+   Start at  16:20:31
+   Duration  16.76s (tests 47%, environment 40%, setup 7%, import 3%, transform 2%)
+
+exit 1

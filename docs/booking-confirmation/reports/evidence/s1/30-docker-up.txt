@@ -1,0 +1,291 @@
+ Image skysworn-backend Building 
+ Image skysworn-backend Building 
+ Image skysworn-frontend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.67kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 890B 0.0s done
+#2 DONE 0.0s
+
+#3 [backend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 965B 0.0s done
+#3 DONE 0.1s
+
+#4 [backend] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 ...
+
+#5 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#4 [backend] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 DONE 1.7s
+
+#6 [backend] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#6 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.1s done
+#6 CACHED
+
+#7 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine
+#7 ...
+
+#8 [auth] library/nginx:pull token for registry-1.docker.io
+#8 DONE 0.0s
+
+#9 [auth] library/node:pull token for registry-1.docker.io
+#9 DONE 0.0s
+
+#10 [backend internal] load metadata for docker.io/library/node:26-alpine
+#10 ...
+
+#7 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine
+#7 DONE 0.7s
+
+#10 [frontend internal] load metadata for docker.io/library/node:26-alpine
+#10 DONE 0.8s
+
+#11 [frontend internal] load .dockerignore
+#11 transferring context: 214B 0.0s done
+#11 DONE 0.0s
+
+#12 [db-init internal] load build context
+#12 DONE 0.0s
+
+#13 [db-init build  1/10] FROM docker.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+#13 resolve docker.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+#13 resolve docker.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e 0.0s done
+#13 DONE 0.1s
+
+#14 [frontend runtime 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#14 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.0s done
+#14 DONE 0.0s
+
+#12 [backend internal] load build context
+#12 transferring context: 351.73kB 0.1s done
+#12 transferring context: 351.73kB 0.1s done
+#12 DONE 0.1s
+
+#15 [db-init build  6/10] COPY frontend/package.json frontend/
+#15 CACHED
+
+#16 [db-init build  3/10] COPY package.json package-lock.json tsconfig.base.json ./
+#16 CACHED
+
+#17 [db-init build  5/10] COPY backend/package.json backend/
+#17 CACHED
+
+#18 [db-init build  4/10] COPY shared/package.json shared/
+#18 CACHED
+
+#19 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#19 CACHED
+
+#20 [frontend internal] load build context
+#20 transferring context: 2.98MB 0.2s done
+#20 DONE 0.2s
+
+#21 [frontend build  6/12] COPY frontend/package.json frontend/
+#21 CACHED
+
+#22 [frontend build  5/12] COPY backend/package.json backend/
+#22 CACHED
+
+#23 [frontend build  2/10] WORKDIR /app
+#23 CACHED
+
+#24 [frontend build  3/12] COPY package.json package-lock.json tsconfig.base.json ./
+#24 CACHED
+
+#25 [frontend build  4/12] COPY shared/package.json shared/
+#25 CACHED
+
+#26 [frontend build  7/12] RUN npm ci --workspace shared --workspace frontend --include-workspace-root
+#26 CACHED
+
+#27 [db-init build  8/10] COPY shared shared
+#27 DONE 0.1s
+
+#28 [frontend build  8/12] COPY shared shared
+#28 DONE 0.0s
+
+#29 [backend build  9/10] COPY backend backend
+#29 DONE 0.1s
+
+#30 [backend build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#30 ...
+
+#31 [frontend build  9/12] COPY frontend frontend
+#31 DONE 0.1s
+
+#32 [frontend build 10/12] COPY docs/brand docs/brand
+#32 DONE 0.1s
+
+#33 [frontend build 11/12] COPY scripts scripts
+#33 DONE 0.0s
+
+#30 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#30 0.901 
+#30 0.901 > @skysworn/shared@0.1.0 build
+#30 0.901 > tsc -p tsconfig.build.json
+#30 0.901 
+#30 4.468 
+#30 4.468 > @skysworn/backend@0.1.0 build
+#30 4.468 > nest build
+#30 4.468 
+#30 ...
+
+#34 [frontend build 12/12] RUN npm run build -w shared && npm run build -w frontend
+#34 0.806 
+#34 0.806 > @skysworn/shared@0.1.0 build
+#34 0.806 > tsc -p tsconfig.build.json
+#34 0.806 
+#34 4.362 
+#34 4.362 > @skysworn/frontend@0.1.0 build
+#34 4.362 > tsc -p tsconfig.json && vite build
+#34 4.362 
+#34 17.15 vite v6.4.6 building for production...
+#34 17.88 transforming...
+#34 22.74 ✓ 146 modules transformed.
+#34 23.02 rendering chunks...
+#34 23.04 computing gzip size...
+#34 23.06 dist/index.html                             0.59 kB │ gzip:  0.36 kB
+#34 23.06 dist/assets/logo-horizontal-C2G724Er.png  103.59 kB
+#34 23.06 dist/assets/travel-calm-CtSArlqF.png      181.07 kB
+#34 23.06 dist/assets/search-flights-DzvoEKpA.png   247.29 kB
+#34 23.06 dist/assets/easy-booking-DZ3q87-U.png     256.17 kB
+#34 23.06 dist/assets/index-C174Ge25.css             21.60 kB │ gzip:  5.23 kB
+#34 23.06 dist/assets/index-Dm2UmrwX.js             285.83 kB │ gzip: 91.59 kB
+#34 23.06 ✓ built in 5.85s
+#34 DONE 23.2s
+
+#30 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#30 ...
+
+#35 [frontend runtime 2/3] COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+#35 CACHED
+
+#36 [frontend runtime 3/3] COPY --from=build /app/frontend/dist /usr/share/nginx/html
+#36 DONE 0.0s
+
+#37 [frontend] exporting to image
+#37 exporting layers
+#37 exporting layers 0.2s done
+#37 exporting manifest sha256:4008c3df78e180608fc837af5cbc56e8e1549af1a97d6fb7017e54c018b2094f 0.0s done
+#37 exporting config sha256:598df5df737ff9eb9ed330741c084f8013a8cb89d9783a5d282fd8a591bd1184 0.0s done
+#37 exporting attestation manifest sha256:bf725c9e887e510d93f3280dd2f964547b9b4055485ede1cac36fec0807dfa74 0.0s done
+#37 exporting manifest list sha256:ff761686b7ce0bcebc547ef92b32e2e18432be52acfbd81e067b480f4341558c 0.0s done
+#37 naming to docker.io/library/skysworn-frontend:latest done
+#37 unpacking to docker.io/library/skysworn-frontend:latest 0.0s done
+#37 DONE 0.4s
+
+#30 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#30 ...
+
+#38 [frontend] resolving provenance for metadata file
+#38 DONE 0.0s
+
+#30 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#30 75.77 
+#30 75.77 removed 559 packages, and audited 257 packages in 60s
+#30 75.77 
+#30 75.77 78 packages are looking for funding
+#30 75.77   run `npm fund` for details
+#30 75.80 
+#30 75.80 3 moderate severity vulnerabilities
+#30 75.80 
+#30 75.80 To address all issues (including breaking changes), run:
+#30 75.80   npm audit fix --force
+#30 75.80 
+#30 75.80 Run `npm audit` for details.
+#30 DONE 75.9s
+
+#39 [db-init runtime 3/9] COPY --from=build /app/package.json ./
+#39 CACHED
+
+#40 [db-init runtime 4/9] COPY --from=build /app/node_modules node_modules
+#40 CACHED
+
+#41 [db-init runtime 5/9] COPY --from=build /app/shared/package.json shared/
+#41 CACHED
+
+#39 [backend runtime 3/9] COPY --from=build /app/package.json ./
+#39 CACHED
+
+#40 [backend runtime 4/9] COPY --from=build /app/node_modules node_modules
+#40 CACHED
+
+#42 [db-init runtime 6/9] COPY --from=build /app/shared/dist shared/dist
+#42 DONE 0.1s
+
+#43 [backend runtime 7/9] COPY --from=build /app/backend/package.json backend/
+#43 DONE 0.1s
+
+#44 [backend runtime 8/9] COPY --from=build /app/backend/dist backend/dist
+#44 DONE 0.1s
+
+#45 [backend runtime 9/9] WORKDIR /app/backend
+#45 DONE 0.1s
+
+#46 [db-init] exporting to image
+#46 exporting layers
+#46 exporting layers 0.3s done
+#46 exporting manifest sha256:a4ce20955d43bc78a9c4dd929832550ea29afca17bfb9e4c1ffe3dbb7ca4ccc4 0.0s done
+#46 exporting config sha256:f7b96a40abf9bbe710c02d8158325f40204de15ba03bb2d72648bae335bf3de5 0.0s done
+#46 exporting attestation manifest sha256:8a0504d40910259a5d8bbad94aa214b444cd3fb8eb1d1dfc2cdac22e0eb8af42 0.0s done
+#46 exporting manifest list sha256:01d8eeb59e142893e6a7d0bc125ccf05caccc4b3ac819fcbac2b0746ccf7eac3 0.0s done
+#46 naming to docker.io/library/skysworn-backend:latest done
+#46 unpacking to docker.io/library/skysworn-backend:latest
+#46 unpacking to docker.io/library/skysworn-backend:latest 0.3s done
+#46 DONE 0.8s
+
+#47 [backend] exporting to image
+#47 exporting layers 0.3s done
+#47 exporting manifest sha256:bd73793361db336e48b3d132c612fc1be989d875baacba19de60ba99969802f1 0.0s done
+#47 exporting config sha256:0afc52bc9640551cb26662f38b0354fe387dc9ef52f2875fb050fbbfb1cb9a10 0.0s done
+#47 exporting attestation manifest sha256:a0cd245172304561cdb497fe6d4cad311a33f009f5587ff0b0208c90b2959404 0.0s done
+#47 exporting manifest list sha256:10e65aaa00e696ad014ca4a37b9ae41aee758b0edf9c578e54d980c4cfb56b0e 0.0s done
+#47 naming to docker.io/library/skysworn-backend:latest 0.0s done
+#47 unpacking to docker.io/library/skysworn-backend:latest 0.3s done
+#47 DONE 0.7s
+
+#48 [backend] resolving provenance for metadata file
+#48 DONE 0.1s
+
+#49 [db-init] resolving provenance for metadata file
+#49 DONE 0.0s
+ Image skysworn-backend Built 
+ Image skysworn-backend Built 
+ Image skysworn-frontend Built 
+ Container skysworn-postgres-1 Running 
+ Container skysworn-redis-1 Running 
+ Container skysworn-db-init-1 Recreate 
+ Container skysworn-db-init-1 Recreated 
+ Container skysworn-backend-1 Recreate 
+ Container skysworn-backend-1 Recreated 
+ Container skysworn-frontend-1 Recreate 
+ Container skysworn-frontend-1 Recreated 
+ Container skysworn-postgres-1 Waiting 
+ Container skysworn-redis-1 Waiting 
+ Container skysworn-redis-1 Healthy 
+ Container skysworn-postgres-1 Healthy 
+ Container skysworn-db-init-1 Starting 
+ Container skysworn-db-init-1 Started 
+ Container skysworn-db-init-1 Waiting 
+ Container skysworn-db-init-1 Exited 
+ Container skysworn-backend-1 Starting 
+ Container skysworn-backend-1 Started 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-backend-1 Healthy 
+ Container skysworn-frontend-1 Starting 
+ Container skysworn-frontend-1 Started 
+ Container skysworn-db-init-1 Waiting 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-frontend-1 Waiting 
+ Container skysworn-postgres-1 Waiting 
+ Container skysworn-redis-1 Waiting 
+ Container skysworn-db-init-1 Exited 
+ Container skysworn-postgres-1 Healthy 
+ Container skysworn-backend-1 Healthy 
+ Container skysworn-redis-1 Healthy 
+ Container skysworn-frontend-1 Healthy 
+exit 0

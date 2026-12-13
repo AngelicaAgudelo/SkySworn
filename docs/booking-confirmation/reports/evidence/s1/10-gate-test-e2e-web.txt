@@ -1,0 +1,48 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend
+
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:4752) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 32 tests using 1 worker
+
+  ✓   1 [chrome] › e2e\checkout.spec.ts:49:3 › checkout (HU3 S1) › locks 2 of 2 → "Continuar al pago" → 2 passenger cards, baggage and a live total that survive F5 (3.6s)
+  ✓   2 [chrome] › e2e\checkout.spec.ts:101:3 › checkout (HU3 S1) › a tab without locks on the flight gets the empty state and goes back to the map (1.8s)
+  ✓   3 [chrome] › e2e\one-way.spec.ts:10:3 › one-way search › shows skeletons while loading, then the sorted outbound flights (2.2s)
+  ✓   4 [chrome] › e2e\one-way.spec.ts:36:3 › one-way search › swaps origin and destination and searches the reverse route (1.5s)
+  ✓   5 [chrome] › e2e\one-way.spec.ts:49:3 › one-way search › suggests another date or the reverse route when nothing is found (1.1s)
+  ✓   6 [chrome] › e2e\one-way.spec.ts:58:3 › one-way search › has no WCAG 2 A/AA violations on the results page (2.4s)
+  ✓   7 [chrome] › e2e\one-way.spec.ts:68:3 › one-way search › stays usable at 640 px wide, the width of two windows side by side (1.5s)
+  ✓   8 [chrome] › e2e\passengers.spec.ts:24:3 › passengers › the stepper stays between 1 and 6 (1.8s)
+  ✓   9 [chrome] › e2e\passengers.spec.ts:34:3 › passengers › raising the stepper after a search re-runs it: the almost full flight leaves and the seat map opens for the new count (1.9s)
+  ✓  10 [chrome] › e2e\passengers.spec.ts:66:3 › passengers › "Seleccionar" opens the seat map of that flight with the passengers (1.8s)
+  ✓  11 [chrome] › e2e\passengers.spec.ts:82:3 › passengers › "Seleccionar" on a return flight opens its own seat map (2.0s)
+  ✓  12 [chrome] › e2e\passengers.spec.ts:100:3 › passengers › a malformed passengers count in the URL falls back to 1 (2.1s)
+  ✓  13 [chrome] › e2e\passengers.spec.ts:114:3 › passengers › the stepper controls sit centered in their box at 625, 800 and 1366 px (2.7s)
+  ✓  14 [chrome] › e2e\passengers.spec.ts:142:3 › passengers › the search bar has no WCAG 2 A/AA violations and fits 625, 800 and 1280 px (2.7s)
+  ✓  15 [chrome] › e2e\realtime.spec.ts:26:1 › a status change in one tab updates the other tab live, without reloading (3.7s)
+  ✓  16 [chrome] › e2e\round-trip.spec.ts:9:3 › round-trip search › shows the outbound and inbound flights in separate sections (2.0s)
+  ✓  17 [chrome] › e2e\round-trip.spec.ts:25:3 › round-trip search › blocks return dates before the departure (1.5s)
+  ✓  18 [chrome] › e2e\round-trip.spec.ts:38:3 › round-trip search › going back to one-way hides the return date and searches one leg (2.0s)
+  ✓  19 [chrome] › e2e\seat-lock.spec.ts:27:3 › seat locking › locks 2 of 2 seats, enables "Continuar al pago" and keeps them as mine after F5 (2.8s)
+  ✓  20 [chrome] › e2e\seat-lock.spec.ts:72:3 › seat locking › another tab sees the seat as locked and its click gets the collision toast (2.6s)
+  ✓  21 [chrome] › e2e\seat-lock.spec.ts:100:3 › seat locking › releases one seat with ×, another with a click, then the rest with "Liberar todos" (3.7s)
+  ✓  22 [chrome] › e2e\seat-map.spec.ts:30:3 › seat map (read only) › shows the legend, the cabin with its aisle and the seeded BOOKED seats (1.3s)
+  ✓  23 [chrome] › e2e\seat-map.spec.ts:60:3 › seat map (read only) › has no WCAG 2 A/AA violations (2.8s)
+  ✓  24 [chrome] › e2e\seat-map.spec.ts:68:3 › seat map (read only) › fits 625 px wide, the width of two windows side by side (1.3s)
+  ✓  25 [chrome] › e2e\seat-map.spec.ts:78:3 › seat map (read only) › answers an unknown flight with a way back to the search (1.3s)
+  ✓  26 [chrome] › e2e\seat-polish.spec.ts:50:3 › seat map polish and accessibility (S7) › keeps "Tu selección" accessible without scrolling at 625 px and 640 px and renders the seat icon (1.8s)
+  ✓  27 [chrome] › e2e\seat-polish.spec.ts:94:3 › seat map polish and accessibility (S7) › differentiates available seat hover from blocked-by-other peach fill (3.6s)
+  ✓  28 [chrome] › e2e\seat-polish.spec.ts:140:3 › seat map polish and accessibility (S7) › passes keyboard navigation, visible focus and axe WCAG 2 A/AA with own seats at 1280 px and 640 px (5.2s)
+  ✓  29 [chrome] › e2e\seat-realtime.spec.ts:53:3 › realtime seat map › locks and releases in tab A show up live in tab B and in the flight list of tab C (9.4s)
+  ✓  30 [chrome] › e2e\seat-realtime.spec.ts:115:3 › realtime seat map › a cancellation while tab B is on the map blocks it live and offers the way back (2.3s)
+  ✓  31 [chrome-short-ttl] › e2e\hu2-full-flow.spec.ts:32:1 › full HU2 flow in two side-by-side tabs: passengers -> map -> multi-lock -> live sync -> manual release -> TTL expiry (10.1s)
+  ✓  32 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.3s)
+
+  32 passed (2.3m)
+exit 0
