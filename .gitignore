@@ -21,3 +21,4 @@ test-results/
 !.vscode/extensions.json
 .idea/
 
+node_modules
