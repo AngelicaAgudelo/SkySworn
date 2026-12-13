@@ -7,7 +7,7 @@ async function bootstrap(): Promise<void> {
   const app = await createApp();
   const port = app.get(ConfigService).getOrThrow<number>('PORT');
   await app.listen(port);
-  Logger.log(`API escuchando en http://localhost:${port}/api`, 'Bootstrap');
+  Logger.log(`API listening on http://localhost:${port}/api`, 'Bootstrap');
 }
 
 void bootstrap();

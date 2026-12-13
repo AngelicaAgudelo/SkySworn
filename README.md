@@ -54,7 +54,7 @@ npm run migration:run -w backend  # crea las tablas flights y seats
 npm run seed -w backend           # vuelos hoy+1 … hoy+14 (UTC); idempotente
 npm run dev                       # shared (watch) + API :3000 + web :5173
 ```
-- Web: http://localhost:5173 — búsqueda de vuelos solo ida (p. ej. BOG → MDE en una fecha de mañana en adelante)
+- Web: http://localhost:5173 — búsqueda de vuelos solo ida o ida y vuelta (p. ej. BOG → MDE desde mañana)
 - API: http://localhost:3000/api/health → `{"status":"ok","postgres":"up","redis":"up"}`
 - Búsqueda: `curl "localhost:3000/api/flights?tripType=ONE_WAY&origin=BOG&destination=MDE&departureDate=YYYY-MM-DD"`
 
@@ -62,13 +62,16 @@ El seed siembra 588 vuelos (rutas BOG, MDE, CTG y CLO en ambos sentidos, 3–4 h
 
 ### Stack completo en contenedores
 ```bash
-docker compose up --build -d --wait
+docker compose up --build -d --wait   # postgres, redis, db-init (migraciones + seed), API :3000 y web :5173
 ```
-Con el stack en contenedores, las migraciones y el seed se ejecutan desde la imagen del backend:
-```bash
-docker compose exec backend npm run migration:run:prod
-docker compose exec backend npm run seed:prod
-```
+El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos manuales. Para empezar desde cero: `docker compose down -v`.
+
+### Demo de tiempo real (dos ventanas)
+1. Abre http://localhost:5173 en dos ventanas lado a lado (la vista es usable desde ~620 px de ancho).
+2. En ambas busca la misma ruta y fecha (p. ej. BOG → MDE, mañana; o **Ida y vuelta** BOG ⇄ CTG).
+3. En una, abre **Simulador de estado**, elige un vuelo y aplica *Retrasado*, *Cancelado* o *Agotado*.
+4. En la otra, sin recargar, la tarjeta cambia su badge y el botón, se resalta 2 s y aparece un aviso.
+5. Opcional: detén la API unos segundos y vuelve a levantarla; la vista re-consulta sola con los mismos filtros.
 
 ### Calidad y pruebas
 | Comando | Qué hace |
@@ -78,9 +81,12 @@ docker compose exec backend npm run seed:prod
 | `npm run db:test:up` | Postgres/Redis de pruebas (puertos 5433/6380, datos en tmpfs) |
 | `npm test` | Pruebas unitarias (shared, backend, frontend) |
 | `npm run test:e2e` | e2e del backend contra Postgres/Redis reales |
+| `npm run test:e2e:web` | Playwright de punta a punta (ONE_WAY, ROUND_TRIP, accesibilidad, 625 px y tiempo real con 2 navegadores). Requiere `npm run db:test:up` y Chrome instalado (o `PW_BROWSER=bundled` tras `npx playwright install chromium`); levanta su propia API (:3100) y web (:5180) |
 | `npm run test:cov` | Todas las pruebas con cobertura (gate ≥ 80 % líneas) |
 | `npm run build` | Build de shared, backend y frontend |
 | `npm run check:hex` | Falla si hay colores hex quemados en componentes/vistas |
+
+`npm run lint` también bloquea `dangerouslySetInnerHTML` en el frontend y SQL armado con interpolaciones o concatenación en el backend.
 
 ## Repository Structure
 
@@ -88,7 +94,7 @@ docker compose exec backend npm run seed:prod
 SkySworn/
 ├── shared/            # @skysworn/shared — tipos, DTOs y eventos compartidos
 ├── backend/           # API NestJS (common/, database/, flights/, seats/, realtime/…)
-├── frontend/          # React + Vite + Tailwind (styles/, components/, views/, services/…)
+├── frontend/          # React + Vite + Tailwind (styles/, components/, views/, services/…) y e2e/ (Playwright)
 ├── scripts/           # utilidades de verificación (check-hex)
 ├── docs/
 │   ├── architecture.md

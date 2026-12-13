@@ -1,6 +1,6 @@
 # Arquitectura — SkySworn
 
-> Actualizada en S4 de la HU1 (tiempo real). Se amplía en cada slice; la versión final llega en S5.
+> Versión final de la HU1 (S5). Cada sección indica el slice en que se introdujo.
 
 ## 1. Visión general
 
@@ -91,23 +91,26 @@ flowchart LR
 | Carpeta | Contenido |
 |---|---|
 | `styles/` | `index.css` importa `@brand/tokens.css`; Tailwind mapea la paleta a las variables CSS (`bg-sw-ivory`, `text-sw-red`, `shadow-sw-cta`…). |
-| `components/layout/` | `Header` (logo oficial desde `docs/brand` y lema) y `MainLayout`. |
+| `components/layout/` | `Header` (logo oficial desde `docs/brand` y lema "Every journey, a promise.") y `MainLayout`. |
 | `services/` | `api.client.ts` (base URL por `VITE_API_URL`, lanza `ApiError` con `errors[]`), `health.service.ts`, `flights.service.ts` (`searchFlights`, `updateFlightStatus`). |
 | `hooks/` | `useFlightSocket` (una conexión por vista montada contra el origen de `VITE_API_URL`; se suscribe a `flights:feed` en cada `connect`; `onReconnect` solo tras una desconexión; handlers por ref, sin reconectar al re-renderizar; desconecta al desmontar), `useHighlight` (ids resaltados durante un tiempo; repetir reinicia el plazo). |
 | `config.ts` | `isStatusSimulatorEnabled()`: lee `STATUS_SIMULATOR_ENABLED`, la misma variable del backend (Vite usa el `.env` raíz con `envDir` y la expone con `envPrefix`). |
-| `components/ui/` | `Button` (CTA coral / secundario; deshabilitado en marfil con texto atenuado), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`), `SegmentedControl` (`role="radiogroup"` con tabindex itinerante y flechas), `StatusBadge` (A tiempo / Retrasado durazno / Cancelado rojo / Agotado contorno rojo), `Toast` (región `aria-live="polite"` siempre montada, se cierra a los 4 s). |
-| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; cancela la búsqueda anterior con `AbortController`), `components/SearchBar` (tipo de viaje "Solo ida" / "Ida y vuelta", selects `IATA — Ciudad`, fecha de ida con `min` = hoy UTC, fecha de regreso con `min` = fecha de ida, validación inline), `components/FlightResultsSection` (sección con encabezado de ruta y mensaje de vacío propio), `components/FlightCard` (badge del estado efectivo; botón deshabilitado con el motivo y sin conteo de cupos si no se puede seleccionar), `components/StatusSimulator` (panel `<details>` plegable: vuelo cargado + estado → PATCH → reemplaza la tarjeta con la respuesta), `flightStatus.ts` (`effectiveStatus`, `canSelectFlight`: Q4), `results.ts` (`replaceFlight`, `findFlight`, `applyStatusChange`: inmutables; devuelven la misma referencia si no hay cambio), `searchForm.ts` (validación pura y `withTripType`, que limpia el regreso al pasar a solo ida) y `format.ts` (COP, hora de Colombia, duración). |
+| `components/ui/` | `Button` (CTA coral con texto blanco en tamaño "texto grande" WCAG —19 px bold— porque blanco sobre coral da 3,2:1; el hover eleva el botón en vez de pasar a naranja, que daba 2,6:1; ícono opcional del kit en blanco; deshabilitado en marfil con texto atenuado), `Skeleton` (bloque decorativo `aria-hidden` con pulso solo si el usuario no pide menos movimiento), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`), `SegmentedControl` (`role="radiogroup"` con tabindex itinerante y flechas), `StatusBadge` (A tiempo / Retrasado durazno / Cancelado rojo / Agotado contorno rojo), `Toast` (región `aria-live="polite"` siempre montada, se cierra a los 4 s). |
+| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; mientras carga ya muestra las secciones de la búsqueda con tarjetas skeleton y un `role="status"` solo para lectores de pantalla; cancela la búsqueda anterior con `AbortController`; ícono `search-flights` junto al título del bloque de búsqueda), `components/SearchBar` (tipo de viaje "Solo ida" / "Ida y vuelta", selects `IATA — Ciudad`, fecha de ida con `min` = hoy UTC, fecha de regreso con `min` = fecha de ida, validación inline, botón ⇄ que invierte origen y destino y revalida ambos campos; en pantallas angostas origen ⇄ destino comparten fila), `components/FlightResultsSection` (sección con encabezado de ruta; `flights = null` → 3 `FlightCardSkeleton` con la misma caja que la tarjeta real; lista vacía → `EmptyResults` con el ícono `travel-calm` y una sugerencia: otra fecha o invertir la ruta), `components/FlightCard` (badge del estado efectivo; CTA "Seleccionar" con el ícono `easy-booking`; botón deshabilitado con el motivo y sin conteo de cupos si no se puede seleccionar), `components/StatusSimulator` (panel `<details>` plegable: vuelo cargado + estado → PATCH → reemplaza la tarjeta con la respuesta), `flightStatus.ts` (`effectiveStatus`, `canSelectFlight`: Q4), `results.ts` (`replaceFlight`, `findFlight`, `applyStatusChange`: inmutables; devuelven la misma referencia si no hay cambio), `searchForm.ts` (validación pura y `withTripType`, que limpia el regreso al pasar a solo ida) y `format.ts` (COP, hora de Colombia, duración). |
 | `utils/` | `dates.ts` (`todayUtc`, `isCalendarDate`). |
 
 - **Kit de marca sin duplicar activos:** alias `@brand → docs/brand` y `server.fs.allow` en Vite.
 - **Sin hexadecimales quemados:** `npm run check:hex -w frontend` revisa `src/components` y `src/views`.
-- **XSS:** ESLint prohíbe `dangerouslySetInnerHTML`.
+- **XSS:** ESLint prohíbe `dangerouslySetInnerHTML` (`no-restricted-syntax`).
+- **Íconos del kit:** solo `search-flights` (búsqueda), `easy-booking` (CTA de tarjeta) y `travel-calm` (estado vacío), importados desde `@brand/icons`. El swap usa el carácter ⇄ porque el kit no trae ícono para eso (Q9).
+- **Accesibilidad:** labels en todos los controles, anillo de foco naranja en inputs y selects, contraste verificado con axe-core (WCAG 2 A/AA) en la prueba de Playwright.
 
 ## 5. Infraestructura
 
 | Archivo | Servicios |
 |---|---|
-| `docker-compose.yml` | `postgres` (16), `redis` (7) con healthchecks y volúmenes; `backend` (Node 26) y `frontend` (build estático servido por nginx) |
+| `docker-compose.yml` | `postgres` (16), `redis` (7) con healthchecks y volúmenes; `db-init` (misma imagen del backend: migraciones + seed idempotente, una sola vez); `backend` (Node 26, arranca solo si `db-init` terminó bien) y `frontend` (build estático servido por nginx). `docker compose up --build -d --wait` deja el stack usable sin pasos manuales |
+| `docker-compose.test.yml` (también Playwright) | La suite de Playwright crea su propia base `skysworn_e2e` en `postgres-test`, la migra y la siembra en cada corrida |
 | `docker-compose.test.yml` | `postgres-test` (5433) y `redis-test` (6380) con datos en `tmpfs` |
 
 ## 6. Contrato de llaves Redis (provisional, Q3)
@@ -217,3 +220,24 @@ sequenceDiagram
 - **Toast único por evento:** la pestaña que hace el PATCH también recibe el evento; el toast sale del evento, no de la respuesta HTTP, así que se anuncia una sola vez sin importar cuál llegue primero.
 - **Reconexión:** Socket.io reconecta solo; en cada `connect` posterior a una caída el hook vuelve a suscribirse y la vista repite `GET /api/flights` con la última consulta. Con resultados en pantalla la re-consulta es silenciosa (sin "Buscando…", y si falla se conservan los resultados); si la última búsqueda había fallado, se reintenta de forma visible.
 - **Sin orden de eventos:** dos eventos del mismo vuelo se aplican en el orden de llegada (deuda del plan, severidad baja).
+
+## 11. Pruebas y controles estáticos (S5)
+
+| Nivel | Herramienta | Qué cubre |
+|---|---|---|
+| Unitarias | Jest (backend), Vitest + RTL (frontend, shared) | DTOs, validadores, servicios, mapper, reducers puros, hooks y componentes |
+| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`) | API completa, migraciones, seed, adaptador Redis, gateway con 2 clientes reales |
+| End-to-end | Playwright (`frontend/e2e/`) | Flujos ONE_WAY y ROUND_TRIP, skeleton, vacío, swap, 625 px sin desbordes, axe WCAG 2 A/AA y tiempo real con **2 contextos de navegador** (DELAYED → CANCELLED → SOLD_OUT sin recarga) |
+
+```mermaid
+flowchart LR
+  PW["npx playwright test"] --> API["start-api.ts: recrea skysworn_e2e, migra, siembra, compila a backend/dist-e2e y arranca la API :3100"]
+  PW --> WEB["vite :5180 (VITE_API_URL → :3100)"]
+  API --> PG[("postgres-test :5433")]
+  API --> RD[("redis-test :6380")]
+```
+
+- Puertos, base y carpeta de compilación propios: la suite corre aunque `npm run dev` esté activo y nunca toca la base de desarrollo.
+- Usa el Chrome instalado (`channel: 'chrome'`); con `PW_BROWSER=bundled` usa el Chromium de `npx playwright install chromium`.
+
+**Controles estáticos (ESLint, `npm run lint`):** en `frontend/` se prohíbe `dangerouslySetInnerHTML`; en `backend/` se prohíbe pasar a `query`, `where`, `select`, `orderBy`, `from`, joins y similares un template literal con interpolaciones o una concatenación con `+` (SQL armado con valores). `npm run check:hex` bloquea colores hexadecimales en componentes y vistas.

@@ -1,6 +1,6 @@
 # SkySworn local environment: Postgres + Redis + backend + frontend.
 #   Infrastructure only (recommended for development): docker compose up -d postgres redis
-#   Full stack:                                         docker compose up --build -d
+#   Full stack (migrations + seed included):            docker compose up --build -d --wait
 name: skysworn
 
 services:
@@ -33,7 +33,21 @@ services:
       timeout: 3s
       retries: 10
 
+  # One-shot job: migrations, then the idempotent seed. The API starts only after it succeeds.
+  db-init:
+    image: skysworn-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ['sh', '-c', 'npm run migration:run:prod && npm run seed:prod']
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-skysworn}:${POSTGRES_PASSWORD:-skysworn}@postgres:5432/${POSTGRES_DB:-skysworn}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   backend:
+    image: skysworn-backend
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -47,6 +61,8 @@ services:
     ports:
       - '127.0.0.1:3000:3000'
     depends_on:
+      db-init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:

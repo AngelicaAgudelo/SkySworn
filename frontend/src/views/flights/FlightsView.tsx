@@ -1,3 +1,4 @@
+import searchFlightsIcon from '@brand/icons/search-flights.png';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   FlightDTO,
@@ -19,7 +20,7 @@ import { applyStatusChange, findFlight, replaceFlight } from './results';
 
 type ViewState =
   | { kind: 'idle' }
-  | { kind: 'loading' }
+  | { kind: 'loading'; query: FlightSearchQuery }
   | { kind: 'error'; error: ApiError }
   | { kind: 'success'; query: FlightSearchQuery; results: FlightSearchResponseDTO };
 
@@ -66,7 +67,7 @@ export function FlightsView() {
     const controller = new AbortController();
     controllerRef.current = controller;
     lastQueryRef.current = query;
-    if (!silent) setState({ kind: 'loading' });
+    if (!silent) setState({ kind: 'loading', query });
     try {
       const results = await searchFlights(query, controller.signal);
       if (!controller.signal.aborted) setState({ kind: 'success', query, results });
@@ -105,7 +106,11 @@ export function FlightsView() {
   return (
     <div className="flex flex-col gap-6">
       <section aria-labelledby="search-title" className="flex flex-col gap-3">
-        <h1 id="search-title" className="text-2xl font-bold text-sw-red sm:text-3xl">
+        <h1
+          id="search-title"
+          className="flex items-center gap-3 text-2xl font-bold text-sw-red sm:text-3xl"
+        >
+          <img src={searchFlightsIcon} alt="" className="h-12 w-12 shrink-0 object-contain" />
           Tu próximo destino, más cerca.
         </h1>
         <SearchBar onSearch={handleSearch} loading={state.kind === 'loading'} />
@@ -119,7 +124,7 @@ export function FlightsView() {
         )}
 
         {state.kind === 'loading' && (
-          <p role="status" className="text-sw-muted">
+          <p role="status" className="sr-only">
             Buscando vuelos…
           </p>
         )}
@@ -140,9 +145,10 @@ export function FlightsView() {
           </div>
         )}
 
-        {state.kind === 'success' && (
+        {(state.kind === 'loading' || state.kind === 'success') && (
           <div className="flex flex-col gap-8">
-            {isStatusSimulatorEnabled() &&
+            {state.kind === 'success' &&
+              isStatusSimulatorEnabled() &&
               state.results.outbound.length + state.results.inbound.length > 0 && (
                 <StatusSimulator
                   flights={[...state.results.outbound, ...state.results.inbound]}
@@ -154,8 +160,9 @@ export function FlightsView() {
               origin={state.query.origin}
               destination={state.query.destination}
               day={state.query.departureDate}
-              flights={state.results.outbound}
+              flights={state.kind === 'success' ? state.results.outbound : null}
               emptyMessage="No encontramos vuelos para esta ruta y fecha."
+              emptySuggestion="Prueba otra fecha o intenta invertir la ruta."
               onSelect={handleSelect}
               highlightedIds={highlightedIds}
             />
@@ -165,8 +172,9 @@ export function FlightsView() {
                 origin={state.query.destination}
                 destination={state.query.origin}
                 day={state.query.returnDate}
-                flights={state.results.inbound}
+                flights={state.kind === 'success' ? state.results.inbound : null}
                 emptyMessage="No encontramos vuelos de regreso para esta fecha."
+                emptySuggestion="Prueba otra fecha de regreso."
                 onSelect={handleSelect}
                 highlightedIds={highlightedIds}
               />

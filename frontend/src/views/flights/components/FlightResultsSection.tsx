@@ -1,15 +1,21 @@
 import { useId } from 'react';
 import type { FlightDTO } from '@skysworn/shared';
 import { formatDayLabel } from '../format';
+import { EmptyResults } from './EmptyResults';
 import { FlightCard } from './FlightCard';
+import { FlightCardSkeleton } from './FlightCardSkeleton';
+
+const SKELETON_COUNT = 3;
 
 export interface FlightResultsSectionProps {
   title: string;
   origin: string;
   destination: string;
   day: string;
-  flights: FlightDTO[];
+  /** `null` while the search is in flight. */
+  flights: FlightDTO[] | null;
   emptyMessage: string;
+  emptySuggestion: string;
   onSelect?: (flight: FlightDTO) => void;
   highlightedIds?: ReadonlySet<string>;
 }
@@ -21,6 +27,7 @@ export function FlightResultsSection({
   day,
   flights,
   emptyMessage,
+  emptySuggestion,
   onSelect,
   highlightedIds,
 }: FlightResultsSectionProps) {
@@ -35,8 +42,16 @@ export function FlightResultsSection({
           {origin} → {destination} · {formatDayLabel(day)}
         </p>
       </header>
-      {flights.length === 0 ? (
-        <p className="rounded-sw-md bg-sw-white p-4 text-sw-muted shadow-sw-card">{emptyMessage}</p>
+      {flights === null ? (
+        <ul className="flex flex-col gap-3">
+          {Array.from({ length: SKELETON_COUNT }, (_, i) => (
+            <li key={i}>
+              <FlightCardSkeleton />
+            </li>
+          ))}
+        </ul>
+      ) : flights.length === 0 ? (
+        <EmptyResults message={emptyMessage} suggestion={emptySuggestion} />
       ) : (
         <ul className="flex flex-col gap-3">
           {flights.map((flight) => (

@@ -7,6 +7,7 @@ import { Select } from '../../../components/ui/Select';
 import { todayUtc } from '../../../utils/dates';
 import {
   EMPTY_SEARCH_FORM,
+  swapRoute,
   toSearchQuery,
   validateSearchForm,
   withTripType,
@@ -55,6 +56,11 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
     setTouched((prev) => ({ ...prev, [field]: true }));
   };
 
+  const swap = () => {
+    setValues(swapRoute);
+    setTouched((prev) => ({ ...prev, origin: true, destination: true }));
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!isValid || loading) {
@@ -81,23 +87,34 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
       </div>
       <div
         className={`grid gap-4 sm:grid-cols-2 lg:items-start ${
-          isRoundTrip ? 'lg:grid-cols-[1fr_1fr_1fr_1fr_auto]' : 'lg:grid-cols-[1fr_1fr_1fr_auto]'
+          isRoundTrip ? 'lg:grid-cols-[2fr_1fr_1fr_auto]' : 'lg:grid-cols-[2fr_1fr_auto]'
         }`}
       >
-        <Select
-          label="Origen"
-          options={AIRPORT_OPTIONS}
-          value={values.origin}
-          error={visibleError('origin')}
-          onChange={(e) => update('origin')(e.target.value)}
-        />
-        <Select
-          label="Destino"
-          options={AIRPORT_OPTIONS}
-          value={values.destination}
-          error={visibleError('destination')}
-          onChange={(e) => update('destination')(e.target.value)}
-        />
+        <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:col-span-2 lg:col-span-1">
+          <Select
+            label="Origen"
+            options={AIRPORT_OPTIONS}
+            value={values.origin}
+            error={visibleError('origin')}
+            onChange={(e) => update('origin')(e.target.value)}
+          />
+          <button
+            type="button"
+            onClick={swap}
+            aria-label="Invertir origen y destino"
+            title="Invertir origen y destino"
+            className="mt-6 flex h-[2.875rem] w-10 items-center justify-center rounded-sw-pill border border-sw-border bg-sw-white text-lg text-sw-red transition-colors hover:border-sw-orange hover:bg-sw-ivory"
+          >
+            <span aria-hidden="true">⇄</span>
+          </button>
+          <Select
+            label="Destino"
+            options={AIRPORT_OPTIONS}
+            value={values.destination}
+            error={visibleError('destination')}
+            onChange={(e) => update('destination')(e.target.value)}
+          />
+        </div>
         <Input
           label="Fecha de ida"
           type="date"
@@ -116,7 +133,11 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
             onChange={(e) => update('returnDate')(e.target.value)}
           />
         )}
-        <Button type="submit" disabled={!isValid || loading} className="w-full lg:mt-6 lg:w-auto">
+        <Button
+          type="submit"
+          disabled={!isValid || loading}
+          className={`w-full lg:mt-6 lg:w-auto ${isRoundTrip ? 'sm:col-span-2 lg:col-span-1' : 'sm:mt-6'}`}
+        >
           {loading ? 'Buscando…' : 'Buscar vuelos'}
         </Button>
       </div>

@@ -344,16 +344,16 @@ S2 y S3 son independientes entre sí; se ejecutan en orden S2 → S3.
 | Scripts de T5.8 | 0 coincidencias |
 | `npm run typecheck && npm run lint && npm run test:cov` | 0 errores, cobertura ≥ 80 % |
 
-### Checklist de completitud S5 = DoD del spec — ⏳ pendiente de aprobación
-- [ ] Entorno local con Docker (Postgres + Redis) y seed cargado sin errores
-- [ ] Estructura de carpetas respetada en `backend/`, `frontend/`, `shared/` y `docs/brand/`
-- [ ] Contratos de `shared/` compilando sin errores en ambos lados
-- [ ] UI alineada al kit de marca (sin hex quemados, logo, lema, íconos oficiales)
-- [ ] Búsqueda obligatoria ONE_WAY y ROUND_TRIP con UX completa (skeletons, vacío, responsive, swap)
-- [ ] Sincronización en tiempo real verificada en 2 pestañas (Playwright + manual)
-- [ ] Controles de seguridad en inputs implementados y pruebas del módulo `flights` en verde
-- [ ] Documentación final (`architecture.md`, `ia.md`, README)
-- [ ] Reporte S5 con la matriz del DoD y evidencias
+### Checklist de completitud S5 = DoD del spec — ✅ completada 2026-12-13, salvo el PR (ver `reports/slice-05-report.md`)
+- [x] Entorno local con Docker (Postgres + Redis) y seed cargado sin errores
+- [x] Estructura de carpetas respetada en `backend/`, `frontend/`, `shared/` y `docs/brand/`
+- [x] Contratos de `shared/` compilando sin errores en ambos lados
+- [x] UI alineada al kit de marca (sin hex quemados, logo, lema, íconos oficiales)
+- [x] Búsqueda obligatoria ONE_WAY y ROUND_TRIP con UX completa (skeletons, vacío, responsive, swap)
+- [x] Sincronización en tiempo real verificada en 2 pestañas (Playwright + manual)
+- [x] Controles de seguridad en inputs implementados y pruebas del módulo `flights` en verde
+- [x] Documentación final (`architecture.md`, `ia.md`, README)
+- [x] Reporte S5 con la matriz del DoD y evidencias
 - [ ] PR abierto tras tu aprobación
 
 ---

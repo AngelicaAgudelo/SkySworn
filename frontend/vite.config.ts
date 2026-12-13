@@ -27,6 +27,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     // Fixed values so the local .env never changes test results.
     env: { VITE_API_URL: 'http://localhost:3000/api', STATUS_SIMULATOR_ENABLED: 'false' },
     css: false,

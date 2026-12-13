@@ -21,6 +21,7 @@
     "test": "npm run build -w shared && npm run test --workspaces",
     "test:cov": "npm run build -w shared && npm run test:cov --workspaces",
     "test:e2e": "npm run build -w shared && npm run test:e2e -w backend",
+    "test:e2e:web": "npm run test:e2e -w frontend",
     "check:hex": "npm run check:hex -w frontend",
     "db:test:up": "docker compose -f docker-compose.test.yml up -d --wait",
     "db:test:down": "docker compose -f docker-compose.test.yml down -v"

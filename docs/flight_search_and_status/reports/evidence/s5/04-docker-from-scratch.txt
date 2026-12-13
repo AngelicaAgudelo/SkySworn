@@ -1,0 +1,125 @@
+$ docker compose down -v
+
+$ docker compose up --build -d --wait
+ Image skysworn-backend Building 
+ Image skysworn-backend Building 
+ Image skysworn-frontend Building 
+ Image skysworn-backend Built 
+ Image skysworn-backend Built 
+ Image skysworn-frontend Built 
+ Volume skysworn_postgres-data Creating 
+ Network skysworn_default Creating 
+ Volume skysworn_redis-data Creating 
+ Volume skysworn_redis-data Created 
+ Volume skysworn_postgres-data Created 
+ Network skysworn_default Created 
+ Container skysworn-redis-1 Creating 
+ Container skysworn-postgres-1 Creating 
+ Container skysworn-postgres-1 Created 
+ Container skysworn-db-init-1 Creating 
+ Container skysworn-redis-1 Created 
+ Container skysworn-db-init-1 Created 
+ Container skysworn-backend-1 Creating 
+ Container skysworn-backend-1 Created 
+ Container skysworn-frontend-1 Creating 
+ Container skysworn-frontend-1 Created 
+ Container skysworn-postgres-1 Starting 
+ Container skysworn-redis-1 Starting 
+ Container skysworn-postgres-1 Started 
+ Container skysworn-postgres-1 Waiting 
+ Container skysworn-redis-1 Started 
+ Container skysworn-redis-1 Waiting 
+ Container skysworn-postgres-1 Healthy 
+ Container skysworn-db-init-1 Starting 
+ Container skysworn-db-init-1 Started 
+ Container skysworn-db-init-1 Waiting 
+ Container skysworn-redis-1 Healthy 
+ Container skysworn-db-init-1 Exited 
+ Container skysworn-backend-1 Starting 
+ Container skysworn-backend-1 Started 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-backend-1 Healthy 
+ Container skysworn-frontend-1 Starting 
+ Container skysworn-frontend-1 Started 
+ Container skysworn-redis-1 Waiting 
+ Container skysworn-db-init-1 Waiting 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-frontend-1 Waiting 
+ Container skysworn-postgres-1 Waiting 
+ Container skysworn-db-init-1 Exited 
+ Container skysworn-postgres-1 Healthy 
+ Container skysworn-frontend-1 Healthy 
+ Container skysworn-backend-1 Healthy 
+ Container skysworn-redis-1 Healthy 
+exit=0
+
+$ docker compose ps -a
+SERVICE    STATUS
+backend    Up 17 seconds (healthy)
+db-init    Exited (0) 18 seconds ago
+frontend   Up 6 seconds
+postgres   Up 34 seconds (healthy)
+redis      Up 33 seconds (healthy)
+
+$ docker compose logs db-init
+> @skysworn/backend@0.1.0 migration:run:prod
+> typeorm migration:run -d dist/database/data-source.js
+0 migrations are already loaded in the database.
+2 migrations were found in the source code.
+2 migrations are new migrations must be executed.
+      CREATE TABLE "flights" (
+        "id"             uuid          NOT NULL DEFAULT gen_random_uuid(),
+        "flight_number"  varchar(16)   NOT NULL,
+        "origin"         char(3)       NOT NULL,
+        "destination"    char(3)       NOT NULL,
+        "departure_time" timestamptz   NOT NULL,
+        "arrival_time"   timestamptz   NOT NULL,
+        "base_price"     numeric(12,2) NOT NULL,
+        "status"         "flight_status" NOT NULL DEFAULT 'SCHEDULED',
+        "created_at"     timestamptz   NOT NULL DEFAULT now(),
+        "updated_at"     timestamptz   NOT NULL DEFAULT now(),
+        CONSTRAINT "pk_flights" PRIMARY KEY ("id"),
+        CONSTRAINT "uq_flights_flight_number" UNIQUE ("flight_number"),
+        CONSTRAINT "ck_flights_origin_iata" CHECK ("origin" ~ '^[A-Z]{3}$'),
+        CONSTRAINT "ck_flights_destination_iata" CHECK ("destination" ~ '^[A-Z]{3}$'),
+        CONSTRAINT "ck_flights_route" CHECK ("origin" <> "destination"),
+        CONSTRAINT "ck_flights_times" CHECK ("arrival_time" > "departure_time"),
+        CONSTRAINT "ck_flights_base_price" CHECK ("base_price" > 0)
+      )
+Migration CreateFlights1797033600000 has been executed successfully.
+      CREATE TABLE "seats" (
+        "id"             uuid          NOT NULL DEFAULT gen_random_uuid(),
+        "flight_id"      uuid          NOT NULL,
+        "seat_number"    varchar(4)    NOT NULL,
+        "row_number"     smallint      NOT NULL,
+        "column_letter"  char(1)       NOT NULL,
+        "seat_class"     "seat_class"  NOT NULL,
+        "price_modifier" numeric(5,2)  NOT NULL DEFAULT 1,
+        "status"         "seat_status" NOT NULL DEFAULT 'AVAILABLE',
+        "version"        integer       NOT NULL DEFAULT 1,
+        CONSTRAINT "pk_seats" PRIMARY KEY ("id"),
+        CONSTRAINT "fk_seats_flight" FOREIGN KEY ("flight_id")
+          REFERENCES "flights" ("id") ON DELETE CASCADE,
+        CONSTRAINT "uq_seats_flight_seat_number" UNIQUE ("flight_id", "seat_number"),
+        CONSTRAINT "ck_seats_row_number" CHECK ("row_number" > 0),
+        CONSTRAINT "ck_seats_column_letter" CHECK ("column_letter" ~ '^[A-Z]$'),
+        CONSTRAINT "ck_seats_price_modifier" CHECK ("price_modifier" > 0)
+      )
+Migration CreateSeats1797033600001 has been executed successfully.
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+> @skysworn/backend@0.1.0 seed:prod
+> node dist/database/seed/run-seed.js
+Seed (2026-12-13 UTC): +588 flights, +70560 seats. Database total: 588 flights, 70560 seats.
+
+$ curl localhost:3000/api/health
+{"status":"ok","postgres":"up","redis":"up"}
+$ curl "localhost:3000/api/flights?tripType=ONE_WAY&origin=BOG&destination=MDE&departureDate=2026-12-14"   (count + first flight)
+outbound: 4 inbound: 0
+{"id":"119fac69-d50e-43aa-8f31-ff7342877e66","flightNumber":"SK011-1214","origin":"BOG","destination":"MDE","departureTime":"2026-12-14T10:15:00.000Z","arrivalTime":"2026-12-14T11:10:00.000Z","basePrice":205000,"status":"SCHEDULED","availableSeats":120}
+
+$ curl -sI localhost:5173 | head -1
+HTTP/1.1 200 OK

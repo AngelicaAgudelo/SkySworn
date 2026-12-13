@@ -6,9 +6,21 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-config-prettier';
 
+const SQL_METHODS =
+  '/^(query|where|andWhere|orWhere|having|andHaving|orHaving|select|addSelect|orderBy|addOrderBy|groupBy|addGroupBy|innerJoin|leftJoin|innerJoinAndSelect|leftJoinAndSelect|from|onConflict)$/';
+
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', 'docs/**', '**/*.d.ts'],
+    ignores: [
+      '**/dist/**',
+      '**/dist-e2e/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      'docs/**',
+      '**/*.d.ts',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -19,6 +31,21 @@ export default tseslint.config(
   {
     files: ['backend/**/*.ts', 'shared/**/*.ts'],
     languageOptions: { globals: { ...globals.node, ...globals.jest } },
+  },
+  {
+    files: ['backend/**/*.ts'],
+    rules: {
+      // SQL injection prevention (spec §7): values travel as parameters, never inside the SQL text.
+      'no-restricted-syntax': [
+        'error',
+        ...['TemplateLiteral[expressions.length>0]', "BinaryExpression[operator='+']"].map(
+          (argument) => ({
+            selector: `CallExpression[callee.property.name=${SQL_METHODS}] > ${argument}`,
+            message: 'SQL built from values: use parameters (spec §7).',
+          }),
+        ),
+      ],
+    },
   },
   {
     files: ['frontend/**/*.{ts,tsx}'],
@@ -32,7 +59,7 @@ export default tseslint.config(
         'error',
         {
           selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-          message: 'Prohibido dangerouslySetInnerHTML (spec §7, prevención de XSS).',
+          message: 'dangerouslySetInnerHTML is forbidden: XSS prevention (spec §7).',
         },
       ],
     },

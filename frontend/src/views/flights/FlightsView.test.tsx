@@ -65,11 +65,18 @@ describe('FlightsView', () => {
     expect(screen.getByText(/BOG → MDE/)).toBeInTheDocument();
   });
 
-  it('shows a message when there are no flights', async () => {
+  it('shows a friendly empty state that suggests another date or the reverse route', async () => {
     vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({ outbound: [], inbound: [] });
     render(<FlightsView />);
     await fillAndSearch();
-    expect(await screen.findByText(/No encontramos vuelos/)).toBeInTheDocument();
+    const empty = await screen.findByTestId('empty-results');
+    expect(empty).toHaveTextContent(/No encontramos vuelos/);
+    expect(empty).toHaveTextContent(/otra fecha/);
+    expect(empty).toHaveTextContent(/invertir la ruta/);
+    expect(empty.querySelector('img')).toHaveAttribute(
+      'src',
+      expect.stringContaining('travel-calm'),
+    );
   });
 
   it('shows the loading state while waiting', async () => {
@@ -77,6 +84,10 @@ describe('FlightsView', () => {
     render(<FlightsView />);
     await fillAndSearch();
     expect(screen.getByRole('status')).toHaveTextContent('Buscando vuelos');
+    const outbound = screen.getByRole('region', { name: 'Vuelos de ida' });
+    expect(within(outbound).getAllByTestId('flight-card-skeleton').length).toBeGreaterThan(0);
+    expect(within(outbound).getByText(/BOG → MDE/)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Vuelos de vuelta' })).not.toBeInTheDocument();
   });
 
   it('shows the API error with the per-field detail', async () => {

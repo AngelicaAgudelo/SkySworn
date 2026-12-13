@@ -1,0 +1,22 @@
+$ npx eslint backend/src/sql-mutation.ts frontend/src/xss-mutation.tsx   # temporary mutation files, deleted afterwards
+    import type { DataSource } from 'typeorm';
+    
+    export const unsafe = (ds: DataSource, origin: string) =>
+      Promise.all([
+        ds.query(`SELECT * FROM flights WHERE origin = '${origin}'`),
+        ds.query("SELECT * FROM flights WHERE origin = '" + origin + "'"),
+        ds.createQueryBuilder().select('f').from('flights', 'f').where(`f.origin = '${origin}'`),
+      ]);
+    export const Unsafe = ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />;
+
+<repo>\backend\src\sql-mutation.ts
+  5:14  error  SQL built from values: use parameters (spec §7)  no-restricted-syntax
+  6:14  error  SQL built from values: use parameters (spec §7)  no-restricted-syntax
+  7:68  error  SQL built from values: use parameters (spec §7)  no-restricted-syntax
+
+<repo>\frontend\src\xss-mutation.tsx
+  1:60  error  dangerouslySetInnerHTML is forbidden: XSS prevention (spec §7)  no-restricted-syntax
+
+✖ 4 problems (4 errors, 0 warnings)
+
+exit=1

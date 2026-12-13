@@ -1,3 +1,4 @@
+import easyBookingIcon from '@brand/icons/easy-booking.png';
 import { FlightStatus, type FlightDTO } from '@skysworn/shared';
 import { Button } from '../../../components/ui/Button';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
@@ -32,7 +33,10 @@ export function FlightCard({ flight, onSelect, highlighted = false }: FlightCard
       <div className="flex flex-1 flex-col gap-2">
         <div className="flex items-center gap-3">
           <div className="w-20 shrink-0 text-center">
-            <p className="font-heading text-2xl font-bold tabular-nums">
+            <p
+              data-testid="departure-time"
+              className="font-heading text-2xl font-bold tabular-nums"
+            >
               {formatTime(flight.departureTime)}
             </p>
             <p className="text-sm font-medium text-sw-muted">{flight.origin}</p>
@@ -46,7 +50,7 @@ export function FlightCard({ flight, onSelect, highlighted = false }: FlightCard
             <p className="font-heading text-2xl font-bold tabular-nums">
               {formatTime(flight.arrivalTime)}
               {offset > 0 && (
-                <sup className="ml-0.5 text-xs font-semibold text-sw-orange">+{offset}</sup>
+                <sup className="ml-0.5 text-xs font-semibold text-sw-red">+{offset}</sup>
               )}
             </p>
             <p className="text-sm font-medium text-sw-muted">{flight.destination}</p>
@@ -60,14 +64,18 @@ export function FlightCard({ flight, onSelect, highlighted = false }: FlightCard
         </p>
       </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-52 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+      <div className="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
         <div className="sm:text-right">
           <p className="text-xs text-sw-muted">Tarifa desde</p>
           <p data-testid="flight-price" className="font-heading text-xl font-bold text-sw-red">
             {formatPrice(flight.basePrice)}
           </p>
         </div>
-        <Button disabled={!selectable} onClick={() => onSelect?.(flight)}>
+        <Button
+          disabled={!selectable}
+          icon={selectable ? easyBookingIcon : undefined}
+          onClick={() => onSelect?.(flight)}
+        >
           {actionLabel}
         </Button>
       </div>

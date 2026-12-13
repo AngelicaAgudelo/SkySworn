@@ -71,6 +71,10 @@ export function withTripType(values: SearchFormValues, tripType: TripType): Sear
   };
 }
 
+export function swapRoute(values: SearchFormValues): SearchFormValues {
+  return { ...values, origin: values.destination, destination: values.origin };
+}
+
 export function toSearchQuery(values: SearchFormValues): FlightSearchQuery {
   const { returnDate, ...query } = values;
   return query.tripType === TripType.ROUND_TRIP ? { ...query, returnDate } : query;

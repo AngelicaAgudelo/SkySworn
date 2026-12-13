@@ -1,0 +1,15 @@
+$ grep -rn "dangerouslySetInnerHTML" frontend/src | wc -l
+0
+
+$ grep -rnE "\.(query|where|andWhere|orWhere|having|select|addSelect|orderBy|from)\(\s*`[^`]*\$\{" backend/src | wc -l   # SQL con interpolación
+0
+
+$ grep -rnE "\.(query|where|andWhere|orWhere)\([^)]*[\x27\"]\s*\+" backend/src | wc -l   # SQL concatenado
+0
+
+$ npm run check:hex
+check:hex — 0 matches in: src/components, src/views
+exit=0
+
+$ npm run lint   # incluye las reglas no-restricted-syntax de XSS y SQL
+exit=0

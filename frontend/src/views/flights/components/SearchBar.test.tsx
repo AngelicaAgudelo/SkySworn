@@ -183,3 +183,34 @@ describe('SearchBar (ROUND_TRIP)', () => {
     });
   });
 });
+
+describe('SearchBar swap', () => {
+  it('swaps origin and destination in one click and searches the reverse route', async () => {
+    const { user, origin, destination, date, submit, onSearch } = setup();
+    await user.selectOptions(origin, 'BOG');
+    await user.selectOptions(destination, 'MDE');
+    fireEvent.change(date, { target: { value: '2026-12-20' } });
+
+    await user.click(screen.getByRole('button', { name: 'Invertir origen y destino' }));
+
+    expect(origin).toHaveValue('MDE');
+    expect(destination).toHaveValue('BOG');
+    await user.click(submit);
+    expect(onSearch).toHaveBeenCalledWith(
+      expect.objectContaining({ origin: 'MDE', destination: 'BOG' }),
+    );
+  });
+
+  it('revalidates both fields after swapping', async () => {
+    const { user, origin, destination, submit } = setup();
+    await user.selectOptions(origin, 'BOG');
+
+    await user.click(screen.getByRole('button', { name: 'Invertir origen y destino' }));
+
+    expect(origin).toHaveValue('');
+    expect(destination).toHaveValue('BOG');
+    expect(screen.getByText('Selecciona el origen')).toBeInTheDocument();
+    expect(origin).toHaveAttribute('aria-invalid', 'true');
+    expect(submit).toBeDisabled();
+  });
+});

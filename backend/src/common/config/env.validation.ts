@@ -21,7 +21,7 @@ export class EnvironmentVariables {
   @Matches(/^rediss?:\/\/\S+$/, { message: 'must be a redis:// URL' })
   REDIS_URL: string;
 
-  @Matches(/^https?:\/\/[^\s/]+$/, { message: 'debe ser un origen http(s)://host[:puerto]' })
+  @Matches(/^https?:\/\/[^\s/]+$/, { message: 'must be an http(s)://host[:port] origin' })
   FRONTEND_ORIGIN: string;
 
   @Transform(({ value }) => value === true || value === 'true')
