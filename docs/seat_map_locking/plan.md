@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3, S4 y S5 están **✅ completadas** (2026-12-13, `reports/slice-03-report.md`, que incluye C4, `reports/slice-04-report.md` y `reports/slice-05-report.md`). S6 está **implementada y en revisión** (`reports/slice-06-report.md`); S7 sigue en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3, S4, S5 y S6 están **✅ completadas** (2026-12-13, `reports/slice-03-report.md`, que incluye C4, `reports/slice-04-report.md`, `reports/slice-05-report.md` y `reports/slice-06-report.md`); S7 sigue en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -381,7 +381,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `redis-cli ZRANGE locks:expirations 0 -1` después del barrido | sin miembros vencidos |
 | Navegador | captura del contador en rojo y del asiento liberado |
 
-### Checklist de completitud S6 — 🔎 implementada, en revisión (2026-12-13, ver `reports/slice-06-report.md`; checklist aprobado con las propuestas D1 a D8)
+### Checklist de completitud S6 — ✅ completada (2026-12-13, ver `reports/slice-06-report.md`; checklist aprobado con las propuestas D1 a D8; desviaciones 1 a 6 y correcciones del gate aprobadas en su sección 6.1)
 - [x] Worker cada 5 s (configurable vía `SEAT_LOCK_SWEEP_INTERVAL_MS`), sin `KEYS *`, idempotente ante carreras
 - [x] `seat.released` EXPIRED y `availability_changed` emitidos
 - [x] Contador sincronizado con el servidor, rojo con menos de 1 minuto, sin valores negativos
