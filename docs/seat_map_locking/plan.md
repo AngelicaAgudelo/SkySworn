@@ -239,6 +239,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 ### Tareas
 | ID | Tarea | Ruta principal |
 |---|---|---|
+| T3.0 | Antes de las demás tareas: corrección menor C4 heredada de S2. El selector de pasajeros a 1366 px en ida y vuelta queda equilibrado (ver `reports/slice-02-report.md`, sección 6.2) | `views/flights/components/` |
 | T3.1 | `LockSeatRequest` y el helper `hashSessionId` en `shared` (Q2) | `shared/src/` |
 | T3.2 | Script Lua de adquisición (Q4, Q9) y `SeatLockPort.acquireLock` / `getSessionLocks`, con `SEAT_LOCK_TTL_SECONDS` (A5) | `seats/adapters/`, `seats/ports/` |
 | T3.3 | `LockSeatDto` (`sessionId` UUID v4, `maxSeats` opcional de 1 a 6; `whitelist`) | `seats/dto/` |
