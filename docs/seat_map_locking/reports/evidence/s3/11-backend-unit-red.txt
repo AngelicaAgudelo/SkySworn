@@ -1,0 +1,124 @@
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+FAIL unit src/seats/dto/lock-seat.dto.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/seats/dto/lock-seat.dto.spec.ts[0m:[93m4[0m:[93m29[0m - [91merror[0m[90m TS2307: [0mCannot find module './lock-seat.dto' or its corresponding type declarations.
+
+    [7m4[0m import { LockSeatDto } from './lock-seat.dto';
+    [7m [0m [91m                            ~~~~~~~~~~~~~~~~~[0m
+
+PASS unit src/common/pipes/validation.pipe.spec.ts (27.606 s)
+PASS unit src/flights/dto/update-flight-status.dto.spec.ts (28.342 s)
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts (28.132 s)
+PASS unit src/common/pipes/uuid.pipe.spec.ts (6.192 s)
+PASS unit src/common/health/health.service.spec.ts (29.736 s)
+PASS unit src/flights/flights.service.spec.ts (30.251 s)
+PASS unit src/common/health/health.controller.spec.ts (30.311 s)
+FAIL unit src/seats/seat-lock.keys.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/seats/seat-lock.keys.spec.ts[0m:[93m3[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"./seat-lock.keys"' has no exported member 'expirationMember'.
+
+    [7m3[0m   expirationMember,
+    [7m [0m [91m  ~~~~~~~~~~~~~~~~[0m
+    [96msrc/seats/seat-lock.keys.spec.ts[0m:[93m4[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"./seat-lock.keys"' has no exported member 'flightLockKeyPrefix'.
+
+    [7m4[0m   flightLockKeyPrefix,
+    [7m [0m [91m  ~~~~~~~~~~~~~~~~~~~[0m
+
+FAIL unit src/common/config/env.validation.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/common/config/env.validation.spec.ts[0m:[93m63[0m:[93m38[0m - [91merror[0m[90m TS2339: [0mProperty 'SEAT_LOCK_TTL_SECONDS' does not exist on type 'EnvironmentVariables'.
+
+    [7m63[0m     expect(validateEnv({ ...VALID }).SEAT_LOCK_TTL_SECONDS).toBe(300);
+    [7m  [0m [91m                                     ~~~~~~~~~~~~~~~~~~~~~[0m
+    [96msrc/common/config/env.validation.spec.ts[0m:[93m64[0m:[93m66[0m - [91merror[0m[90m TS2339: [0mProperty 'SEAT_LOCK_TTL_SECONDS' does not exist on type 'EnvironmentVariables'.
+
+    [7m64[0m     expect(validateEnv({ ...VALID, SEAT_LOCK_TTL_SECONDS: '2' }).SEAT_LOCK_TTL_SECONDS).toBe(2);
+    [7m  [0m [91m                                                                 ~~~~~~~~~~~~~~~~~~~~~[0m
+
+PASS unit src/common/validation/calendar-date.spec.ts
+FAIL unit src/seats/seats.service.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/seats/seats.service.spec.ts[0m:[93m4[0m:[93m39[0m - [91merror[0m[90m TS2305: [0mModule '"@skysworn/shared"' has no exported member 'SEAT_LOCKED'.
+
+    [7m4[0m import { FlightStatus, hashSessionId, SEAT_LOCKED, SeatClass, SeatStatus } from '@skysworn/shared';
+    [7m [0m [91m                                      ~~~~~~~~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m6[0m:[93m15[0m - [91merror[0m[90m TS2305: [0mModule '"./ports/seat-lock.port"' has no exported member 'AcquireLockResult'.
+
+    [7m6[0m import type { AcquireLockResult, ActiveSeatLock, SeatLockPort } from './ports/seat-lock.port';
+    [7m [0m [91m              ~~~~~~~~~~~~~~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m57[0m:[93m5[0m - [91merror[0m[90m TS2554: [0mExpected 2 arguments, but got 4.
+
+    [7m57[0m     events as unknown as EventEmitter2,
+    [7m  [0m [91m    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [7m58[0m     config as unknown as ConfigService,
+    [7m  [0m [91m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m189[0m:[93m31[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m189[0m     const dto = await service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID, maxSeats: 2 });
+    [7m   [0m [91m                              ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m215[0m:[93m19[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m215[0m     await service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID, maxSeats });
+    [7m   [0m [91m                  ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m223[0m:[93m19[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m223[0m     await service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID });
+    [7m   [0m [91m                  ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m240[0m:[93m31[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m240[0m     const dto = await service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID });
+    [7m   [0m [91m                              ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m249[0m:[93m26[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m249[0m     await expect(service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID })).rejects.toThrow(
+    [7m   [0m [91m                         ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m258[0m:[93m26[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m258[0m     await expect(service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID })).rejects.toThrow(
+    [7m   [0m [91m                         ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m273[0m:[93m39[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m273[0m         await conflictMessage(service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID })),
+    [7m   [0m [91m                                      ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m285[0m:[93m17[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m285[0m         service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID }),
+    [7m   [0m [91m                ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m295[0m:[93m37[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m295[0m       await conflictMessage(service.lock(FLIGHT_ID, booked.id, { sessionId: SESSION_ID })),
+    [7m   [0m [91m                                    ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m304[0m:[93m37[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m304[0m       await conflictMessage(service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID })),
+    [7m   [0m [91m                                    ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m314[0m:[93m17[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m314[0m         service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID, maxSeats: 2 }),
+    [7m   [0m [91m                ~~~~[0m
+    [96msrc/seats/seats.service.spec.ts[0m:[93m327[0m:[93m15[0m - [91merror[0m[90m TS2339: [0mProperty 'lock' does not exist on type 'SeatsService'.
+
+    [7m327[0m       service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID }),
+    [7m   [0m [91m              ~~~~[0m
+
+PASS unit src/common/filters/all-exceptions.filter.spec.ts
+
+Test Suites: 4 failed, 9 passed, 13 total
+Tests:       108 passed, 108 total
+Snapshots:   0 total
+Time:        34.774 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest.config.ts

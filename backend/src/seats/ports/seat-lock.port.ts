@@ -7,6 +7,24 @@ export interface ActiveSeatLock {
   expiresAt: string;
 }
 
+export interface AcquireLockRequest {
+  flightId: string;
+  seatId: string;
+  sessionId: string;
+  /** Seats the session may hold on the flight, already capped by the caller. */
+  maxSeats: number;
+  ttlSeconds: number;
+}
+
+/**
+ * ALREADY_HELD returns the session's current lock unchanged (Q9); TAKEN means another
+ * session holds the seat; LIMIT_REACHED means the session already holds `maxSeats` seats.
+ */
+export type AcquireLockResult =
+  | { outcome: 'ACQUIRED' | 'ALREADY_HELD'; lock: ActiveSeatLock }
+  | { outcome: 'TAKEN' }
+  | { outcome: 'LIMIT_REACHED' };
+
 /** Every method rejects with SeatLockUnavailableError when the store cannot be reached. */
 export interface SeatLockPort {
   /** Every requested id is in the map (0 when it has no locks); an empty list skips the store. */
@@ -14,4 +32,10 @@ export interface SeatLockPort {
 
   /** Locks of one flight whose `expiresAt` is still in the future (Q10). */
   getFlightLocks(flightId: string): Promise<ActiveSeatLock[]>;
+
+  /** One atomic step: cap check, `SET NX EX`, session index and expirations index (Q4). */
+  acquireLock(request: AcquireLockRequest): Promise<AcquireLockResult>;
+
+  /** Active locks one session holds on one flight. */
+  getSessionLocks(flightId: string, sessionId: string): Promise<ActiveSeatLock[]>;
 }

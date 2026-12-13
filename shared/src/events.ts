@@ -15,3 +15,15 @@ export interface FlightStatusChangedPayload {
   /** ISO 8601. */
   updatedAt: string;
 }
+
+/** Emitted internally after a new seat lock; S5 forwards it to the `flight:{flightId}` room. */
+export const SEAT_LOCKED = 'seat.locked' as const;
+
+export interface SeatLockedPayload {
+  flightId: string;
+  seatId: string;
+  /** `hashSessionId` of the holder (Q2). */
+  lockedBy: string;
+  /** ISO 8601. */
+  lockExpiresAt: string;
+}

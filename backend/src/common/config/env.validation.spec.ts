@@ -59,6 +59,19 @@ describe('validateEnv', () => {
     },
   );
 
+  it('locks seats for 5 minutes by default and accepts a shorter TTL for tests (A5)', () => {
+    expect(validateEnv({ ...VALID }).SEAT_LOCK_TTL_SECONDS).toBe(300);
+    expect(validateEnv({ ...VALID, SEAT_LOCK_TTL_SECONDS: '2' }).SEAT_LOCK_TTL_SECONDS).toBe(2);
+  });
+
+  it('rejects a SEAT_LOCK_TTL_SECONDS that is not a positive integer', () => {
+    for (const value of ['0', '-1', '1.5', 'abc', '']) {
+      expect(() => validateEnv({ ...VALID, SEAT_LOCK_TTL_SECONDS: value })).toThrow(
+        'SEAT_LOCK_TTL_SECONDS',
+      );
+    }
+  });
+
   it('parses PORT and STATUS_SIMULATOR_ENABLED from strings', () => {
     const env = validateEnv({ ...VALID, PORT: '4000', STATUS_SIMULATOR_ENABLED: 'true' });
     expect(env.PORT).toBe(4000);

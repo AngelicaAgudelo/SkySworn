@@ -1,4 +1,11 @@
-import { EXPIRATIONS_KEY, flightLocksPattern, lockKey, sessionLocksKey } from './seat-lock.keys';
+import {
+  EXPIRATIONS_KEY,
+  expirationMember,
+  flightLockKeyPrefix,
+  flightLocksPattern,
+  lockKey,
+  sessionLocksKey,
+} from './seat-lock.keys';
 
 describe('seat lock key contract (spec §4, Q1)', () => {
   const flightId = '11111111-1111-4111-8111-111111111111';
@@ -21,17 +28,28 @@ describe('seat lock key contract (spec §4, Q1)', () => {
     expect(EXPIRATIONS_KEY).toBe('locks:expirations');
   });
 
+  it('an expirations member is {flightId}:{seatId}', () => {
+    expect(expirationMember(flightId, seatId)).toBe(`${flightId}:${seatId}`);
+  });
+
+  it('every lock key of a flight starts with its prefix', () => {
+    expect(lockKey(flightId, seatId)).toBe(`${flightLockKeyPrefix(flightId)}${seatId}`);
+  });
+
   it.each(['*', 'abc', `${flightId}*`, ''])(
     'rejects the non-UUID flightId %p to avoid arbitrary SCAN patterns',
     (bad) => {
       expect(() => flightLocksPattern(bad)).toThrow();
       expect(() => lockKey(bad, seatId)).toThrow();
       expect(() => sessionLocksKey(bad, sessionId)).toThrow();
+      expect(() => flightLockKeyPrefix(bad)).toThrow();
+      expect(() => expirationMember(bad, seatId)).toThrow();
     },
   );
 
   it('rejects a non-UUID seatId or sessionId', () => {
     expect(() => lockKey(flightId, 'seat-1')).toThrow();
     expect(() => sessionLocksKey(flightId, 'session')).toThrow();
+    expect(() => expirationMember(flightId, 'seat-1')).toThrow();
   });
 });

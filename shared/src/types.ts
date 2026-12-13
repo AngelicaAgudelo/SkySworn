@@ -130,3 +130,11 @@ export interface FlightSeatMapDTO {
   status: FlightStatus;
   seats: SeatDTO[];
 }
+
+/** Body of `POST /api/flights/:flightId/seats/:seatId/lock`. */
+export interface LockSeatRequest {
+  /** UUID v4 of the browser tab; never published (Q2). */
+  sessionId: string;
+  /** 1 to 6; the server caps it at 6 seats per session and flight either way. */
+  maxSeats?: number;
+}

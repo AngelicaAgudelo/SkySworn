@@ -67,6 +67,12 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1000)
   SEAT_LOCK_THROTTLE_TTL_MS = 60_000;
+
+  /** Lifetime of a seat lock; tests shorten it (A5). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  SEAT_LOCK_TTL_SECONDS = 300;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

@@ -4,9 +4,12 @@ import {
   FlightStatus,
   hashSessionId,
   SeatClass,
+  SEAT_LOCKED,
   SeatStatus,
   type FlightSeatMapDTO,
+  type LockSeatRequest,
   type SeatDTO,
+  type SeatLockedPayload,
 } from '../src';
 
 describe('shared/types — seat enums (HU2 spec §2)', () => {
@@ -67,5 +70,21 @@ describe('hashSessionId (Q2)', () => {
     expect(a).toMatch(/^[0-9a-f]{64}$/);
     expect(a).not.toContain(sessionId);
     expect(a).not.toBe(b);
+  });
+});
+
+describe('seat locking contracts (HU2 spec §4)', () => {
+  it('LockSeatRequest carries the sessionId and an optional seat cap', () => {
+    expectTypeOf<LockSeatRequest>().toEqualTypeOf<{ sessionId: string; maxSeats?: number }>();
+  });
+
+  it('seat.locked carries the hashed holder and the expiry, never the raw sessionId', () => {
+    expect(SEAT_LOCKED).toBe('seat.locked');
+    expectTypeOf<SeatLockedPayload>().toEqualTypeOf<{
+      flightId: string;
+      seatId: string;
+      lockedBy: string;
+      lockExpiresAt: string;
+    }>();
   });
 });

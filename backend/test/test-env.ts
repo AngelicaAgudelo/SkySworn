@@ -6,6 +6,8 @@ export const TEST_ENV = {
   REDIS_URL: 'redis://localhost:6380',
   FRONTEND_ORIGIN: 'http://localhost:5173',
   STATUS_SIMULATOR_ENABLED: 'true',
+  // High enough that the concurrency bursts assert 200 vs 409, never 429 (spec §6, Q11).
+  SEAT_LOCK_THROTTLE_LIMIT: '10000',
 } as const;
 
 export function applyTestEnv(): void {

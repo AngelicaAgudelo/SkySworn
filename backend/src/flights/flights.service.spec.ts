@@ -55,6 +55,8 @@ const repository = { findByRouteAndDay: jest.fn(), updateStatus: jest.fn() };
 const seatLocks: jest.Mocked<SeatLockPort> = {
   countActiveLocks: jest.fn(),
   getFlightLocks: jest.fn(),
+  acquireLock: jest.fn(),
+  getSessionLocks: jest.fn(),
 };
 const events = { emit: jest.fn() };
 const service = new FlightsService(

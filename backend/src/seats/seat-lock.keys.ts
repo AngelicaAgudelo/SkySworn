@@ -14,15 +14,24 @@ function assertUuid(value: string, name: string): void {
   if (!UUID.test(value)) throw new Error(`Invalid ${name} for a seat lock key`);
 }
 
-export function lockKey(flightId: string, seatId: string): string {
+export function flightLockKeyPrefix(flightId: string): string {
   assertUuid(flightId, 'flightId');
+  return `lock:flight:${flightId}:seat:`;
+}
+
+export function lockKey(flightId: string, seatId: string): string {
   assertUuid(seatId, 'seatId');
-  return `lock:flight:${flightId}:seat:${seatId}`;
+  return `${flightLockKeyPrefix(flightId)}${seatId}`;
 }
 
 export function flightLocksPattern(flightId: string): string {
+  return `${flightLockKeyPrefix(flightId)}*`;
+}
+
+export function expirationMember(flightId: string, seatId: string): string {
   assertUuid(flightId, 'flightId');
-  return `lock:flight:${flightId}:seat:*`;
+  assertUuid(seatId, 'seatId');
+  return `${flightId}:${seatId}`;
 }
 
 export function sessionLocksKey(flightId: string, sessionId: string): string {

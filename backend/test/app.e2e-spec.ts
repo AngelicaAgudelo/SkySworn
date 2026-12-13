@@ -79,6 +79,36 @@ describe('App (e2e): health and cross-cutting security', () => {
     });
   });
 
+  describe('CORS for seat locks', () => {
+    const path = '/api/flights/x/seats/y/lock';
+
+    it.each(['POST', 'DELETE'])(
+      'preflight of %s with x-session-id from the authorized origin is allowed',
+      async (method) => {
+        const res = await request(app.getHttpServer())
+          .options(path)
+          .set('Origin', TEST_ENV.FRONTEND_ORIGIN)
+          .set('Access-Control-Request-Method', method)
+          .set('Access-Control-Request-Headers', 'content-type,x-session-id')
+          .expect(204);
+        expect(res.headers['access-control-allow-origin']).toBe(TEST_ENV.FRONTEND_ORIGIN);
+        expect(res.headers['access-control-allow-methods']).toContain(method);
+        expect(res.headers['access-control-allow-headers']?.toLowerCase()).toContain(
+          'x-session-id',
+        );
+      },
+    );
+
+    it('preflight from another origin gets no CORS headers', async () => {
+      const res = await request(app.getHttpServer())
+        .options(path)
+        .set('Origin', 'https://evil.example.com')
+        .set('Access-Control-Request-Method', 'DELETE')
+        .set('Access-Control-Request-Headers', 'x-session-id');
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
+    });
+  });
+
   describe('headers', () => {
     it('does not expose X-Powered-By', async () => {
       const res = await request(app.getHttpServer()).get('/api/health');

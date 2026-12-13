@@ -10,6 +10,12 @@ export interface FlightWithSeats {
   seats: Seat[];
 }
 
+export interface FlightSeat {
+  flight: Flight;
+  /** `null` when the seat does not exist or belongs to another flight. */
+  seat: Seat | null;
+}
+
 @Injectable()
 export class SeatsRepository {
   constructor(
@@ -26,5 +32,13 @@ export class SeatsRepository {
       order: { rowNumber: 'ASC', columnLetter: 'ASC' },
     });
     return { flight, seats };
+  }
+
+  /** `null` when the flight does not exist. */
+  async findFlightSeat(flightId: string, seatId: string): Promise<FlightSeat | null> {
+    const flight = await this.flights.findOneBy({ id: flightId });
+    if (!flight) return null;
+    const seat = await this.seats.findOneBy({ id: seatId, flightId });
+    return { flight, seat };
   }
 }
