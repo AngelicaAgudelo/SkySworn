@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-13 |
-| Rama / commit | `feat/hu2-seat-map-locking` / ver `git log` (commits `feat(s1)` y `docs(s1)`) |
+| Rama / commit | `feat/hu2-seat-map-locking` / `878ac39`, `7a52e13`, `f1a0da5` |
 | Autoría | AngelicaAgudelo + IA (Claude Code, ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-13 (orden de ejecución de la etapa 1) |
 
