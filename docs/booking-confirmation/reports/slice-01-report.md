@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-13 |
-| Rama / commit | `feat/hu3-booking-confirmation` / `0a0dd91` (código), commit de documentación posterior |
+| Rama / commit | `feat/hu3-booking-confirmation` / `0a0dd91` (código), `917bdde` (reporte) |
 | Autoría | AngelicaAgudelo + IA (ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-13 (con D1 a D6) |
 
@@ -75,13 +75,13 @@ Todo está en `reports/evidence/s1/`:
 | D1. La reacción en vivo del checkout (`seat.released`, `seat.locked` ajeno, `flight.status_changed` CANCELLED y relectura al reconectar) se adelanta de T4.6 (S4) a S1; `seat.booked` queda en S4 | El hook `useSeatMapSocket` ya trae esos handlers; con ellos, el aviso del spec §3 llega antes de que la persona intente pagar | Revisión del checklist (2026-12-13) |
 | D3. Las reglas de Q7 y Q8 viven en `shared/src/payment.ts` y `shared/src/booking-input.ts` (el plan las ubicaba en `views/checkout`); `booking-input.ts` reemplaza el nombre tentativo `passenger.ts` para no confundirlo con `passengers.ts` (conteo de pasajeros) | Una sola implementación para el formulario y el API: no hay una segunda copia que se desvíe | Revisión del checklist (2026-12-13) |
 | D4. `CheckoutView` programa su propio temporizador con `serverNow()`, como `SeatMapView`, en vez de agregar un callback a `LockCountdown` | El componente se queda de solo presentación y no cambia el mapa | Revisión del checklist (2026-12-13) |
-| D7. Una pérdida que no es por vencimiento (`seat.released` MANUAL, `seat.locked` de otra sesión o reconexión) dice "Ya no tienes reservado el asiento 3A" en vez de "Se venció el tiempo de reserva…" | "Se venció" sería falso en esos casos; las dos alertas llevan el mismo enlace al mapa | Decisión de la IA, para revisión |
-| D8. El resumen dice "Maletas adicionales (3)" en vez de "Equipaje adicional (3 maletas)" | El texto largo partía la fila en dos líneas en el panel de 320 px a 1280 px (visto en la captura) | Decisión de la IA, para revisión |
-| D9. En S1, "Confirmar y pagar" queda habilitado con el formulario válido pero no hace nada | El envío es T2.9 (S2); el checklist de S1 pide solo el estado deshabilitado mientras el formulario sea inválido | Decisión de la IA, para revisión |
-| D10. El encabezado del checkout usa el ícono `passenger` | Sigue el patrón del mapa (ícono + título); el spec no define el ícono de esta vista | Decisión de la IA, para revisión |
+| D7. Una pérdida que no es por vencimiento (`seat.released` MANUAL, `seat.locked` de otra sesión o reconexión) dice "Ya no tienes reservado el asiento 3A" en vez de "Se venció el tiempo de reserva…" | "Se venció" sería falso en esos casos; las dos alertas llevan el mismo enlace al mapa | Revisión humana (2026-12-13) |
+| D8. El resumen dice "Maletas adicionales (3)" en vez de "Equipaje adicional (3 maletas)" | El texto largo partía la fila en dos líneas en el panel de 320 px a 1280 px (visto en la captura) | Revisión humana (2026-12-13) |
+| D9. En S1, "Confirmar y pagar" queda habilitado con el formulario válido pero no hace nada | El envío es T2.9 (S2); el checklist de S1 pide solo el estado deshabilitado mientras el formulario sea inválido | Revisión humana (2026-12-13) |
+| D10. El encabezado del checkout usa el ícono `passenger` | Sigue el patrón del mapa (ícono + título); el spec no define el ícono de esta vista | Revisión humana (2026-12-13) |
 
 ### 6.1 Aprobaciones
-Pendiente: revisión humana de D7 a D10.
+Revisión humana realizada (2026-12-13): D7 a D10 aprobadas, junto con las dos deudas de la sección 7 asignadas a S5 (contador y resumen a la vista en pantallas angostas; botón deshabilitado que no dice qué falta). D1, D3 y D4 ya estaban aprobadas con el checklist. **S1 cerrada sin pendientes.**
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |

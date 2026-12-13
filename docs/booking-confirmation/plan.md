@@ -1,6 +1,6 @@
 # Plan de implementación: HU3, confirmación y procesamiento de la reserva
 
-> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 ejecutada** (2026-12-13, en revisión) y S2 a S5 **⏳ pendientes de ejecución**.
+> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13) y S2 a S5 **⏳ pendientes de ejecución**.
 
 ## 0. Contexto
 La HU3 se construye sobre el monorepo de HU1 y HU2:
@@ -177,7 +177,7 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | `npm run check:hex` | 0 coincidencias |
 | Gate común | en verde |
 
-### Checklist de completitud S1 — aprobado (2026-12-13, con D1 a D6), ✅ ejecutado (2026-12-13, ver `reports/slice-01-report.md`; D7 a D10 pendientes de revisión)
+### Checklist de completitud S1 — aprobado (2026-12-13, con D1 a D6), ✅ ejecutado y cerrado (2026-12-13, ver `reports/slice-01-report.md`; desviaciones D7 a D10 y deuda para S5 aprobadas)
 - [x] "Continuar al pago" navega al checkout (sin el toast Q8)
 - [x] Una tarjeta por asiento bloqueado, con nombre, documento y equipaje de 0 a 2 con `luggage`
 - [x] Formulario de pago simulado con número agrupado y el aviso explícito
@@ -365,6 +365,8 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | Se usa TypeORM en lugar de Prisma (desviación de nombres y herramienta respecto al spec) | Q1 | Baja |
 | El `sessionId` es un secreto portador en `sessionStorage`: el boleto solo se recupera desde la misma pestaña (por diseño del spec, sin cuentas) | Spec §1 | Media |
 | La misma `idempotency-key` con un body distinto devuelve la reserva existente, sin detectar el cambio | Q2 | Baja |
+| En pantallas angostas, el contador y el resumen de compra no quedan a la vista al bajar por el formulario del checkout (T5.1) | S1 | Media |
+| "Confirmar y pagar" deshabilitado no dice qué falta; los errores aparecen al salir de cada campo | S1 | Baja (S5) |
 | Heredadas de HU2: SCAN por vuelo, sin control de orden de los eventos, PATCH del simulador sin autenticación | HU2 §4 | Baja / Alta en producción |
 
 ## 5. Verificación de este entregable (documentación)
