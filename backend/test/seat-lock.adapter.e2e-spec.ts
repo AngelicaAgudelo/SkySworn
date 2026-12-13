@@ -154,7 +154,10 @@ describe('RedisSeatLockAdapter (integration)', () => {
     afterAll(async () => {
       const members = await redis.zrange(EXPIRATIONS_KEY, 0, -1);
       const ours = members.filter((m) => m.startsWith(`${flightId}:`));
-      if (ours.length > 0) await redis.zrem(EXPIRATIONS_KEY, ...ours);
+      if (ours.length > 0) {
+        await redis.zrem(EXPIRATIONS_KEY, ...ours);
+        await redis.hdel(HOLDERS_KEY, ...ours);
+      }
     });
 
     it('writes the lock, the session index and the expirations index with the Redis clock', async () => {
@@ -297,7 +300,10 @@ describe('RedisSeatLockAdapter (integration)', () => {
     afterAll(async () => {
       const members = await redis.zrange(EXPIRATIONS_KEY, 0, -1);
       const ours = members.filter((m) => m.startsWith(`${flightId}:`));
-      if (ours.length > 0) await redis.zrem(EXPIRATIONS_KEY, ...ours);
+      if (ours.length > 0) {
+        await redis.zrem(EXPIRATIONS_KEY, ...ours);
+        await redis.hdel(HOLDERS_KEY, ...ours);
+      }
     });
 
     it('removes the lock, its session index member and its expirations member', async () => {
@@ -384,9 +390,11 @@ describe('RedisSeatLockAdapter (integration)', () => {
   describe('claimExpiredLocks (D1, D2)', () => {
     const TTL_MS = 1000;
     const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const claimedMembers: string[] = [];
 
     async function acquire(flightId: string, seatId: string, sessionId: string, ttlSeconds = 1) {
       created.push(lockKey(flightId, seatId), sessionLocksKey(flightId, sessionId));
+      claimedMembers.push(expirationMember(flightId, seatId));
       const result = await adapter.acquireLock({
         flightId,
         seatId,
@@ -412,6 +420,13 @@ describe('RedisSeatLockAdapter (integration)', () => {
 
     afterEach(async () => {
       await claimAll(randomUUID());
+    });
+
+    afterAll(async () => {
+      if (claimedMembers.length > 0) {
+        await redis.zrem(EXPIRATIONS_KEY, ...claimedMembers);
+        await redis.hdel(HOLDERS_KEY, ...claimedMembers);
+      }
     });
 
     it('claims an expired lock once and removes it from every index', async () => {
