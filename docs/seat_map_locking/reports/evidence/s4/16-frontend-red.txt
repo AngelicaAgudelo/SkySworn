@@ -1,0 +1,213 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/views/seats/SeatMapView.test.tsx (33 tests | 11 failed) 11427ms
+   ❯ SeatMapView — releasing seats (12)
+     × a click on an own seat releases it with this tab session 204ms
+     × a second click while the release is in flight sends nothing 131ms
+     × the × of a listed seat releases only that seat 215ms
+     × a released seat frees the cap: an available seat can be locked again 142ms
+     × "Liberar todos" releases every own seat in parallel and is disabled meanwhile 151ms
+     × "Liberar todos" with a partial failure keeps the failed seat as mine and says so (Q5) 89ms
+     × names every seat that failed when several do 110ms
+     × when the lock store is down a single release keeps the seat and shows the error 95ms
+     × on a 404 the seat is no longer mine: shows the reason and refreshes the map without skeleton 474ms
+     × on a 403 the seat is no longer mine: shows the reason and refreshes the map without skeleton 438ms
+     × "Continuar al pago" waits while a release is in flight 109ms
+ ❯ src/services/api.client.test.ts (7 tests | 1 failed) 31ms
+   ❯ apiRequest (7)
+     × sends extra headers without a body or Content-Type 13ms
+ ❯ src/services/seats.service.test.ts (6 tests | 2 failed) 20ms
+   ❯ releaseSeat (2)
+     × sends DELETE /api/flights/:flightId/seats/:seatId/lock with the session in x-session-id 4ms
+     × encodes both ids in the path 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/services/api.client.test.ts > apiRequest > sends extra headers without a body or Content-Type
+AssertionError: expected { Accept: 'application/json' } to deeply equal { Accept: 'application/json', …(1) }
+
+- Expected
++ Received
+
+  {
+    "Accept": "application/json",
+-   "x-session-id": "abc",
+  }
+
+ ❯ src/services/api.client.test.ts:46:26
+     44|     expect(init.method).toBe('DELETE');
+     45|     expect(init.body).toBeUndefined();
+     46|     expect(init.headers).toEqual({ Accept: 'application/json', 'x-sess…
+       |                          ^
+     47|   });
+     48|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/services/seats.service.test.ts > releaseSeat > sends DELETE /api/flights/:flightId/seats/:seatId/lock with the session in x-session-id
+TypeError: releaseSeat is not a function
+ ❯ src/services/seats.service.test.ts:61:18
+     59|     vi.stubGlobal('fetch', fetchMock);
+     60|
+     61|     await expect(releaseSeat('f1', 's1', 'abc')).resolves.toEqual(body…
+       |                  ^
+     62|
+     63|     const [url, init] = fetchMock.mock.calls[0];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/services/seats.service.test.ts > releaseSeat > encodes both ids in the path
+TypeError: releaseSeat is not a function
+ ❯ src/services/seats.service.test.ts:73:11
+     71|     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 20…
+     72|     vi.stubGlobal('fetch', fetchMock);
+     73|     await releaseSeat('../a', 'b/c', 'abc');
+       |           ^
+     74|     expect(fetchMock.mock.calls[0][0]).toBe(
+     75|       'http://localhost:3000/api/flights/..%2Fa/seats/b%2Fc/lock',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > a click on an own seat releases it with this tab session
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:376:8
+    374|     let resolve!: (value: ReturnType<typeof released>) => void;
+    375|     const release = vi
+    376|       .spyOn(seatsService, 'releaseSeat')
+       |        ^
+    377|       .mockReturnValue(new Promise((r) => (resolve = r)));
+    378|     const lock = vi.spyOn(seatsService, 'lockSeat');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > a second click while the release is in flight sends nothing
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:402:8
+    400|     await openMap('?passengers=2', { '1A': MINE() });
+    401|     const release = vi
+    402|       .spyOn(seatsService, 'releaseSeat')
+       |        ^
+    403|       .mockReturnValue(new Promise(() => undefined));
+    404|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > the × of a listed seat releases only that seat
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:414:24
+    412|   it('the × of a listed seat releases only that seat', async () => {
+    413|     await openMap('?passengers=3', { '1A': MINE(), '10C': MINE() });
+    414|     const release = vi.spyOn(seatsService, 'releaseSeat').mockResolved…
+       |                        ^
+    415|
+    416|     await userEvent.click(removeButton('10C'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > a released seat frees the cap: an available seat can be locked again
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:427:8
+    425|   it('a released seat frees the cap: an available seat can be locked a…
+    426|     await openMap('?passengers=1', { '1A': MINE() });
+    427|     vi.spyOn(seatsService, 'releaseSeat').mockResolvedValue(released('…
+       |        ^
+    428|     const lock = vi.spyOn(seatsService, 'lockSeat').mockReturnValue(ne…
+    429|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > "Liberar todos" releases every own seat in parallel and is disabled meanwhile
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:441:8
+    439|     const resolvers = new Map<string, () => void>();
+    440|     const release = vi
+    441|       .spyOn(seatsService, 'releaseSeat')
+       |        ^
+    442|       .mockImplementation(
+    443|         (_flightId, id) =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > "Liberar todos" with a partial failure keeps the failed seat as mine and says so (Q5)
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:470:8
+    468|   it('"Liberar todos" with a partial failure keeps the failed seat as …
+    469|     await openMap('?passengers=3', { '1A': MINE(), '2B': MINE(), '10C'…
+    470|     vi.spyOn(seatsService, 'releaseSeat').mockImplementation(async (_f…
+       |        ^
+    471|       if (id === seatId('2B')) {
+    472|         throw new ApiError(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > names every seat that failed when several do
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:494:8
+    492|   it('names every seat that failed when several do', async () => {
+    493|     await openMap('?passengers=3', { '1A': MINE(), '2B': MINE(), '10C'…
+    494|     vi.spyOn(seatsService, 'releaseSeat').mockImplementation(async (_f…
+       |        ^
+    495|       if (id === seatId('10C')) return { flightId: FLIGHT_ID, seatId: …
+    496|       throw new ApiError(0, 'No se pudo conectar con el servidor');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > when the lock store is down a single release keeps the seat and shows the error
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:507:8
+    505|   it('when the lock store is down a single release keeps the seat and …
+    506|     await openMap('?passengers=2', { '1A': MINE() });
+    507|     vi.spyOn(seatsService, 'releaseSeat').mockRejectedValue(
+       |        ^
+    508|       new ApiError(503, 'Servicio no disponible temporalmente, intenta…
+    509|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > on a 404 the seat is no longer mine: shows the reason and refreshes the map without skeleton
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:535:10
+    533|       renderView('?passengers=2');
+    534|       await waitFor(() => expect(seatButton('1A')).toHaveAccessibleNam…
+    535|       vi.spyOn(seatsService, 'releaseSeat').mockRejectedValue(new ApiE…
+       |          ^
+    536|
+    537|       await userEvent.click(seatButton('1A'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > on a 403 the seat is no longer mine: shows the reason and refreshes the map without skeleton
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:535:10
+    533|       renderView('?passengers=2');
+    534|       await waitFor(() => expect(seatButton('1A')).toHaveAccessibleNam…
+    535|       vi.spyOn(seatsService, 'releaseSeat').mockRejectedValue(new ApiE…
+       |          ^
+    536|
+    537|       await userEvent.click(seatButton('1A'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — releasing seats > "Continuar al pago" waits while a release is in flight
+Error: The property "releaseSeat" is not defined on the object.
+ ❯ src/views/seats/SeatMapView.test.tsx:558:8
+    556|   it('"Continuar al pago" waits while a release is in flight', async (…
+    557|     await openMap('?passengers=1', { '1A': MINE() });
+    558|     vi.spyOn(seatsService, 'releaseSeat').mockReturnValue(new Promise(…
+       |        ^
+    559|     const continueButton = within(panel()).getByRole('button', { name:…
+    560|     expect(continueButton).toBeEnabled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  3 failed | 20 passed (23)
+      Tests  14 failed | 192 passed (206)
+   Start at  11:33:20
+   Duration  25.69s (environment 53%, tests 27%, setup 13%, import 5%, transform 1%, worker 1%)
+
+Environment  jsdom was created 23 times · 83.67s total, 53% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

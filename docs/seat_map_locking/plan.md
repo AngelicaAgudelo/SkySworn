@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3 está **✅ completada** (2026-12-13, `reports/slice-03-report.md`, que incluye C4); S4 a S7 siguen en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3 está **✅ completada** (2026-12-13, `reports/slice-03-report.md`, que incluye C4). S4 está **implementada y en revisión** (`reports/slice-04-report.md`); S5 a S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -306,14 +306,14 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `curl -X DELETE -H 'x-session-id: <otra>' …` | 403 |
 | `redis-cli` después de liberar | sin la llave del asiento, ni el miembro en `session_locks` ni en `locks:expirations` |
 
-### Checklist de completitud S4 — ⏳ pendiente de aprobación
-- [ ] Liberación atómica por Lua con verificación de propiedad
-- [ ] 403, 404, 400 y 503 cubiertos
-- [ ] Índices de Redis consistentes después de liberar
-- [ ] Clic, × y "Liberar todos" en la UI, con manejo de fallos parciales
-- [ ] Playwright en verde, con captura
-- [ ] Gate común superado
-- [ ] Reporte S4, commit y push
+### Checklist de completitud S4 — 🔎 implementada, en revisión (2026-12-13, ver `reports/slice-04-report.md`; checklist aprobado con las discrepancias 1 a 10)
+- [x] Liberación atómica por Lua con verificación de propiedad
+- [x] 403, 404, 400 y 503 cubiertos
+- [x] Índices de Redis consistentes después de liberar
+- [x] Clic, × y "Liberar todos" en la UI, con manejo de fallos parciales
+- [x] Playwright en verde, con captura
+- [x] Gate común superado
+- [x] Reporte S4, commit y push
 
 ---
 
@@ -324,7 +324,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 ### Tareas
 | ID | Tarea | Ruta principal |
 |---|---|---|
-| T5.1 | Eventos en `shared/src/events.ts`: `flight.join`, `flight.leave`, `seat.locked` (la constante y su payload ya existen desde S3), `seat.released` (`MANUAL`, `EXPIRED`), `flight.availability_changed`, `flightRoom(id)` y sus payloads | `shared/src/` |
+| T5.1 | Eventos en `shared/src/events.ts`: `flight.join`, `flight.leave`, `seat.locked` (la constante y su payload ya existen desde S3), `seat.released` (`MANUAL`, `EXPIRED`; la constante, `SeatReleaseReason` y su payload ya existen desde S4), `flight.availability_changed`, `flightRoom(id)` y sus payloads | `shared/src/` |
 | T5.2 | Gateway: `flight.join` y `flight.leave` validan UUID v4 y responden con ack; los listeners del bus envían `seat.*` a `flight:{id}` y `availability_changed` a `flights:feed` | `backend/src/realtime/` |
 | T5.3 | `SeatsService` emite `flight.availability_changed` después de cada bloqueo o liberación (A1) | `backend/src/seats/` |
 | T5.4 | `useSeatMapSocket`: join en cada conexión, leave al desmontar, vuelve a consultar el mapa al reconectar | `frontend/src/hooks/` |

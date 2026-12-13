@@ -1,0 +1,43 @@
+# S4 objective verification — dev API (3001) on dev Postgres/Redis, 2026-12-13T16:44:17Z
+flight=64a5f66f-6fc6-44ea-8672-4f4b27e6e373 seat=a2356aa9-36d4-4449-b521-e3fd3fbd9a66 sessionA=33f05c73-1e13-4114-bd11-2914d322731a sessionB=31f0be37-c4e3-45f6-ab02-4184ef36377b
+
+## POST lock with session A
+{"id":"a2356aa9-36d4-4449-b521-e3fd3fbd9a66","flightId":"64a5f66f-6fc6-44ea-8672-4f4b27e6e373","seatNumber":"1B","rowNumber":1,"columnLetter":"B","seatClass":"BUSINESS","priceModifier":1.8,"status":"LOCKED","lockedBy":"7b01f1b01cee6e5b1d63695a79b78f6c7494b3c769f9629e163abe1009f5049d","lockExpiresAt":"2026-12-13T16:49:17.583Z"}
+HTTP 200
+
+## Redis after the lock
+GET lock:flight:64a5f66f-6fc6-44ea-8672-4f4b27e6e373:seat:a2356aa9-36d4-4449-b521-e3fd3fbd9a66
+{"sessionId":"33f05c73-1e13-4114-bd11-2914d322731a","expiresAt":"2026-12-13T16:49:17.583Z"}
+SMEMBERS session_locks:64a5f66f-6fc6-44ea-8672-4f4b27e6e373:33f05c73-1e13-4114-bd11-2914d322731a
+a2356aa9-36d4-4449-b521-e3fd3fbd9a66
+ZSCORE locks:expirations 64a5f66f-6fc6-44ea-8672-4f4b27e6e373:a2356aa9-36d4-4449-b521-e3fd3fbd9a66
+1797180557583
+
+## DELETE with session B (not the owner)
+{"statusCode":403,"error":"Forbidden","message":"Este asiento está seleccionado por otro pasajero","errors":[]}
+HTTP 403
+EXISTS lock key
+1
+
+## DELETE without x-session-id
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"x-session-id","message":"Debe ser un UUID v4"}]}
+HTTP 400
+
+## DELETE with session A (owner)
+{"flightId":"64a5f66f-6fc6-44ea-8672-4f4b27e6e373","seatId":"a2356aa9-36d4-4449-b521-e3fd3fbd9a66","status":"AVAILABLE"}
+HTTP 200
+
+## Redis after the release
+EXISTS lock key
+0
+EXISTS session_locks:64a5f66f-6fc6-44ea-8672-4f4b27e6e373:33f05c73-1e13-4114-bd11-2914d322731a
+0
+ZSCORE locks:expirations 64a5f66f-6fc6-44ea-8672-4f4b27e6e373:a2356aa9-36d4-4449-b521-e3fd3fbd9a66
+
+
+## DELETE again with session A
+{"statusCode":404,"error":"Not Found","message":"Este asiento ya no está seleccionado","errors":[]}
+HTTP 404
+
+## GET seat map: the seat
+{"id":"a2356aa9-36d4-4449-b521-e3fd3fbd9a66","flightId":"64a5f66f-6fc6-44ea-8672-4f4b27e6e373","seatNumber":"1B","rowNumber":1,"columnLetter":"B","seatClass":"BUSINESS","priceModifier":1.8,"status":"AVAILABLE","lockedBy":null,"lockExpiresAt":null}
