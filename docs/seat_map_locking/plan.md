@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte); S3 a S7 siguen en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3 está **implementada y en revisión** (`reports/slice-03-report.md`, que incluye C4); S4 a S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -267,17 +267,17 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `redis-cli SMEMBERS session_locks:{f}:{s}` / `ZRANGE locks:expirations 0 -1 WITHSCORES` | índices consistentes |
 | Navegador | capturas de "2 de 2", del 409 y del estado tras F5 |
 
-### Checklist de completitud S3 — ⏳ pendiente de aprobación
-- [ ] Lua atómico: SET NX EX, tope por sesión, índices; idempotente sin renovar el TTL
-- [ ] Prueba de concurrencia 10 → 1×200 / 9×409 en verde contra Redis real
-- [ ] Tope N+1 y 7.º → 409, verificado también en concurrencia
-- [ ] Validaciones 400, 404, 409 y 503 cubiertas
-- [ ] CORS con POST, DELETE y `x-session-id`, solo desde el origen autorizado
-- [ ] `sessionId` por pestaña y `lockedBy` hasheado (Q2)
-- [ ] Panel con progreso, lista, total y "Continuar" condicionado
-- [ ] Playwright de bloqueo y recarga en verde, con capturas
-- [ ] Gate común superado
-- [ ] Reporte S3, commit y push
+### Checklist de completitud S3 — 🔎 implementada, en revisión (2026-12-13, ver `reports/slice-03-report.md`; C4 cerrada en `fcbf12a`)
+- [x] Lua atómico: SET NX EX, tope por sesión, índices; idempotente sin renovar el TTL
+- [x] Prueba de concurrencia 10 → 1×200 / 9×409 en verde contra Redis real
+- [x] Tope N+1 y 7.º → 409, verificado también en concurrencia
+- [x] Validaciones 400, 404, 409 y 503 cubiertas
+- [x] CORS con POST, DELETE y `x-session-id`, solo desde el origen autorizado
+- [x] `sessionId` por pestaña y `lockedBy` hasheado (Q2)
+- [x] Panel con progreso, lista, total y "Continuar" condicionado
+- [x] Playwright de bloqueo y recarga en verde, con capturas
+- [x] Gate común superado
+- [x] Reporte S3, commit y push
 
 ---
 
@@ -324,7 +324,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 ### Tareas
 | ID | Tarea | Ruta principal |
 |---|---|---|
-| T5.1 | Eventos en `shared/src/events.ts`: `flight.join`, `flight.leave`, `seat.locked`, `seat.released` (`MANUAL`, `EXPIRED`), `flight.availability_changed`, `flightRoom(id)` y sus payloads | `shared/src/` |
+| T5.1 | Eventos en `shared/src/events.ts`: `flight.join`, `flight.leave`, `seat.locked` (la constante y su payload ya existen desde S3), `seat.released` (`MANUAL`, `EXPIRED`), `flight.availability_changed`, `flightRoom(id)` y sus payloads | `shared/src/` |
 | T5.2 | Gateway: `flight.join` y `flight.leave` validan UUID v4 y responden con ack; los listeners del bus envían `seat.*` a `flight:{id}` y `availability_changed` a `flights:feed` | `backend/src/realtime/` |
 | T5.3 | `SeatsService` emite `flight.availability_changed` después de cada bloqueo o liberación (A1) | `backend/src/seats/` |
 | T5.4 | `useSeatMapSocket`: join en cada conexión, leave al desmontar, vuelve a consultar el mapa al reconectar | `frontend/src/hooks/` |
@@ -430,6 +430,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 ## 4. Deuda técnica conocida desde el plan
 | Deuda | Origen | Severidad |
 |---|---|---|
+| En pantallas angostas el panel "Tu selección" queda debajo de las 20 filas del mapa; "Continuar al pago" exige mucho desplazamiento (va en T7.1) | S3 | Media (UX) |
 | El ícono de equipaje (`docs/brand/icons/luggage.svg`) existe pero la UI no lo usa: su uso queda diferido a HU3, cuando el equipaje adicional se modele en la reserva y en el cálculo del pago. Es una excepción al DoD del spec ("íconos consumidos por el frontend") | S2, C1 | Baja |
 | `countActiveLocks` y `getFlightLocks` usan SCAN por vuelo: O(llaves del keyspace), aceptable a escala de demo | Q1 | Baja |
 | El `sessionId` es un secreto portador en `sessionStorage` sin autenticación: si alguien lo roba con XSS, puede liberar los asientos de esa sesión | Q2 | Media (no hay usuarios autenticados en el alcance) |

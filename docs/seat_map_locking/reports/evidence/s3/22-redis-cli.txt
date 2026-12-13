@@ -1,0 +1,18 @@
+$ redis-cli --scan --pattern 'lock:flight:0cc0f40a-7145-4e92-878b-402dd5f6c628:*'
+lock:flight:0cc0f40a-7145-4e92-878b-402dd5f6c628:seat:a37a93a1-3e66-44fc-a2ab-670d654671e1
+  GET -> {"sessionId":"bd1f6434-4c40-46bc-ad0e-dbae3202ff26","expiresAt":"2026-12-13T15:51:09.231Z"}
+  TTL -> 288
+lock:flight:0cc0f40a-7145-4e92-878b-402dd5f6c628:seat:ab908c60-8ee9-4ab4-87dc-3e44e8d0300a
+  GET -> {"sessionId":"bd1f6434-4c40-46bc-ad0e-dbae3202ff26","expiresAt":"2026-12-13T15:51:08.709Z"}
+  TTL -> 287
+
+$ redis-cli --scan --pattern 'session_locks:0cc0f40a-7145-4e92-878b-402dd5f6c628:*' + SMEMBERS + TTL
+session_locks:0cc0f40a-7145-4e92-878b-402dd5f6c628:bd1f6434-4c40-46bc-ad0e-dbae3202ff26
+  SMEMBERS -> ab908c60-8ee9-4ab4-87dc-3e44e8d0300a a37a93a1-3e66-44fc-a2ab-670d654671e1 
+  TTL -> 286
+
+$ redis-cli ZRANGE locks:expirations 0 -1 WITHSCORES
+0cc0f40a-7145-4e92-878b-402dd5f6c628:ab908c60-8ee9-4ab4-87dc-3e44e8d0300a
+1797177068709
+0cc0f40a-7145-4e92-878b-402dd5f6c628:a37a93a1-3e66-44fc-a2ab-670d654671e1
+1797177069231
