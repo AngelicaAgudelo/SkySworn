@@ -1,0 +1,8 @@
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  09:20:26
+   Duration  4.62s (environment 56%, tests 18%, setup 16%, import 9%, transform 2%, worker 1%)
+

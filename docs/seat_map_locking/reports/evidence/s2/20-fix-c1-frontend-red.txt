@@ -1,0 +1,30 @@
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > shows no luggage label or icon: the flight model has no luggage data
+Error: [2mexpect([22m[31melement[39m[2m).not.toBeInTheDocument()[22m
+
+[31mexpected document not to contain element, found <span
+  class="inline-flex items-center gap-1"
+>
+  <span
+    aria-hidden="true"
+    class="inline-block shrink-0 bg-current h-4 w-4 text-sw-red"
+    data-testid="icon-luggage"
+    style="mask: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3crect%20x='6'%20y='7'%20width='12'%20height='12'%20rx='3'/%3e%3cpath%20d='M9.5%207V4.5a1%201%200%200%201%201-1h3a1%201%200%200%201%201%201V7'/%3e%3cpath%20d='M10%2010.5v5M14%2010.5v5'/%3e%3cpath%20d='M9%2019v2M15%2019v2'/%3e%3c/svg%3e") center / contain no-repeat;"
+  />
+  Equipaje de mano
+</span> instead[39m
+ ❯ src/views/flights/components/FlightCard.test.tsx:38:55
+     36|     render(<FlightCard flight={flight} />);
+     37|     const card = screen.getByRole('article', { name: 'Vuelo SK101-1220…
+     38|     expect(within(card).queryByText(/equipaje/i)).not.toBeInTheDocumen…
+       |                                                       ^
+     39|     expect(within(card).queryByTestId('icon-luggage')).not.toBeInTheDo…
+     40|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  09:20:09
+   Duration  3.87s (environment 59%, tests 14%, setup 14%, import 9%, transform 3%, worker 1%)
+

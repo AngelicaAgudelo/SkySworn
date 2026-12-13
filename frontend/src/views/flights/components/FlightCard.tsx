@@ -1,6 +1,5 @@
 import easyBookingIcon from '@brand/icons/easy-booking.png';
 import { FlightStatus, type FlightDTO } from '@skysworn/shared';
-import { BrandIcon } from '../../../components/ui/BrandIcon';
 import { Button } from '../../../components/ui/Button';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { canSelectFlight, effectiveStatus } from '../flightStatus';
@@ -61,10 +60,6 @@ export function FlightCard({ flight, onSelect, highlighted = false }: FlightCard
           <StatusBadge status={status} />
           <span className="font-semibold text-sw-charcoal">{flight.flightNumber}</span>
           <span>Hora local (Colombia)</span>
-          <span className="inline-flex items-center gap-1">
-            <BrandIcon name="luggage" className="h-4 w-4 text-sw-red" />
-            Equipaje de mano
-          </span>
           {selectable && <span>{formatSeats(flight.availableSeats)}</span>}
         </p>
       </div>

@@ -28,10 +28,15 @@ describe('FlightCard', () => {
     expect(q.getByText('MDE')).toBeInTheDocument();
     expect(q.getByText('115 cupos disponibles')).toBeInTheDocument();
     expect(q.getByText(/hora local/i)).toBeInTheDocument();
-    expect(q.getByText('Equipaje de mano')).toBeInTheDocument();
-    expect(q.getByTestId('icon-luggage')).toBeInTheDocument();
     expect(q.getByTestId('flight-price').textContent?.replace(/\s/g, ' ')).toBe('$ 250.000');
     expect(q.getByRole('button', { name: 'Seleccionar' })).toBeEnabled();
+  });
+
+  it('shows no luggage label or icon: the flight model has no luggage data', () => {
+    render(<FlightCard flight={flight} />);
+    const card = screen.getByRole('article', { name: 'Vuelo SK101-1220' });
+    expect(within(card).queryByText(/equipaje/i)).not.toBeInTheDocument();
+    expect(within(card).queryByTestId('icon-luggage')).not.toBeInTheDocument();
   });
 
   it('marks +1 when arrival falls on the next local day', () => {
