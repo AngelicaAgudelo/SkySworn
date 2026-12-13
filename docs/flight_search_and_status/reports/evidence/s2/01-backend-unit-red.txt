@@ -1,0 +1,125 @@
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+PASS unit src/common/validation/calendar-date.spec.ts (37.321 s)
+PASS unit src/common/config/env.validation.spec.ts (40.025 s)
+FAIL unit src/flights/dto/search-flights-query.dto.spec.ts (48.319 s)
+  ● SearchFlightsQueryDto (ROUND_TRIP) › rejects missing returnDate → error on returnDate
+
+    Se esperaba BadRequestException
+
+    [0m [90m 21 |[39m     [36mreturn[39m [[33m...[39m[36mnew[39m [33mSet[39m(body[33m.[39merrors[33m.[39mmap((e) [33m=>[39m e[33m.[39mfield))][33m;[39m
+     [90m 22 |[39m   }
+    [31m[1m>[22m[39m[90m 23 |[39m   [36mthrow[39m [36mnew[39m [33mError[39m([32m'Se esperaba BadRequestException'[39m)[33m;[39m
+     [90m    |[39m         [31m[1m^[22m[39m
+     [90m 24 |[39m }
+     [90m 25 |[39m
+     [90m 26 |[39m describe([32m'SearchFlightsQueryDto'[39m[33m,[39m () [33m=>[39m {[0m
+
+      at fieldsWithError (src/flights/dto/search-flights-query.dto.spec.ts:23:9)
+      at src/flights/dto/search-flights-query.dto.spec.ts:96:12
+
+  ● SearchFlightsQueryDto (ROUND_TRIP) › rejects returnDate before departureDate → error on returnDate
+
+    Se esperaba BadRequestException
+
+    [0m [90m 21 |[39m     [36mreturn[39m [[33m...[39m[36mnew[39m [33mSet[39m(body[33m.[39merrors[33m.[39mmap((e) [33m=>[39m e[33m.[39mfield))][33m;[39m
+     [90m 22 |[39m   }
+    [31m[1m>[22m[39m[90m 23 |[39m   [36mthrow[39m [36mnew[39m [33mError[39m([32m'Se esperaba BadRequestException'[39m)[33m;[39m
+     [90m    |[39m         [31m[1m^[22m[39m
+     [90m 24 |[39m }
+     [90m 25 |[39m
+     [90m 26 |[39m describe([32m'SearchFlightsQueryDto'[39m[33m,[39m () [33m=>[39m {[0m
+
+      at fieldsWithError (src/flights/dto/search-flights-query.dto.spec.ts:23:9)
+      at src/flights/dto/search-flights-query.dto.spec.ts:96:12
+
+  ● SearchFlightsQueryDto (ROUND_TRIP) › reports a single message when returnDate is missing
+
+    Expected BadRequestException
+
+    [0m [90m 105 |[39m       [36mreturn[39m[33m;[39m
+     [90m 106 |[39m     }
+    [31m[1m>[22m[39m[90m 107 |[39m     [36mthrow[39m [36mnew[39m [33mError[39m([32m'Expected BadRequestException'[39m)[33m;[39m
+     [90m     |[39m           [31m[1m^[22m[39m
+     [90m 108 |[39m   })[33m;[39m
+     [90m 109 |[39m
+     [90m 110 |[39m   it([32m'does not compare dates when departureDate is invalid'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (src/flights/dto/search-flights-query.dto.spec.ts:107:11)
+
+PASS unit src/seats/seat-lock.keys.spec.ts (8.35 s)
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (48.581 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts (49.633 s)
+PASS unit src/common/health/health.controller.spec.ts (49.875 s)
+PASS unit src/common/health/health.service.spec.ts (55.887 s)
+FAIL unit src/flights/flights.service.spec.ts (24.706 s)
+  ● FlightsService.search › ROUND_TRIP › queries the reversed route on the return date and counts locks once for all flights
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+    [0m [90m 113 |[39m       [36mconst[39m result [33m=[39m [36mawait[39m service[33m.[39msearch(query)[33m;[39m
+     [90m 114 |[39m
+    [31m[1m>[22m[39m[90m 115 |[39m       expect(repository[33m.[39mfindByRouteAndDay)[33m.[39mtoHaveBeenCalledTimes([35m2[39m)[33m;[39m
+     [90m     |[39m                                            [31m[1m^[22m[39m
+     [90m 116 |[39m       expect(repository[33m.[39mfindByRouteAndDay)[33m.[39mtoHaveBeenCalledWith([32m'BOG'[39m[33m,[39m [32m'CTG'[39m[33m,[39m [32m'2026-12-20'[39m)[33m;[39m
+     [90m 117 |[39m       expect(repository[33m.[39mfindByRouteAndDay)[33m.[39mtoHaveBeenCalledWith([32m'CTG'[39m[33m,[39m [32m'BOG'[39m[33m,[39m [32m'2026-12-23'[39m)[33m;[39m
+     [90m 118 |[39m       expect(seatLocks[33m.[39mcountActiveLocks)[33m.[39mtoHaveBeenCalledTimes([35m1[39m)[33m;[39m[0m
+
+      at Object.<anonymous> (src/flights/flights.service.spec.ts:115:44)
+
+  ● FlightsService.search › ROUND_TRIP › runs both route queries in parallel
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+    [0m [90m 130 |[39m       [36mconst[39m search [33m=[39m service[33m.[39msearch(query)[33m;[39m
+     [90m 131 |[39m       [36mawait[39m [33mPromise[39m[33m.[39mresolve()[33m;[39m
+    [31m[1m>[22m[39m[90m 132 |[39m       expect(repository[33m.[39mfindByRouteAndDay)[33m.[39mtoHaveBeenCalledTimes([35m2[39m)[33m;[39m
+     [90m     |[39m                                            [31m[1m^[22m[39m
+     [90m 133 |[39m       pending[33m.[39mforEach((release) [33m=>[39m release())[33m;[39m
+     [90m 134 |[39m       [36mawait[39m expect(search)[33m.[39mresolves[33m.[39mtoEqual({ outbound[33m:[39m [][33m,[39m inbound[33m:[39m [] })[33m;[39m
+     [90m 135 |[39m       expect(seatLocks[33m.[39mcountActiveLocks)[33m.[39mnot[33m.[39mtoHaveBeenCalled()[33m;[39m[0m
+
+      at Object.<anonymous> (src/flights/flights.service.spec.ts:132:44)
+
+  ● FlightsService.search › ROUND_TRIP › returns inbound flights even when there is no outbound flight
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "33333333-3333-4333-8333-333333333333",
+    - ]
+    + Array []
+
+    [0m [90m 145 |[39m
+     [90m 146 |[39m       expect(result[33m.[39moutbound)[33m.[39mtoEqual([])[33m;[39m
+    [31m[1m>[22m[39m[90m 147 |[39m       expect(result[33m.[39minbound[33m.[39mmap((f) [33m=>[39m f[33m.[39mid))[33m.[39mtoEqual([back[33m.[39mid])[33m;[39m
+     [90m     |[39m                                               [31m[1m^[22m[39m
+     [90m 148 |[39m     })[33m;[39m
+     [90m 149 |[39m   })[33m;[39m
+     [90m 150 |[39m })[33m;[39m[0m
+
+      at Object.<anonymous> (src/flights/flights.service.spec.ts:147:47)
+
+Test Suites: 2 failed, 7 passed, 9 total
+Tests:       6 failed, 83 passed, 89 total
+Snapshots:   0 total
+Time:        66.731 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <repo>\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location <repo>\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest.config.ts

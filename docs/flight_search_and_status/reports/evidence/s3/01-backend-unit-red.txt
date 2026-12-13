@@ -1,0 +1,60 @@
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+PASS unit src/seats/seat-lock.keys.spec.ts (19.742 s)
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/common/config/env.validation.spec.ts (22.274 s)
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (23.617 s)
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts (24.301 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts (24.527 s)
+FAIL unit src/common/pipes/uuid.pipe.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/common/pipes/uuid.pipe.spec.ts[0m:[93m3[0m:[93m29[0m - [91merror[0m[90m TS2307: [0mCannot find module './uuid.pipe' or its corresponding type declarations.
+
+    [7m3[0m import { parseUuidV4 } from './uuid.pipe';
+    [7m [0m [91m                            ~~~~~~~~~~~~~[0m
+
+FAIL unit src/flights/dto/update-flight-status.dto.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/flights/dto/update-flight-status.dto.spec.ts[0m:[93m4[0m:[93m39[0m - [91merror[0m[90m TS2307: [0mCannot find module './update-flight-status.dto' or its corresponding type declarations.
+
+    [7m4[0m import { UpdateFlightStatusDto } from './update-flight-status.dto';
+    [7m [0m [91m                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+PASS unit src/common/health/health.controller.spec.ts (27.427 s)
+PASS unit src/common/health/health.service.spec.ts (27.622 s)
+FAIL unit src/flights/flights.service.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/flights/flights.service.spec.ts[0m:[93m60[0m:[93m3[0m - [91merror[0m[90m TS2554: [0mExpected 2 arguments, but got 3.
+
+    [7m60[0m   events as unknown as EventEmitter2,
+    [7m  [0m [91m  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96msrc/flights/flights.service.spec.ts[0m:[93m173[0m:[93m34[0m - [91merror[0m[90m TS2339: [0mProperty 'updateStatus' does not exist on type 'FlightsService'.
+
+    [7m173[0m     const result = await service.updateStatus(id, FlightStatus.DELAYED);
+    [7m   [0m [91m                                 ~~~~~~~~~~~~[0m
+    [96msrc/flights/flights.service.spec.ts[0m:[93m191[0m:[93m29[0m - [91merror[0m[90m TS2339: [0mProperty 'updateStatus' does not exist on type 'FlightsService'.
+
+    [7m191[0m     const pending = service.updateStatus(id, FlightStatus.CANCELLED);
+    [7m   [0m [91m                            ~~~~~~~~~~~~[0m
+    [96msrc/flights/flights.service.spec.ts[0m:[93m203[0m:[93m26[0m - [91merror[0m[90m TS2339: [0mProperty 'updateStatus' does not exist on type 'FlightsService'.
+
+    [7m203[0m     await expect(service.updateStatus(id, FlightStatus.DELAYED)).rejects.toBeInstanceOf(
+    [7m   [0m [91m                         ~~~~~~~~~~~~[0m
+
+Test Suites: 3 failed, 8 passed, 11 total
+Tests:       83 passed, 83 total
+Snapshots:   0 total
+Time:        30.456 s, estimated 31 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <repo>\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location <repo>\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest.config.ts

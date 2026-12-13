@@ -1,0 +1,32 @@
+FAIL e2e test/realtime.e2e-spec.ts (12.043 s)
+  Realtime gateway (e2e, real socket.io clients)
+    × rejects the handshake from an origin other than FRONTEND_ORIGIN (50 ms)
+    ○ skipped two subscribed clients receive the exact payload after a PATCH
+    ○ skipped a connected client that never subscribed receives nothing
+    ○ skipped a client stops receiving after flights:unsubscribe
+    ○ skipped subscribing twice delivers each event once
+    ○ skipped room messages are not throttled by the HTTP rate limit
+
+  ● Realtime gateway (e2e, real socket.io clients) › rejects the handshake from an origin other than FRONTEND_ORIGIN
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: "connected"
+
+      175 |   it('rejects the handshake from an origin other than FRONTEND_ORIGIN', async () => {
+      176 |     const socket = open('http://evil.example');
+    > 177 |     await expect(
+          |           ^
+      178 |       new Promise((resolve, reject) => {
+      179 |         socket.once('connect', () => resolve('connected'));
+      180 |         socket.once('connect_error', reject);
+
+      at expect (../node_modules/expect/build/index.js:113:15)
+      at Object.<anonymous> (test/realtime.e2e-spec.ts:177:11)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 5 skipped, 6 total
+Snapshots:   0 total
+Time:        12.247 s
+Ran all test suites matching /test\\realtime.e2e-spec.ts/i with tests matching "origin".

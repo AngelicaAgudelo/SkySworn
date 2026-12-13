@@ -1,0 +1,1375 @@
+
+ RUN  v3.2.7 <repo>/frontend
+
+·····························x·x··············x·x······················································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > shows a friendly empty state that suggests another date or the reverse route
+TestingLibraryElementError: Unable to find an element by: [data-testid="empty-results"]
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <section
+        aria-labelledby="search-title"
+        class="flex flex-col gap-3"
+      >
+        <h1
+          class="text-2xl font-bold text-sw-red sm:text-3xl"
+          id="search-title"
+        >
+          Tu próximo destino, más cerca.
+        </h1>
+        <form
+          aria-label="Buscar vuelos"
+          class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+          novalidate=""
+        >
+          <div
+            class="mb-4"
+          >
+            <div
+              aria-label="Tipo de viaje"
+              class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+              role="radiogroup"
+            >
+              <button
+                aria-checked="true"
+                class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+                role="radio"
+                tabindex="0"
+                type="button"
+              >
+                Solo ida
+              </button>
+              <button
+                aria-checked="false"
+                class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+                role="radio"
+                tabindex="-1"
+                type="button"
+              >
+                Ida y vuelta
+              </button>
+            </div>
+          </div>
+          <div
+            class="grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[1fr_1fr_1fr_auto]"
+          >
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium text-sw-charcoal"
+                for=":r7:"
+              >
+                Origen
+              </label>
+              <select
+                aria-invalid="false"
+                class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+                id=":r7:"
+              >
+                <option
+                  value=""
+                >
+                  Selecciona
+                </option>
+                <option
+                  value="BOG"
+                >
+                  BOG — Bogotá
+                </option>
+                <option
+                  value="MDE"
+                >
+                  MDE — Medellín
+                </option>
+                <option
+                  value="CTG"
+                >
+                  CTG — Cartagena
+                </option>
+                <option
+                  value="CLO"
+                >
+                  CLO — Cali
+                </option>
+              </select>
+            </div>
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium text-sw-charcoal"
+                for=":r8:"
+              >
+                Destino
+              </label>
+              <select
+                aria-invalid="false"
+                class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+                id=":r8:"
+              >
+                <option
+                  value=""
+                >
+                  Selecciona
+                </option>
+                <option
+                  value="BOG"
+                >
+                  BOG — Bogotá
+                </option>
+                <option
+                  value="MDE"
+                >
+                  MDE — Medellín
+                </option>
+                <option
+                  value="CTG"
+                >
+                  CTG — Cartagena
+                </option>
+                <option
+                  value="CLO"
+                >
+                  CLO — Cali
+                </option>
+              </select>
+            </div>
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium text-sw-charcoal"
+                for=":r9:"
+              >
+                Fecha de ida
+              </label>
+              <input
+                aria-invalid="false"
+                class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+                id=":r9:"
+                min="2026-12-13"
+                type="date"
+                value="2099-12-20"
+              />
+            </div>
+            <button
+              class="inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed border border-transparent bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full lg:mt-6 lg:w-auto"
+              type="submit"
+            >
+              Buscar vuelos
+            </button>
+          </div>
+        </form>
+      </section>
+      <section
+        aria-live="polite"
+        class="flex flex-col gap-3"
+      >
+        <div
+          class="flex flex-col gap-8"
+        >
+          <section
+            aria-labelledby=":ra:"
+            class="flex flex-col gap-3"
+          >
+            <header
+              class="flex flex-wrap items-baseline justify-between gap-2 border-b border-sw-border pb-2"
+            >
+              <h2
+                class="text-xl font-bold text-sw-charcoal"
+                id=":ra:"
+              >
+                Vuelos de ida
+              </h2>
+              <p
+                class="text-sm text-sw-muted"
+              >
+                BOG
+                 → 
+                MDE
+                 · 
+                dom, 20 de dic
+              </p>
+            </header>
+            <p
+              class="rounded-sw-md bg-sw-white p-4 text-sw-muted shadow-sw-card"
+            >
+              No encontramos vuelos para esta ruta y fecha.
+            </p>
+          </section>
+        </div>
+      </section>
+      <div
+        aria-atomic="true"
+        aria-live="polite"
+        class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
+        data-testid="toast-region"
+      />
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <section
+        aria-labelledby="search-title"
+        class="flex flex-col gap-3"
+      >
+        <h1
+          class="text-2xl font-bold text-sw-red sm:text-3xl"
+          id="search-title"
+        >
+          Tu próximo destino, más cerca.
+        </h1>
+        <form
+          aria-label="Buscar vuelos"
+          class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+          novalidate=""
+        >
+          <div
+            class="mb-4"
+          >
+            <div
+              aria-label="Tipo de viaje"
+              class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+              role="radiogroup"
+            >
+              <button
+                aria-checked="true"
+                class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+                role="radio"
+                tabindex="0"
+                type="button"
+              >
+                Solo ida
+              </button>
+              <button
+                aria-checked="false"
+                class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+                role="radio"
+                tabindex="-1"
+                type="button"
+              >
+                Ida y vuelta
+              </button>
+            </div>
+          </div>
+          <div
+            class="grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[1fr_1fr_1fr_auto]"
+          >
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium text-sw-charcoal"
+                for=":r7:"
+              >
+                Origen
+              </label>
+              <select
+                aria-invalid="false"
+                class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+                id=":r7:"
+              >
+                <option
+                  value=""
+                >
+                  Selecciona
+                </option>
+                <option
+                  value="BOG"
+                >
+                  BOG — Bogotá
+                </option>
+                <option
+                  value="MDE"
+                >
+                  MDE — Medellín
+                </option>
+                <option
+                  value="CTG"
+                >
+                  CTG — Cartagena
+                </option>
+                <option
+                  value="CLO"
+                >
+                  CLO — Cali
+                </option>
+              </select>
+            </div>
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium text-sw-charcoal"
+                for=":r8:"
+              >
+                Destino
+              </label>
+              <select
+                aria-invalid="false"
+                class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+                id=":r8:"
+              >
+                <option
+                  value=""
+                >
+                  Selecciona
+                </option>
+                <option
+                  value="BOG"
+                >
+                  BOG — Bogotá
+                </option>
+                <option
+                  value="MDE"
+                >
+                  MDE — Medellín
+                </option>
+                <option
+                  value="CTG"
+                >
+                  CTG — Cartagena
+                </option>
+                <option
+                  value="CLO"
+                >
+                  CLO — Cali
+                </option>
+              </select>
+            </div>
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium text-sw-charcoal"
+                for=":r9:"
+              >
+                Fecha de ida
+              </label>
+              <input
+                aria-invalid="false"
+                class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+                id=":r9:"
+                min="2026-12-13"
+                type="date"
+                value="2099-12-20"
+              />
+            </div>
+            <button
+              class="inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed border border-transparent bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full lg:mt-6 lg:w-auto"
+              type="submit"
+            >
+              Buscar vuelos
+            </button>
+          </div>
+        </form>
+      </section>
+      <section
+        aria-live="polite"
+        class="flex flex-col gap-3"
+      >
+        <div
+          class="flex flex-col gap-8"
+        >
+          <section
+            aria-labelledby=":ra:"
+            class="flex flex-col gap-3"
+          >
+            <header
+              class="flex flex-wrap items-baseline justify-between gap-2 border-b border-sw-border pb-2"
+            >
+              <h2
+                class="text-xl font-bold text-sw-charcoal"
+                id=":ra:"
+              >
+                Vuelos de ida
+              </h2>
+              <p
+                class="text-sm text-sw-muted"
+              >
+                BOG
+                 → 
+                MDE
+                 · 
+                dom, 20 de dic
+              </p>
+            </header>
+            <p
+              class="rounded-sw-md bg-sw-white p-4 text-sw-muted shadow-sw-card"
+            >
+              No encontramos vuelos para esta ruta y fecha.
+            </p>
+          </section>
+        </div>
+      </section>
+      <div
+        aria-atomic="true"
+        aria-live="polite"
+        class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
+        data-testid="toast-region"
+      />
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper ../node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/views/flights/FlightsView.test.tsx:72:32
+     70|     render(<FlightsView />);
+     71|     await fillAndSearch();
+     72|     const empty = await screen.findByTestId('empty-results');
+       |                                ^
+     73|     expect(empty).toHaveTextContent(/No encontramos vuelos/);
+     74|     expect(empty).toHaveTextContent(/otra fecha/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > shows the loading state while waiting
+TestingLibraryElementError: Unable to find an accessible element with the role "region" and name "Vuelos de ida"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Tu próximo destino, más cerca.":
+  <section
+    aria-labelledby="search-title"
+    class="flex flex-col gap-3"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Tu próximo destino, más cerca.":
+  <h1
+    class="text-2xl font-bold text-sw-red sm:text-3xl"
+    id="search-title"
+  />
+
+  --------------------------------------------------
+  form:
+
+  Name "Buscar vuelos":
+  <form
+    aria-label="Buscar vuelos"
+    class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+    novalidate=""
+  />
+
+  --------------------------------------------------
+  radiogroup:
+
+  Name "Tipo de viaje":
+  <div
+    aria-label="Tipo de viaje"
+    class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+    role="radiogroup"
+  />
+
+  --------------------------------------------------
+  radio:
+
+  Name "Solo ida":
+  <button
+    aria-checked="true"
+    class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+    role="radio"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Ida y vuelta":
+  <button
+    aria-checked="false"
+    class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+    role="radio"
+    tabindex="-1"
+    type="button"
+  />
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Origen":
+  <select
+    aria-invalid="false"
+    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+    id=":rb:"
+  />
+
+  Name "Destino":
+  <select
+    aria-invalid="false"
+    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+    id=":rc:"
+  />
+
+  --------------------------------------------------
+  option:
+
+  Name "Selecciona":
+  <option
+    value=""
+  />
+
+  Name "BOG — Bogotá":
+  <option
+    value="BOG"
+  />
+
+  Name "MDE — Medellín":
+  <option
+    value="MDE"
+  />
+
+  Name "CTG — Cartagena":
+  <option
+    value="CTG"
+  />
+
+  Name "CLO — Cali":
+  <option
+    value="CLO"
+  />
+
+  Name "Selecciona":
+  <option
+    value=""
+  />
+
+  Name "BOG — Bogotá":
+  <option
+    value="BOG"
+  />
+
+  Name "MDE — Medellín":
+  <option
+    value="MDE"
+  />
+
+  Name "CTG — Cartagena":
+  <option
+    value="CTG"
+  />
+
+  Name "CLO — Cali":
+  <option
+    value="CLO"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Buscando…":
+  <button
+    class="inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed border border-transparent bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full lg:mt-6 lg:w-auto"
+    disabled=""
+    type="submit"
+  />
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  <p
+    class="text-sw-muted"
+    role="status"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <section
+        aria-labelledby="search-title"
+        class="flex flex-col gap-3"
+      >
+        <h1
+          class="text-2xl font-bold text-sw-red sm:text-3xl"
+          id="search-title"
+        >
+          Tu próximo destino, más cerca.
+        </h1>
+        <form
+          aria-label="Buscar vuelos"
+          class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+          novalidate=""
+        >
+          <div
+            class="mb-4"
+          >
+            <div
+              aria-label="Tipo de viaje"
+              class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+              role="radiogroup"
+            >
+              <button
+                aria-checked="true"
+                class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+                role="radio"
+                tabindex="0"
+                type="button"
+              >
+                Solo ida
+              </button>
+              <button
+                aria-checked="false"
+                class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+                role="radio"
+                tabindex="-1"
+                type="button"
+              >
+                Ida y vuelta
+              </button>
+            </div>
+          </div>
+          <div
+            class="grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[1fr_1fr_1fr_auto]"
+          >
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium text-sw-charcoal"
+                for=":rb:"
+              >
+                Origen
+              </label>
+              <select
+                aria-invalid="false"
+                class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+                id=":rb:"
+              >
+                <option
+                  value=""
+                >
+                  Selecciona
+                </option>
+                <option
+                  value="BOG"
+                >
+                  BOG — Bogotá
+                </option>
+                <option
+                  value="MDE"
+                >
+                  MDE — Medellín
+                </option>
+                <option
+                  value="CTG"
+                >
+                  CTG — Cartagena
+                </option>
+                <option
+                  value="CLO"
+                >
+                  CLO — Cali
+                </option>
+              </select>
+            </div>
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium text-sw-charcoal"
+                for=":rc:"
+              >
+                Destino
+              </label>
+              <select
+                aria-invalid="false"
+                class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+                id=":rc:"
+              >
+                <option
+                  value=""
+                >
+                  Selecciona
+                </option>
+                <option
+                  value="BOG"
+                >
+                  BOG — Bogotá
+                </option>
+                <option
+                  value="MDE"
+                >
+                  MDE — Medellín
+                </option>
+                <option
+                  value="CTG"
+                >
+                  CTG — Cartagena
+                </option>
+                <option
+                  value="CLO"
+                >
+                  CLO — Cali
+                </option>
+              </select>
+            </div>
+            <div
+              class="flex flex-col gap-1"
+            >
+              <label
+                class="text-sm font-medium text-sw-charcoal"
+                for=":rd:"
+              >
+                Fecha de ida
+              </label>
+              <input
+                aria-invalid="false"
+                class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+                id=":rd:"
+                min="2026-12-13"
+                type="date"
+                value="2099-12-20"
+              />
+            </div>
+            <button
+              class="inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed border border-transparent bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full lg:mt-6 lg:w-auto"
+              disabled=""
+              type="submit"
+            >
+              Buscando…
+            </button>
+          </div>
+        </form>
+      </section>
+      <section
+        aria-live="polite"
+        class="flex flex-col gap-3"
+      >
+        <p
+          class="text-sw-muted"
+          role="status"
+        >
+          Buscando vuelos…
+        </p>
+      </section>
+      <div
+        aria-atomic="true"
+        aria-live="polite"
+        class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
+        data-testid="toast-region"
+      />
+    </div>
+  </div>
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/FlightsView.test.tsx:87:29
+     85|     await fillAndSearch();
+     86|     expect(screen.getByRole('status')).toHaveTextContent('Buscando vue…
+     87|     const outbound = screen.getByRole('region', { name: 'Vuelos de ida…
+       |                             ^
+     88|     expect(within(outbound).getAllByTestId('flight-card-skeleton').len…
+     89|     expect(within(outbound).getByText(/BOG → MDE/)).toBeInTheDocument(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/views/flights/components/SearchBar.test.tsx > SearchBar swap > swaps origin and destination in one click and searches the reverse route
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Invertir origen y destino"
+
+Here are the accessible roles:
+
+  form:
+
+  Name "Buscar vuelos":
+  <form
+    aria-label="Buscar vuelos"
+    class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+    novalidate=""
+  />
+
+  --------------------------------------------------
+  radiogroup:
+
+  Name "Tipo de viaje":
+  <div
+    aria-label="Tipo de viaje"
+    class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+    role="radiogroup"
+  />
+
+  --------------------------------------------------
+  radio:
+
+  Name "Solo ida":
+  <button
+    aria-checked="true"
+    class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+    role="radio"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Ida y vuelta":
+  <button
+    aria-checked="false"
+    class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+    role="radio"
+    tabindex="-1"
+    type="button"
+  />
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Origen":
+  <select
+    aria-invalid="false"
+    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+    id=":r1n:"
+  />
+
+  Name "Destino":
+  <select
+    aria-invalid="false"
+    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+    id=":r1o:"
+  />
+
+  --------------------------------------------------
+  option:
+
+  Name "Selecciona":
+  <option
+    value=""
+  />
+
+  Name "BOG — Bogotá":
+  <option
+    value="BOG"
+  />
+
+  Name "MDE — Medellín":
+  <option
+    value="MDE"
+  />
+
+  Name "CTG — Cartagena":
+  <option
+    value="CTG"
+  />
+
+  Name "CLO — Cali":
+  <option
+    value="CLO"
+  />
+
+  Name "Selecciona":
+  <option
+    value=""
+  />
+
+  Name "BOG — Bogotá":
+  <option
+    value="BOG"
+  />
+
+  Name "MDE — Medellín":
+  <option
+    value="MDE"
+  />
+
+  Name "CTG — Cartagena":
+  <option
+    value="CTG"
+  />
+
+  Name "CLO — Cali":
+  <option
+    value="CLO"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Buscar vuelos":
+  <button
+    class="inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed border border-transparent bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full lg:mt-6 lg:w-auto"
+    type="submit"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <form
+      aria-label="Buscar vuelos"
+      class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+      novalidate=""
+    >
+      <div
+        class="mb-4"
+      >
+        <div
+          aria-label="Tipo de viaje"
+          class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+          role="radiogroup"
+        >
+          <button
+            aria-checked="true"
+            class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+            role="radio"
+            tabindex="0"
+            type="button"
+          >
+            Solo ida
+          </button>
+          <button
+            aria-checked="false"
+            class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+            role="radio"
+            tabindex="-1"
+            type="button"
+          >
+            Ida y vuelta
+          </button>
+        </div>
+      </div>
+      <div
+        class="grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[1fr_1fr_1fr_auto]"
+      >
+        <div
+          class="flex flex-col gap-1"
+        >
+          <label
+            class="text-sm font-medium text-sw-charcoal"
+            for=":r1n:"
+          >
+            Origen
+          </label>
+          <select
+            aria-invalid="false"
+            class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+            id=":r1n:"
+          >
+            <option
+              value=""
+            >
+              Selecciona
+            </option>
+            <option
+              value="BOG"
+            >
+              BOG — Bogotá
+            </option>
+            <option
+              value="MDE"
+            >
+              MDE — Medellín
+            </option>
+            <option
+              value="CTG"
+            >
+              CTG — Cartagena
+            </option>
+            <option
+              value="CLO"
+            >
+              CLO — Cali
+            </option>
+          </select>
+        </div>
+        <div
+          class="flex flex-col gap-1"
+        >
+          <label
+            class="text-sm font-medium text-sw-charcoal"
+            for=":r1o:"
+          >
+            Destino
+          </label>
+          <select
+            aria-invalid="false"
+            class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+            id=":r1o:"
+          >
+            <option
+              value=""
+            >
+              Selecciona
+            </option>
+            <option
+              value="BOG"
+            >
+              BOG — Bogotá
+            </option>
+            <option
+              value="MDE"
+            >
+              MDE — Medellín
+            </option>
+            <option
+              value="CTG"
+            >
+              CTG — Cartagena
+            </option>
+            <option
+              value="CLO"
+            >
+              CLO — Cali
+            </option>
+          </select>
+        </div>
+        <div
+          class="flex flex-col gap-1"
+        >
+          <label
+            class="text-sm font-medium text-sw-charcoal"
+            for=":r1p:"
+          >
+            Fecha de ida
+          </label>
+          <input
+            aria-invalid="false"
+            class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+            id=":r1p:"
+            min="2026-12-12"
+            type="date"
+            value="2026-12-20"
+          />
+        </div>
+        <button
+          class="inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed border border-transparent bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full lg:mt-6 lg:w-auto"
+          type="submit"
+        >
+          Buscar vuelos
+        </button>
+      </div>
+    </form>
+  </div>
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/SearchBar.test.tsx:194:29
+    192|     fireEvent.change(date, { target: { value: '2026-12-20' } });
+    193| 
+    194|     await user.click(screen.getByRole('button', { name: 'Invertir orig…
+       |                             ^
+    195| 
+    196|     expect(origin).toHaveValue('MDE');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/views/flights/components/SearchBar.test.tsx > SearchBar swap > revalidates both fields after swapping
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Invertir origen y destino"
+
+Here are the accessible roles:
+
+  form:
+
+  Name "Buscar vuelos":
+  <form
+    aria-label="Buscar vuelos"
+    class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+    novalidate=""
+  />
+
+  --------------------------------------------------
+  radiogroup:
+
+  Name "Tipo de viaje":
+  <div
+    aria-label="Tipo de viaje"
+    class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+    role="radiogroup"
+  />
+
+  --------------------------------------------------
+  radio:
+
+  Name "Solo ida":
+  <button
+    aria-checked="true"
+    class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+    role="radio"
+    tabindex="0"
+    type="button"
+  />
+
+  Name "Ida y vuelta":
+  <button
+    aria-checked="false"
+    class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+    role="radio"
+    tabindex="-1"
+    type="button"
+  />
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Origen":
+  <select
+    aria-invalid="false"
+    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+    id=":r1q:"
+  />
+
+  Name "Destino":
+  <select
+    aria-invalid="false"
+    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+    id=":r1r:"
+  />
+
+  --------------------------------------------------
+  option:
+
+  Name "Selecciona":
+  <option
+    value=""
+  />
+
+  Name "BOG — Bogotá":
+  <option
+    value="BOG"
+  />
+
+  Name "MDE — Medellín":
+  <option
+    value="MDE"
+  />
+
+  Name "CTG — Cartagena":
+  <option
+    value="CTG"
+  />
+
+  Name "CLO — Cali":
+  <option
+    value="CLO"
+  />
+
+  Name "Selecciona":
+  <option
+    value=""
+  />
+
+  Name "BOG — Bogotá":
+  <option
+    value="BOG"
+  />
+
+  Name "MDE — Medellín":
+  <option
+    value="MDE"
+  />
+
+  Name "CTG — Cartagena":
+  <option
+    value="CTG"
+  />
+
+  Name "CLO — Cali":
+  <option
+    value="CLO"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Buscar vuelos":
+  <button
+    class="inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed border border-transparent bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full lg:mt-6 lg:w-auto"
+    disabled=""
+    type="submit"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <form
+      aria-label="Buscar vuelos"
+      class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+      novalidate=""
+    >
+      <div
+        class="mb-4"
+      >
+        <div
+          aria-label="Tipo de viaje"
+          class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+          role="radiogroup"
+        >
+          <button
+            aria-checked="true"
+            class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+            role="radio"
+            tabindex="0"
+            type="button"
+          >
+            Solo ida
+          </button>
+          <button
+            aria-checked="false"
+            class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+            role="radio"
+            tabindex="-1"
+            type="button"
+          >
+            Ida y vuelta
+          </button>
+        </div>
+      </div>
+      <div
+        class="grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[1fr_1fr_1fr_auto]"
+      >
+        <div
+          class="flex flex-col gap-1"
+        >
+          <label
+            class="text-sm font-medium text-sw-charcoal"
+            for=":r1q:"
+          >
+            Origen
+          </label>
+          <select
+            aria-invalid="false"
+            class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+            id=":r1q:"
+          >
+            <option
+              value=""
+            >
+              Selecciona
+            </option>
+            <option
+              value="BOG"
+            >
+              BOG — Bogotá
+            </option>
+            <option
+              value="MDE"
+            >
+              MDE — Medellín
+            </option>
+            <option
+              value="CTG"
+            >
+              CTG — Cartagena
+            </option>
+            <option
+              value="CLO"
+            >
+              CLO — Cali
+            </option>
+          </select>
+        </div>
+        <div
+          class="flex flex-col gap-1"
+        >
+          <label
+            class="text-sm font-medium text-sw-charcoal"
+            for=":r1r:"
+          >
+            Destino
+          </label>
+          <select
+            aria-invalid="false"
+            class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+            id=":r1r:"
+          >
+            <option
+              value=""
+            >
+              Selecciona
+            </option>
+            <option
+              value="BOG"
+            >
+              BOG — Bogotá
+            </option>
+            <option
+              value="MDE"
+            >
+              MDE — Medellín
+            </option>
+            <option
+              value="CTG"
+            >
+              CTG — Cartagena
+            </option>
+            <option
+              value="CLO"
+            >
+              CLO — Cali
+            </option>
+          </select>
+        </div>
+        <div
+          class="flex flex-col gap-1"
+        >
+          <label
+            class="text-sm font-medium text-sw-charcoal"
+            for=":r1s:"
+          >
+            Fecha de ida
+          </label>
+          <input
+            aria-invalid="false"
+            class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "
+            id=":r1s:"
+            min="2026-12-12"
+            type="date"
+            value=""
+          />
+        </div>
+        <button
+          class="inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed border border-transparent bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full lg:mt-6 lg:w-auto"
+          disabled=""
+          type="submit"
+        >
+          Buscar vuelos
+        </button>
+      </div>
+    </form>
+  </div>
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/SearchBar.test.tsx:208:29
+    206|     await user.selectOptions(origin, 'BOG');
+    207| 
+    208|     await user.click(screen.getByRole('button', { name: 'Invertir orig…
+       |                             ^
+    209| 
+    210|     expect(origin).toHaveValue('');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 16 passed (18)
+      Tests  4 failed | 131 passed (135)
+   Start at  00:37:19
+   Duration  31.04s (transform 1.96s, setup 30.77s, collect 9.32s, tests 21.69s, environment 100.25s, prepare 11.16s)
+

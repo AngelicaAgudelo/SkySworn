@@ -1,0 +1,116 @@
+$ npm run test:cov
+
+> skysworn@0.1.0 test:cov
+> npm run build -w shared && npm run test:cov --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 test:cov
+> vitest run --typecheck --coverage
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v3.2.7 <repo>/shared
+      Coverage enabled with v8
+
+ ✓ test/contracts.test.ts (10 tests) 25ms
+ ✓  TS  test/contracts.test.ts (10 tests)
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+Type Errors  no errors
+   Start at  15:54:18
+   Duration  5.30s (transform 47ms, setup 0ms, collect 131ms, tests 25ms, environment 1ms, prepare 512ms, typecheck 4.61s)
+
+ % Coverage report from v8
+-----------|---------|----------|---------|---------|-------------------
+File       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------|---------|----------|---------|---------|-------------------
+All files  |     100 |      100 |     100 |     100 |                   
+ events.ts |     100 |      100 |     100 |     100 |                   
+ index.ts  |     100 |      100 |     100 |     100 |                   
+ types.ts  |     100 |      100 |     100 |     100 |                   
+-----------|---------|----------|---------|---------|-------------------
+
+> @skysworn/backend@0.1.0 test:cov
+> jest -c jest-cov.config.ts --coverage --runInBand
+
+● Validation Warning:
+
+  Unknown option "testTimeout" with value 20000 was found.
+  This is probably a typing mistake. Fixing it will remove this message.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+PASS unit src/common/health/health.controller.spec.ts (9.452 s)
+PASS unit src/common/filters/all-exceptions.filter.spec.ts
+PASS e2e test/app.e2e-spec.ts
+PASS e2e test/throttler.e2e-spec.ts
+PASS unit src/common/health/health.service.spec.ts
+PASS unit src/common/pipes/validation.pipe.spec.ts
+PASS unit src/common/config/env.validation.spec.ts
+---------------------------|---------|----------|---------|---------|-------------------
+File                       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------------------|---------|----------|---------|---------|-------------------
+All files                  |   99.33 |    81.63 |   97.05 |   99.26 |                   
+ src                       |     100 |        0 |     100 |     100 |                   
+  app.factory.ts           |     100 |        0 |     100 |     100 | 13                
+ src/common/config         |   96.66 |       80 |   83.33 |      96 |                   
+  env.validation.ts        |   96.66 |       80 |   83.33 |      96 | 34                
+ src/common/database       |     100 |      100 |     100 |     100 |                   
+  typeorm.options.ts       |     100 |      100 |     100 |     100 |                   
+ src/common/filters        |     100 |    71.42 |     100 |     100 |                   
+  all-exceptions.filter.ts |     100 |    71.42 |     100 |     100 | 27,60-62,83       
+ src/common/health         |     100 |      100 |     100 |     100 |                   
+  health.controller.ts     |     100 |      100 |     100 |     100 |                   
+  health.service.ts        |     100 |      100 |     100 |     100 |                   
+ src/common/pipes          |     100 |      100 |     100 |     100 |                   
+  validation.pipe.ts       |     100 |      100 |     100 |     100 |                   
+ src/common/redis          |     100 |      100 |     100 |     100 |                   
+  redis.constants.ts       |     100 |      100 |     100 |     100 |                   
+ src/common/security       |     100 |    85.71 |     100 |     100 |                   
+  body-parser.ts           |     100 |    85.71 |     100 |     100 | 17                
+---------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 7 passed, 7 total
+Tests:       35 passed, 35 total
+Snapshots:   0 total
+Time:        23.327 s
+Ran all test suites in 2 projects.
+
+> @skysworn/frontend@0.1.0 test:cov
+> vitest run --coverage
+
+
+ RUN  v3.2.7 <repo>/frontend
+      Coverage enabled with v8
+
+ ✓ src/services/api.client.test.ts (6 tests) 26ms
+ ✓ src/components/layout/Header.test.tsx (3 tests) 256ms
+ ✓ src/App.test.tsx (2 tests) 307ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  15:54:59
+   Duration  6.40s (transform 276ms, setup 3.01s, collect 378ms, tests 588ms, environment 9.38s, prepare 1.09s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   98.18 |    94.11 |    87.5 |   98.18 |                   
+ src               |     100 |    83.33 |     100 |     100 |                   
+  App.tsx          |     100 |    83.33 |     100 |     100 | 25                
+ ...ponents/layout |     100 |      100 |     100 |     100 |                   
+  Header.tsx       |     100 |      100 |     100 |     100 |                   
+  MainLayout.tsx   |     100 |      100 |     100 |     100 |                   
+ src/services      |   96.15 |    96.15 |      80 |   96.15 |                   
+  api.client.ts    |     100 |    96.15 |     100 |     100 | 62                
+  ...th.service.ts |      50 |      100 |       0 |      50 | 5-6               
+-------------------|---------|----------|---------|---------|-------------------
+exit=0

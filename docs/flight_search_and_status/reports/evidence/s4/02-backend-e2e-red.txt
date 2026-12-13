@@ -1,0 +1,53 @@
+FAIL e2e test/realtime.e2e-spec.ts (11.181 s)
+  Realtime gateway (e2e, real socket.io clients)
+    × two subscribed clients receive the exact payload after a PATCH (40 ms)
+    × a connected client that never subscribed receives nothing (7 ms)
+    × a client stops receiving after flights:unsubscribe (5 ms)
+    × subscribing twice delivers each event once (5 ms)
+    √ rejects the handshake from an origin other than FRONTEND_ORIGIN (9 ms)
+
+  ● Realtime gateway (e2e, real socket.io clients) › two subscribed clients receive the exact payload after a PATCH
+
+    websocket error
+
+      at WS.onError (../node_modules/engine.io-client/build/cjs/transport.js:48:37)
+      at WebSocket.ws.onerror (../node_modules/engine.io-client/build/cjs/transports/websocket.js:57:39)
+      at callListener (../node_modules/ws/lib/event-target.js:290:14)
+      at WebSocket.onError (../node_modules/ws/lib/event-target.js:230:9)
+      at emitErrorAndClose (../node_modules/ws/lib/websocket.js:1104:13)
+
+  ● Realtime gateway (e2e, real socket.io clients) › a connected client that never subscribed receives nothing
+
+    websocket error
+
+      at WS.onError (../node_modules/engine.io-client/build/cjs/transport.js:48:37)
+      at WebSocket.ws.onerror (../node_modules/engine.io-client/build/cjs/transports/websocket.js:57:39)
+      at callListener (../node_modules/ws/lib/event-target.js:290:14)
+      at WebSocket.onError (../node_modules/ws/lib/event-target.js:230:9)
+      at emitErrorAndClose (../node_modules/ws/lib/websocket.js:1104:13)
+
+  ● Realtime gateway (e2e, real socket.io clients) › a client stops receiving after flights:unsubscribe
+
+    websocket error
+
+      at WS.onError (../node_modules/engine.io-client/build/cjs/transport.js:48:37)
+      at WebSocket.ws.onerror (../node_modules/engine.io-client/build/cjs/transports/websocket.js:57:39)
+      at callListener (../node_modules/ws/lib/event-target.js:290:14)
+      at WebSocket.onError (../node_modules/ws/lib/event-target.js:230:9)
+      at emitErrorAndClose (../node_modules/ws/lib/websocket.js:1104:13)
+
+  ● Realtime gateway (e2e, real socket.io clients) › subscribing twice delivers each event once
+
+    websocket error
+
+      at WS.onError (../node_modules/engine.io-client/build/cjs/transport.js:48:37)
+      at WebSocket.ws.onerror (../node_modules/engine.io-client/build/cjs/transports/websocket.js:57:39)
+      at callListener (../node_modules/ws/lib/event-target.js:290:14)
+      at WebSocket.onError (../node_modules/ws/lib/event-target.js:230:9)
+      at emitErrorAndClose (../node_modules/ws/lib/websocket.js:1104:13)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 1 passed, 5 total
+Snapshots:   0 total
+Time:        11.629 s
+Ran all test suites matching /test\\realtime.e2e-spec.ts/i.

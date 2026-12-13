@@ -1,0 +1,19 @@
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+PASS e2e test/flights-search-validation.e2e-spec.ts (12.795 s)
+PASS e2e test/seed.e2e-spec.ts (26.158 s)
+PASS e2e test/flights-round-trip.e2e-spec.ts (6.705 s)
+PASS e2e test/flights-throttle.e2e-spec.ts (6.075 s)
+PASS e2e test/flights-search.e2e-spec.ts (5.745 s)
+PASS e2e test/app.e2e-spec.ts (5.017 s)
+PASS e2e test/throttler.e2e-spec.ts (5.134 s)
+PASS e2e test/seat-lock.adapter.e2e-spec.ts
+PASS e2e test/migrations.e2e-spec.ts
+
+Test Suites: 9 passed, 9 total
+Tests:       61 passed, 61 total
+Snapshots:   0 total
+Time:        72.932 s, estimated 76 s
+Ran all test suites.

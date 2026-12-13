@@ -1,0 +1,91 @@
+# SkySworn local environment: Postgres + Redis + backend + frontend.
+#   Infrastructure only (recommended for development): docker compose up -d postgres redis
+#   Full stack (migrations + seed included):            docker compose up --build -d --wait
+name: skysworn
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-skysworn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-skysworn}
+      POSTGRES_DB: ${POSTGRES_DB:-skysworn}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-shot job: migrations, then the idempotent seed. The API starts only after it succeeds.
+  db-init:
+    image: skysworn-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ['sh', '-c', 'npm run migration:run:prod && npm run seed:prod']
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-skysworn}:${POSTGRES_PASSWORD:-skysworn}@postgres:5432/${POSTGRES_DB:-skysworn}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    image: skysworn-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-skysworn}:${POSTGRES_PASSWORD:-skysworn}@postgres:5432/${POSTGRES_DB:-skysworn}
+      REDIS_URL: redis://redis:6379
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      STATUS_SIMULATOR_ENABLED: ${STATUS_SIMULATOR_ENABLED:-true}
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/api/health']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api}
+        STATUS_SIMULATOR_ENABLED: ${STATUS_SIMULATOR_ENABLED:-true}
+    ports:
+      - '127.0.0.1:5173:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:

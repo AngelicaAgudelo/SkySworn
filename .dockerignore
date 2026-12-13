@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/coverage
+.git
+.env
+.env.*
+docs/flight_search_and_status
+docs/brand/reference
+*.log
+**/dist-e2e
+**/playwright-report
+**/test-results
+frontend/e2e

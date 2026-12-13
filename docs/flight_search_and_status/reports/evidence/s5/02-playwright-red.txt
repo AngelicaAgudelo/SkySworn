@@ -1,0 +1,196 @@
+[WebServer] (node:17396) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+
+Running 9 tests using 1 worker
+
+[1/9] [chrome] › e2e\one-way.spec.ts:10:3 › one-way search › shows skeletons while loading, then the sorted outbound flights
+  1) [chrome] › e2e\one-way.spec.ts:10:3 › one-way search › shows skeletons while loading, then the sorted outbound flights 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('flight-card-skeleton').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('flight-card-skeleton').first() with timeout 5000ms
+      - waiting for getByTestId('flight-card-skeleton').first()
+
+
+      19 |     await submit.click();
+      20 |
+    > 21 |     await expect(page.getByTestId('flight-card-skeleton').first()).toBeVisible();
+         |                                                                    ^
+      22 |     const cards = section(page, 'Vuelos de ida').getByRole('article');
+      23 |     await expect(cards).toHaveCount(4);
+      24 |     await expect(page.getByTestId('flight-card-skeleton')).toHaveCount(0);
+        at <repo>\frontend\e2e\one-way.spec.ts:21:68
+
+    Error Context: test-results\one-way-one-way-search-sho-2fa00-the-sorted-outbound-flights-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\one-way-one-way-search-sho-2fa00-the-sorted-outbound-flights-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\one-way-one-way-search-sho-2fa00-the-sorted-outbound-flights-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/9] [chrome] › e2e\one-way.spec.ts:36:3 › one-way search › swaps origin and destination and searches the reverse route
+  2) [chrome] › e2e\one-way.spec.ts:36:3 › one-way search › swaps origin and destination and searches the reverse route 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Invertir origen y destino' })
+
+
+      36 |   test('swaps origin and destination and searches the reverse route', async ({ page }) => {
+      37 |     await fillSearch(page, { origin: 'BOG', destination: 'MDE', departureDate: dayFromToday(1) });
+    > 38 |     await page.getByRole('button', { name: 'Invertir origen y destino' }).click();
+         |                                                                           ^
+      39 |
+      40 |     await expect(page.getByLabel('Origen', { exact: true })).toHaveValue('MDE');
+      41 |     await expect(page.getByLabel('Destino', { exact: true })).toHaveValue('BOG');
+        at <repo>\frontend\e2e\one-way.spec.ts:38:75
+
+    Error Context: test-results\one-way-one-way-search-swa-32b57--searches-the-reverse-route-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\one-way-one-way-search-swa-32b57--searches-the-reverse-route-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\one-way-one-way-search-swa-32b57--searches-the-reverse-route-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/9] [chrome] › e2e\one-way.spec.ts:49:3 › one-way search › suggests another date or the reverse route when nothing is found
+  3) [chrome] › e2e\one-way.spec.ts:49:3 › one-way search › suggests another date or the reverse route when nothing is found 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('region', { name: 'Vuelos de ida' }).getByTestId('empty-results')
+    Expected substring: "No encontramos vuelos"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('region', { name: 'Vuelos de ida' }).getByTestId('empty-results') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Vuelos de ida' }).getByTestId('empty-results')
+
+
+      51 |
+      52 |     const empty = section(page, 'Vuelos de ida').getByTestId('empty-results');
+    > 53 |     await expect(empty).toContainText('No encontramos vuelos');
+         |                         ^
+      54 |     await expect(empty).toContainText(/otra fecha/);
+      55 |     await expect(empty).toContainText(/invertir la ruta/);
+      56 |   });
+        at <repo>\frontend\e2e\one-way.spec.ts:53:25
+
+    Error Context: test-results\one-way-one-way-search-sug-a3476-route-when-nothing-is-found-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\one-way-one-way-search-sug-a3476-route-when-nothing-is-found-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\one-way-one-way-search-sug-a3476-route-when-nothing-is-found-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[4/9] [chrome] › e2e\one-way.spec.ts:58:3 › one-way search › has no WCAG 2 A/AA violations on the results page
+  4) [chrome] › e2e\one-way.spec.ts:58:3 › one-way search › has no WCAG 2 A/AA violations on the results page 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast: .lg\\:mt-6 | article[aria-label=\"Vuelo SK011-1214\"] > .border-t.pt-3.sm\\:shrink-0 > .px-5.disabled\\:cursor-not-allowed.border-transparent | article[aria-label=\"Vuelo SK012-1214\"] > .border-t.pt-3.sm\\:shrink-0 > .px-5.disabled\\:cursor-not-allowed.border-transparent | article[aria-label=\"Vuelo SK013-1214\"] > .border-t.pt-3.sm\\:shrink-0 > .px-5.disabled\\:cursor-not-allowed.border-transparent | article[aria-label=\"Vuelo SK014-1214\"] > .border-t.pt-3.sm\\:shrink-0 > .px-5.disabled\\:cursor-not-allowed.border-transparent",
+    + ]
+
+      63 |       .withTags(['wcag2a', 'wcag2aa'])
+      64 |       .analyze();
+    > 65 |     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual(
+         |                                                                                           ^
+      66 |       [],
+      67 |     );
+      68 |   });
+        at <repo>\frontend\e2e\one-way.spec.ts:65:91
+
+    Error Context: test-results\one-way-one-way-search-has-736e3-lations-on-the-results-page-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\one-way-one-way-search-has-736e3-lations-on-the-results-page-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\one-way-one-way-search-has-736e3-lations-on-the-results-page-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/9] [chrome] › e2e\one-way.spec.ts:70:3 › one-way search › stays usable at 640 px wide, the width of two windows side by side
+[6/9] [chrome] › e2e\realtime.spec.ts:26:1 › a status change in one tab updates the other tab live, without reloading
+  5) [chrome] › e2e\realtime.spec.ts:26:1 › a status change in one tab updates the other tab live, without reloading 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test ended.
+    Call log:
+      - waiting for getByRole('group').filter({ hasText: 'Simulador de estado' }).getByLabel('Vuelo', { exact: true })
+        - locator resolved to <select id=":r7:" aria-invalid="false" class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border ">…</select>
+      - attempting select option action
+        2 × waiting for element to be visible and enabled
+          - element is not visible
+        - retrying select option action
+        - waiting 20ms
+        2 × waiting for element to be visible and enabled
+          - element is not visible
+        - retrying select option action
+          - waiting 100ms
+        52 × waiting for element to be visible and enabled
+           - element is not visible
+         - retrying select option action
+           - waiting 500ms
+        - waiting for element to be visible and enabled
+
+
+      19 |   const flight = simulator.getByLabel('Vuelo', { exact: true });
+      20 |   const flightId = await flight.locator('option', { hasText: flightNumber }).getAttribute('value');
+    > 21 |   await flight.selectOption(flightId!);
+         |                ^
+      22 |   await simulator.getByLabel('Estado', { exact: true }).selectOption({ label: status });
+      23 |   await simulator.getByRole('button', { name: 'Aplicar estado' }).click();
+      24 | }
+        at setStatus (<repo>\frontend\e2e\realtime.spec.ts:21:16)
+        at <repo>\frontend\e2e\realtime.spec.ts:49:3
+
+    Error Context: test-results\realtime-a-status-change-i-59afc--tab-live-without-reloading-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\realtime-a-status-change-i-59afc--tab-live-without-reloading-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\realtime-a-status-change-i-59afc--tab-live-without-reloading-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[7/9] [chrome] › e2e\round-trip.spec.ts:9:3 › round-trip search › shows the outbound and inbound flights in separate sections
+[8/9] [chrome] › e2e\round-trip.spec.ts:25:3 › round-trip search › blocks return dates before the departure
+[9/9] [chrome] › e2e\round-trip.spec.ts:38:3 › round-trip search › going back to one-way hides the return date and searches one leg
+  5 failed
+    [chrome] › e2e\one-way.spec.ts:10:3 › one-way search › shows skeletons while loading, then the sorted outbound flights 
+    [chrome] › e2e\one-way.spec.ts:36:3 › one-way search › swaps origin and destination and searches the reverse route 
+    [chrome] › e2e\one-way.spec.ts:49:3 › one-way search › suggests another date or the reverse route when nothing is found 
+    [chrome] › e2e\one-way.spec.ts:58:3 › one-way search › has no WCAG 2 A/AA violations on the results page 
+    [chrome] › e2e\realtime.spec.ts:26:1 › a status change in one tab updates the other tab live, without reloading 
+  4 passed (2.6m)

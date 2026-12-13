@@ -1,0 +1,17 @@
+  ●  process.exit called with "1"
+
+      38 |     });
+      39 |     flightId = flight.id;
+    > 40 |     emit = jest.spyOn(app.get(EventEmitter2), 'emit');
+         |                           ^
+      41 |   });
+      42 |
+      43 |   beforeEach(() => emit.mockClear());
+
+      at DEFAULT_TEARDOWN (../node_modules/@nestjs/core/errors/exceptions-zone.js:6:40)
+      at ExceptionsZone.run (../node_modules/@nestjs/core/errors/exceptions-zone.js:17:13)
+      at Proxy.<anonymous> (../node_modules/@nestjs/core/nest-factory.js:149:46)
+      at Proxy.<anonymous> (../node_modules/@nestjs/core/nest-factory.js:204:54)
+      at Object.<anonymous> (test/flights-status.e2e-spec.ts:40:27)
+### flights-status-throttle
+### flights-status-disabled

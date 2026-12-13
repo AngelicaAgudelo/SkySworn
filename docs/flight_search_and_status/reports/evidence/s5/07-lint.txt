@@ -1,0 +1,9 @@
+$ npm run lint && npx prettier --check .
+
+> skysworn@0.1.0 lint
+> eslint . --max-warnings 0
+
+exit=0
+Checking formatting...
+All matched files use Prettier code style!
+exit=0

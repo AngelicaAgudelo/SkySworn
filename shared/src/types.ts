@@ -1,0 +1,85 @@
+/**
+ * "Enums" are frozen `as const` objects plus a union type: they work with class-validator
+ * `@IsEnum` and need no special code generation in the frontend (Vite/esbuild).
+ */
+
+export const TripType = Object.freeze({
+  ONE_WAY: 'ONE_WAY',
+  ROUND_TRIP: 'ROUND_TRIP',
+} as const);
+export type TripType = (typeof TripType)[keyof typeof TripType];
+
+export const FlightStatus = Object.freeze({
+  SCHEDULED: 'SCHEDULED',
+  DELAYED: 'DELAYED',
+  CANCELLED: 'CANCELLED',
+  SOLD_OUT: 'SOLD_OUT',
+} as const);
+export type FlightStatus = (typeof FlightStatus)[keyof typeof FlightStatus];
+
+export interface FlightDTO {
+  id: string;
+  flightNumber: string;
+  /** 3-letter IATA code. */
+  origin: string;
+  /** 3-letter IATA code. */
+  destination: string;
+  /** ISO 8601, UTC. */
+  departureTime: string;
+  /** ISO 8601, UTC. */
+  arrivalTime: string;
+  /** Base fare in COP. */
+  basePrice: number;
+  status: FlightStatus;
+  availableSeats: number;
+}
+
+/** `inbound` is empty for `ONE_WAY`. */
+export interface FlightSearchResponseDTO {
+  outbound: FlightDTO[];
+  inbound: FlightDTO[];
+}
+
+export interface UpdateFlightStatusRequest {
+  status: FlightStatus;
+}
+
+/** Dates are `YYYY-MM-DD`, evaluated in UTC. */
+export interface FlightSearchQuery {
+  tripType: TripType;
+  origin: string;
+  destination: string;
+  departureDate: string;
+  returnDate?: string;
+}
+
+export interface ApiFieldError {
+  field: string;
+  message: string;
+}
+
+export interface ApiErrorResponse {
+  statusCode: number;
+  error: string;
+  message: string;
+  errors: ApiFieldError[];
+}
+
+export interface Airport {
+  code: string;
+  city: string;
+}
+
+export const AIRPORTS: readonly Airport[] = Object.freeze([
+  { code: 'BOG', city: 'Bogotá' },
+  { code: 'MDE', city: 'Medellín' },
+  { code: 'CTG', city: 'Cartagena' },
+  { code: 'CLO', city: 'Cali' },
+]);
+
+export type DependencyState = 'up' | 'down';
+export interface HealthResponse {
+  status: 'ok' | 'error';
+  postgres: DependencyState;
+  redis: DependencyState;
+}

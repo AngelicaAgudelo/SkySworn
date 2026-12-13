@@ -1,0 +1,42 @@
+import { useEffect, useState } from 'react';
+import { MainLayout } from './components/layout/MainLayout';
+import { getHealth } from './services/health.service';
+import { FlightsView } from './views/flights/FlightsView';
+
+type ApiState = 'checking' | 'up' | 'down';
+
+const LABELS: Record<ApiState, string> = {
+  checking: 'Verificando servicio…',
+  up: 'Servicio disponible',
+  down: 'Servicio no disponible',
+};
+
+const DOT: Record<ApiState, string> = {
+  checking: 'bg-sw-peach',
+  up: 'bg-sw-orange',
+  down: 'bg-sw-red',
+};
+
+export default function App() {
+  const [apiState, setApiState] = useState<ApiState>('checking');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getHealth(controller.signal)
+      .then((health) => setApiState(health.status === 'ok' ? 'up' : 'down'))
+      .catch(() => {
+        if (!controller.signal.aborted) setApiState('down');
+      });
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <MainLayout>
+      <FlightsView />
+      <p className="mt-8 inline-flex items-center gap-2 text-xs text-sw-muted">
+        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${DOT[apiState]}`} />
+        {LABELS[apiState]}
+      </p>
+    </MainLayout>
+  );
+}

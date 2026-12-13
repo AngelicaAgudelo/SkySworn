@@ -1,0 +1,38 @@
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/frontend
+
+ ✓ src/services/api.client.test.ts (6 tests) 51ms
+ ✓ src/components/layout/Header.test.tsx (3 tests) 410ms
+   ✓ Header > renderiza el logo oficial con alt "SkySworn" desde el kit de marca  344ms
+ ✓ src/components/ui/ui.test.tsx (3 tests) 429ms
+   ✓ ui/Button > variante primaria (CTA coral) por defecto y secundaria por token  327ms
+ ✓ src/App.test.tsx (3 tests) 764ms
+   ✓ App > muestra el header de marca y el estado OK del backend  443ms
+ ✓ src/views/flights/components/FlightCard.test.tsx (3 tests) 565ms
+   ✓ FlightCard > muestra horarios, duración, número de vuelo, ruta, cupos y precio  370ms
+ ✓ src/views/flights/components/SearchBar.test.tsx (9 tests) 3046ms
+   ✓ SearchBar (ONE_WAY) > lista los aeropuertos como "IATA — Ciudad"  932ms
+   ✓ SearchBar (ONE_WAY) > el botón está deshabilitado hasta tener datos válidos  485ms
+   ✓ SearchBar (ONE_WAY) > muestra error inline si origen = destino y deshabilita la búsqueda  336ms
+   ✓ SearchBar (ONE_WAY) > al enviar llama onSearch con la consulta ONE_WAY  509ms
+   ✓ SearchBar (ONE_WAY) > mientras carga el botón queda deshabilitado  518ms
+ ✓ src/views/flights/FlightsView.test.tsx (5 tests) 3072ms
+   ✓ FlightsView > busca y muestra las tarjetas en el orden recibido, con el encabezado de la ruta  1340ms
+   ✓ FlightsView > muestra un mensaje cuando no hay vuelos  386ms
+   ✓ FlightsView > muestra el estado de carga mientras espera  431ms
+   ✓ FlightsView > muestra el error de la API con el detalle por campo  697ms
+ ✓ src/views/flights/format.test.ts (6 tests) 23ms
+ ✓ src/services/flights.service.test.ts (2 tests) 27ms
+ ✓ src/views/flights/searchForm.test.ts (7 tests) 21ms
+ ✓ src/utils/dates.test.ts (2 tests) 16ms
+
+ Test Files  11 passed (11)
+      Tests  49 passed (49)
+   Start at  16:40:32
+   Duration  30.74s (transform 1.43s, setup 30.07s, collect 7.99s, tests 8.42s, environment 92.12s, prepare 24.38s)
+
+

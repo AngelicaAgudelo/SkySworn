@@ -1,0 +1,13 @@
+$ curl -i "http://localhost:3002/socket.io/?EIO=4&transport=polling" -H "Origin: http://localhost:5174"
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: http://localhost:5174
+0{"sid":"um0XPuFmdfcm-qTBAAAC","upgrades":["websocket"],"pingInterval":25000,"pingTimeout":20000,"maxPayload":10240}
+
+$ curl -i "http://localhost:3002/socket.io/?EIO=4&transport=polling" -H "Origin: http://evil.example"
+HTTP/1.1 403 Forbidden
+Access-Control-Allow-Origin: http://localhost:5174
+{"code":4,"message":"Forbidden"}
+
+$ curl -i "http://localhost:3002/socket.io/?EIO=4&transport=polling"   # sin Origin
+HTTP/1.1 403 Forbidden
+{"code":4,"message":"Forbidden"}

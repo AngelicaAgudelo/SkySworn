@@ -1,0 +1,130 @@
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+FAIL e2e test/flights-round-trip.e2e-spec.ts (16.656 s)
+  ● GET /api/flights — ROUND_TRIP search (e2e) › inbound holds only destination → origin flights of the return day, sorted
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "TR-BACK-AM",
+    -   "TR-BACK-NIGHT",
+    - ]
+    + Array []
+
+    [0m [90m 77 |[39m   it([32m'inbound holds only destination → origin flights of the return day, sorted'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m 78 |[39m     [36mconst[39m { inbound } [33m=[39m [36mawait[39m roundTrip()[33m;[39m
+    [31m[1m>[22m[39m[90m 79 |[39m     expect(inbound[33m.[39mmap((f) [33m=>[39m f[33m.[39mflightNumber))[33m.[39mtoEqual([[32m'TR-BACK-AM'[39m[33m,[39m [32m'TR-BACK-NIGHT'[39m])[33m;[39m
+     [90m    |[39m                                                [31m[1m^[22m[39m
+     [90m 80 |[39m     [36mfor[39m ([36mconst[39m flight [36mof[39m inbound) {
+     [90m 81 |[39m       expect(flight)[33m.[39mtoMatchObject({ origin[33m:[39m [33mDESTINATION[39m[33m,[39m destination[33m:[39m [33mORIGIN[39m })[33m;[39m
+     [90m 82 |[39m       expect(flight[33m.[39mdepartureTime[33m.[39mstartsWith(returning))[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
+
+      at Object.<anonymous> (test/flights-round-trip.e2e-spec.ts:79:48)
+
+  ● GET /api/flights — ROUND_TRIP search (e2e) › computes availableSeats in both groups (BOOKED and Redis locks)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 116
+    Received: undefined
+
+    [0m [90m 90 |[39m     expect(seats(outbound[33m,[39m ids[33m.[39moutEarly))[33m.[39mtoBe([35m120[39m [33m-[39m [35m5[39m [33m-[39m [35m1[39m)[33m;[39m
+     [90m 91 |[39m     expect(seats(outbound[33m,[39m ids[33m.[39moutLate))[33m.[39mtoBe([35m120[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 92 |[39m     expect(seats(inbound[33m,[39m ids[33m.[39mbackMorning))[33m.[39mtoBe([35m120[39m [33m-[39m [35m2[39m [33m-[39m [35m2[39m)[33m;[39m
+     [90m    |[39m                                             [31m[1m^[22m[39m
+     [90m 93 |[39m     expect(seats(inbound[33m,[39m ids[33m.[39mbackNight))[33m.[39mtoBe([35m120[39m)[33m;[39m
+     [90m 94 |[39m   })[33m;[39m
+     [90m 95 |[39m[0m
+
+      at Object.<anonymous> (test/flights-round-trip.e2e-spec.ts:92:45)
+
+  ● GET /api/flights — ROUND_TRIP search (e2e) › accepts a same-day return
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "TR-BACK-SAME",
+    - ]
+    + Array []
+
+    [0m [90m  97 |[39m     [36mconst[39m { outbound[33m,[39m inbound } [33m=[39m [36mawait[39m search({ tripType[33m:[39m [32m'ROUND_TRIP'[39m[33m,[39m returnDate[33m:[39m departure })[33m;[39m
+     [90m  98 |[39m     expect(outbound[33m.[39mmap((f) [33m=>[39m f[33m.[39mflightNumber))[33m.[39mtoEqual([[32m'TR-OUT-EARLY'[39m[33m,[39m [32m'TR-OUT-LATE'[39m])[33m;[39m
+    [31m[1m>[22m[39m[90m  99 |[39m     expect(inbound[33m.[39mmap((f) [33m=>[39m f[33m.[39mflightNumber))[33m.[39mtoEqual([[32m'TR-BACK-SAME'[39m])[33m;[39m
+     [90m     |[39m                                                [31m[1m^[22m[39m
+     [90m 100 |[39m   })[33m;[39m
+     [90m 101 |[39m
+     [90m 102 |[39m   it([32m'returns an empty inbound when the return route has no flights that day'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/flights-round-trip.e2e-spec.ts:99:48)
+
+PASS e2e test/seed.e2e-spec.ts (28.516 s)
+PASS e2e test/flights-search.e2e-spec.ts (8.751 s)
+PASS e2e test/app.e2e-spec.ts (7.165 s)
+FAIL e2e test/flights-search-validation.e2e-spec.ts (6.99 s)
+  ● GET /api/flights — validation (e2e) › ROUND_TRIP › ROUND_TRIP without returnDate → 400 with errors[].field = returnDate
+
+    expected 400 "Bad Request", got 200 "OK"
+
+    [0m [90m 73 |[39m       [[32m'returnDate=2026-13-01'[39m[33m,[39m { returnDate[33m:[39m [32m'2026-13-01'[39m }][33m,[39m
+     [90m 74 |[39m     ])([32m'%s → 400 with errors[].field = returnDate'[39m[33m,[39m [36masync[39m (_label[33m,[39m query) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 75 |[39m       [36mconst[39m res [33m=[39m [36mawait[39m search({ [33m...[39mroundTrip[33m,[39m [33m...[39mquery })[33m.[39mexpect([35m400[39m)[33m;[39m
+     [90m    |[39m                                                            [31m[1m^[22m[39m
+     [90m 76 |[39m       [36mconst[39m body [33m=[39m res[33m.[39mbody [36mas[39m [33mApiErrorResponse[39m[33m;[39m
+     [90m 77 |[39m       expect(body)[33m.[39mtoMatchObject({ statusCode[33m:[39m [35m400[39m[33m,[39m error[33m:[39m [32m'Bad Request'[39m })[33m;[39m
+     [90m 78 |[39m       expect(body[33m.[39merrors[33m.[39mmap((e) [33m=>[39m e[33m.[39mfield))[33m.[39mtoEqual([[32m'returnDate'[39m])[33m;[39m[0m
+
+      at test/flights-search-validation.e2e-spec.ts:75:60
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+  ● GET /api/flights — validation (e2e) › ROUND_TRIP › returnDate < departureDate → 400 with errors[].field = returnDate
+
+    expected 400 "Bad Request", got 200 "OK"
+
+    [0m [90m 73 |[39m       [[32m'returnDate=2026-13-01'[39m[33m,[39m { returnDate[33m:[39m [32m'2026-13-01'[39m }][33m,[39m
+     [90m 74 |[39m     ])([32m'%s → 400 with errors[].field = returnDate'[39m[33m,[39m [36masync[39m (_label[33m,[39m query) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 75 |[39m       [36mconst[39m res [33m=[39m [36mawait[39m search({ [33m...[39mroundTrip[33m,[39m [33m...[39mquery })[33m.[39mexpect([35m400[39m)[33m;[39m
+     [90m    |[39m                                                            [31m[1m^[22m[39m
+     [90m 76 |[39m       [36mconst[39m body [33m=[39m res[33m.[39mbody [36mas[39m [33mApiErrorResponse[39m[33m;[39m
+     [90m 77 |[39m       expect(body)[33m.[39mtoMatchObject({ statusCode[33m:[39m [35m400[39m[33m,[39m error[33m:[39m [32m'Bad Request'[39m })[33m;[39m
+     [90m 78 |[39m       expect(body[33m.[39merrors[33m.[39mmap((e) [33m=>[39m e[33m.[39mfield))[33m.[39mtoEqual([[32m'returnDate'[39m])[33m;[39m[0m
+
+      at test/flights-search-validation.e2e-spec.ts:75:60
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+PASS e2e test/flights-throttle.e2e-spec.ts (7.579 s)
+PASS e2e test/throttler.e2e-spec.ts (6.373 s)
+PASS e2e test/migrations.e2e-spec.ts
+PASS e2e test/seat-lock.adapter.e2e-spec.ts
+
+Test Suites: 2 failed, 7 passed, 9 total
+Tests:       5 failed, 56 passed, 61 total
+Snapshots:   0 total
+Time:        90.654 s
+Ran all test suites.
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path <repo>\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location <repo>\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest-e2e.config.ts --runInBand

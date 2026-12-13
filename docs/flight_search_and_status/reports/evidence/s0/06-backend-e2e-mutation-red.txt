@@ -1,0 +1,57 @@
+FAIL e2e test/app.e2e-spec.ts (7.291 s)
+  App (e2e): health y seguridad transversal
+    GET /api/health
+      √ responde 200 con Postgres y Redis reales arriba (47 ms)
+      √ las rutas viven bajo el prefijo /api (10 ms)
+    límite de payload
+      × un body JSON > 10 kb responde 413 con el formato de error y sin stack (31 ms)
+      √ un JSON malformado responde 400 con el formato de error (11 ms)
+    CORS
+      × origen no autorizado: sin Access-Control-Allow-Origin (10 ms)
+      √ origen autorizado: header presente con ese origen (9 ms)
+      √ preflight de origen autorizado permite PATCH (8 ms)
+    cabeceras
+      √ no expone X-Powered-By (9 ms)
+
+  ● App (e2e): health y seguridad transversal › límite de payload › un body JSON > 10 kb responde 413 con el formato de error y sin stack
+
+    expected 413 "Payload Too Large", got 404 "Not Found"
+
+      35 |         .set('Content-Type', 'application/json')
+      36 |         .send(big)
+    > 37 |         .expect(413);
+         |          ^
+      38 |       expect(res.body).toEqual({
+      39 |         statusCode: 413,
+      40 |         error: 'Payload Too Large',
+
+      at Object.<anonymous> (test/app.e2e-spec.ts:37:10)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+  ● App (e2e): health y seguridad transversal › CORS › origen no autorizado: sin Access-Control-Allow-Origin
+
+    expect(received).toBeUndefined()
+
+    Received: "https://evil.example.com"
+
+      60 |         .get('/api/health')
+      61 |         .set('Origin', 'https://evil.example.com');
+    > 62 |       expect(res.headers['access-control-allow-origin']).toBeUndefined();
+         |                                                          ^
+      63 |     });
+      64 |
+      65 |     it('origen autorizado: header presente con ese origen', async () => {
+
+      at Object.<anonymous> (test/app.e2e-spec.ts:62:58)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 6 passed, 8 total
+Snapshots:   0 total
+Time:        7.461 s
+Ran all test suites matching /test\\app.e2e-spec.ts/i.

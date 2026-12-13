@@ -1,0 +1,23 @@
+# dependencias y builds
+node_modules/
+dist/
+dist-e2e/
+build/
+coverage/
+*.tsbuildinfo
+
+# entorno
+.env
+.env.*
+!.env.example
+
+# herramientas
+.vite/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+

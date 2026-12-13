@@ -1,0 +1,22 @@
+{
+  "name": "@skysworn/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typed contracts shared by the SkySworn backend and frontend",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --typecheck",
+    "test:cov": "vitest run --typecheck --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^3.2.7",
+    "vitest": "^3.2.7"
+  }
+}

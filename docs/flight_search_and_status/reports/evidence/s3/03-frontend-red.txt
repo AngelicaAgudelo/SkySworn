@@ -1,0 +1,2009 @@
+
+ RUN  v3.2.7 <repo>/frontend
+
+ ✓ src/components/layout/Header.test.tsx (3 tests) 334ms
+ ❯ src/views/flights/components/FlightCard.test.tsx (9 tests | 6 failed) 858ms
+   ✓ FlightCard > shows times, duration, flight number, route, seats and price  371ms
+   ✓ FlightCard > marks +1 when arrival falls on the next local day 24ms
+   ✓ FlightCard > "Seleccionar" reports the chosen flight 239ms
+   × FlightCard > shows the "A tiempo" badge for a scheduled flight 68ms
+     → Unable to find an element with the text: A tiempo. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0m115 cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × FlightCard > DELAYED keeps selection enabled and shows "Retrasado" 64ms
+     → Unable to find an element with the text: Retrasado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0m115 cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × FlightCard > CANCELLED with 115 seats → badge "Cancelado" and a disabled "Vuelo cancelado" button 28ms
+     → Unable to find an element with the text: Cancelado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0m115 cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × FlightCard > SOLD_OUT with 115 seats → badge "Agotado" and a disabled "Sin cupos" button 24ms
+     → Unable to find an element with the text: Agotado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0m115 cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × FlightCard > SCHEDULED with 0 seats → badge "Agotado" and a disabled "Sin cupos" button 15ms
+     → Unable to find an element with the text: Agotado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mSin cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × FlightCard > DELAYED with 0 seats → badge "Agotado" and a disabled "Sin cupos" button 18ms
+     → Unable to find an element with the text: Agotado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mSin cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ✓ src/components/ui/SegmentedControl.test.tsx (4 tests) 886ms
+   ✓ ui/SegmentedControl > renders an accessible radiogroup with one checked radio  342ms
+   ✓ ui/SegmentedControl > moves selection and focus with the arrow keys, wrapping around  381ms
+ ✓ src/App.test.tsx (3 tests) 622ms
+   ✓ App > shows the brand header and the backend OK status  428ms
+ ✓ src/views/flights/components/SearchBar.test.tsx (16 tests) 3456ms
+   ✓ SearchBar (ONE_WAY) > lists airports as "IATA — Ciudad"  439ms
+   ✓ SearchBar (ONE_WAY) > shows an inline error when origin = destination and disables search  328ms
+   ✓ SearchBar (ONE_WAY) > calls onSearch with the ONE_WAY query on submit  381ms
+   ✓ SearchBar (ROUND_TRIP) > switching back to ONE_WAY clears the return value and its error  427ms
+   ✓ SearchBar (ROUND_TRIP) > calls onSearch with the ROUND_TRIP query on submit  317ms
+ ❯ src/views/flights/FlightsView.test.tsx (12 tests | 2 failed) 4696ms
+   ✓ FlightsView > prompts for a search before the first one 134ms
+   ✓ FlightsView > searches and renders the cards in the received order under the route heading  827ms
+   ✓ FlightsView > shows a message when there are no flights  433ms
+   ✓ FlightsView > shows the loading state while waiting  353ms
+   ✓ FlightsView > shows the API error with the per-field detail  381ms
+   ✓ FlightsView > ONE_WAY renders only the outbound section  468ms
+   ✓ FlightsView > ROUND_TRIP > renders two sections with their route headings and cards  441ms
+   ✓ FlightsView > ROUND_TRIP > shows the empty message per section  359ms
+   × FlightsView > "Seleccionar" announces that seat selection is coming soon 426ms
+     → Unable to find an element by: [data-testid="toast-region"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-6"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"search-title"[39m
+        [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [36m>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+          [33mid[39m=[32m"search-title"[39m
+        [36m>[39m
+          [0mTu próximo destino, más cerca.[0m
+        [36m</h1>[39m
+        [36m<form[39m
+          [33maria-label[39m=[32m"Buscar vuelos"[39m
+          [33mclass[39m=[32m"rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mb-4"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Tipo de viaje"[39m
+              [33mclass[39m=[32m"inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"[39m
+              [33mrole[39m=[32m"radiogroup"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-checked[39m=[32m"true"[39m
+                [33mclass[39m=[32m"rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"[39m
+                [33mrole[39m=[32m"radio"[39m
+                [33mtabindex[39m=[32m"0"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mSolo ida[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-checked[39m=[32m"false"[39m
+                [33mclass[39m=[32m"rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"[39m
+                [33mrole[39m=[32m"radio"[39m
+                [33mtabindex[39m=[32m"-1"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mIda y vuelta[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[1fr_1fr_1fr_auto]"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"text-sm font-medium text-sw-charcoal"[39m
+                [33mfor[39m=[32m":r11:"[39m
+              [36m>[39m
+                [0mOrigen[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33maria-invalid[39m=[32m"false"[39m
+                [33mclass[39m=[32m"w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "[39m
+                [33mid[39m=[32m":r11:"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m>[39m
+                  [0mSelecciona[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"BOG"[39m
+                [36m>[39m
+                  [0mBOG — Bogotá[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"MDE"[39m
+                [36m>[39m
+                  [0mMDE — Medellín[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"CTG"[39m
+                [36m>[39m
+                  [0mCTG — Cartagena[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"CLO"[39m
+                [36m>[39m
+                  [0mCLO — Cali[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"text-sm font-medium text-sw-charcoal"[39m
+                [33mfor[39m=[32m":r12:"[39m
+              [36m>[39m
+                [0mDestino[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33maria-invalid[39m=[32m"false"[39m
+                [33mclass[39m=[32m"w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "[39m
+                [33mid[39m=[32m":r12:"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m>[39m
+                  [0mSelecciona[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"BOG"[39m
+                [36m>[39m
+                  [0mBOG — Bogotá[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"MDE"[39m
+                [36m>[39m
+                  [0mMDE — Medellín[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"CTG"[39m
+                [36m>[39m
+                  [0mCTG — Cartagena[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"CLO"[39m
+                [36m>[39m
+                  [0mCLO — Cali[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"text-sm font-medium text-sw-charcoal"[39m
+                [33mfor[39m=[32m":r13:"[39m
+              [36m>[39m
+                [0mFecha de ida[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-invalid[39m=[32m"false"[39m
+                [33mclass[39m=[32m"w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "[39m
+                [33mid[39m=[32m":r13:"[39m
+                [33mmin[39m=[32m"2026-12-12"[39m
+                [33mtype[39m=[32m"date"[39m
+                [33mvalue[39m=[32m"2099-12-20"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none w-full lg:mt-6 lg:w-auto"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0mBuscar vuelos[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-col gap-8"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m":r14:"[39m
+            [33mclass[39m=[32m"flex flex-col gap-3"[39m
+          [36m>[39m
+            [36m<header[39m
+              [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2 border-b border-sw-border pb-2"[39m
+            [36m>[39m
+              [36m<h2[39m
+                [33mclass[39m=[32m"text-xl font-bold text-sw-charcoal"[39m
+                [33mid[39m=[32m":r14:"[39m
+              [36m>[39m
+                [0mVuelos de ida[0m
+              [36m</h2>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"text-sm text-sw-muted"[39m
+              [36m>[39m
+                [0mBOG[0m
+                [0m → [0m
+                [0mMDE[0m
+                [0m · [0m
+                [0mdom, 20 de dic[0m
+              [36m</p>[39m
+            [36m</header>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"flex flex-col gap-3"[39m
+            [36m>[39m
+              [36m<li>[39m
+                [36m<article[39m
+                  [33maria-label[39m=[32m"Vuelo SK100-1220"[39m
+                  [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"flex items-center gap-3"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+                        [36m>[39m
+                          [0m06:00[0m
+                        [36m</p>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+                        [36m>[39m
+                          [0mBOG[0m
+                        [36m</p>[39m
+                      [36m</div>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+                      [36m>[39m
+                        [36m<span>[39m
+                          [0m55 min[0m
+                        [36m</span>[39m
+                        [36m<span[39m
+                          [33maria-hidden[39m=[32m"true"[39m
+                          [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+                        [36m/>[39m
+                        [36m<span>[39m
+                          [0mDirecto[0m
+                        [36m</span>[39m
+                      [36m</div>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+                        [36m>[39m
+                          [0m06:55[0m
+                        [36m</p>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+                        [36m>[39m
+                          [0mMDE[0m
+                        [36m</p>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                    [36m<p[39m
+                      [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+                      [36m>[39m
+                        [0mSK100-1220[0m
+                      [36m</span>[39m
+                      [36m<span>[39m
+                        [0mHora local (Colombia)[0m
+                      [36m</span>[39m
+                      [36m<span>[39m
+                        [0m100 cupos disponibles[0m
+                      [36m</span>[39m
+                    [36m</p>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"sm:text-right"[39m
+                    [36m>[39m
+                      [36m<p[39m
+                        [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+                      [36m>[39m
+                        [0mTarifa desde[0m
+                      [36m</p>[39m
+                      [36m<p[39m
+                        [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+                        [33mdata-testid[39m=[32m"flight-price"[39m
+                      [36m>[39m
+                        [0m$ 250.000[0m
+                      [36m</p>[39m
+                    [36m</div>[39m
+                    [36m<button[39m
+                      [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+                      [33mtype[39m=[32m"button"[39m
+                    [36m>[39m
+                      [0mSeleccionar[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</article>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × FlightsView > status simulator > updates the card in place with the PATCH response 4ms
+     → updateFlightStatus does not exist
+   ✓ FlightsView > status simulator > is hidden when STATUS_SIMULATOR_ENABLED is not "true"  307ms
+   ✓ FlightsView > status simulator > is hidden when there are no flights to change  559ms
+ ✓ src/services/api.client.test.ts (6 tests) 43ms
+ ✓ src/components/ui/ui.test.tsx (3 tests) 542ms
+   ✓ ui/Button > defaults to the primary (coral CTA) variant and themes the secondary one with tokens  424ms
+ ✓ src/views/flights/searchForm.test.ts (15 tests) 21ms
+ ❯ src/services/flights.service.test.ts (4 tests | 2 failed) 30ms
+   ✓ searchFlights > builds the GET /api/flights query string and returns the response 11ms
+   ✓ searchFlights > omits returnDate when absent 2ms
+   × updateFlightStatus > sends PATCH /api/flights/:id/status with a JSON body and returns the flight 12ms
+     → (0 , updateFlightStatus) is not a function
+   × updateFlightStatus > encodes the id in the path 1ms
+     → (0 , updateFlightStatus) is not a function
+ ✓ src/views/flights/format.test.ts (6 tests) 12ms
+ ✓ src/utils/dates.test.ts (2 tests) 6ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/ui/StatusBadge.test.tsx [ src/components/ui/StatusBadge.test.tsx ]
+Error: Failed to resolve import "./StatusBadge" from "src/components/ui/StatusBadge.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <repo>/frontend/src/components/ui/StatusBadge.test.tsx:3:28
+  1  |  import { jsxDEV } from "react/jsx-dev-runtime";
+  2  |  import { render, screen } from "@testing-library/react";
+  3  |  import { StatusBadge } from "./StatusBadge";
+     |                               ^
+  4  |  describe("ui/StatusBadge", () => {
+  5  |    it.each([
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  src/components/ui/Toast.test.tsx [ src/components/ui/Toast.test.tsx ]
+Error: Failed to resolve import "./Toast" from "src/components/ui/Toast.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <repo>/frontend/src/components/ui/Toast.test.tsx:2:22
+  1  |  import { jsxDEV } from "react/jsx-dev-runtime";
+  2  |  import { act, render, screen } from "@testing-library/react";
+  3  |  import { Toast } from "./Toast";
+     |                         ^
+  4  |  describe("ui/Toast", () => {
+  5  |    afterEach(() => vi.useRealTimers());
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  src/views/flights/flightStatus.test.ts [ src/views/flights/flightStatus.test.ts ]
+Error: Failed to resolve import "./flightStatus" from "src/views/flights/flightStatus.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <repo>/frontend/src/views/flights/flightStatus.test.ts:2:49
+  1  |  import { canSelectFlight, effectiveStatus } from "./flightStatus";
+     |                                                    ^
+  2  |  const flight = (status, availableSeats) => ({ status, availableSeats });
+  3  |  describe("canSelectFlight", () => {
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  src/views/flights/results.test.ts [ src/views/flights/results.test.ts ]
+Error: Failed to resolve import "./results" from "src/views/flights/results.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <repo>/frontend/src/views/flights/results.test.ts:2:30
+  1  |  import { replaceFlight } from "./results";
+     |                                 ^
+  2  |  const f = (id, status = "SCHEDULED") => ({ id, status });
+  3  |  describe("replaceFlight", () => {
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  src/views/flights/components/StatusSimulator.test.tsx [ src/views/flights/components/StatusSimulator.test.tsx ]
+Error: Failed to resolve import "./StatusSimulator" from "src/views/flights/components/StatusSimulator.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <repo>/frontend/src/views/flights/components/StatusSimulator.test.tsx:6:32
+  4  |  import * as flightsService from "../../../services/flights.service";
+  5  |  import { ApiError } from "../../../services/api.client";
+  6  |  import { StatusSimulator } from "./StatusSimulator";
+     |                                   ^
+  7  |  const flight = (id, flightNumber, departureTime) => ({
+  8  |    id,
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/services/flights.service.test.ts > updateFlightStatus > sends PATCH /api/flights/:id/status with a JSON body and returns the flight
+TypeError: (0 , updateFlightStatus) is not a function
+ ❯ src/services/flights.service.test.ts:49:18
+     47|     vi.stubGlobal('fetch', fetchMock);
+     48| 
+     49|     await expect(updateFlightStatus('abc', 'DELAYED')).resolves.toEqua…
+       |                  ^
+     50| 
+     51|     const [url, init] = fetchMock.mock.calls[0];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  src/services/flights.service.test.ts > updateFlightStatus > encodes the id in the path
+TypeError: (0 , updateFlightStatus) is not a function
+ ❯ src/services/flights.service.test.ts:61:11
+     59|     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 20…
+     60|     vi.stubGlobal('fetch', fetchMock);
+     61|     await updateFlightStatus('../health', 'DELAYED');
+       |           ^
+     62|     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3000/api…
+     63|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > "Seleccionar" announces that seat selection is coming soon
+TestingLibraryElementError: Unable to find an element by: [data-testid="toast-region"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-6"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33maria-labelledby[39m=[32m"search-title"[39m
+        [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [36m>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+          [33mid[39m=[32m"search-title"[39m
+        [36m>[39m
+          [0mTu próximo destino, más cerca.[0m
+        [36m</h1>[39m
+        [36m<form[39m
+          [33maria-label[39m=[32m"Buscar vuelos"[39m
+          [33mclass[39m=[32m"rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mb-4"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Tipo de viaje"[39m
+              [33mclass[39m=[32m"inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"[39m
+              [33mrole[39m=[32m"radiogroup"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-checked[39m=[32m"true"[39m
+                [33mclass[39m=[32m"rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"[39m
+                [33mrole[39m=[32m"radio"[39m
+                [33mtabindex[39m=[32m"0"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mSolo ida[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-checked[39m=[32m"false"[39m
+                [33mclass[39m=[32m"rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"[39m
+                [33mrole[39m=[32m"radio"[39m
+                [33mtabindex[39m=[32m"-1"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mIda y vuelta[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[1fr_1fr_1fr_auto]"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"text-sm font-medium text-sw-charcoal"[39m
+                [33mfor[39m=[32m":r11:"[39m
+              [36m>[39m
+                [0mOrigen[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33maria-invalid[39m=[32m"false"[39m
+                [33mclass[39m=[32m"w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "[39m
+                [33mid[39m=[32m":r11:"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m>[39m
+                  [0mSelecciona[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"BOG"[39m
+                [36m>[39m
+                  [0mBOG — Bogotá[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"MDE"[39m
+                [36m>[39m
+                  [0mMDE — Medellín[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"CTG"[39m
+                [36m>[39m
+                  [0mCTG — Cartagena[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"CLO"[39m
+                [36m>[39m
+                  [0mCLO — Cali[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"text-sm font-medium text-sw-charcoal"[39m
+                [33mfor[39m=[32m":r12:"[39m
+              [36m>[39m
+                [0mDestino[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33maria-invalid[39m=[32m"false"[39m
+                [33mclass[39m=[32m"w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "[39m
+                [33mid[39m=[32m":r12:"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m>[39m
+                  [0mSelecciona[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"BOG"[39m
+                [36m>[39m
+                  [0mBOG — Bogotá[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"MDE"[39m
+                [36m>[39m
+                  [0mMDE — Medellín[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"CTG"[39m
+                [36m>[39m
+                  [0mCTG — Cartagena[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"CLO"[39m
+                [36m>[39m
+                  [0mCLO — Cali[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"text-sm font-medium text-sw-charcoal"[39m
+                [33mfor[39m=[32m":r13:"[39m
+              [36m>[39m
+                [0mFecha de ida[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-invalid[39m=[32m"false"[39m
+                [33mclass[39m=[32m"w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange border-sw-border "[39m
+                [33mid[39m=[32m":r13:"[39m
+                [33mmin[39m=[32m"2026-12-12"[39m
+                [33mtype[39m=[32m"date"[39m
+                [33mvalue[39m=[32m"2099-12-20"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none w-full lg:mt-6 lg:w-auto"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0mBuscar vuelos[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</form>[39m
+      [36m</section>[39m
+      [36m<section[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-col gap-8"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m":r14:"[39m
+            [33mclass[39m=[32m"flex flex-col gap-3"[39m
+          [36m>[39m
+            [36m<header[39m
+              [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2 border-b border-sw-border pb-2"[39m
+            [36m>[39m
+              [36m<h2[39m
+                [33mclass[39m=[32m"text-xl font-bold text-sw-charcoal"[39m
+                [33mid[39m=[32m":r14:"[39m
+              [36m>[39m
+                [0mVuelos de ida[0m
+              [36m</h2>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"text-sm text-sw-muted"[39m
+              [36m>[39m
+                [0mBOG[0m
+                [0m → [0m
+                [0mMDE[0m
+                [0m · [0m
+                [0mdom, 20 de dic[0m
+              [36m</p>[39m
+            [36m</header>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"flex flex-col gap-3"[39m
+            [36m>[39m
+              [36m<li>[39m
+                [36m<article[39m
+                  [33maria-label[39m=[32m"Vuelo SK100-1220"[39m
+                  [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"flex items-center gap-3"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+                        [36m>[39m
+                          [0m06:00[0m
+                        [36m</p>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+                        [36m>[39m
+                          [0mBOG[0m
+                        [36m</p>[39m
+                      [36m</div>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+                      [36m>[39m
+                        [36m<span>[39m
+                          [0m55 min[0m
+                        [36m</span>[39m
+                        [36m<span[39m
+                          [33maria-hidden[39m=[32m"true"[39m
+                          [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+                        [36m/>[39m
+                        [36m<span>[39m
+                          [0mDirecto[0m
+                        [36m</span>[39m
+                      [36m</div>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+                        [36m>[39m
+                          [0m06:55[0m
+                        [36m</p>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+                        [36m>[39m
+                          [0mMDE[0m
+                        [36m</p>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                    [36m<p[39m
+                      [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+                    [36m>[39m
+                      [36m<span[39m
+                        [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+                      [36m>[39m
+                        [0mSK100-1220[0m
+                      [36m</span>[39m
+                      [36m<span>[39m
+                        [0mHora local (Colombia)[0m
+                      [36m</span>[39m
+                      [36m<span>[39m
+                        [0m100 cupos disponibles[0m
+                      [36m</span>[39m
+                    [36m</p>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"sm:text-right"[39m
+                    [36m>[39m
+                      [36m<p[39m
+                        [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+                      [36m>[39m
+                        [0mTarifa desde[0m
+                      [36m</p>[39m
+                      [36m<p[39m
+                        [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+                        [33mdata-testid[39m=[32m"flight-price"[39m
+                      [36m>[39m
+                        [0m$ 250.000[0m
+                      [36m</p>[39m
+                    [36m</div>[39m
+                    [36m<button[39m
+                      [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+                      [33mtype[39m=[32m"button"[39m
+                    [36m>[39m
+                      [0mSeleccionar[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</article>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/FlightsView.test.tsx:180:19
+    178|     await fillAndSearch();
+    179|     await userEvent.click(await screen.findByRole('button', { name: 'S…
+    180|     expect(screen.getByTestId('toast-region')).toHaveTextContent(
+       |                   ^
+    181|       'Selección de asientos disponible próximamente',
+    182|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > status simulator > updates the card in place with the PATCH response
+Error: updateFlightStatus does not exist
+ ❯ src/views/flights/FlightsView.test.tsx:192:10
+    190|       const a = flight('a', 'SK100-1220', `${DATE}T11:00:00Z`);
+    191|       vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({ ou…
+    192|       vi.spyOn(flightsService, 'updateFlightStatus').mockResolvedValue…
+       |          ^
+    193|         ...a,
+    194|         status: 'CANCELLED',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > shows the "A tiempo" badge for a scheduled flight
+TestingLibraryElementError: Unable to find an element with the text: A tiempo. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0m115 cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/FlightCard.test.tsx:57:19
+     55|   it('shows the "A tiempo" badge for a scheduled flight', () => {
+     56|     render(<FlightCard flight={flight} />);
+     57|     expect(screen.getByText('A tiempo')).toBeInTheDocument();
+       |                   ^
+     58|   });
+     59| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > DELAYED keeps selection enabled and shows "Retrasado"
+TestingLibraryElementError: Unable to find an element with the text: Retrasado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0m115 cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/FlightCard.test.tsx:62:19
+     60|   it('DELAYED keeps selection enabled and shows "Retrasado"', () => {
+     61|     render(<FlightCard flight={{ ...flight, status: 'DELAYED' }} />);
+     62|     expect(screen.getByText('Retrasado')).toBeInTheDocument();
+       |                   ^
+     63|     expect(screen.getByRole('button', { name: 'Seleccionar' })).toBeEn…
+     64|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > CANCELLED with 115 seats → badge "Cancelado" and a disabled "Vuelo cancelado" button
+TestingLibraryElementError: Unable to find an element with the text: Cancelado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0m115 cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/FlightCard.test.tsx:76:21
+     74|       const onSelect = vi.fn();
+     75|       render(<FlightCard flight={{ ...flight, status, availableSeats }…
+     76|       expect(screen.getByText(badge)).toBeInTheDocument();
+       |                     ^
+     77|       const button = screen.getByRole('button', { name: reason });
+     78|       expect(button).toBeDisabled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > SOLD_OUT with 115 seats → badge "Agotado" and a disabled "Sin cupos" button
+TestingLibraryElementError: Unable to find an element with the text: Agotado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0m115 cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/FlightCard.test.tsx:76:21
+     74|       const onSelect = vi.fn();
+     75|       render(<FlightCard flight={{ ...flight, status, availableSeats }…
+     76|       expect(screen.getByText(badge)).toBeInTheDocument();
+       |                     ^
+     77|       const button = screen.getByRole('button', { name: reason });
+     78|       expect(button).toBeDisabled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > SCHEDULED with 0 seats → badge "Agotado" and a disabled "Sin cupos" button
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > DELAYED with 0 seats → badge "Agotado" and a disabled "Sin cupos" button
+TestingLibraryElementError: Unable to find an element with the text: Agotado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+      [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border border-sw-border bg-sw-white p-4 shadow-sw-card sm:flex-row sm:items-center sm:justify-between"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:00[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mBOG[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m55 min[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+            [36m/>[39m
+            [36m<span>[39m
+              [0mDirecto[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+            [36m>[39m
+              [0m06:55[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+            [36m>[39m
+              [0mMDE[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-x-3 text-xs text-sw-muted"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK101-1220[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mHora local (Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mSin cupos disponibles[0m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sm:text-right"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+          [36m>[39m
+            [0mTarifa desde[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+            [33mdata-testid[39m=[32m"flight-price"[39m
+          [36m>[39m
+            [0m$ 250.000[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-sw-coral text-sw-white shadow-sw-cta hover:bg-sw-orange disabled:bg-sw-coral disabled:shadow-none "[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSeleccionar[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/FlightCard.test.tsx:76:21
+     74|       const onSelect = vi.fn();
+     75|       render(<FlightCard flight={{ ...flight, status, availableSeats }…
+     76|       expect(screen.getByText(badge)).toBeInTheDocument();
+       |                     ^
+     77|       const button = screen.getByRole('button', { name: reason });
+     78|       expect(button).toBeDisabled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+
+ Test Files  8 failed | 9 passed (17)
+      Tests  10 failed | 73 passed (83)
+   Start at  18:27:28
+   Duration  20.88s (transform 1.45s, setup 23.15s, collect 5.48s, tests 11.51s, environment 71.86s, prepare 7.11s)
+

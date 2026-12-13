@@ -1,0 +1,60 @@
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/frontend
+
+ ✓ src/components/ui/ui.test.tsx (3 tests) 404ms
+   ✓ ui/Button > defaults to the primary (coral CTA) variant and themes the secondary one with tokens  319ms
+ ✓ src/components/ui/SegmentedControl.test.tsx (4 tests) 1216ms
+   ✓ ui/SegmentedControl > renders an accessible radiogroup with one checked radio  362ms
+   ✓ ui/SegmentedControl > moves selection and focus with the arrow keys, wrapping around  546ms
+ ✓ src/App.test.tsx (3 tests) 802ms
+   ✓ App > shows the brand header and the backend OK status  588ms
+ ✓ src/views/flights/components/FlightCard.test.tsx (9 tests) 1034ms
+   ✓ FlightCard > shows times, duration, flight number, route, seats and price  430ms
+ ✓ src/views/flights/components/StatusSimulator.test.tsx (5 tests) 2064ms
+   ✓ StatusSimulator > is collapsed until opened  546ms
+   ✓ StatusSimulator > lists the loaded flights and the four statuses  306ms
+   ✓ StatusSimulator > applies the chosen status and reports the updated flight  520ms
+   ✓ StatusSimulator > shows the API error and does not report an update  422ms
+ ✓ src/views/flights/components/SearchBar.test.tsx (16 tests) 4315ms
+   ✓ SearchBar (ONE_WAY) > lists airports as "IATA — Ciudad"  514ms
+   ✓ SearchBar (ONE_WAY) > keeps the button disabled until the data is valid  383ms
+   ✓ SearchBar (ONE_WAY) > shows an inline error when origin = destination and disables search  386ms
+   ✓ SearchBar (ONE_WAY) > calls onSearch with the ONE_WAY query on submit  349ms
+   ✓ SearchBar (ONE_WAY) > disables the button while loading  308ms
+   ✓ SearchBar (ROUND_TRIP) > the toggle shows and hides the return date field  309ms
+   ✓ SearchBar (ROUND_TRIP) > requires the return date before enabling the search  330ms
+   ✓ SearchBar (ROUND_TRIP) > shows an inline error when the departure ends up after the return  320ms
+   ✓ SearchBar (ROUND_TRIP) > switching back to ONE_WAY clears the return value and its error  574ms
+   ✓ SearchBar (ROUND_TRIP) > calls onSearch with the ROUND_TRIP query on submit  347ms
+ ✓ src/views/flights/FlightsView.test.tsx (12 tests) 6183ms
+   ✓ FlightsView > searches and renders the cards in the received order under the route heading  841ms
+   ✓ FlightsView > shows a message when there are no flights  583ms
+   ✓ FlightsView > shows the loading state while waiting  440ms
+   ✓ FlightsView > shows the API error with the per-field detail  411ms
+   ✓ FlightsView > ONE_WAY renders only the outbound section  496ms
+   ✓ FlightsView > ROUND_TRIP > renders two sections with their route headings and cards  507ms
+   ✓ FlightsView > ROUND_TRIP > shows the empty message per section  549ms
+   ✓ FlightsView > "Seleccionar" announces that seat selection is coming soon  441ms
+   ✓ FlightsView > status simulator > updates the card in place with the PATCH response  968ms
+   ✓ FlightsView > status simulator > is hidden when STATUS_SIMULATOR_ENABLED is not "true"  393ms
+   ✓ FlightsView > status simulator > is hidden when there are no flights to change  336ms
+ ✓ src/components/ui/StatusBadge.test.tsx (4 tests) 132ms
+ ✓ src/components/ui/Toast.test.tsx (2 tests) 117ms
+ ✓ src/components/layout/Header.test.tsx (3 tests) 324ms
+ ✓ src/services/api.client.test.ts (6 tests) 28ms
+ ✓ src/services/flights.service.test.ts (4 tests) 25ms
+ ✓ src/views/flights/searchForm.test.ts (15 tests) 19ms
+ ✓ src/views/flights/format.test.ts (6 tests) 15ms
+ ✓ src/views/flights/results.test.ts (3 tests) 12ms
+ ✓ src/views/flights/flightStatus.test.ts (14 tests) 14ms
+ ✓ src/utils/dates.test.ts (2 tests) 11ms
+
+ Test Files  17 passed (17)
+      Tests  111 passed (111)
+   Start at  18:45:37
+   Duration  27.37s (transform 1.66s, setup 29.30s, collect 7.37s, tests 16.71s, environment 92.45s, prepare 9.03s)
+

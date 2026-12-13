@@ -1,0 +1,2 @@
+$ git diff --stat docs/flight_search_and_status/spec.md
+(vacío)

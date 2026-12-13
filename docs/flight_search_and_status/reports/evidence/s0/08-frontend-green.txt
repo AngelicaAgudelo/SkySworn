@@ -1,0 +1,28 @@
+
+ RUN  v2.1.9 <repo>/frontend
+      Coverage enabled with v8
+
+ ✓ src/services/api.client.test.ts (6 tests) 21ms
+ ✓ src/components/layout/Header.test.tsx (3 tests) 378ms
+ ✓ src/App.test.tsx (2 tests) 507ms
+   ✓ App > muestra el header de marca y el estado OK del backend 463ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  15:41:36
+   Duration  8.51s (transform 208ms, setup 2.19s, collect 272ms, tests 906ms, environment 8.82s, prepare 1.07s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   98.14 |    94.11 |    87.5 |   98.14 |                   
+ src               |     100 |    83.33 |     100 |     100 |                   
+  App.tsx          |     100 |    83.33 |     100 |     100 | 25                
+ ...ponents/layout |     100 |      100 |     100 |     100 |                   
+  Header.tsx       |     100 |      100 |     100 |     100 |                   
+  MainLayout.tsx   |     100 |      100 |     100 |     100 |                   
+ src/services      |   96.15 |    96.15 |      80 |   96.15 |                   
+  api.client.ts    |     100 |    96.15 |     100 |     100 | 62                
+  ...th.service.ts |      50 |      100 |       0 |      50 | 5-6               
+-------------------|---------|----------|---------|---------|-------------------

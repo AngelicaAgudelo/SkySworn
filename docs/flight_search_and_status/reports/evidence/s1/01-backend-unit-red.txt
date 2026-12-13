@@ -1,0 +1,75 @@
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+FAIL unit src/seats/seat-lock.keys.spec.ts
+  ● Test suite failed to run
+
+    src/seats/seat-lock.keys.spec.ts:1:67 - error TS2307: Cannot find module './seat-lock.keys' or its corresponding type declarations.
+
+    1 import { flightIdFromLockKey, seatLockKey, seatLockPattern } from './seat-lock.keys';
+                                                                        ~~~~~~~~~~~~~~~~~~
+
+FAIL unit src/flights/flights.service.spec.ts
+  ● Test suite failed to run
+
+    src/flights/flights.service.spec.ts:2:35 - error TS2307: Cannot find module '../seats/ports/seat-lock.port' or its corresponding type declarations.
+
+    2 import type { SeatLockPort } from '../seats/ports/seat-lock.port';
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:3:62 - error TS2307: Cannot find module './flights.repository' or its corresponding type declarations.
+
+    3 import type { FlightsRepository, FlightWithSeatCounts } from './flights.repository';
+                                                                   ~~~~~~~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:4:32 - error TS2307: Cannot find module './flights.service' or its corresponding type declarations.
+
+    4 import { FlightsService } from './flights.service';
+                                     ~~~~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:5:29 - error TS2307: Cannot find module './flights.mapper' or its corresponding type declarations.
+
+    5 import { toFlightDTO } from './flights.mapper';
+                                  ~~~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:75:33 - error TS7006: Parameter 'f' implicitly has an 'any' type.
+
+    75     expect(result.outbound.map((f) => f.availableSeats)).toEqual([115, 120]);
+                                       ~
+
+FAIL unit src/flights/dto/search-flights-query.dto.spec.ts
+  ● Test suite failed to run
+
+    src/flights/dto/search-flights-query.dto.spec.ts:4:38 - error TS2307: Cannot find module '../../common/validation/calendar-date' or its corresponding type declarations.
+
+    4 import { addDaysUtc, todayUtc } from '../../common/validation/calendar-date';
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/flights/dto/search-flights-query.dto.spec.ts:5:39 - error TS2307: Cannot find module './search-flights-query.dto' or its corresponding type declarations.
+
+    5 import { SearchFlightsQueryDto } from './search-flights-query.dto';
+                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+FAIL unit src/common/validation/calendar-date.spec.ts
+  ● Test suite failed to run
+
+    src/common/validation/calendar-date.spec.ts:1:67 - error TS2307: Cannot find module './calendar-date' or its corresponding type declarations.
+
+    1 import { addDaysUtc, isCalendarDate, todayUtc, utcDayRange } from './calendar-date';
+                                                                        ~~~~~~~~~~~~~~~~~
+
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (32.732 s)
+PASS unit src/common/config/env.validation.spec.ts
+PASS unit src/common/health/health.controller.spec.ts (34.188 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts
+PASS unit src/common/health/health.service.spec.ts (34.355 s)
+
+Test Suites: 4 failed, 5 passed, 9 total
+Tests:       26 passed, 26 total
+Snapshots:   0 total
+Time:        37.672 s, estimated 44 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path <repo>\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location <repo>\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest.config.ts
+

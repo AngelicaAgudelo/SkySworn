@@ -1,0 +1,243 @@
+# Arquitectura — SkySworn
+
+> Versión final de la HU1 (S5). Cada sección indica el slice en que se introdujo.
+
+## 1. Visión general
+
+Monolito modular en **NestJS** con frontend **React + Vite**, organizado como monorepo con `npm workspaces` y TypeScript de punta a punta.
+
+```mermaid
+flowchart LR
+  subgraph NAV["Navegador"]
+    FE["frontend: React, Vite, Tailwind"]
+  end
+  subgraph API["backend: NestJS"]
+    SEC["common: config, pipes, filtro, CORS, throttler, body 10kb"]
+    H["common/health"]
+    F["flights (S1 en adelante)"]
+    RT["realtime (S4)"]
+  end
+  SH[("shared: tipos y eventos")]
+  PG[("PostgreSQL 16: fuente de verdad")]
+  RD[("Redis 7: estado efímero")]
+
+  FE -->|"REST /api"| SEC
+  SEC --> H
+  SEC --> F
+  F -.->|"flight.status_changed (EventEmitter2)"| RT
+  RT -.->|"Socket.io"| FE
+  H --> PG
+  H --> RD
+  F --> PG
+  F -->|"SeatLockPort"| RD
+  SH --- FE
+  SH --- SEC
+```
+
+## 2. Monorepo
+
+| Workspace | Paquete | Rol |
+|---|---|---|
+| `shared/` | `@skysworn/shared` | Contratos congelados del spec §5 (`TripType`, `FlightStatus`, `FlightDTO`, `FlightSearchResponseDTO`, `UpdateFlightStatusRequest`, `FLIGHT_STATUS_CHANGED`, `FLIGHTS_FEED_ROOM`, `FlightStatusChangedPayload`) y extras: `FLIGHTS_SUBSCRIBE` / `FLIGHTS_UNSUBSCRIBE` (A8), `AIRPORTS` (Q8), `ApiErrorResponse` (A2), `HealthResponse`. |
+| `backend/` | `@skysworn/backend` | API NestJS bajo el prefijo `/api`. |
+| `frontend/` | `@skysworn/frontend` | SPA React. |
+
+**Cómo se consume `shared`:**
+- El backend (CommonJS) usa el build `shared/dist` (`npm run build -w shared`, ejecutado automáticamente por los scripts raíz).
+- El frontend compila el código fuente directamente vía alias de Vite (`@skysworn/shared → shared/src/index.ts`), sin paso de build intermedio.
+- Los "enums" son objetos congelados `as const` más un tipo unión: funcionan con `@IsEnum` de class-validator y no requieren `enum` de TypeScript en el bundle del frontend.
+
+## 3. Backend (`backend/src/`)
+
+| Carpeta | Contenido |
+|---|---|
+| `app.factory.ts` | `createApp()`: única forma de construir la app (la usan `main.ts` y las pruebas e2e), con toda la seguridad transversal. |
+| `common/config/` | `validateEnv`: valida el entorno al arrancar con class-validator; si falta `DATABASE_URL`, `REDIS_URL` o `FRONTEND_ORIGIN` la app no inicia. |
+| `common/database/` | TypeORM (`synchronize: false`, solo migraciones) con opciones compartidas entre Nest y el CLI. |
+| `common/redis/` | Cliente ioredis global (token `REDIS_CLIENT`), cierre ordenado al apagar. |
+| `common/pipes/` | `createValidationPipe()` global: `whitelist`, `forbidNonWhitelisted`, `transform`; errores con formato A2. `parseUuidV4(field)`: UUID v4 estricto en parámetros de ruta, error A2 en `field`. |
+| `common/filters/` | `AllExceptionsFilter`: códigos HTTP semánticos; cualquier error no controlado o 5xx → `500 "Error interno"` sin stack, SQL ni mensajes de Postgres/Redis (se registra internamente). |
+| `common/security/` | Body parser JSON/urlencoded con límite de **10 kb**; sus errores (413, JSON malformado) responden con formato A2. |
+| `common/health/` | `GET /api/health` → `{ status, postgres, redis }`, 503 si alguna dependencia no responde en 1,5 s. |
+| `common/validation/` | Fechas de calendario en UTC (`isCalendarDate`, `todayUtc`, `utcDayRange`) y decoradores de class-validator (`IsCalendarDate`, `IsNotBeforeTodayUtc`, `IsDifferentFrom`, `IsAbsentUnless`, `NormalizeIata`). |
+| `database/` | `data-source.ts` (CLI de TypeORM y seed), `entities.ts`, `migrations/` (lista explícita `MIGRATIONS`, sin globs: funciona igual con ts-node, Jest y `dist/`) y `seed/` (siembra idempotente). |
+| `flights/` | `flight.entity.ts`, `dto/search-flights-query.dto.ts`, `dto/update-flight-status.dto.ts`, `flights.repository.ts` (QueryBuilder parametrizado; `updateStatus` es un único `UPDATE … RETURNING` en CTE con el conteo de asientos), `flights.mapper.ts` (`toFlightDTO`, único punto de salida), `flights.service.ts` (emite `flight.status_changed` tras persistir), `flights.controller.ts` (`GET /api/flights` 60 req/min, `PATCH /api/flights/:id/status` 20 req/min), `status-simulator.guard.ts` (flag `STATUS_SIMULATOR_ENABLED`: apagado → 404 idéntico al de una ruta inexistente). |
+| `realtime/` | `realtime.gateway.ts` (`RealtimeGateway`: `flights:subscribe` / `flights:unsubscribe` entran y salen de la sala `flights:feed` y responden con ack `true`; `@OnEvent(flight.status_changed)` reenvía a la sala exactamente `{ flightId, status, updatedAt }`), `origin-restricted-io.adapter.ts` (adaptador Socket.io: CORS y handshake solo desde `FRONTEND_ORIGIN`, mensajes ≤ 10 kb). |
+| `seats/` | `seat.entity.ts`, `ports/seat-lock.port.ts` (`SEAT_LOCK_PORT`), `adapters/redis-seat-lock.adapter.ts`, `seat-lock.keys.ts` (contrato de llaves). `SeatsModule` exporta solo el puerto. |
+
+### 3.1 Seguridad transversal
+
+| Control | Implementación |
+|---|---|
+| Validación de entrada | ValidationPipe global con whitelist + forbidNonWhitelisted |
+| Errores sin fuga de información | Filtro global; mensajes 5xx genéricos |
+| CORS | Solo `FRONTEND_ORIGIN` recibe `Access-Control-Allow-Origin`; métodos `GET`, `PATCH`, `OPTIONS` |
+| Origen del WebSocket | El navegador no aplica CORS al upgrade de WebSocket: `OriginRestrictedIoAdapter` rechaza con 403 cualquier handshake (polling o websocket) cuyo `Origin` no sea `FRONTEND_ORIGIN`, incluido el que no trae `Origin` |
+| Tamaño de payload | 10 kb (413) |
+| Rate limiting | `ThrottlerGuard` global (por defecto 100 req/min por IP, configurable con `THROTTLE_LIMIT`/`THROTTLE_TTL_MS`); límites por ruta en S1 (búsqueda 60/min) y S3 (PATCH 20/min) |
+| Cabeceras | `X-Powered-By` deshabilitado |
+| Contenedores | Backend como usuario `node`; puertos publicados solo en `127.0.0.1` |
+
+### 3.2 Formato de error (A2)
+
+```json
+{ "statusCode": 400, "error": "Bad Request", "message": "Parámetros inválidos",
+  "errors": [{ "field": "origin", "message": "..." }] }
+```
+`errors` siempre está presente (vacío si el error no es de validación).
+
+## 4. Frontend (`frontend/src/`)
+
+| Carpeta | Contenido |
+|---|---|
+| `styles/` | `index.css` importa `@brand/tokens.css`; Tailwind mapea la paleta a las variables CSS (`bg-sw-ivory`, `text-sw-red`, `shadow-sw-cta`…). |
+| `components/layout/` | `Header` (logo oficial desde `docs/brand` y lema "Every journey, a promise.") y `MainLayout`. |
+| `services/` | `api.client.ts` (base URL por `VITE_API_URL`, lanza `ApiError` con `errors[]`), `health.service.ts`, `flights.service.ts` (`searchFlights`, `updateFlightStatus`). |
+| `hooks/` | `useFlightSocket` (una conexión por vista montada contra el origen de `VITE_API_URL`; se suscribe a `flights:feed` en cada `connect`; `onReconnect` solo tras una desconexión; handlers por ref, sin reconectar al re-renderizar; desconecta al desmontar), `useHighlight` (ids resaltados durante un tiempo; repetir reinicia el plazo). |
+| `config.ts` | `isStatusSimulatorEnabled()`: lee `STATUS_SIMULATOR_ENABLED`, la misma variable del backend (Vite usa el `.env` raíz con `envDir` y la expone con `envPrefix`). |
+| `components/ui/` | `Button` (CTA coral con texto blanco en tamaño "texto grande" WCAG —19 px bold— porque blanco sobre coral da 3,2:1; el hover eleva el botón en vez de pasar a naranja, que daba 2,6:1; ícono opcional del kit en blanco; deshabilitado en marfil con texto atenuado), `Skeleton` (bloque decorativo `aria-hidden` con pulso solo si el usuario no pide menos movimiento), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`), `SegmentedControl` (`role="radiogroup"` con tabindex itinerante y flechas), `StatusBadge` (A tiempo / Retrasado durazno / Cancelado rojo / Agotado contorno rojo), `Toast` (región `aria-live="polite"` siempre montada, se cierra a los 4 s). |
+| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; mientras carga ya muestra las secciones de la búsqueda con tarjetas skeleton y un `role="status"` solo para lectores de pantalla; cancela la búsqueda anterior con `AbortController`; ícono `search-flights` junto al título del bloque de búsqueda), `components/SearchBar` (tipo de viaje "Solo ida" / "Ida y vuelta", selects `IATA — Ciudad`, fecha de ida con `min` = hoy UTC, fecha de regreso con `min` = fecha de ida, validación inline, botón ⇄ que invierte origen y destino y revalida ambos campos; en pantallas angostas origen ⇄ destino comparten fila), `components/FlightResultsSection` (sección con encabezado de ruta; `flights = null` → 3 `FlightCardSkeleton` con la misma caja que la tarjeta real; lista vacía → `EmptyResults` con el ícono `travel-calm` y una sugerencia: otra fecha o invertir la ruta), `components/FlightCard` (badge del estado efectivo; CTA "Seleccionar" con el ícono `easy-booking`; botón deshabilitado con el motivo y sin conteo de cupos si no se puede seleccionar), `components/StatusSimulator` (panel `<details>` plegable: vuelo cargado + estado → PATCH → reemplaza la tarjeta con la respuesta), `flightStatus.ts` (`effectiveStatus`, `canSelectFlight`: Q4), `results.ts` (`replaceFlight`, `findFlight`, `applyStatusChange`: inmutables; devuelven la misma referencia si no hay cambio), `searchForm.ts` (validación pura y `withTripType`, que limpia el regreso al pasar a solo ida) y `format.ts` (COP, hora de Colombia, duración). |
+| `utils/` | `dates.ts` (`todayUtc`, `isCalendarDate`). |
+
+- **Kit de marca sin duplicar activos:** alias `@brand → docs/brand` y `server.fs.allow` en Vite.
+- **Sin hexadecimales quemados:** `npm run check:hex -w frontend` revisa `src/components` y `src/views`.
+- **XSS:** ESLint prohíbe `dangerouslySetInnerHTML` (`no-restricted-syntax`).
+- **Íconos del kit:** solo `search-flights` (búsqueda), `easy-booking` (CTA de tarjeta) y `travel-calm` (estado vacío), importados desde `@brand/icons`. El swap usa el carácter ⇄ porque el kit no trae ícono para eso (Q9).
+- **Accesibilidad:** labels en todos los controles, anillo de foco naranja en inputs y selects, contraste verificado con axe-core (WCAG 2 A/AA) en la prueba de Playwright.
+
+## 5. Infraestructura
+
+| Archivo | Servicios |
+|---|---|
+| `docker-compose.yml` | `postgres` (16), `redis` (7) con healthchecks y volúmenes; `db-init` (misma imagen del backend: migraciones + seed idempotente, una sola vez); `backend` (Node 26, arranca solo si `db-init` terminó bien) y `frontend` (build estático servido por nginx). `docker compose up --build -d --wait` deja el stack usable sin pasos manuales |
+| `docker-compose.test.yml` (también Playwright) | La suite de Playwright crea su propia base `skysworn_e2e` en `postgres-test`, la migra y la siembra en cada corrida |
+| `docker-compose.test.yml` | `postgres-test` (5433) y `redis-test` (6380) con datos en `tmpfs` |
+
+## 6. Contrato de llaves Redis (provisional, Q3)
+
+`seat-lock:{flightId}:{seatId}` con TTL. En S1 el `RedisSeatLockAdapter` las cuenta en modo solo lectura; el Objetivo 2 las escribirá.
+
+Implementación (S1): `seats/seat-lock.keys.ts` construye las llaves y el patrón `seat-lock:{flightId}:*`; rechaza `flightId` que no sea UUID para no generar patrones de SCAN arbitrarios. `RedisSeatLockAdapter.countActiveLocks(flightIds)` usa `SCAN … MATCH … COUNT 200` (nunca `KEYS`) con un cursor por vuelo, enviando los SCAN pendientes de cada ronda en un único pipeline y deduplicando llaves. Redis no devuelve llaves con TTL vencido, así que solo se cuentan bloqueos vigentes.
+
+## 7. Datos (S1)
+
+```mermaid
+erDiagram
+  flights ||--o{ seats : "ON DELETE CASCADE"
+  flights {
+    uuid id PK
+    varchar flight_number UK
+    char origin "CHECK ^[A-Z]{3}$"
+    char destination "CHECK distinto de origin"
+    timestamptz departure_time
+    timestamptz arrival_time "CHECK > departure_time"
+    numeric base_price "CHECK > 0"
+    flight_status status
+  }
+  seats {
+    uuid id PK
+    uuid flight_id FK
+    varchar seat_number "UNIQUE con flight_id"
+    smallint row_number
+    char column_letter
+    seat_class seat_class
+    numeric price_modifier
+    seat_status status "AVAILABLE o BOOKED"
+    int version
+  }
+```
+
+- Índice `ix_flights_route_departure (origin, destination, departure_time)`; el `EXPLAIN` de la búsqueda lo usa (`reports/evidence/s1/05-explain.txt`).
+- Las restricciones viven en la BD además de en la API (defensa en profundidad).
+- **Seed** (`npm run seed -w backend`): días hoy+1 … hoy+14 en UTC, 12 rutas, 3–4 horarios (10:15, 15:30, 19:45 y 23:30 UTC), 120 asientos por vuelo (filas 1–3 BUSINESS). Número de vuelo `SK{ruta}{horario}-{MMDD}`; `ON CONFLICT DO NOTHING` lo hace idempotente. Los asientos se generan con un único `INSERT … SELECT` parametrizado sobre `generate_series` (≈ 70 000 filas en segundos).
+
+## 8. Flujo de búsqueda (S1 + S2)
+
+```mermaid
+sequenceDiagram
+  participant UI as FlightsView
+  participant C as FlightsController
+  participant S as FlightsService
+  participant R as FlightsRepository
+  participant L as SeatLockPort (Redis)
+  UI->>C: GET /api/flights?tripType&origin&destination&departureDate[&returnDate]
+  C->>C: ValidationPipe + SearchFlightsQueryDto (400 por campo)
+  C->>S: search(query)
+  par ida
+    S->>R: findByRouteAndDay(origin, destination, departureDate)
+  and vuelta (solo ROUND_TRIP)
+    S->>R: findByRouteAndDay(destination, origin, returnDate)
+  end
+  R-->>S: vuelos [día 00:00Z, día+1 00:00Z) + total y BOOKED
+  S->>L: countActiveLocks(ids de ida + vuelta) (una sola llamada)
+  L-->>S: Map(flightId → bloqueos)
+  S-->>UI: { outbound, inbound } (FlightDTO[]; inbound = [] en ONE_WAY)
+```
+
+## 9. Cambio de estado (S3)
+
+```mermaid
+sequenceDiagram
+  participant UI as StatusSimulator
+  participant G as ThrottlerGuard + StatusSimulatorGuard
+  participant C as FlightsController
+  participant S as FlightsService
+  participant R as FlightsRepository
+  participant E as EventEmitter2
+  UI->>G: PATCH /api/flights/:id/status { status }
+  G->>G: 20 req/min (429) · flag apagado → 404
+  G->>C: parseUuidV4('id') + UpdateFlightStatusDto (400 por campo)
+  C->>S: updateStatus(id, status)
+  S->>R: UPDATE … RETURNING (CTE con conteo de asientos)
+  R-->>S: fila actualizada o null (404)
+  S->>E: emit(flight.status_changed, { flightId, status, updatedAt })
+  S-->>UI: FlightDTO con cupos (incluye bloqueos Redis)
+  Note over E: RealtimeGateway lo reenvía por Socket.io (sección 10)
+```
+
+- La UI trata `availableSeats = 0` como agotado y la cancelación siempre gana (`effectiveStatus`); solo SCHEDULED y DELAYED con cupos permiten seleccionar.
+- "Seleccionar" muestra el toast "Selección de asientos disponible próximamente" (A7) hasta el Objetivo 2.
+
+## 10. Tiempo real (S4)
+
+```mermaid
+sequenceDiagram
+  participant A as Pestaña A (simulador)
+  participant S as FlightsService
+  participant E as EventEmitter2
+  participant G as RealtimeGateway
+  participant B as Pestañas suscritas (A, B, …)
+  B->>G: connect (Origin = FRONTEND_ORIGIN) + flights:subscribe
+  G-->>B: ack true (join flights:feed)
+  A->>S: PATCH /api/flights/:id/status
+  S->>E: emit(flight.status_changed) tras persistir
+  E->>G: @OnEvent
+  G->>B: to(flights:feed).emit(flight.status_changed, payload)
+  B->>B: applyStatusChange + resaltado 2 s + toast aria-live
+```
+
+- **Actualización in-place:** `FlightsView` aplica el evento solo si el vuelo está en pantalla (ida o vuelta); los eventos de otros vuelos se ignoran sin toast. Los filtros viven en `SearchBar` y no se tocan.
+- **Toast único por evento:** la pestaña que hace el PATCH también recibe el evento; el toast sale del evento, no de la respuesta HTTP, así que se anuncia una sola vez sin importar cuál llegue primero.
+- **Reconexión:** Socket.io reconecta solo; en cada `connect` posterior a una caída el hook vuelve a suscribirse y la vista repite `GET /api/flights` con la última consulta. Con resultados en pantalla la re-consulta es silenciosa (sin "Buscando…", y si falla se conservan los resultados); si la última búsqueda había fallado, se reintenta de forma visible.
+- **Sin orden de eventos:** dos eventos del mismo vuelo se aplican en el orden de llegada (deuda del plan, severidad baja).
+
+## 11. Pruebas y controles estáticos (S5)
+
+| Nivel | Herramienta | Qué cubre |
+|---|---|---|
+| Unitarias | Jest (backend), Vitest + RTL (frontend, shared) | DTOs, validadores, servicios, mapper, reducers puros, hooks y componentes |
+| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`) | API completa, migraciones, seed, adaptador Redis, gateway con 2 clientes reales |
+| End-to-end | Playwright (`frontend/e2e/`) | Flujos ONE_WAY y ROUND_TRIP, skeleton, vacío, swap, 625 px sin desbordes, axe WCAG 2 A/AA y tiempo real con **2 contextos de navegador** (DELAYED → CANCELLED → SOLD_OUT sin recarga) |
+
+```mermaid
+flowchart LR
+  PW["npx playwright test"] --> API["start-api.ts: recrea skysworn_e2e, migra, siembra, compila a backend/dist-e2e y arranca la API :3100"]
+  PW --> WEB["vite :5180 (VITE_API_URL → :3100)"]
+  API --> PG[("postgres-test :5433")]
+  API --> RD[("redis-test :6380")]
+```
+
+- Puertos, base y carpeta de compilación propios: la suite corre aunque `npm run dev` esté activo y nunca toca la base de desarrollo.
+- Usa el Chrome instalado (`channel: 'chrome'`); con `PW_BROWSER=bundled` usa el Chromium de `npx playwright install chromium`.
+
+**Controles estáticos (ESLint, `npm run lint`):** en `frontend/` se prohíbe `dangerouslySetInnerHTML`; en `backend/` se prohíbe pasar a `query`, `where`, `select`, `orderBy`, `from`, joins y similares un template literal con interpolaciones o una concatenación con `+` (SQL armado con valores). `npm run check:hex` bloquea colores hexadecimales en componentes y vistas.

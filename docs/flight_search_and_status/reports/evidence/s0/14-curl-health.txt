@@ -1,0 +1,20 @@
+$ curl -i localhost:3000/api/health
+HTTP/1.1 200 OK
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 99
+X-RateLimit-Reset: 60
+Content-Type: application/json; charset=utf-8
+Content-Length: 44
+ETag: W/"2c-+JKbSYctwKTH7klbd3mmku/5j18"
+Date: Sat, 12 Dec 2026 20:48:28 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"ok","postgres":"up","redis":"up"}
+
+$ curl -si -H "Origin: http://localhost:5173" localhost:3000/api/health | grep -i access-control
+Access-Control-Allow-Origin: http://localhost:5173
+$ curl -si -H "Origin: https://evil.example.com" localhost:3000/api/health | grep -ci access-control-allow-origin
+0
+$ curl -s -o /dev/null -w "%{http_code}" localhost:5173/
+200
