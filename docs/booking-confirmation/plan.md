@@ -1,6 +1,6 @@
 # Plan de implementación: HU3, confirmación y procesamiento de la reserva
 
-> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 ejecutada** (2026-12-13, pendiente de revisión humana) y S3 a S5 **⏳ pendientes de ejecución**.
+> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13) y S3 a S5 **⏳ pendientes de ejecución**.
 
 ## 0. Contexto
 La HU3 se construye sobre el monorepo de HU1 y HU2:
@@ -224,7 +224,7 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | `curl -i …/api/bookings/{PNR} -H 'x-session-id: <otra>'` | `404` |
 | Navegador real | capturas del boleto antes y después de F5 |
 
-### Checklist de completitud S2 — aprobado (2026-12-13, con X1 a X10), ✅ ejecutado (2026-12-13, ver `reports/slice-02-report.md`; desviaciones D11 a D18 pendientes de revisión humana)
+### Checklist de completitud S2 — aprobado (2026-12-13, con X1 a X10), ✅ ejecutado y cerrado (2026-12-13, ver `reports/slice-02-report.md`; desviaciones D11 a D18 y deuda para S3 aprobadas)
 - [x] Validación de pago (Q7) y de pasajeros (Q8) en el backend, con `whitelist` y `forbidNonWhitelisted`
 - [x] PNR sin caracteres ambiguos, con hasta 5 reintentos
 - [x] Transacción atómica con `FOR UPDATE` ordenado; asientos a BOOKED; totales calculados en el servidor

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-13 |
-| Rama / commit | `feat/hu3-booking-confirmation` / `f719c84` (código), `4eeaaa2` (ajuste de padding), reporte en el commit siguiente |
+| Rama / commit | `feat/hu3-booking-confirmation` / `f719c84` (código), `4eeaaa2` y `0862631` (ajustes visuales), `7f73bee` y `eb9bd4c` (aviso de vencimiento, sección 6.2), `2d07cf9` y el commit de cierre (documentación) |
 | Autoría | AngelicaAgudelo + IA (ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-13 (con X1 a X10) |
 
@@ -62,7 +62,7 @@ La compra ya funciona de punta a punta.
 | `bookings.service.test.ts`, `CheckoutView.test.tsx` ("purchase (S2)", 4 pruebas), `BookingConfirmationView.test.tsx`: `aria-busy`, 409 con asientos perdidos, 400 inline, tarjeta enmascarada, portapapeles + `aria-live`, fallo del portapapeles, 404, reintento | RTL | `03-red-frontend.txt` | `10-gate-test.txt` |
 | `e2e/booking.spec.ts`: bloquear 2 → checkout con 1 maleta → pagar con `4242 4242 4242 4242` → boleto con PNR → F5 → el mismo boleto; el mapa muestra los asientos ocupados | Playwright | `04-red-e2e-web.txt` | `10-gate-test-e2e-web.txt` |
 
-Al cierre: shared 219, backend unit 281 (eran 215), frontend 340 (eran 319), e2e del backend 249 (eran 220) y `test:e2e:web` 33 (eran 32), todo en verde.
+Al cierre: shared 219, backend unit 281 (eran 215), frontend 341 (eran 319), e2e del backend 249 (eran 220) y `test:e2e:web` 33 (eran 32), todo en verde.
 
 **Cobertura** (`10-gate-test-cov.txt`):
 | Módulo | % líneas | Meta |
@@ -79,6 +79,8 @@ Al cierre: shared 219, backend unit 281 (eran 215), frontend 340 (eran 319), e2e
 Todo está en `reports/evidence/s2/`:
 - Rojo (`01` a `05`): fallos de compilación e import antes de implementar, el timeout de Playwright esperando el POST y la fuga de parámetros en el log de TypeORM.
 - Gate (`10-gate-*.txt`): `typecheck`, `lint`, `format:check`, `build`, `test`, `test:cov`, `test:e2e`, `test:e2e:web` (33 en verde) y `check:hex` (0 coincidencias) terminan en `exit 0`. `10-gate-spec-unchanged.txt` está vacío (`spec.md` sin cambios).
+- Corrida final sobre `eb9bd4c` (`11-final-e2e-web.txt`, `12-final-static.txt`): `test:e2e:web` 33 de 33 y `typecheck`, `lint`, `format:check`, `build`, `test`, `test:cov` y `test:e2e` con `exit 0`; `check:hex` sin coincidencias; `spec.md` sin cambios desde `0ba3e16`, el commit que lo agregó.
+- Aviso de vencimiento (`40-red-expiry-toast-from-server.txt`, `41-short-ttl-repeat-after-fix.txt`): el rojo de la prueba RTL nueva y el proyecto `chrome-short-ttl` repetido 6 veces, 12 de 12 en verde (antes fallaba 2 de 8).
 - Capturas de Playwright (`20-*`): boleto a 1280 y 640 px, y después de F5. Se regeneraron con el ajuste D17.
 - Stack Docker (`30-docker-up.txt`): `docker compose up --build -d --wait`, todo sano.
 - Verificación objetiva (`31-api-verification.txt`), en vuelo SK081, asientos 1A y 1C Business:
@@ -121,18 +123,24 @@ Todo está en `reports/evidence/s2/`:
 ## 6. Desviaciones respecto al plan y al spec
 | Desviación | Justificación | Aprobada por |
 |---|---|---|
-| D11. `verifyOwnership` usa un `MGET` en vez de Lua (T2.4) | Es una lectura: no necesita atomicidad. La garantía real la dan el `FOR UPDATE` y la limpieza condicional en Lua; un MGET es un solo viaje a Redis | Pendiente de revisión humana |
-| D12. `SafeTypeOrmLogger` adelanta parte de A7 (auditoría de logs, S3) | Con `logging: ['error']`, TypeORM imprimía los INSERT fallidos con sus parámetros (correo, `session_hash` y, potencialmente, el documento; evidencia `05`). Ahora registra la consulta sin parámetros | Pendiente de revisión humana |
-| D13. Los precios salen de la lectura previa a la transacción, no de la fila bloqueada | `basePrice` y `priceModifier` no tienen camino de escritura en la aplicación; leerlos otra vez dentro de la transacción no cambia el resultado | Pendiente de revisión humana |
-| D14. El 409 por asiento ya BOOKED usa el mismo formato que el de bloqueo perdido (`errors[{ field: 'seatIds', message: '<seatNumber>' }]`), con el mensaje "Estos asientos ya fueron comprados" | El frontend reutiliza la misma alerta de Q13 | Pendiente de revisión humana |
-| D15. Un 400 en el checkout marca los campos **y** muestra "Revisa los datos marcados" bajo el botón; cualquier edición borra los errores del servidor | Sin el aviso, un error en un campo fuera de la pantalla pasaba inadvertido | Pendiente de revisión humana |
-| D16. Detalles de la vista del boleto: ícono `seat` en el encabezado "Compra confirmada"; panel "Pago" al costado; si el portapapeles falla, el estado dice "No se pudo copiar, el código es X"; un 400 del GET se trata como "Boleto no encontrado" | El spec no define el ícono ni la distribución. El mensaje de fallo deja el código legible por voz. Un PNR mal formado, para la persona, es un boleto inexistente | Pendiente de revisión humana |
-| D17. El panel lateral del checkout (S1) y del boleto usa `sm:p-6` en vez de `lg:p-6` | Entre 640 y 1023 px el panel queda apilado bajo tarjetas con `sm:p-6`, y su contenido se veía 8 px más a la izquierda (visto en Chrome y en la captura de 640 px) | Pendiente de revisión humana |
-| D18. "Código copiado" aparece a la izquierda del botón, en la misma fila del PNR | Debajo del PNR, el mensaje empujaba 24 px la línea del vuelo al pulsar (visto en Chrome, `34`) | Pendiente de revisión humana |
-| La tabla de casos de pago no se comparte literalmente entre las pruebas del frontend y del backend | Las reglas tienen una sola implementación en `shared` (D3). El backend prueba el cableado de los decoradores con sus propios casos | Pendiente de revisión humana |
+| D11. `verifyOwnership` usa un `MGET` en vez de Lua (T2.4) | Es una lectura: no necesita atomicidad. La garantía real la dan el `FOR UPDATE` y la limpieza condicional en Lua; un MGET es un solo viaje a Redis | Revisión humana (2026-12-13) |
+| D12. `SafeTypeOrmLogger` adelanta parte de A7 (auditoría de logs, S3) | Con `logging: ['error']`, TypeORM imprimía los INSERT fallidos con sus parámetros (correo, `session_hash` y, potencialmente, el documento; evidencia `05`). Ahora registra la consulta sin parámetros | Revisión humana (2026-12-13) |
+| D13. Los precios salen de la lectura previa a la transacción, no de la fila bloqueada | `basePrice` y `priceModifier` no tienen camino de escritura en la aplicación; leerlos otra vez dentro de la transacción no cambia el resultado | Revisión humana (2026-12-13) |
+| D14. El 409 por asiento ya BOOKED usa el mismo formato que el de bloqueo perdido (`errors[{ field: 'seatIds', message: '<seatNumber>' }]`), con el mensaje "Estos asientos ya fueron comprados" | El frontend reutiliza la misma alerta de Q13 | Revisión humana (2026-12-13) |
+| D15. Un 400 en el checkout marca los campos **y** muestra "Revisa los datos marcados" bajo el botón; cualquier edición borra los errores del servidor | Sin el aviso, un error en un campo fuera de la pantalla pasaba inadvertido | Revisión humana (2026-12-13) |
+| D16. Detalles de la vista del boleto: ícono `seat` en el encabezado "Compra confirmada"; panel "Pago" al costado; si el portapapeles falla, el estado dice "No se pudo copiar, el código es X"; un 400 del GET se trata como "Boleto no encontrado" | El spec no define el ícono ni la distribución. El mensaje de fallo deja el código legible por voz. Un PNR mal formado, para la persona, es un boleto inexistente | Revisión humana (2026-12-13) |
+| D17. El panel lateral del checkout (S1) y del boleto usa `sm:p-6` en vez de `lg:p-6` | Entre 640 y 1023 px el panel queda apilado bajo tarjetas con `sm:p-6`, y su contenido se veía 8 px más a la izquierda (visto en Chrome y en la captura de 640 px) | Revisión humana (2026-12-13) |
+| D18. "Código copiado" aparece a la izquierda del botón, en la misma fila del PNR | Debajo del PNR, el mensaje empujaba 24 px la línea del vuelo al pulsar (visto en Chrome, `34`) | Revisión humana (2026-12-13) |
+| La tabla de casos de pago no se comparte literalmente entre las pruebas del frontend y del backend | Las reglas tienen una sola implementación en `shared` (D3). El backend prueba el cableado de los decoradores con sus propios casos | Consecuencia de D3 (aprobada con el checklist de S1) |
 
 ### 6.1 Aprobaciones
-Pendiente de revisión humana: D11 a D18 y la deuda de la sección 7.
+Revisión humana realizada (2026-12-13): D11 a D18 aprobadas, junto con la deuda de la sección 7 para S3. **S2 cerrada.**
+
+### 6.2 Defecto encontrado en el cierre (HU2)
+La corrida final de Playwright falló en 2 de 33 pruebas (`chrome-short-ttl`); repetidas, fallaban 2 de 8 veces. El trace mostró que el aviso "Se venció el tiempo de reserva…" nunca llegaba a pintarse: `SeatMapView` solo lo mostraba desde su temporizador local de 00:00, y cuando el `seat.released` (EXPIRED) del worker llegaba primero, el asiento se liberaba en silencio. Regla rota: la persona se entera del vencimiento de su bloqueo, lo detecte quien lo detecte.
+- `SeatMapView` muestra el mismo aviso cuando el evento EXPIRED de un asiento propio llega antes que el temporizador. El que llega segundo no cambia nada.
+- La prueba RTL nueva destapó además que `useSeatMapSocket` sincronizaba sus handlers en un `useEffect`: un evento que llegaba justo después de un commit usaba el `sessionHash` del render anterior y resaltaba un asiento propio como cambio de otra persona. Ahora se sincroniza en `useLayoutEffect`.
+- Evidencia: `40` (rojo) y `41` (12 de 12 en verde). Commits `7f73bee` y `eb9bd4c`.
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |

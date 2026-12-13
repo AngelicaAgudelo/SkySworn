@@ -1,0 +1,2 @@
+# chrome-short-ttl x6 after the fix (before: 2 failed of 8)
+  12 passed (3.2m)

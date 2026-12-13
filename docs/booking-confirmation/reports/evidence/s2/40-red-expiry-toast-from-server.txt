@@ -1,0 +1,15 @@
+# Before the fix: SeatMapView only announces an expiry from its local timer
+     × an own seat released as EXPIRED by the server before the local 00:00 still says so, once 406ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — lock expiry and countdown (S6) > an own seat released as EXPIRED by the server before the local 00:00 still says so, once
+Expected the element not to have attribute:
+Received:
+      Tests  1 failed | 59 skipped (60)
+
+# After syncing the socket handlers in a layout effect: only the missing expiry message remains
+     × an own seat released as EXPIRED by the server before the local 00:00 still says so, once 378ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: expect(element).toHaveTextContent()
+Expected element to have text content:
+Received:
+      Tests  1 failed | 59 skipped (60)
