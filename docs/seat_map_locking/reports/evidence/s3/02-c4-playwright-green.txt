@@ -1,0 +1,14 @@
+[WebServer] (node:16208) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chrome] › e2e\passengers.spec.ts:24:3 › passengers › the stepper stays between 1 and 6 (3.2s)
+  ✓  2 [chrome] › e2e\passengers.spec.ts:34:3 › passengers › raising the stepper after a search re-runs it: the almost full flight leaves and the seat map opens for the new count (2.9s)
+  ✓  3 [chrome] › e2e\passengers.spec.ts:66:3 › passengers › "Seleccionar" opens the seat map of that flight with the passengers (2.1s)
+  ✓  4 [chrome] › e2e\passengers.spec.ts:82:3 › passengers › "Seleccionar" on a return flight opens its own seat map (2.6s)
+  ✓  5 [chrome] › e2e\passengers.spec.ts:100:3 › passengers › a malformed passengers count in the URL falls back to 1 (4.4s)
+  ✓  6 [chrome] › e2e\passengers.spec.ts:114:3 › passengers › the stepper controls sit centered in their box at 625, 800 and 1366 px (2.9s)
+  ✓  7 [chrome] › e2e\passengers.spec.ts:142:3 › passengers › the search bar has no WCAG 2 A/AA violations and fits 625, 800 and 1280 px (6.6s)
+
+  7 passed (1.3m)

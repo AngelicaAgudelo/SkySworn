@@ -38,7 +38,7 @@ export function PassengerStepper({ value, onChange, className = '' }: PassengerS
       <div
         role="group"
         aria-labelledby={labelId}
-        className={`flex ${FIELD_HEIGHT_CLASS} items-center gap-1 rounded-sw-sm border border-sw-border bg-sw-white pl-3 pr-1`}
+        className={`flex ${FIELD_HEIGHT_CLASS} items-center justify-center gap-1 rounded-sw-sm border border-sw-border bg-sw-white pl-3 pr-1`}
       >
         <BrandIcon name="passenger" className="mr-2 h-5 w-5 text-sw-red" />
         <button

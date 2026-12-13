@@ -111,6 +111,34 @@ test.describe('passengers', () => {
     );
   });
 
+  test('the stepper controls sit centered in their box at 625, 800 and 1366 px', async ({
+    page,
+  }) => {
+    const box = page.getByRole('group', { name: 'Pasajeros' });
+    const icon = box.getByTestId('icon-passenger');
+    const plusGlyph = box.getByRole('button', { name: 'Agregar un pasajero' }).locator('svg');
+
+    for (const returnDate of [undefined, dayFromToday(3)]) {
+      await fillSearch(page, {
+        origin: 'BOG',
+        destination: 'MDE',
+        departureDate: dayFromToday(1),
+        returnDate,
+      });
+      for (const width of [625, 800, 1366]) {
+        await page.setViewportSize({ width, height: 900 });
+        const [outer, first, last] = await Promise.all(
+          [box, icon, plusGlyph].map(async (l) => (await l.boundingBox())!),
+        );
+        const leftGap = first.x - outer.x;
+        const rightGap = outer.x + outer.width - (last.x + last.width);
+        const trip = returnDate ? 'round-trip' : 'one-way';
+        await page.screenshot({ path: test.info().outputPath(`stepper-${trip}-${width}px.png`) });
+        expect.soft(Math.abs(leftGap - rightGap), `${trip} at ${width}px`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
   test('the search bar has no WCAG 2 A/AA violations and fits 625, 800 and 1280 px', async ({
     page,
   }) => {
