@@ -27,3 +27,18 @@ export interface SeatLockedPayload {
   /** ISO 8601. */
   lockExpiresAt: string;
 }
+
+/** Emitted internally when a lock ends; S5 forwards it to the `flight:{flightId}` room. */
+export const SEAT_RELEASED = 'seat.released' as const;
+
+export const SeatReleaseReason = Object.freeze({
+  MANUAL: 'MANUAL',
+  EXPIRED: 'EXPIRED',
+} as const);
+export type SeatReleaseReason = (typeof SeatReleaseReason)[keyof typeof SeatReleaseReason];
+
+export interface SeatReleasedPayload {
+  flightId: string;
+  seatId: string;
+  reason: SeatReleaseReason;
+}

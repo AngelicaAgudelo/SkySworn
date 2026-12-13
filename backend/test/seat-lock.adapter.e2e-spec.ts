@@ -270,6 +270,109 @@ describe('RedisSeatLockAdapter (integration)', () => {
     });
   });
 
+  describe('releaseLock (spec §6)', () => {
+    const flightId = randomUUID();
+
+    async function acquire(seatId: string, sessionId: string, ttlSeconds = 300) {
+      created.push(lockKey(flightId, seatId), sessionLocksKey(flightId, sessionId));
+      const result = await adapter.acquireLock({
+        flightId,
+        seatId,
+        sessionId,
+        maxSeats: 6,
+        ttlSeconds,
+      });
+      expect(result.outcome).toBe('ACQUIRED');
+    }
+
+    const release = (seatId: string, sessionId: string) =>
+      adapter.releaseLock({ flightId, seatId, sessionId });
+
+    const score = (seatId: string) =>
+      redis.zscore(EXPIRATIONS_KEY, expirationMember(flightId, seatId));
+
+    afterAll(async () => {
+      const members = await redis.zrange(EXPIRATIONS_KEY, 0, -1);
+      const ours = members.filter((m) => m.startsWith(`${flightId}:`));
+      if (ours.length > 0) await redis.zrem(EXPIRATIONS_KEY, ...ours);
+    });
+
+    it('removes the lock, its session index member and its expirations member', async () => {
+      const [seatId, kept, sessionId] = [randomUUID(), randomUUID(), randomUUID()];
+      await acquire(seatId, sessionId);
+      await acquire(kept, sessionId);
+
+      expect(await release(seatId, sessionId)).toBe('RELEASED');
+
+      expect(await redis.exists(lockKey(flightId, seatId))).toBe(0);
+      expect(await redis.smembers(sessionLocksKey(flightId, sessionId))).toEqual([kept]);
+      expect(await score(seatId)).toBeNull();
+      expect(await redis.exists(lockKey(flightId, kept))).toBe(1);
+      expect(await score(kept)).not.toBeNull();
+    });
+
+    it('drops the session index once its last seat is released', async () => {
+      const [seatId, sessionId] = [randomUUID(), randomUUID()];
+      await acquire(seatId, sessionId);
+
+      expect(await release(seatId, sessionId)).toBe('RELEASED');
+
+      expect(await redis.exists(sessionLocksKey(flightId, sessionId))).toBe(0);
+    });
+
+    it('refuses another session and leaves the lock and both indexes intact', async () => {
+      const [seatId, owner, other] = [randomUUID(), randomUUID(), randomUUID()];
+      await acquire(seatId, owner);
+      const value = await redis.get(lockKey(flightId, seatId));
+      const ttl = await redis.ttl(lockKey(flightId, seatId));
+      const before = await score(seatId);
+
+      expect(await release(seatId, other)).toBe('NOT_OWNER');
+
+      expect(await redis.get(lockKey(flightId, seatId))).toBe(value);
+      expect(await redis.ttl(lockKey(flightId, seatId))).toBeLessThanOrEqual(ttl);
+      expect(await redis.ttl(lockKey(flightId, seatId))).toBeGreaterThan(ttl - 2);
+      expect(await redis.smembers(sessionLocksKey(flightId, owner))).toEqual([seatId]);
+      expect(await score(seatId)).toBe(before);
+    });
+
+    it('reports a seat without a lock as NOT_FOUND', async () => {
+      expect(await release(randomUUID(), randomUUID())).toBe('NOT_FOUND');
+    });
+
+    it('leaves the expirations member of an expired lock to the worker (A3)', async () => {
+      const [seatId, sessionId] = [randomUUID(), randomUUID()];
+      await acquire(seatId, sessionId, 1);
+      const before = await score(seatId);
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+
+      expect(await release(seatId, sessionId)).toBe('NOT_FOUND');
+
+      expect(await score(seatId)).toBe(before);
+    });
+
+    it('lets another session lock the seat right after the release', async () => {
+      const [seatId, owner, next] = [randomUUID(), randomUUID(), randomUUID()];
+      await acquire(seatId, owner);
+      await release(seatId, owner);
+
+      await acquire(seatId, next);
+
+      expect(JSON.parse((await redis.get(lockKey(flightId, seatId))) as string)).toMatchObject({
+        sessionId: next,
+      });
+    });
+
+    it('releases once when the owner sends the same release twice at the same time', async () => {
+      const [seatId, sessionId] = [randomUUID(), randomUUID()];
+      await acquire(seatId, sessionId);
+
+      const outcomes = await Promise.all([release(seatId, sessionId), release(seatId, sessionId)]);
+
+      expect(outcomes.sort()).toEqual(['NOT_FOUND', 'RELEASED']);
+    });
+  });
+
   it('reports an unreachable Redis as SeatLockUnavailableError', async () => {
     const down = new Redis('redis://127.0.0.1:1', {
       lazyConnect: true,
@@ -297,6 +400,13 @@ describe('RedisSeatLockAdapter (integration)', () => {
       await expect(unreachable.getSessionLocks(randomUUID(), randomUUID())).rejects.toBeInstanceOf(
         SeatLockUnavailableError,
       );
+      await expect(
+        unreachable.releaseLock({
+          flightId: randomUUID(),
+          seatId: randomUUID(),
+          sessionId: randomUUID(),
+        }),
+      ).rejects.toBeInstanceOf(SeatLockUnavailableError);
     } finally {
       down.disconnect();
     }

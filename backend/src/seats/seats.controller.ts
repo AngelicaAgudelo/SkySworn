@@ -1,5 +1,6 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
-import type { FlightSeatMapDTO, SeatDTO } from '@skysworn/shared';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import type { FlightSeatMapDTO, ReleaseSeatResponse, SeatDTO } from '@skysworn/shared';
+import { RequestHeader } from '../common/http/request-header.decorator';
 import { parseUuidV4 } from '../common/pipes/uuid.pipe';
 import { RouteThrottle } from '../common/security/route-throttle';
 import { LockSeatDto } from './dto/lock-seat.dto';
@@ -26,5 +27,15 @@ export class SeatsController {
     @Body() body: LockSeatDto,
   ): Promise<SeatDTO> {
     return this.seats.lock(flightId, seatId, body);
+  }
+
+  @Delete(':seatId/lock')
+  @RouteThrottle('seatLock')
+  release(
+    @Param('flightId', parseUuidV4('flightId')) flightId: string,
+    @Param('seatId', parseUuidV4('seatId')) seatId: string,
+    @RequestHeader('x-session-id', parseUuidV4('x-session-id')) sessionId: string,
+  ): Promise<ReleaseSeatResponse> {
+    return this.seats.release(flightId, seatId, sessionId);
   }
 }

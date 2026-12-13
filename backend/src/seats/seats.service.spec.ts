@@ -1,10 +1,23 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import type { EventEmitter2 } from '@nestjs/event-emitter';
-import { FlightStatus, hashSessionId, SEAT_LOCKED, SeatClass, SeatStatus } from '@skysworn/shared';
+import {
+  FlightStatus,
+  hashSessionId,
+  SEAT_LOCKED,
+  SEAT_RELEASED,
+  SeatClass,
+  SeatReleaseReason,
+  SeatStatus,
+} from '@skysworn/shared';
 import type { EnvironmentVariables } from '../common/config/env.validation';
 import type { Flight } from '../flights/flight.entity';
-import type { AcquireLockResult, ActiveSeatLock, SeatLockPort } from './ports/seat-lock.port';
+import type {
+  AcquireLockResult,
+  ActiveSeatLock,
+  ReleaseLockOutcome,
+  SeatLockPort,
+} from './ports/seat-lock.port';
 import type { Seat } from './seat.entity';
 import { SeatLockUnavailableError } from './seat-lock.errors';
 import type { SeatsRepository } from './seats.repository';
@@ -327,5 +340,84 @@ describe('SeatsService.lock', () => {
     await expect(
       service.lock(FLIGHT_ID, target.id, { sessionId: SESSION_ID }),
     ).rejects.toBeInstanceOf(SeatLockUnavailableError);
+  });
+});
+
+describe('SeatsService.release', () => {
+  const SEAT_ID = '22222222-2222-4222-8222-000000000000';
+
+  function buildRelease(outcome: ReleaseLockOutcome | Error) {
+    const repository = { findFlightSeat: jest.fn(), findFlightWithSeats: jest.fn() };
+    const port = {
+      releaseLock:
+        outcome instanceof Error
+          ? jest.fn().mockRejectedValue(outcome)
+          : jest.fn().mockResolvedValue(outcome),
+    };
+    return { ...newService(repository, port), repository, port };
+  }
+
+  it('releases the session lock and answers the seat as AVAILABLE', async () => {
+    const { service, port } = buildRelease('RELEASED');
+
+    await expect(service.release(FLIGHT_ID, SEAT_ID, SESSION_ID)).resolves.toEqual({
+      flightId: FLIGHT_ID,
+      seatId: SEAT_ID,
+      status: SeatStatus.AVAILABLE,
+    });
+    expect(port.releaseLock).toHaveBeenCalledWith({
+      flightId: FLIGHT_ID,
+      seatId: SEAT_ID,
+      sessionId: SESSION_ID,
+    });
+  });
+
+  it('decides with the lock store alone, without reading PostgreSQL', async () => {
+    const { service, repository } = buildRelease('RELEASED');
+
+    await service.release(FLIGHT_ID, SEAT_ID, SESSION_ID);
+
+    expect(repository.findFlightSeat).not.toHaveBeenCalled();
+    expect(repository.findFlightWithSeats).not.toHaveBeenCalled();
+  });
+
+  it('emits seat.released (MANUAL) once on the internal bus', async () => {
+    const { service, events } = buildRelease('RELEASED');
+
+    await service.release(FLIGHT_ID, SEAT_ID, SESSION_ID);
+
+    expect(events.emit).toHaveBeenCalledTimes(1);
+    expect(events.emit).toHaveBeenCalledWith(SEAT_RELEASED, {
+      flightId: FLIGHT_ID,
+      seatId: SEAT_ID,
+      reason: SeatReleaseReason.MANUAL,
+    });
+  });
+
+  it('answers 403 when another session holds the lock, without an event', async () => {
+    const { service, events } = buildRelease('NOT_OWNER');
+
+    await expect(service.release(FLIGHT_ID, SEAT_ID, SESSION_ID)).rejects.toThrow(
+      new ForbiddenException('Este asiento está seleccionado por otro pasajero'),
+    );
+    expect(events.emit).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 when there is no active lock, without an event', async () => {
+    const { service, events } = buildRelease('NOT_FOUND');
+
+    await expect(service.release(FLIGHT_ID, SEAT_ID, SESSION_ID)).rejects.toThrow(
+      new NotFoundException('Este asiento ya no está seleccionado'),
+    );
+    expect(events.emit).not.toHaveBeenCalled();
+  });
+
+  it('propagates an unavailable lock store (503) without an event', async () => {
+    const { service, events } = buildRelease(new SeatLockUnavailableError(new Error('down')));
+
+    await expect(service.release(FLIGHT_ID, SEAT_ID, SESSION_ID)).rejects.toBeInstanceOf(
+      SeatLockUnavailableError,
+    );
+    expect(events.emit).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,10 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
@@ -6,11 +12,15 @@ import {
   hashSessionId,
   MAX_PASSENGERS,
   SEAT_LOCKED,
+  SEAT_RELEASED,
+  SeatReleaseReason,
   SeatStatus,
   type FlightSeatMapDTO,
   type LockSeatRequest,
+  type ReleaseSeatResponse,
   type SeatDTO,
   type SeatLockedPayload,
+  type SeatReleasedPayload,
 } from '@skysworn/shared';
 import type { EnvironmentVariables } from '../common/config/env.validation';
 import { SEAT_LOCK_PORT, type ActiveSeatLock, type SeatLockPort } from './ports/seat-lock.port';
@@ -92,6 +102,24 @@ export class SeatsService {
       this.events.emit(SEAT_LOCKED, payload);
     }
     return toSeatDTO(seat, view);
+  }
+
+  /**
+   * Redis alone decides: only `lock` creates lock keys, after checking that the seat belongs
+   * to the flight, so a missing key covers unknown flights and seats too (404).
+   */
+  async release(flightId: string, seatId: string, sessionId: string): Promise<ReleaseSeatResponse> {
+    const outcome = await this.seatLocks.releaseLock({ flightId, seatId, sessionId });
+    if (outcome === 'NOT_OWNER') {
+      throw new ForbiddenException('Este asiento está seleccionado por otro pasajero');
+    }
+    if (outcome === 'NOT_FOUND') {
+      throw new NotFoundException('Este asiento ya no está seleccionado');
+    }
+
+    const payload: SeatReleasedPayload = { flightId, seatId, reason: SeatReleaseReason.MANUAL };
+    this.events.emit(SEAT_RELEASED, payload);
+    return { flightId, seatId, status: SeatStatus.AVAILABLE };
   }
 
   private async lockViews(locks: ActiveSeatLock[]): Promise<Map<string, SeatLockView>> {

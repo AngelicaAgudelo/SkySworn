@@ -138,3 +138,10 @@ export interface LockSeatRequest {
   /** 1 to 6; the server caps it at 6 seats per session and flight either way. */
   maxSeats?: number;
 }
+
+/** Response of `DELETE /api/flights/:flightId/seats/:seatId/lock`. */
+export interface ReleaseSeatResponse {
+  flightId: string;
+  seatId: string;
+  status: typeof SeatStatus.AVAILABLE;
+}

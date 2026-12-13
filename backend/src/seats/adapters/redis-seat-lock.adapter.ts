@@ -5,6 +5,8 @@ import type {
   AcquireLockRequest,
   AcquireLockResult,
   ActiveSeatLock,
+  ReleaseLockOutcome,
+  ReleaseLockRequest,
   SeatLockPort,
 } from '../ports/seat-lock.port';
 import { SeatLockUnavailableError } from '../seat-lock.errors';
@@ -16,16 +18,19 @@ import {
   lockKey,
   sessionLocksKey,
 } from '../seat-lock.keys';
-import { ACQUIRE_LOCK_SCRIPT } from './seat-lock.scripts';
+import { ACQUIRE_LOCK_SCRIPT, RELEASE_LOCK_SCRIPT } from './seat-lock.scripts';
 
 const SCAN_COUNT = 200;
 const ACQUIRE_COMMAND = 'skyswornAcquireSeatLock';
+const RELEASE_COMMAND = 'skyswornReleaseSeatLock';
+const RELEASE_OUTCOMES: ReadonlySet<string> = new Set(['RELEASED', 'NOT_OWNER', 'NOT_FOUND']);
 
 type ScriptReply = [outcome: string, expiresAt?: string];
 
 /** ioredis runs a defined command with EVALSHA and falls back to EVAL once per connection. */
 interface SeatLockCommands {
   [ACQUIRE_COMMAND](...args: string[]): Promise<ScriptReply>;
+  [RELEASE_COMMAND](...args: string[]): Promise<string>;
 }
 
 function parseLock(key: string, value: string | null, now: number): ActiveSeatLock | null {
@@ -51,6 +56,7 @@ function parseLock(key: string, value: string | null, now: number): ActiveSeatLo
 export class RedisSeatLockAdapter implements SeatLockPort {
   constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {
     redis.defineCommand(ACQUIRE_COMMAND, { numberOfKeys: 3, lua: ACQUIRE_LOCK_SCRIPT });
+    redis.defineCommand(RELEASE_COMMAND, { numberOfKeys: 3, lua: RELEASE_LOCK_SCRIPT });
   }
 
   async acquireLock(request: AcquireLockRequest): Promise<AcquireLockResult> {
@@ -73,6 +79,18 @@ export class RedisSeatLockAdapter implements SeatLockPort {
       return { outcome, lock: { seatId, sessionId, expiresAt } };
     }
     throw new SeatLockUnavailableError(new Error(`Unexpected lock script reply: ${outcome}`));
+  }
+
+  async releaseLock(request: ReleaseLockRequest): Promise<ReleaseLockOutcome> {
+    const { flightId, seatId, sessionId } = request;
+    const keys = [lockKey(flightId, seatId), sessionLocksKey(flightId, sessionId), EXPIRATIONS_KEY];
+    const args = [sessionId, seatId, expirationMember(flightId, seatId)];
+
+    const outcome = await this.unavailableOnError(() =>
+      (this.redis as unknown as SeatLockCommands)[RELEASE_COMMAND](...keys, ...args),
+    );
+    if (RELEASE_OUTCOMES.has(outcome)) return outcome as ReleaseLockOutcome;
+    throw new SeatLockUnavailableError(new Error(`Unexpected release script reply: ${outcome}`));
   }
 
   async getSessionLocks(flightId: string, sessionId: string): Promise<ActiveSeatLock[]> {

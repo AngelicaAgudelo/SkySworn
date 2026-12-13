@@ -64,3 +64,26 @@ redis.call('EXPIRE', sessionKey, ttl)
 redis.call('ZADD', expirationsKey, expiresMs, member)
 return { 'ACQUIRED', expiresAt }
 `;
+
+/**
+ * Atomic seat lock release (spec §6): only the holder may release, and the lock and both
+ * indexes go away in the same step, so no reader ever sees an orphan index member.
+ *
+ * KEYS[1] lock key, KEYS[2] session index, KEYS[3] expirations index
+ * ARGV[1] sessionId, ARGV[2] seatId, ARGV[3] expirations member
+ *
+ * Returns RELEASED, NOT_OWNER or NOT_FOUND. NOT_FOUND touches nothing: the expirations
+ * member of a lock that just expired belongs to the expiration worker (A3).
+ */
+export const RELEASE_LOCK_SCRIPT = `
+local value = redis.call('GET', KEYS[1])
+if not value then return 'NOT_FOUND' end
+
+local ok, lock = pcall(cjson.decode, value)
+if not ok or type(lock) ~= 'table' or lock.sessionId ~= ARGV[1] then return 'NOT_OWNER' end
+
+redis.call('DEL', KEYS[1])
+redis.call('SREM', KEYS[2], ARGV[2])
+redis.call('ZREM', KEYS[3], ARGV[3])
+return 'RELEASED'
+`;

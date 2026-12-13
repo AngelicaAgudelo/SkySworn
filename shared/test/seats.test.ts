@@ -5,11 +5,15 @@ import {
   hashSessionId,
   SeatClass,
   SEAT_LOCKED,
+  SEAT_RELEASED,
+  SeatReleaseReason,
   SeatStatus,
   type FlightSeatMapDTO,
   type LockSeatRequest,
+  type ReleaseSeatResponse,
   type SeatDTO,
   type SeatLockedPayload,
+  type SeatReleasedPayload,
 } from '../src';
 
 describe('shared/types — seat enums (HU2 spec §2)', () => {
@@ -85,6 +89,31 @@ describe('seat locking contracts (HU2 spec §4)', () => {
       seatId: string;
       lockedBy: string;
       lockExpiresAt: string;
+    }>();
+  });
+});
+
+describe('seat release contracts (HU2 spec §4)', () => {
+  it('ReleaseSeatResponse names the seat, now AVAILABLE', () => {
+    expectTypeOf<ReleaseSeatResponse>().toEqualTypeOf<{
+      flightId: string;
+      seatId: string;
+      status: 'AVAILABLE';
+    }>();
+  });
+
+  it('SeatReleaseReason exposes exactly MANUAL and EXPIRED', () => {
+    expect(SeatReleaseReason).toEqual({ MANUAL: 'MANUAL', EXPIRED: 'EXPIRED' });
+    expect(Object.isFrozen(SeatReleaseReason)).toBe(true);
+    expectTypeOf<SeatReleaseReason>().toEqualTypeOf<'MANUAL' | 'EXPIRED'>();
+  });
+
+  it('seat.released carries the seat and the reason', () => {
+    expect(SEAT_RELEASED).toBe('seat.released');
+    expectTypeOf<SeatReleasedPayload>().toEqualTypeOf<{
+      flightId: string;
+      seatId: string;
+      reason: SeatReleaseReason;
     }>();
   });
 });
