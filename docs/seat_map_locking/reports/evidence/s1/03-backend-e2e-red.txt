@@ -1,0 +1,25 @@
+  ● GET /api/flights/:flightId/seats (e2e) › returns the flight summary and its 120 seats ordered by row and column
+  ● GET /api/flights/:flightId/seats (e2e) › composes the effective status: BOOKED, LOCKED (hashed holder) and AVAILABLE
+  ● GET /api/flights/:flightId/seats (e2e) › rejects a flightId that is not a UUID v4 with 400
+  ● GET /api/flights/:flightId/seats (e2e) › answers 404 for a flight that does not exist
+    - Expected  - 1
+    + Received  + 1
+  ● GET /api/flights/:flightId/seats with Redis unavailable (e2e) › answers 503 with a controlled message and no internal details
+  ● Test suite failed to run
+    test/seed.e2e-spec.ts:6:3 - error TS2305: Module '"../src/database/seed/seed"' has no exported member 'ALMOST_FULL_AVAILABLE_SEATS'.
+    test/seed.e2e-spec.ts:8:3 - error TS2305: Module '"../src/database/seed/seed"' has no exported member 'seedBookedSeatNumbers'.
+    test/seed.e2e-spec.ts:50:18 - error TS2339: Property 'seatsBooked' does not exist on type 'SeedResult'.
+    test/seed.e2e-spec.ts:83:19 - error TS2339: Property 'seatsBooked' does not exist on type 'SeedResult'.
+    test/seed.e2e-spec.ts:87:32 - error TS2339: Property 'seatsBooked' does not exist on type 'SeedResult'.
+    test/seed.e2e-spec.ts:124:44 - error TS18046: 's' is of type 'unknown'.
+  ● Test suite failed to run
+    test/seat-lock.adapter.e2e-spec.ts:97:35 - error TS2339: Property 'getFlightLocks' does not exist on type 'RedisSeatLockAdapter'.
+    test/seat-lock.adapter.e2e-spec.ts:113:28 - error TS2339: Property 'getFlightLocks' does not exist on type 'RedisSeatLockAdapter'.
+    test/seat-lock.adapter.e2e-spec.ts:121:29 - error TS2339: Property 'getFlightLocks' does not exist on type 'RedisSeatLockAdapter'.
+    test/seat-lock.adapter.e2e-spec.ts:121:58 - error TS7006: Parameter 'l' implicitly has an 'any' type.
+    test/seat-lock.adapter.e2e-spec.ts:131:29 - error TS2339: Property 'getFlightLocks' does not exist on type 'RedisSeatLockAdapter'.
+    test/seat-lock.adapter.e2e-spec.ts:131:58 - error TS7006: Parameter 'l' implicitly has an 'any' type.
+    test/seat-lock.adapter.e2e-spec.ts:135:28 - error TS2339: Property 'getFlightLocks' does not exist on type 'RedisSeatLockAdapter'.
+    test/seat-lock.adapter.e2e-spec.ts:151:32 - error TS2339: Property 'getFlightLocks' does not exist on type 'RedisSeatLockAdapter'.
+Test Suites: 3 failed, 3 total
+Tests:       5 failed, 5 total

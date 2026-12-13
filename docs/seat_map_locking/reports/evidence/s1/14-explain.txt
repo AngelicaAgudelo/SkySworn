@@ -1,0 +1,24 @@
+EXPLAIN (ANALYZE) of the seat map query (TypeORM find, flight 0a50cbe1-9455-45f4-93c8-baff075fea9a):
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=392.80..393.10 rows=120 width=56) (actual time=0.536..0.556 rows=120 loops=1)
+   Sort Key: row_number, column_letter
+   Sort Method: quicksort  Memory: 35kB
+   ->  Bitmap Heap Scan on seats  (cost=9.35..388.66 rows=120 width=56) (actual time=0.110..0.248 rows=120 loops=1)
+         Recheck Cond: (flight_id = '0a50cbe1-9455-45f4-93c8-baff075fea9a'::uuid)
+         Heap Blocks: exact=5
+         ->  Bitmap Index Scan on uq_seats_flight_seat_number  (cost=0.00..9.32 rows=120 width=0) (actual time=0.087..0.087 rows=120 loops=1)
+               Index Cond: (flight_id = '0a50cbe1-9455-45f4-93c8-baff075fea9a'::uuid)
+ Planning Time: 3.478 ms
+ Execution Time: 1.347 ms
+(10 rows)
+
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..8.29 rows=1 width=77) (actual time=0.062..0.063 rows=1 loops=1)
+   ->  Index Scan using pk_flights on flights  (cost=0.28..8.29 rows=1 width=77) (actual time=0.060..0.061 rows=1 loops=1)
+         Index Cond: (id = '0a50cbe1-9455-45f4-93c8-baff075fea9a'::uuid)
+ Planning Time: 3.534 ms
+ Execution Time: 0.953 ms
+(5 rows)
+

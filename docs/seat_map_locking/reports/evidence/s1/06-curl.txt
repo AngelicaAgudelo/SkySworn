@@ -1,0 +1,12 @@
+$ curl -s localhost:3000/api/flights/bd028461-dbb1-43de-9399-19bc56a53194/seats | jq-like summary
+seats: 120 status counts: {"AVAILABLE":82,"LOCKED":2,"BOOKED":36}
+first: 1A 1B 1C 1D 1E 1F 2A
+locked sample: {"id":"1771f647-8ca5-47c0-b812-369aebf78b74","flightId":"bd028461-dbb1-43de-9399-19bc56a53194","seatNumber":"2B","rowNumber":2,"columnLetter":"B","seatClass":"BUSINESS","priceModifier":1.8,"status":"LOCKED","lockedBy":"63e7fb75b9e4ce1b7d36bdb920d44a8aa818dfd1cb38fe61b07b372634e8b318","lockExpiresAt":"2026-12-13T08:29:27.488Z"}
+raw sessionId present: false
+
+$ curl -i .../flights/not-a-uuid/seats
+HTTP/1.1 400 Bad Request
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"flightId","message":"Debe ser un UUID v4"}]}
+$ curl -i .../flights/<random uuid v4>/seats
+HTTP/1.1 404 Not Found
+{"statusCode":404,"error":"Not Found","message":"Vuelo no encontrado","errors":[]}

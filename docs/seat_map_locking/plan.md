@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0 está **✅ completada** (2026-12-13, `reports/slice-00-report.md`); S1 a S7 siguen en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0 y S1 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md` y `reports/slice-01-report.md`); S2 a S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -182,15 +182,15 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `EXPLAIN` de la consulta del mapa | usa el índice único `(flight_id, seat_number)` o el de la FK |
 | Navegador | captura del mapa con leyenda, Business y asientos BOOKED |
 
-### Checklist de completitud S1 — ⏳ pendiente de aprobación
-- [ ] Contratos de `shared` creados y usados por el backend y el frontend
-- [ ] Seed con BOOKED determinista; pruebas de HU1 ajustadas y en verde
-- [ ] `GET /seats` con estado efectivo, `lockedBy` hasheado y códigos 400, 404 y 503
-- [ ] Íconos de asiento y candado en SVG dentro del kit, documentados
-- [ ] Mapa con pasillo, Business diferenciado y leyenda permanente, sin hex quemados
-- [ ] Playwright del mapa en verde y captura en el navegador real
-- [ ] Gate común superado
-- [ ] Reporte S1, commit y push
+### Checklist de completitud S1 — ✅ completada (2026-12-13)
+- [x] Contratos de `shared` creados y usados por el backend y el frontend
+- [x] Seed con BOOKED determinista; pruebas de HU1 ajustadas y en verde
+- [x] `GET /seats` con estado efectivo, `lockedBy` hasheado y códigos 400, 404 y 503
+- [x] Íconos de asiento y candado en SVG dentro del kit, documentados
+- [x] Mapa con pasillo, Business diferenciado y leyenda permanente, sin hex quemados
+- [x] Playwright del mapa en verde y captura en el navegador real
+- [x] Gate común superado
+- [x] Reporte S1, commit y push
 
 ---
 

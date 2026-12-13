@@ -1,0 +1,2 @@
+Seed (2026-12-13 UTC): +0 flights, +0 seats, 19342 seats booked. Database total: 588 flights, 70560 seats.
+Seed (2026-12-13 UTC): +0 flights, +0 seats, 0 seats booked. Database total: 588 flights, 70560 seats.
