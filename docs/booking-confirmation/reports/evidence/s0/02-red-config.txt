@@ -1,0 +1,45 @@
+FAIL unit src/common/security/route-throttle.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/common/security/route-throttle.spec.ts[0m:[93m5[0m:[93m28[0m - [91merror[0m[90m TS2339: [0mProperty 'booking' does not exist on type '{ readonly search: { readonly limit: "SEARCH_THROTTLE_LIMIT"; readonly ttl: "SEARCH_THROTTLE_TTL_MS"; }; readonly status: { readonly limit: "STATUS_THROTTLE_LIMIT"; readonly ttl: "STATUS_THROTTLE_TTL_MS"; }; readonly seatLock: { ...; }; }'.
+
+    [7m5[0m     expect(ROUTE_THROTTLES.booking).toEqual({
+    [7m [0m [91m                           ~~~~~~~[0m
+
+FAIL unit src/common/config/env.validation.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/common/config/env.validation.spec.ts[0m:[93m32[0m:[93m16[0m - [91merror[0m[90m TS2339: [0mProperty 'BOOKING_THROTTLE_LIMIT' does not exist on type 'EnvironmentVariables'.
+
+    [7m32[0m     expect(env.BOOKING_THROTTLE_LIMIT).toBe(10);
+    [7m  [0m [91m               ~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96msrc/common/config/env.validation.spec.ts[0m:[93m33[0m:[93m16[0m - [91merror[0m[90m TS2339: [0mProperty 'BOOKING_THROTTLE_TTL_MS' does not exist on type 'EnvironmentVariables'.
+
+    [7m33[0m     expect(env.BOOKING_THROTTLE_TTL_MS).toBe(60000);
+    [7m  [0m [91m               ~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96msrc/common/config/env.validation.spec.ts[0m:[93m104[0m:[93m38[0m - [91merror[0m[90m TS2339: [0mProperty 'EXTRA_BAGGAGE_FEE_COP' does not exist on type 'EnvironmentVariables'.
+
+    [7m104[0m     expect(validateEnv({ ...VALID }).EXTRA_BAGGAGE_FEE_COP).toBe(120_000);
+    [7m   [0m [91m                                     ~~~~~~~~~~~~~~~~~~~~~[0m
+    [96msrc/common/config/env.validation.spec.ts[0m:[93m105[0m:[93m70[0m - [91merror[0m[90m TS2339: [0mProperty 'EXTRA_BAGGAGE_FEE_COP' does not exist on type 'EnvironmentVariables'.
+
+    [7m105[0m     expect(validateEnv({ ...VALID, EXTRA_BAGGAGE_FEE_COP: '95000' }).EXTRA_BAGGAGE_FEE_COP).toBe(
+    [7m   [0m [91m                                                                     ~~~~~~~~~~~~~~~~~~~~~[0m
+    [96msrc/common/config/env.validation.spec.ts[0m:[93m108[0m:[93m66[0m - [91merror[0m[90m TS2339: [0mProperty 'EXTRA_BAGGAGE_FEE_COP' does not exist on type 'EnvironmentVariables'.
+
+    [7m108[0m     expect(validateEnv({ ...VALID, EXTRA_BAGGAGE_FEE_COP: '0' }).EXTRA_BAGGAGE_FEE_COP).toBe(0);
+    [7m   [0m [91m                                                                 ~~~~~~~~~~~~~~~~~~~~~[0m
+
+PASS unit src/common/pipes/uuid.pipe.spec.ts (19.872 s)
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (21.995 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts (22.146 s)
+PASS unit src/common/health/health.controller.spec.ts (22.96 s)
+PASS unit src/common/health/health.service.spec.ts (23.352 s)
+
+Test Suites: 2 failed, 6 passed, 8 total
+Tests:       42 passed, 42 total
+Snapshots:   0 total
+Time:        25.791 s, estimated 27 s
+Ran all test suites matching /src\\common/i.
+exit 1

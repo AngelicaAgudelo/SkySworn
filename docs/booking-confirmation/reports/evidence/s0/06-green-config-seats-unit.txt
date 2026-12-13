@@ -1,0 +1,19 @@
+PASS unit src/common/validation/calendar-date.spec.ts (17.963 s)
+PASS unit src/common/pipes/uuid.pipe.spec.ts (19.466 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts (21.237 s)
+PASS unit src/common/config/env.validation.spec.ts
+PASS unit src/common/security/route-throttle.spec.ts (21.347 s)
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (21.465 s)
+PASS unit src/seats/seat-lock.keys.spec.ts
+PASS unit src/common/health/health.controller.spec.ts (23.158 s)
+PASS unit src/common/health/health.service.spec.ts (23.355 s)
+PASS unit src/seats/dto/lock-seat.dto.spec.ts
+PASS unit src/seats/workers/seat-lock-expiration.worker.spec.ts
+PASS unit src/seats/seats.service.spec.ts
+
+Test Suites: 12 passed, 12 total
+Tests:       141 passed, 141 total
+Snapshots:   0 total
+Time:        27.477 s
+Ran all test suites matching /src\\common|src\\seats/i.
+exit 0

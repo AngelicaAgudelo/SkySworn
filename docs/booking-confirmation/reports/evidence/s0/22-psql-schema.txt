@@ -1,0 +1,60 @@
+$ psql \d bookings \d booking_items; SELECT name FROM migrations
+                                      Table "public.bookings"
+       Column       |           Type           | Collation | Nullable |           Default           
+--------------------+--------------------------+-----------+----------+-----------------------------
+ id                 | uuid                     |           | not null | gen_random_uuid()
+ pnr_code           | character varying(6)     |           | not null | 
+ flight_id          | uuid                     |           | not null | 
+ idempotency_key    | uuid                     |           | not null | 
+ session_hash       | character varying(64)    |           | not null | 
+ contact_email      | character varying(254)   |           | not null | 
+ status             | booking_status           |           | not null | 'CONFIRMED'::booking_status
+ seats_subtotal_cop | integer                  |           | not null | 
+ baggage_total_cop  | integer                  |           | not null | 
+ total_amount_cop   | integer                  |           | not null | 
+ card_brand         | card_brand               |           | not null | 
+ card_last4         | character(4)             |           | not null | 
+ created_at         | timestamp with time zone |           | not null | now()
+Indexes:
+    "pk_bookings" PRIMARY KEY, btree (id)
+    "uq_bookings_idempotency_key" UNIQUE CONSTRAINT, btree (idempotency_key)
+    "uq_bookings_pnr_code" UNIQUE CONSTRAINT, btree (pnr_code)
+Check constraints:
+    "ck_bookings_amounts" CHECK (seats_subtotal_cop >= 0 AND baggage_total_cop >= 0 AND total_amount_cop >= 0)
+    "ck_bookings_card_last4" CHECK (card_last4 ~ '^[0-9]{4}$'::text)
+    "ck_bookings_pnr_code" CHECK (pnr_code::text ~ '^[A-HJ-NP-Z2-9]{6}$'::text)
+    "ck_bookings_total" CHECK (total_amount_cop = (seats_subtotal_cop + baggage_total_cop))
+Foreign-key constraints:
+    "fk_bookings_flight" FOREIGN KEY (flight_id) REFERENCES flights(id)
+Referenced by:
+    TABLE "booking_items" CONSTRAINT "fk_booking_items_booking" FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+
+                              Table "public.booking_items"
+       Column        |         Type          | Collation | Nullable |      Default      
+---------------------+-----------------------+-----------+----------+-------------------
+ id                  | uuid                  |           | not null | gen_random_uuid()
+ booking_id          | uuid                  |           | not null | 
+ seat_id             | uuid                  |           | not null | 
+ passenger_full_name | character varying(80) |           | not null | 
+ passenger_document  | character varying(20) |           | not null | 
+ seat_price_cop      | integer               |           | not null | 
+ extra_baggage_count | smallint              |           | not null | 0
+ baggage_fee_cop     | integer               |           | not null | 0
+Indexes:
+    "pk_booking_items" PRIMARY KEY, btree (id)
+    "ix_booking_items_booking_id" btree (booking_id)
+    "uq_booking_items_seat_id" UNIQUE CONSTRAINT, btree (seat_id)
+Check constraints:
+    "ck_booking_items_amounts" CHECK (seat_price_cop >= 0 AND baggage_fee_cop >= 0)
+    "ck_booking_items_extra_baggage_count" CHECK (extra_baggage_count >= 0 AND extra_baggage_count <= 2)
+Foreign-key constraints:
+    "fk_booking_items_booking" FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+    "fk_booking_items_seat" FOREIGN KEY (seat_id) REFERENCES seats(id)
+
+            name             
+-----------------------------
+ CreateFlights1797033600000
+ CreateSeats1797033600001
+ CreateBookings1797033600002
+(3 rows)
+

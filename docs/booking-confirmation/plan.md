@@ -137,16 +137,16 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | `curl -s localhost:3000/api/flights/{id}/seats \| jq .extraBaggageFeeCop` | `120000` |
 | Gate común | en verde |
 
-### Checklist de completitud S0 — aprobado (2026-12-13), ⏳ pendiente de ejecución
-- [ ] Contratos y eventos de HU3 en `shared`, con `seatPrice` compartido
-- [ ] Migración `bookings` y `booking_items` con todas las restricciones del spec, `up` y `down` limpios
-- [ ] Entidades TypeORM registradas (desviación Q1 documentada)
-- [ ] Env `EXTRA_BAGGAGE_FEE_COP` y `BOOKING_THROTTLE_*` validados y documentados
-- [ ] `extraBaggageFeeCop` en el mapa de asientos
-- [ ] CORS acepta `idempotency-key` solo desde el origen autorizado
-- [ ] Umbrales de cobertura por carpeta configurados
-- [ ] Gate común superado
-- [ ] Reporte S0, commit y push
+### Checklist de completitud S0 — aprobado (2026-12-13), ✅ ejecutado (2026-12-13, ver `reports/slice-00-report.md`)
+- [x] Contratos y eventos de HU3 en `shared`, con `seatPrice` compartido
+- [x] Migración `bookings` y `booking_items` con todas las restricciones del spec, `up` y `down` limpios
+- [x] Entidades TypeORM registradas (desviación Q1 documentada)
+- [x] Env `EXTRA_BAGGAGE_FEE_COP` y `BOOKING_THROTTLE_*` validados y documentados
+- [x] `extraBaggageFeeCop` en el mapa de asientos
+- [x] CORS acepta `idempotency-key` solo desde el origen autorizado
+- [x] Umbrales de cobertura por carpeta configurados
+- [x] Gate común superado
+- [x] Reporte S0, commit y push
 
 ---
 

@@ -1,6 +1,6 @@
 # Arquitectura — SkySworn
 
-> HU1 completa (S0 a S5) y HU2 completa (`docs/seat_map_locking/`, S0 a S7). Cada sección indica el slice en que se introdujo; las etapas de la HU2 se marcan "HU2 S<N>".
+> HU1 completa (S0 a S5), HU2 completa (`docs/seat_map_locking/`, S0 a S7) y HU3 en curso (`docs/booking-confirmation/`, S0). Cada sección indica el slice en que se introdujo; las etapas de la HU2 y la HU3 se marcan "HU2 S<N>" y "HU3 S<N>".
 
 ## 1. Visión general
 
@@ -44,7 +44,7 @@ flowchart LR
 
 | Workspace | Paquete | Rol |
 |---|---|---|
-| `shared/` | `@skysworn/shared` | Contratos congelados de HU1 (`TripType`, `FlightStatus`, `FlightDTO`, `FlightSearchResponseDTO`, `UpdateFlightStatusRequest`, `FLIGHT_STATUS_CHANGED`, `FLIGHTS_FEED_ROOM`, `FlightStatusChangedPayload`, `FLIGHTS_SUBSCRIBE` / `FLIGHTS_UNSUBSCRIBE`, `AIRPORTS`, `ApiErrorResponse`, `HealthResponse`) y HU2 (`SeatClass`, `SeatStatus`, `SeatDTO`, `FlightSeatMapDTO`, `LockSeatRequest`, `ReleaseSeatResponse`, `SeatReleaseReason`, `hashSessionId`, `parsePassengers`, `FLIGHT_JOIN`, `FLIGHT_LEAVE`, `SEAT_LOCKED`, `SEAT_RELEASED`, `FLIGHT_AVAILABILITY_CHANGED`, `flightRoom`). |
+| `shared/` | `@skysworn/shared` | Contratos congelados de HU1 (`TripType`, `FlightStatus`, `FlightDTO`, `FlightSearchResponseDTO`, `UpdateFlightStatusRequest`, `FLIGHT_STATUS_CHANGED`, `FLIGHTS_FEED_ROOM`, `FlightStatusChangedPayload`, `FLIGHTS_SUBSCRIBE` / `FLIGHTS_UNSUBSCRIBE`, `AIRPORTS`, `ApiErrorResponse`, `HealthResponse`) y HU2 (`SeatClass`, `SeatStatus`, `SeatDTO`, `FlightSeatMapDTO`, `LockSeatRequest`, `ReleaseSeatResponse`, `SeatReleaseReason`, `hashSessionId`, `parsePassengers`, `FLIGHT_JOIN`, `FLIGHT_LEAVE`, `SEAT_LOCKED`, `SEAT_RELEASED`, `FLIGHT_AVAILABILITY_CHANGED`, `flightRoom`) y HU3 S0 (`CardBrand`, `BookingStatus`, `MAX_EXTRA_BAGGAGE`, `PNR_ALPHABET`, `PNR_LENGTH`, `BookingPassengerInput`, `PaymentInput`, `CreateBookingRequest`, `BookingFlightSummaryDTO`, `BookingItemDTO`, `BookingConfirmationDTO`, `SEAT_BOOKED`, `SeatBookedPayload`, `seatPrice`, y `extraBaggageFeeCop` en `FlightSeatMapDTO`). |
 | `backend/` | `@skysworn/backend` | API NestJS bajo el prefijo `/api`. |
 | `frontend/` | `@skysworn/frontend` | SPA React. |
 
@@ -59,19 +59,20 @@ flowchart LR
 | Carpeta | Contenido |
 |---|---|
 | `app.factory.ts` | `createApp()`: única forma de construir la app (la usan `main.ts` y las pruebas e2e), con toda la seguridad transversal. |
-| `common/config/` | `validateEnv`: valida el entorno al arrancar con class-validator; si falta `DATABASE_URL`, `REDIS_URL` o `FRONTEND_ORIGIN` la app no inicia. Los límites por ruta (`SEARCH_THROTTLE_*`, `STATUS_THROTTLE_*`, `SEAT_LOCK_THROTTLE_*`) son enteros ≥ 1 y ventanas ≥ 1000 ms (HU2 S0). `SEAT_LOCK_TTL_SECONDS` (defecto 300, ≥ 1, HU2 S3) y `SEAT_LOCK_SWEEP_INTERVAL_MS` (defecto 5000, `100..60000`, HU2 S6). |
+| `common/config/` | `validateEnv`: valida el entorno al arrancar con class-validator; si falta `DATABASE_URL`, `REDIS_URL` o `FRONTEND_ORIGIN` la app no inicia. Los límites por ruta (`SEARCH_THROTTLE_*`, `STATUS_THROTTLE_*`, `SEAT_LOCK_THROTTLE_*`) son enteros ≥ 1 y ventanas ≥ 1000 ms (HU2 S0). `SEAT_LOCK_TTL_SECONDS` (defecto 300, ≥ 1, HU2 S3) y `SEAT_LOCK_SWEEP_INTERVAL_MS` (defecto 5000, `100..60000`, HU2 S6). HU3 S0: `BOOKING_THROTTLE_LIMIT` (defecto 10) y `BOOKING_THROTTLE_TTL_MS` (defecto 60000), y `EXTRA_BAGGAGE_FEE_COP` (defecto 120000, entero ≥ 0; un valor vacío no cuenta como 0). |
 | `common/database/` | TypeORM (`synchronize: false`, solo migraciones) con opciones compartidas entre Nest y el CLI. |
 | `common/redis/` | Cliente ioredis global (token `REDIS_CLIENT`), cierre ordenado al apagar. |
 | `common/pipes/` | `createValidationPipe()` global: `whitelist`, `forbidNonWhitelisted`, `transform`; errores con formato A2. `parseUuidV4(field)`: UUID v4 estricto en parámetros de ruta, error A2 en `field`. |
 | `common/filters/` | `AllExceptionsFilter`: códigos HTTP semánticos; cualquier error no controlado o 5xx → `500 "Error interno"` sin stack, SQL ni mensajes de Postgres/Redis; un 503 responde "Servicio no disponible temporalmente, intenta de nuevo en un momento" (HU2 S0). Se registra internamente con la cadena de causas (`Caused by:`). |
-| `common/security/` | Body parser JSON/urlencoded con límite de **10 kb**; sus errores (413, JSON malformado) responden con formato A2. `route-throttle.ts` (HU2 S0): `RouteThrottlerGuard` (guard global) y el decorador `@RouteThrottle('search' \| 'status' \| 'seatLock')`, que reemplaza el límite global de esa ruta por el de sus variables de entorno. |
+| `common/security/` | Body parser JSON/urlencoded con límite de **10 kb**; sus errores (413, JSON malformado) responden con formato A2. `route-throttle.ts` (HU2 S0): `RouteThrottlerGuard` (guard global) y el decorador `@RouteThrottle('search' \| 'status' \| 'seatLock' \| 'booking')` (`booking` desde HU3 S0), que reemplaza el límite global de esa ruta por el de sus variables de entorno. |
 | `common/http/` | `RequestHeader` (HU2 S4): decorador de parámetro que lee un header por nombre y, a diferencia de `@Headers()`, acepta pipes. |
 | `common/health/` | `GET /api/health` → `{ status, postgres, redis }`, 503 si alguna dependencia no responde en 1,5 s. |
 | `common/validation/` | Fechas de calendario en UTC (`isCalendarDate`, `todayUtc`, `utcDayRange`) y decoradores de class-validator (`IsCalendarDate`, `IsNotBeforeTodayUtc`, `IsDifferentFrom`, `IsAbsentUnless`, `NormalizeIata`; HU2 S2: `ParsePassengers` + `IsPassengerCount`, que aceptan solo dígitos decimales en rango vía `parsePassengers` de `shared`). |
-| `database/` | `data-source.ts` (CLI de TypeORM y seed), `entities.ts`, `migrations/` (lista explícita `MIGRATIONS`, sin globs: funciona igual con ts-node, Jest y `dist/`) y `seed/` (siembra idempotente). |
+| `database/` | `data-source.ts` (CLI de TypeORM y seed), `entities.ts`, `migrations/` (lista explícita `MIGRATIONS`, sin globs: funciona igual con ts-node, Jest y `dist/`; HU3 S0 agrega `1797033600002-CreateBookings`) y `seed/` (siembra idempotente). |
+| `bookings/` (HU3 S0) | `booking.entity.ts` (`Booking`, con `items` en cascada de inserción) y `booking-item.entity.ts` (`BookingItem`); por ahora solo se registran en `ENTITIES` (CLI, seed y pruebas). El módulo, el servicio y los endpoints llegan en S2. |
 | `flights/` | `flight.entity.ts`, `dto/search-flights-query.dto.ts`, `dto/update-flight-status.dto.ts`, `flights.repository.ts` (QueryBuilder parametrizado; `updateStatus` es un único `UPDATE … RETURNING` en CTE con el conteo de asientos), `flights.mapper.ts` (`toFlightDTO`, único punto de salida), `flights.service.ts` (emite `flight.status_changed` tras persistir; HU2 S2: `search` descarta los vuelos con `availableSeats < passengers`, con los bloqueos vigentes ya restados, Q16), `flights.controller.ts` (`GET /api/flights` con `@RouteThrottle('search')`, 60 req/min por defecto; `PATCH /api/flights/:id/status` con `@RouteThrottle('status')`, 20 req/min por defecto), `status-simulator.guard.ts` (flag `STATUS_SIMULATOR_ENABLED`: apagado → 404 idéntico al de una ruta inexistente). HU2 S5: `flight-availability.listener.ts` (`FlightAvailabilityListener`: con cada `seat.locked` o `seat.released`, venga de una petición o del worker de S6, lee `countSeats` y `countActiveLocks` y emite `flight.availability_changed` con `availableSeats(counts, locks)`, la misma fórmula de `toFlightDTO`; si Redis o PostgreSQL fallan, registra un aviso y no emite). |
 | `realtime/` | `realtime.gateway.ts` (`RealtimeGateway`: `flights:subscribe` / `flights:unsubscribe` entran y salen de la sala `flights:feed` y responden con ack `true`; `@OnEvent(flight.status_changed)` reenvía a la sala exactamente `{ flightId, status, updatedAt }`), `origin-restricted-io.adapter.ts` (adaptador Socket.io: CORS y handshake solo desde `FRONTEND_ORIGIN`, mensajes ≤ 10 kb). HU2 S5: `flight.join` / `flight.leave` con `{ flightId }` validan UUID v4 (`isUUID(…, '4')`) antes de tocar salas y responden con ack `true` o `false`; un socket está en una sola sala `flight:{id}` (al unirse a otra sale de la anterior); `seat.locked` y `seat.released` van solo a `flight:{id}`, `flight.availability_changed` a `flights:feed`, y `flight.status_changed` a las dos salas en una sola emisión. Cada listener reenvía solo los campos del contrato (sección 10.1). |
-| `seats/` | `seat.entity.ts`, `ports/seat-lock.port.ts` (`SEAT_LOCK_PORT`), `adapters/redis-seat-lock.adapter.ts`, `seat-lock.keys.ts` (contrato de llaves, sección 6), `seat-lock.errors.ts` (`SeatLockUnavailableError`: el adaptador traduce cualquier fallo de Redis a 503, *fail-closed*). HU2 S1: `seats.repository.ts` (`findFlightWithSeats`: vuelo por PK y asientos por `flight_id` ordenados por fila y columna), `seats.service.ts` (`getSeatMap`: PostgreSQL + `getFlightLocks`; `BOOKED` gana sobre cualquier bloqueo; `lockedBy` = `hashSessionId`), `seats.mapper.ts` (`toSeatDTO`, único punto de salida de un asiento) y `seats.controller.ts` (`GET /api/flights/:flightId/seats`: 400 / 404 / 503). HU2 S3: `POST /api/flights/:flightId/seats/:seatId/lock` (`@HttpCode(200)`, `@RouteThrottle('seatLock')`, body `dto/lock-seat.dto.ts`) → `SeatsService.lock`: `findFlightSeat` busca el asiento por `id` y `flight_id` (404 si el vuelo no existe o el asiento es de otro vuelo); 409 si el vuelo no está SCHEDULED ni DELAYED o el asiento está BOOKED; después `acquireLock` con el tope `min(maxSeats ?? 6, 6)` y `SEAT_LOCK_TTL_SECONDS` (300 por defecto): `TAKEN` o `LIMIT_REACHED` → 409; `ACQUIRED` emite `seat.locked` (`SeatLockedPayload`) en el bus interno; `ALREADY_HELD` devuelve el bloqueo vigente sin evento. HU2 S4: `DELETE /api/flights/:flightId/seats/:seatId/lock` (`@RouteThrottle('seatLock')`, header `x-session-id` validado como UUID v4 con `@RequestHeader` + `parseUuidV4`) → `SeatsService.release`, que decide solo con Redis (`releaseLock`; solo `lock` crea llaves, después de comprobar que el asiento es del vuelo): `RELEASED` → 200 `{ flightId, seatId, status: 'AVAILABLE' }` y `seat.released` (`SeatReleasedPayload`, `reason: 'MANUAL'`) en el bus interno; `NOT_OWNER` → 403; `NOT_FOUND` → 404 (vuelo o asiento inexistente, de otro vuelo, vencido o nunca bloqueado). HU2 S6: `workers/seat-lock-expiration.worker.ts` (`SeatLockExpirationWorker`: `setInterval` cada `SEAT_LOCK_SWEEP_INTERVAL_MS`, sin solapamiento, acotado a 50 lotes de 100 por tick, registra un solo `warn` por caída de Redis, espera y limpia el intervalo en `onModuleDestroy`; reclama vencidos con `claimExpiredLocks` y emite `seat.released` con `reason: 'EXPIRED'`, que el gateway y `FlightAvailabilityListener` propagan). La entidad usa los enums de `shared`; el enum persistido sigue siendo solo `AVAILABLE` y `BOOKED` (`PersistedSeatStatus`). `SeatsModule` exporta solo el puerto. |
+| `seats/` | `seat.entity.ts`, `ports/seat-lock.port.ts` (`SEAT_LOCK_PORT`), `adapters/redis-seat-lock.adapter.ts`, `seat-lock.keys.ts` (contrato de llaves, sección 6), `seat-lock.errors.ts` (`SeatLockUnavailableError`: el adaptador traduce cualquier fallo de Redis a 503, *fail-closed*). HU2 S1: `seats.repository.ts` (`findFlightWithSeats`: vuelo por PK y asientos por `flight_id` ordenados por fila y columna), `seats.service.ts` (`getSeatMap`: PostgreSQL + `getFlightLocks`; `BOOKED` gana sobre cualquier bloqueo; `lockedBy` = `hashSessionId`; desde HU3 S0 también devuelve `extraBaggageFeeCop` desde el entorno), `seats.mapper.ts` (`toSeatDTO`, único punto de salida de un asiento) y `seats.controller.ts` (`GET /api/flights/:flightId/seats`: 400 / 404 / 503). HU2 S3: `POST /api/flights/:flightId/seats/:seatId/lock` (`@HttpCode(200)`, `@RouteThrottle('seatLock')`, body `dto/lock-seat.dto.ts`) → `SeatsService.lock`: `findFlightSeat` busca el asiento por `id` y `flight_id` (404 si el vuelo no existe o el asiento es de otro vuelo); 409 si el vuelo no está SCHEDULED ni DELAYED o el asiento está BOOKED; después `acquireLock` con el tope `min(maxSeats ?? 6, 6)` y `SEAT_LOCK_TTL_SECONDS` (300 por defecto): `TAKEN` o `LIMIT_REACHED` → 409; `ACQUIRED` emite `seat.locked` (`SeatLockedPayload`) en el bus interno; `ALREADY_HELD` devuelve el bloqueo vigente sin evento. HU2 S4: `DELETE /api/flights/:flightId/seats/:seatId/lock` (`@RouteThrottle('seatLock')`, header `x-session-id` validado como UUID v4 con `@RequestHeader` + `parseUuidV4`) → `SeatsService.release`, que decide solo con Redis (`releaseLock`; solo `lock` crea llaves, después de comprobar que el asiento es del vuelo): `RELEASED` → 200 `{ flightId, seatId, status: 'AVAILABLE' }` y `seat.released` (`SeatReleasedPayload`, `reason: 'MANUAL'`) en el bus interno; `NOT_OWNER` → 403; `NOT_FOUND` → 404 (vuelo o asiento inexistente, de otro vuelo, vencido o nunca bloqueado). HU2 S6: `workers/seat-lock-expiration.worker.ts` (`SeatLockExpirationWorker`: `setInterval` cada `SEAT_LOCK_SWEEP_INTERVAL_MS`, sin solapamiento, acotado a 50 lotes de 100 por tick, registra un solo `warn` por caída de Redis, espera y limpia el intervalo en `onModuleDestroy`; reclama vencidos con `claimExpiredLocks` y emite `seat.released` con `reason: 'EXPIRED'`, que el gateway y `FlightAvailabilityListener` propagan). La entidad usa los enums de `shared`; el enum persistido sigue siendo solo `AVAILABLE` y `BOOKED` (`PersistedSeatStatus`). `SeatsModule` exporta solo el puerto. |
 
 ### 3.1 Seguridad transversal
 
@@ -79,7 +80,7 @@ flowchart LR
 |---|---|
 | Validación de entrada | ValidationPipe global con whitelist + forbidNonWhitelisted |
 | Errores sin fuga de información | Filtro global; mensajes 5xx genéricos |
-| CORS | Solo `FRONTEND_ORIGIN` recibe `Access-Control-Allow-Origin`; métodos `GET`, `PATCH`, `POST`, `DELETE`, `OPTIONS`, headers permitidos `Content-Type` y `x-session-id` (HU2 S3), y header expuesto `Date` para sincronizar el contador regresivo (HU2 S6) |
+| CORS | Solo `FRONTEND_ORIGIN` recibe `Access-Control-Allow-Origin`; métodos `GET`, `PATCH`, `POST`, `DELETE`, `OPTIONS`, headers permitidos `Content-Type`, `x-session-id` (HU2 S3) e `idempotency-key` (HU3 S0), y header expuesto `Date` para sincronizar el contador regresivo (HU2 S6) |
 | Origen del WebSocket | El navegador no aplica CORS al upgrade de WebSocket: `OriginRestrictedIoAdapter` rechaza con 403 cualquier handshake (polling o websocket) cuyo `Origin` no sea `FRONTEND_ORIGIN`, incluido el que no trae `Origin` |
 | Tamaño de payload | 10 kb (413) |
 | Rate limiting | `RouteThrottlerGuard` global (por defecto 100 req/min por IP, configurable con `THROTTLE_LIMIT`/`THROTTLE_TTL_MS`); límites por ruta desde variables de entorno validadas (HU2 S0): búsqueda 60/min, PATCH 20/min, lock/unlock 120/min |
@@ -162,6 +163,9 @@ El `expiresAt` en ISO se calcula en Lua a partir de `TIME`, así que todas las i
 ```mermaid
 erDiagram
   flights ||--o{ seats : "ON DELETE CASCADE"
+  flights ||--o{ bookings : "NO ACTION (HU3 S0)"
+  bookings ||--|{ booking_items : "ON DELETE CASCADE"
+  seats ||--o| booking_items : "UNIQUE seat_id, NO ACTION"
   flights {
     uuid id PK
     varchar flight_number UK
@@ -183,10 +187,36 @@ erDiagram
     seat_status status "AVAILABLE o BOOKED"
     int version
   }
+  bookings {
+    uuid id PK
+    varchar pnr_code UK "CHECK ^[A-HJ-NP-Z2-9]{6}$"
+    uuid flight_id FK
+    uuid idempotency_key UK
+    varchar session_hash "hashSessionId, 64"
+    varchar contact_email "254"
+    booking_status status "CONFIRMED"
+    int seats_subtotal_cop "CHECK >= 0"
+    int baggage_total_cop "CHECK >= 0"
+    int total_amount_cop "CHECK = asientos + equipaje"
+    card_brand card_brand "VISA, MASTERCARD, AMEX, OTHER"
+    char card_last4 "CHECK ^[0-9]{4}$"
+    timestamptz created_at
+  }
+  booking_items {
+    uuid id PK
+    uuid booking_id FK "índice ix_booking_items_booking_id"
+    uuid seat_id FK "UNIQUE"
+    varchar passenger_full_name "80"
+    varchar passenger_document "20"
+    int seat_price_cop "CHECK >= 0"
+    smallint extra_baggage_count "CHECK 0..2"
+    int baggage_fee_cop "CHECK >= 0"
+  }
 ```
 
 - Índice `ix_flights_route_departure (origin, destination, departure_time)`; el `EXPLAIN` de la búsqueda lo usa (`reports/evidence/s1/05-explain.txt`).
 - Las restricciones viven en la BD además de en la API (defensa en profundidad).
+- **Reservas (HU3 S0):** la BD nunca guarda el número de tarjeta ni el CVV. Un vuelo o un asiento con reservas no se pueden borrar (FK sin acción), y `UNIQUE(seat_id)` es la última barrera contra la doble venta. La migración se prueba en `up` y `down` contra PostgreSQL real (`test/bookings-migration.e2e-spec.ts`).
 - **Seed** (`npm run seed -w backend`): días hoy+1 … hoy+14 en UTC, 12 rutas, 3–4 horarios (10:15, 15:30, 19:45 y 23:30 UTC), 120 asientos por vuelo (filas 1–3 BUSINESS). Número de vuelo `SK{ruta}{horario}-{MMDD}`; `ON CONFLICT DO NOTHING` lo hace idempotente. Los asientos se generan con un único `INSERT … SELECT` parametrizado sobre `generate_series` (≈ 70 000 filas en segundos).
 - **Asientos BOOKED del seed (HU2 S1, Q6):** `seedBookedSeatNumbers(flight)` elige de forma determinista los asientos ocupados de cada vuelo (12 a 54 según horario y día), repartidos por la cabina con un hash estable (FNV-1a + finalizador de MurmurHash3). BOG → MDE de las 19:45 UTC queda casi lleno todos los días (4 libres). Un único `UPDATE … FROM unnest(...)` parametrizado solo cambia asientos `AVAILABLE`: la segunda corrida no reserva nada y una base sembrada antes converge al patrón.
 
@@ -292,8 +322,8 @@ sequenceDiagram
 
 | Nivel | Herramienta | Qué cubre |
 |---|---|---|
-| Unitarias | Jest (backend: 208), Vitest + RTL (frontend: 271, shared: 78) | DTOs, validadores, servicios, mappers, worker de expiración, reloj de servidor, reducers puros, hooks y componentes |
-| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`, 197 pruebas) | API completa, migraciones, seed determinista, scripts Lua de adquisición/liberación/expiración en concurrencia (10 sesiones simultáneas, carreras `DELETE ∥ POST`), rate limits, CORS y gateway con clientes reales |
+| Unitarias | Jest (backend: 215), Vitest + RTL (frontend: 271, shared: 108) | DTOs, validadores, servicios, mappers, worker de expiración, reloj de servidor, reducers puros, hooks y componentes |
+| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`, 220 pruebas) | API completa, migraciones (HU3 S0: `bookings` y `booking_items` con `up` y `down`), seed determinista, scripts Lua de adquisición/liberación/expiración en concurrencia (10 sesiones simultáneas, carreras `DELETE ∥ POST`), rate limits, CORS y gateway con clientes reales |
 | End-to-end | Playwright (`frontend/e2e/`, 30 pruebas en `chrome` y `chrome-short-ttl`) | HU1 (ONE_WAY, ROUND_TRIP, skeleton, vacío, swap, 625 px, tiempo real 2 contextos) y HU2 (pasajeros 1–6, mapa de cabina, bloqueo multi-asiento + F5 + colisión 409, liberación `×`/clic/"Liberar todos", tiempo real en 3 contextos y cancelación en vivo, panel inferior `sticky` en 625/640 px, *hover* diferenciado, teclado + `axe` WCAG 2 A/AA con asientos propios en 1280/640 px, y flujo integral de 2 pestañas con expiración TTL corta) |
 
 ```mermaid
