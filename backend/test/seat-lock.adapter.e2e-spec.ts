@@ -5,6 +5,7 @@ import { SeatLockUnavailableError } from '../src/seats/seat-lock.errors';
 import {
   EXPIRATIONS_KEY,
   expirationMember,
+  HOLDERS_KEY,
   lockKey,
   sessionLocksKey,
 } from '../src/seats/seat-lock.keys';
@@ -182,6 +183,7 @@ describe('RedisSeatLockAdapter (integration)', () => {
       expect(Number(await redis.zscore(EXPIRATIONS_KEY, expirationMember(flightId, seatId)))).toBe(
         expiry,
       );
+      expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, seatId))).toBe(sessionId);
     });
 
     it('returns the lock the session already holds without renewing it', async () => {
@@ -205,6 +207,7 @@ describe('RedisSeatLockAdapter (integration)', () => {
       expect(await request(seatId, other)).toEqual({ outcome: 'TAKEN' });
       expect(await redis.get(lockKey(flightId, seatId))).toBe(value);
       expect(await redis.exists(sessionLocksKey(flightId, other))).toBe(0);
+      expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, seatId))).toBe(owner);
     });
 
     it('stops at maxSeats and keeps the session index at the cap', async () => {
@@ -307,8 +310,10 @@ describe('RedisSeatLockAdapter (integration)', () => {
       expect(await redis.exists(lockKey(flightId, seatId))).toBe(0);
       expect(await redis.smembers(sessionLocksKey(flightId, sessionId))).toEqual([kept]);
       expect(await score(seatId)).toBeNull();
+      expect(await redis.hexists(HOLDERS_KEY, expirationMember(flightId, seatId))).toBe(0);
       expect(await redis.exists(lockKey(flightId, kept))).toBe(1);
       expect(await score(kept)).not.toBeNull();
+      expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, kept))).toBe(sessionId);
     });
 
     it('drops the session index once its last seat is released', async () => {
@@ -328,6 +333,8 @@ describe('RedisSeatLockAdapter (integration)', () => {
       const before = await score(seatId);
 
       expect(await release(seatId, other)).toBe('NOT_OWNER');
+
+      expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, seatId))).toBe(owner);
 
       expect(await redis.get(lockKey(flightId, seatId))).toBe(value);
       expect(await redis.ttl(lockKey(flightId, seatId))).toBeLessThanOrEqual(ttl);
@@ -349,6 +356,7 @@ describe('RedisSeatLockAdapter (integration)', () => {
       expect(await release(seatId, sessionId)).toBe('NOT_FOUND');
 
       expect(await score(seatId)).toBe(before);
+      expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, seatId))).toBe(sessionId);
     });
 
     it('lets another session lock the seat right after the release', async () => {
@@ -370,6 +378,148 @@ describe('RedisSeatLockAdapter (integration)', () => {
       const outcomes = await Promise.all([release(seatId, sessionId), release(seatId, sessionId)]);
 
       expect(outcomes.sort()).toEqual(['NOT_FOUND', 'RELEASED']);
+    });
+  });
+
+  describe('claimExpiredLocks (D1, D2)', () => {
+    const TTL_MS = 1000;
+    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function acquire(flightId: string, seatId: string, sessionId: string, ttlSeconds = 1) {
+      created.push(lockKey(flightId, seatId), sessionLocksKey(flightId, sessionId));
+      const result = await adapter.acquireLock({
+        flightId,
+        seatId,
+        sessionId,
+        maxSeats: 6,
+        ttlSeconds,
+      });
+      expect(result.outcome).toBe('ACQUIRED');
+    }
+
+    /** Claims every expired entry, whatever test left it, and returns only this flight's. */
+    async function claimAll(flightId: string, limit = 100) {
+      const ours: string[] = [];
+      for (let more = true; more;) {
+        const { claimed, hasMore } = await adapter.claimExpiredLocks(limit);
+        ours.push(...claimed.filter((c) => c.flightId === flightId).map((c) => c.seatId));
+        more = hasMore;
+      }
+      return ours;
+    }
+
+    const member = expirationMember;
+
+    afterEach(async () => {
+      await claimAll(randomUUID());
+    });
+
+    it('claims an expired lock once and removes it from every index', async () => {
+      const [flightId, seatId, sessionId] = [randomUUID(), randomUUID(), randomUUID()];
+      const kept = randomUUID();
+      await acquire(flightId, seatId, sessionId);
+      await acquire(flightId, kept, sessionId, 300);
+      await sleep(TTL_MS + 100);
+
+      expect(await claimAll(flightId)).toEqual([seatId]);
+
+      expect(await redis.zscore(EXPIRATIONS_KEY, member(flightId, seatId))).toBeNull();
+      expect(await redis.hexists(HOLDERS_KEY, member(flightId, seatId))).toBe(0);
+      expect(await redis.smembers(sessionLocksKey(flightId, sessionId))).toEqual([kept]);
+      expect(await redis.exists(lockKey(flightId, kept))).toBe(1);
+      expect(await redis.zscore(EXPIRATIONS_KEY, member(flightId, kept))).not.toBeNull();
+      expect(await redis.hget(HOLDERS_KEY, member(flightId, kept))).toBe(sessionId);
+      expect(await claimAll(flightId)).toEqual([]);
+    });
+
+    it('never claims a lock that has not expired', async () => {
+      const [flightId, seatId, sessionId] = [randomUUID(), randomUUID(), randomUUID()];
+      await acquire(flightId, seatId, sessionId, 300);
+
+      expect(await claimAll(flightId)).toEqual([]);
+      expect(await redis.zscore(EXPIRATIONS_KEY, member(flightId, seatId))).not.toBeNull();
+    });
+
+    it('leaves a seat another session locked again after the expiry', async () => {
+      const [flightId, seatId] = [randomUUID(), randomUUID()];
+      const [first, second] = [randomUUID(), randomUUID()];
+      await acquire(flightId, seatId, first);
+      await sleep(TTL_MS + 100);
+      await acquire(flightId, seatId, second, 300);
+
+      expect(await claimAll(flightId)).toEqual([]);
+
+      expect(JSON.parse((await redis.get(lockKey(flightId, seatId))) as string)).toMatchObject({
+        sessionId: second,
+      });
+      expect(await redis.smembers(sessionLocksKey(flightId, second))).toEqual([seatId]);
+      expect(await redis.hget(HOLDERS_KEY, member(flightId, seatId))).toBe(second);
+      expect(await redis.zscore(EXPIRATIONS_KEY, member(flightId, seatId))).not.toBeNull();
+    });
+
+    it('keeps an entry whose score says expired while its lock is still alive, and moves it to the lock expiry', async () => {
+      const [flightId, seatId, sessionId] = [randomUUID(), randomUUID(), randomUUID()];
+      await acquire(flightId, seatId, sessionId, 300);
+      await redis.zadd(EXPIRATIONS_KEY, Date.now() - 1000, member(flightId, seatId));
+
+      expect(await claimAll(flightId)).toEqual([]);
+
+      expect(await redis.exists(lockKey(flightId, seatId))).toBe(1);
+      expect(await redis.hget(HOLDERS_KEY, member(flightId, seatId))).toBe(sessionId);
+      const score = Number(await redis.zscore(EXPIRATIONS_KEY, member(flightId, seatId)));
+      expect(score).toBeGreaterThan(Date.now() + 290_000);
+    });
+
+    it('hands each expired lock to exactly one of several sweeps running at the same time', async () => {
+      const flightId = randomUUID();
+      const seatIds = Array.from({ length: 20 }, () => randomUUID());
+      for (const seatId of seatIds) await acquire(flightId, seatId, randomUUID());
+      await sleep(TTL_MS + 100);
+
+      const results = await Promise.all(
+        Array.from({ length: 5 }, () => adapter.claimExpiredLocks(4)),
+      );
+      const rest = await claimAll(flightId);
+
+      const claimed = [
+        ...results
+          .flatMap((r) => r.claimed.filter((c) => c.flightId === flightId))
+          .map((c) => c.seatId),
+        ...rest,
+      ];
+      expect(claimed).toHaveLength(seatIds.length);
+      expect(new Set(claimed)).toEqual(new Set(seatIds));
+    });
+
+    it('claims at most `limit` entries per call and says when more may be waiting', async () => {
+      const flightId = randomUUID();
+      await claimAll(flightId);
+      const seatIds = [randomUUID(), randomUUID(), randomUUID()];
+      for (const seatId of seatIds) await acquire(flightId, seatId, randomUUID());
+      await sleep(TTL_MS + 100);
+
+      const first = await adapter.claimExpiredLocks(2);
+      const second = await adapter.claimExpiredLocks(2);
+
+      expect(first.claimed).toHaveLength(2);
+      expect(first.hasMore).toBe(true);
+      expect(second.claimed).toHaveLength(1);
+      expect(second.hasMore).toBe(false);
+      expect(new Set([...first.claimed, ...second.claimed].map((c) => c.seatId))).toEqual(
+        new Set(seatIds),
+      );
+      expect(first.claimed[0]).toEqual({ flightId, seatId: expect.any(String) });
+    });
+
+    it('drops the session index once its last seat expired and was claimed', async () => {
+      const [flightId, seatId, sessionId] = [randomUUID(), randomUUID(), randomUUID()];
+      await acquire(flightId, seatId, sessionId);
+      // The session index key outlives the lock by up to a second: check it while it exists.
+      await redis.pexpire(sessionLocksKey(flightId, sessionId), 60_000);
+      await sleep(TTL_MS + 100);
+
+      expect(await claimAll(flightId)).toEqual([seatId]);
+      expect(await redis.exists(sessionLocksKey(flightId, sessionId))).toBe(0);
     });
   });
 
@@ -407,6 +557,9 @@ describe('RedisSeatLockAdapter (integration)', () => {
           sessionId: randomUUID(),
         }),
       ).rejects.toBeInstanceOf(SeatLockUnavailableError);
+      await expect(unreachable.claimExpiredLocks(10)).rejects.toBeInstanceOf(
+        SeatLockUnavailableError,
+      );
     } finally {
       down.disconnect();
     }

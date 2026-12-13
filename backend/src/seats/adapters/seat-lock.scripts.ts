@@ -2,7 +2,7 @@
  * Atomic seat lock acquisition (Q4, Q9). Redis runs the whole script without interleaving
  * other commands, so the cap check and `SET NX` cannot race.
  *
- * KEYS[1] lock key, KEYS[2] session index, KEYS[3] expirations index
+ * KEYS[1] lock key, KEYS[2] session index, KEYS[3] expirations index, KEYS[4] holders index
  * ARGV[1] sessionId, ARGV[2] seatId, ARGV[3] max seats, ARGV[4] TTL in seconds,
  * ARGV[5] lock key prefix of the flight, ARGV[6] expirations member
  *
@@ -36,7 +36,7 @@ local function holder(value)
   return {}
 end
 
-local lockKey, sessionKey, expirationsKey = KEYS[1], KEYS[2], KEYS[3]
+local lockKey, sessionKey, expirationsKey, holdersKey = KEYS[1], KEYS[2], KEYS[3], KEYS[4]
 local sessionId, seatId = ARGV[1], ARGV[2]
 local maxSeats, ttl = tonumber(ARGV[3]), tonumber(ARGV[4])
 local prefix, member = ARGV[5], ARGV[6]
@@ -62,6 +62,7 @@ redis.call('SADD', sessionKey, seatId)
 -- The newest lock of the session is the last one to expire.
 redis.call('EXPIRE', sessionKey, ttl)
 redis.call('ZADD', expirationsKey, expiresMs, member)
+redis.call('HSET', holdersKey, member, sessionId)
 return { 'ACQUIRED', expiresAt }
 `;
 
@@ -69,11 +70,11 @@ return { 'ACQUIRED', expiresAt }
  * Atomic seat lock release (spec §6): only the holder may release, and the lock and both
  * indexes go away in the same step, so no reader ever sees an orphan index member.
  *
- * KEYS[1] lock key, KEYS[2] session index, KEYS[3] expirations index
+ * KEYS[1] lock key, KEYS[2] session index, KEYS[3] expirations index, KEYS[4] holders index
  * ARGV[1] sessionId, ARGV[2] seatId, ARGV[3] expirations member
  *
- * Returns RELEASED, NOT_OWNER or NOT_FOUND. NOT_FOUND touches nothing: the expirations
- * member of a lock that just expired belongs to the expiration worker (A3).
+ * Returns RELEASED, NOT_OWNER or NOT_FOUND. NOT_FOUND touches nothing: the index entries of
+ * a lock that just expired belong to the expiration worker (A3).
  */
 export const RELEASE_LOCK_SCRIPT = `
 local value = redis.call('GET', KEYS[1])
@@ -85,5 +86,50 @@ if not ok or type(lock) ~= 'table' or lock.sessionId ~= ARGV[1] then return 'NOT
 redis.call('DEL', KEYS[1])
 redis.call('SREM', KEYS[2], ARGV[2])
 redis.call('ZREM', KEYS[3], ARGV[3])
+redis.call('HDEL', KEYS[4], ARGV[3])
 return 'RELEASED'
+`;
+
+/**
+ * Atomic claim of expired locks (D1, D2). Redis runs one script at a time, so an entry leaves
+ * the expirations index in exactly one claim even when several workers sweep at once.
+ *
+ * KEYS[1] expirations index, KEYS[2] holders index
+ * ARGV[1] batch size, ARGV[2] lock key prefix (`lock:flight:`), ARGV[3] session index prefix
+ *
+ * An entry is claimed only when its lock key is gone. A lock that is still alive (its score
+ * may lag by a millisecond behind the key TTL) gets the score of its real expiry instead, so
+ * it never blocks the batch. A lock taken again by another session is never seen here: its
+ * acquisition already moved the score to the new expiry.
+ *
+ * The session index key is built in the script: one Redis node, no cluster slots (Q1).
+ * Returns { entries read, { claimed members } }, both in score order.
+ */
+export const CLAIM_EXPIRED_LOCKS_SCRIPT = `
+local expirationsKey, holdersKey = KEYS[1], KEYS[2]
+local limit, lockPrefix, sessionPrefix = tonumber(ARGV[1]), ARGV[2], ARGV[3]
+
+local now = redis.call('TIME')
+local nowMs = tonumber(now[1]) * 1000 + math.floor(tonumber(now[2]) / 1000)
+local members = redis.call('ZRANGEBYSCORE', expirationsKey, '-inf', nowMs, 'LIMIT', 0, limit)
+
+local claimed = {}
+for _, member in ipairs(members) do
+  local separator = string.find(member, ':', 1, true)
+  local flightId, seatId = string.sub(member, 1, separator - 1), string.sub(member, separator + 1)
+  local ttl = redis.call('PTTL', lockPrefix .. flightId .. ':seat:' .. seatId)
+  if ttl > 0 then
+    redis.call('ZADD', expirationsKey, nowMs + ttl, member)
+  else
+    redis.call('ZREM', expirationsKey, member)
+    local sessionId = redis.call('HGET', holdersKey, member)
+    if sessionId then
+      redis.call('SREM', sessionPrefix .. flightId .. ':' .. sessionId, seatId)
+      redis.call('HDEL', holdersKey, member)
+    end
+    -- A key without TTL (-1) was never written by acquire: drop the entry, announce nothing.
+    if ttl == -2 then table.insert(claimed, member) end
+  end
+end
+return { #members, claimed }
 `;

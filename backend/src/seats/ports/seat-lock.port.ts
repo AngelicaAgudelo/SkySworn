@@ -34,6 +34,18 @@ export interface ReleaseLockRequest {
 /** NOT_OWNER means another session holds the seat; NOT_FOUND means no active lock. */
 export type ReleaseLockOutcome = 'RELEASED' | 'NOT_OWNER' | 'NOT_FOUND';
 
+/** A lock the expiration worker claimed: its key had already expired in Redis. */
+export interface ExpiredSeatLock {
+  flightId: string;
+  seatId: string;
+}
+
+/** `hasMore` is true when the batch was full: more expired locks may be waiting. */
+export interface ClaimExpiredLocksResult {
+  claimed: ExpiredSeatLock[];
+  hasMore: boolean;
+}
+
 /** Every method rejects with SeatLockUnavailableError when the store cannot be reached. */
 export interface SeatLockPort {
   /** Every requested id is in the map (0 when it has no locks); an empty list skips the store. */
@@ -50,4 +62,11 @@ export interface SeatLockPort {
 
   /** Active locks one session holds on one flight. */
   getSessionLocks(flightId: string, sessionId: string): Promise<ActiveSeatLock[]>;
+
+  /**
+   * One atomic step per batch of up to `limit` expired entries of the expirations index (D1):
+   * an entry whose lock key is gone leaves every index and is returned exactly once, even when
+   * several sweeps run at the same time; an entry whose lock is still alive is left in place.
+   */
+  claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult>;
 }

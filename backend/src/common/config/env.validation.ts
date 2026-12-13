@@ -73,6 +73,13 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   SEAT_LOCK_TTL_SECONDS = 300;
+
+  /** How often the worker releases expired locks (spec §3: 5 s); tests shorten it (D3). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(100)
+  @Max(60_000)
+  SEAT_LOCK_SWEEP_INTERVAL_MS = 5000;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

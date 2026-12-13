@@ -69,6 +69,14 @@ describe('App (e2e): health and cross-cutting security', () => {
       expect(res.headers['access-control-allow-origin']).toBe(TEST_ENV.FRONTEND_ORIGIN);
     });
 
+    it('authorized origin: the Date header is readable, for the countdown clock offset (D6)', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/health')
+        .set('Origin', TEST_ENV.FRONTEND_ORIGIN);
+      expect(res.headers['access-control-expose-headers']?.toLowerCase()).toContain('date');
+      expect(res.headers.date).toBeDefined();
+    });
+
     it('preflight from the authorized origin allows PATCH', async () => {
       const res = await request(app.getHttpServer())
         .options('/api/flights/x/status')

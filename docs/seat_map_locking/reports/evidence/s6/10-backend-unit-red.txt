@@ -1,0 +1,232 @@
+FAIL unit src/common/config/env.validation.spec.ts (8.09 s)
+  ● validateEnv › sweeps expired locks every 5 s by default and accepts a shorter interval for tests (D3)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: "200"
+
+      77 |     expect(
+      78 |       validateEnv({ ...VALID, SEAT_LOCK_SWEEP_INTERVAL_MS: '200' }).SEAT_LOCK_SWEEP_INTERVAL_MS,
+    > 79 |     ).toBe(200);
+         |       ^
+      80 |   });
+      81 |
+      82 |   it('rejects a SEAT_LOCK_SWEEP_INTERVAL_MS outside 100..60000 or not an integer', () => {
+
+      at Object.<anonymous> (src/common/config/env.validation.spec.ts:79:7)
+
+  ● validateEnv › rejects a SEAT_LOCK_SWEEP_INTERVAL_MS outside 100..60000 or not an integer
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "SEAT_LOCK_SWEEP_INTERVAL_MS"
+
+    Received function did not throw
+
+      82 |   it('rejects a SEAT_LOCK_SWEEP_INTERVAL_MS outside 100..60000 or not an integer', () => {
+      83 |     for (const value of ['99', '60001', '0', '-5', '1.5', 'abc', '']) {
+    > 84 |       expect(() => validateEnv({ ...VALID, SEAT_LOCK_SWEEP_INTERVAL_MS: value })).toThrow(
+         |                                                                                   ^
+      85 |         'SEAT_LOCK_SWEEP_INTERVAL_MS',
+      86 |       );
+      87 |     }
+
+      at Object.<anonymous> (src/common/config/env.validation.spec.ts:84:83)
+
+FAIL unit src/seats/workers/seat-lock-expiration.worker.spec.ts (9.437 s)
+  ● SeatLockExpirationWorker.sweep › emits seat.released EXPIRED once per claimed lock, in claim order
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 0
+
+      76 |     );
+      77 |
+    > 78 |     await expect(worker().sweep()).resolves.toBe(2);
+         |                                             ^
+      79 |
+      80 |     expect(released).toEqual([
+      81 |       { flightId: FLIGHT_A, seatId: SEAT_1, reason: SeatReleaseReason.EXPIRED },
+
+      at Object.toBe (../node_modules/expect/build/index.js:174:22)
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:78:45)
+
+  ● SeatLockExpirationWorker.sweep › emits nothing when no lock expired
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      87 |     await expect(worker().sweep()).resolves.toBe(0);
+      88 |     expect(released).toEqual([]);
+    > 89 |     expect(seatLocks.claimExpiredLocks).toHaveBeenCalledTimes(1);
+         |                                         ^
+      90 |   });
+      91 |
+      92 |   it('keeps claiming while the batch was full, and emits each batch before the next claim', async () => {
+
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:89:41)
+
+  ● SeatLockExpirationWorker.sweep › keeps claiming while the batch was full, and emits each batch before the next claim
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 0
+
+      100 |       .mockResolvedValueOnce(batch([{ flightId: FLIGHT_A, seatId: SEAT_3 }]));
+      101 |
+    > 102 |     await expect(worker().sweep()).resolves.toBe(3);
+          |                                             ^
+      103 |
+      104 |     expect(seatLocks.claimExpiredLocks).toHaveBeenCalledTimes(3);
+      105 |     expect(emittedBeforeSecondClaim).toEqual([1]);
+
+      at Object.toBe (../node_modules/expect/build/index.js:174:22)
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:102:45)
+
+  ● SeatLockExpirationWorker.sweep › stops after a bounded number of full batches, leaving the rest to the next sweep
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1
+    Received:   0
+
+      115 |
+      116 |     const calls = seatLocks.claimExpiredLocks.mock.calls.length;
+    > 117 |     expect(calls).toBeGreaterThan(1);
+          |                   ^
+      118 |     expect(calls).toBeLessThanOrEqual(100);
+      119 |   });
+      120 |
+
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:117:19)
+
+  ● SeatLockExpirationWorker.sweep › a listener that throws does not stop the other events of the sweep
+
+    expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 0
+
+      134 |     });
+      135 |
+    > 136 |     await expect(worker().sweep()).resolves.toBe(2);
+          |                                             ^
+      137 |
+      138 |     expect(released.map((p) => p.seatId)).toEqual([SEAT_2]);
+      139 |     expect(error).toHaveBeenCalledTimes(1);
+
+      at Object.toBe (../node_modules/expect/build/index.js:174:22)
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:136:45)
+
+  ● SeatLockExpirationWorker.tick (D4) › never rejects when Redis is down, and warns once per outage
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      150 |     await expect(w.tick()).resolves.toBeUndefined();
+      151 |
+    > 152 |     expect(warn).toHaveBeenCalledTimes(1);
+          |                  ^
+      153 |     expect(String(warn.mock.calls[0][0])).toMatch(/expired seat locks/i);
+      154 |     expect(released).toEqual([]);
+      155 |   });
+
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:152:18)
+
+  ● SeatLockExpirationWorker.tick (D4) › logs the recovery once, and warns again on the next outage
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 0
+
+      169 |     await w.tick();
+      170 |
+    > 171 |     expect(warn).toHaveBeenCalledTimes(2);
+          |                  ^
+      172 |     expect(log).toHaveBeenCalledTimes(1);
+      173 |     expect(released.map((p) => p.seatId)).toEqual([SEAT_1]);
+      174 |   });
+
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:171:18)
+
+  ● SeatLockExpirationWorker.tick (D4) › does not start a sweep while the previous one is still running
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      181 |     const first = w.tick();
+      182 |     await w.tick();
+    > 183 |     expect(seatLocks.claimExpiredLocks).toHaveBeenCalledTimes(1);
+          |                                         ^
+      184 |
+      185 |     pending.resolve(batch([]));
+      186 |     await first;
+
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:183:41)
+
+  ● SeatLockExpirationWorker lifecycle (D3) › sweeps every SEAT_LOCK_SWEEP_INTERVAL_MS once the application started
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      198 |     expect(seatLocks.claimExpiredLocks).not.toHaveBeenCalled();
+      199 |     await jest.advanceTimersByTimeAsync(200);
+    > 200 |     expect(seatLocks.claimExpiredLocks).toHaveBeenCalledTimes(1);
+          |                                         ^
+      201 |     await jest.advanceTimersByTimeAsync(400);
+      202 |     expect(seatLocks.claimExpiredLocks).toHaveBeenCalledTimes(3);
+      203 |
+
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:200:41)
+
+  ● SeatLockExpirationWorker lifecycle (D3) › stops sweeping on module destroy, so the process can exit
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      214 |     await jest.advanceTimersByTimeAsync(2000);
+      215 |
+    > 216 |     expect(seatLocks.claimExpiredLocks).toHaveBeenCalledTimes(1);
+          |                                         ^
+      217 |     expect(jest.getTimerCount()).toBe(0);
+      218 |   });
+      219 |
+
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:216:41)
+
+  ● SeatLockExpirationWorker lifecycle (D3) › waits for a sweep in flight before the module is destroyed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      231 |     });
+      232 |     await Promise.resolve();
+    > 233 |     expect(destroyed).toBe(false);
+          |                       ^
+      234 |
+      235 |     pending.resolve(batch([{ flightId: FLIGHT_A, seatId: SEAT_1 }]));
+      236 |     await destroying;
+
+      at Object.<anonymous> (src/seats/workers/seat-lock-expiration.worker.spec.ts:233:23)
+
+Test Suites: 2 failed, 2 total
+Tests:       13 failed, 24 passed, 37 total
+Snapshots:   0 total
+Time:        10.652 s
+Ran all test suites matching /src\\seats\\workers|src\\common\\config\\env.validation.spec.ts/i.

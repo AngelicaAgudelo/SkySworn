@@ -4,8 +4,15 @@
  *   lock:flight:{flightId}:seat:{seatId}    value `{ sessionId, expiresAt }`, TTL = lock duration
  *   session_locks:{flightId}:{sessionId}    Set of the seatIds a session holds on a flight
  *   locks:expirations                       Sorted Set, member `{flightId}:{seatId}`, score = expiry
+ *   locks:holders                           Hash, field `{flightId}:{seatId}`, value = sessionId (D2)
+ *
+ * The holders hash outlives the lock key, so the expiration worker knows which session index
+ * to clean once Redis has dropped the expired lock.
  */
 export const EXPIRATIONS_KEY = 'locks:expirations';
+export const HOLDERS_KEY = 'locks:holders';
+export const LOCK_KEY_PREFIX = 'lock:flight:';
+export const SESSION_LOCKS_PREFIX = 'session_locks:';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -16,7 +23,7 @@ function assertUuid(value: string, name: string): void {
 
 export function flightLockKeyPrefix(flightId: string): string {
   assertUuid(flightId, 'flightId');
-  return `lock:flight:${flightId}:seat:`;
+  return `${LOCK_KEY_PREFIX}${flightId}:seat:`;
 }
 
 export function lockKey(flightId: string, seatId: string): string {
@@ -37,5 +44,5 @@ export function expirationMember(flightId: string, seatId: string): string {
 export function sessionLocksKey(flightId: string, sessionId: string): string {
   assertUuid(flightId, 'flightId');
   assertUuid(sessionId, 'sessionId');
-  return `session_locks:${flightId}:${sessionId}`;
+  return `${SESSION_LOCKS_PREFIX}${flightId}:${sessionId}`;
 }

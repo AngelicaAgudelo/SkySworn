@@ -5,6 +5,7 @@ import type {
   AcquireLockRequest,
   AcquireLockResult,
   ActiveSeatLock,
+  ClaimExpiredLocksResult,
   ReleaseLockOutcome,
   ReleaseLockRequest,
   SeatLockPort,
@@ -15,14 +16,22 @@ import {
   expirationMember,
   flightLockKeyPrefix,
   flightLocksPattern,
+  HOLDERS_KEY,
+  LOCK_KEY_PREFIX,
   lockKey,
+  SESSION_LOCKS_PREFIX,
   sessionLocksKey,
 } from '../seat-lock.keys';
-import { ACQUIRE_LOCK_SCRIPT, RELEASE_LOCK_SCRIPT } from './seat-lock.scripts';
+import {
+  ACQUIRE_LOCK_SCRIPT,
+  CLAIM_EXPIRED_LOCKS_SCRIPT,
+  RELEASE_LOCK_SCRIPT,
+} from './seat-lock.scripts';
 
 const SCAN_COUNT = 200;
 const ACQUIRE_COMMAND = 'skyswornAcquireSeatLock';
 const RELEASE_COMMAND = 'skyswornReleaseSeatLock';
+const CLAIM_COMMAND = 'skyswornClaimExpiredSeatLocks';
 const RELEASE_OUTCOMES: ReadonlySet<string> = new Set(['RELEASED', 'NOT_OWNER', 'NOT_FOUND']);
 
 type ScriptReply = [outcome: string, expiresAt?: string];
@@ -31,6 +40,7 @@ type ScriptReply = [outcome: string, expiresAt?: string];
 interface SeatLockCommands {
   [ACQUIRE_COMMAND](...args: string[]): Promise<ScriptReply>;
   [RELEASE_COMMAND](...args: string[]): Promise<string>;
+  [CLAIM_COMMAND](...args: string[]): Promise<[read: number, claimed: string[]]>;
 }
 
 function parseLock(key: string, value: string | null, now: number): ActiveSeatLock | null {
@@ -55,13 +65,23 @@ function parseLock(key: string, value: string | null, now: number): ActiveSeatLo
 @Injectable()
 export class RedisSeatLockAdapter implements SeatLockPort {
   constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {
-    redis.defineCommand(ACQUIRE_COMMAND, { numberOfKeys: 3, lua: ACQUIRE_LOCK_SCRIPT });
-    redis.defineCommand(RELEASE_COMMAND, { numberOfKeys: 3, lua: RELEASE_LOCK_SCRIPT });
+    redis.defineCommand(ACQUIRE_COMMAND, { numberOfKeys: 4, lua: ACQUIRE_LOCK_SCRIPT });
+    redis.defineCommand(RELEASE_COMMAND, { numberOfKeys: 4, lua: RELEASE_LOCK_SCRIPT });
+    redis.defineCommand(CLAIM_COMMAND, { numberOfKeys: 2, lua: CLAIM_EXPIRED_LOCKS_SCRIPT });
+  }
+
+  private get commands(): SeatLockCommands {
+    return this.redis as unknown as SeatLockCommands;
   }
 
   async acquireLock(request: AcquireLockRequest): Promise<AcquireLockResult> {
     const { flightId, seatId, sessionId, maxSeats, ttlSeconds } = request;
-    const keys = [lockKey(flightId, seatId), sessionLocksKey(flightId, sessionId), EXPIRATIONS_KEY];
+    const keys = [
+      lockKey(flightId, seatId),
+      sessionLocksKey(flightId, sessionId),
+      EXPIRATIONS_KEY,
+      HOLDERS_KEY,
+    ];
     const args = [
       sessionId,
       seatId,
@@ -72,7 +92,7 @@ export class RedisSeatLockAdapter implements SeatLockPort {
     ];
 
     const [outcome, expiresAt] = await this.unavailableOnError(() =>
-      (this.redis as unknown as SeatLockCommands)[ACQUIRE_COMMAND](...keys, ...args),
+      this.commands[ACQUIRE_COMMAND](...keys, ...args),
     );
     if (outcome === 'TAKEN' || outcome === 'LIMIT_REACHED') return { outcome };
     if ((outcome === 'ACQUIRED' || outcome === 'ALREADY_HELD') && expiresAt) {
@@ -83,11 +103,16 @@ export class RedisSeatLockAdapter implements SeatLockPort {
 
   async releaseLock(request: ReleaseLockRequest): Promise<ReleaseLockOutcome> {
     const { flightId, seatId, sessionId } = request;
-    const keys = [lockKey(flightId, seatId), sessionLocksKey(flightId, sessionId), EXPIRATIONS_KEY];
+    const keys = [
+      lockKey(flightId, seatId),
+      sessionLocksKey(flightId, sessionId),
+      EXPIRATIONS_KEY,
+      HOLDERS_KEY,
+    ];
     const args = [sessionId, seatId, expirationMember(flightId, seatId)];
 
     const outcome = await this.unavailableOnError(() =>
-      (this.redis as unknown as SeatLockCommands)[RELEASE_COMMAND](...keys, ...args),
+      this.commands[RELEASE_COMMAND](...keys, ...args),
     );
     if (RELEASE_OUTCOMES.has(outcome)) return outcome as ReleaseLockOutcome;
     throw new SeatLockUnavailableError(new Error(`Unexpected release script reply: ${outcome}`));
@@ -108,6 +133,23 @@ export class RedisSeatLockAdapter implements SeatLockPort {
         return lock?.sessionId === sessionId ? [lock] : [];
       });
     });
+  }
+
+  async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    const [read, members] = await this.unavailableOnError(() =>
+      this.commands[CLAIM_COMMAND](
+        EXPIRATIONS_KEY,
+        HOLDERS_KEY,
+        String(limit),
+        LOCK_KEY_PREFIX,
+        SESSION_LOCKS_PREFIX,
+      ),
+    );
+    const claimed = members.map((member) => {
+      const [flightId, seatId] = member.split(':');
+      return { flightId, seatId };
+    });
+    return { claimed, hasMore: read >= limit };
   }
 
   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {

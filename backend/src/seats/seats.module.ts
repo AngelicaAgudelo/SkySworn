@@ -7,6 +7,7 @@ import { Seat } from './seat.entity';
 import { SeatsController } from './seats.controller';
 import { SeatsRepository } from './seats.repository';
 import { SeatsService } from './seats.service';
+import { SeatLockExpirationWorker } from './workers/seat-lock-expiration.worker';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Seat, Flight])],
@@ -15,6 +16,7 @@ import { SeatsService } from './seats.service';
     { provide: SEAT_LOCK_PORT, useClass: RedisSeatLockAdapter },
     SeatsRepository,
     SeatsService,
+    SeatLockExpirationWorker,
   ],
   exports: [SEAT_LOCK_PORT],
 })

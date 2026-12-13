@@ -72,6 +72,21 @@ describe('validateEnv', () => {
     }
   });
 
+  it('sweeps expired locks every 5 s by default and accepts a shorter interval for tests (D3)', () => {
+    expect(validateEnv({ ...VALID }).SEAT_LOCK_SWEEP_INTERVAL_MS).toBe(5000);
+    expect(
+      validateEnv({ ...VALID, SEAT_LOCK_SWEEP_INTERVAL_MS: '200' }).SEAT_LOCK_SWEEP_INTERVAL_MS,
+    ).toBe(200);
+  });
+
+  it('rejects a SEAT_LOCK_SWEEP_INTERVAL_MS outside 100..60000 or not an integer', () => {
+    for (const value of ['99', '60001', '0', '-5', '1.5', 'abc', '']) {
+      expect(() => validateEnv({ ...VALID, SEAT_LOCK_SWEEP_INTERVAL_MS: value })).toThrow(
+        'SEAT_LOCK_SWEEP_INTERVAL_MS',
+      );
+    }
+  });
+
   it('parses PORT and STATUS_SIMULATOR_ENABLED from strings', () => {
     const env = validateEnv({ ...VALID, PORT: '4000', STATUS_SIMULATOR_ENABLED: 'true' });
     expect(env.PORT).toBe(4000);
