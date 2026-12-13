@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3 y S4 están **✅ completadas** (2026-12-13, `reports/slice-03-report.md`, que incluye C4, y `reports/slice-04-report.md`). S5 está **implementada y en revisión** (`reports/slice-05-report.md`); S6 y S7 siguen en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3 y S4 están **✅ completadas** (2026-12-13, `reports/slice-03-report.md`, que incluye C4, y `reports/slice-04-report.md`). S5 está **✅ completada** (2026-12-13, `reports/slice-05-report.md`); S6 y S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -345,7 +345,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | Playwright de 2 contextos | en verde, con capturas de A y B |
 | Manual: detener el backend 5 s y volver a levantarlo | el mapa se reconcilia |
 
-### Checklist de completitud S5 — 🔎 implementada, en revisión (2026-12-13, ver `reports/slice-05-report.md`; checklist aprobado con las propuestas D1 a D10)
+### Checklist de completitud S5 — ✅ completada (2026-12-13, ver `reports/slice-05-report.md`; checklist aprobado con las propuestas D1 a D10; desviaciones 1 a 7, corrección de la nota de S2 y deuda aprobadas en su sección 6.1)
 - [x] Salas `flight:{id}` con join y leave validados
 - [x] `seat.locked`, `seat.released` y `flight.availability_changed` propagados a quien corresponde
 - [x] Reconciliación al reconectar

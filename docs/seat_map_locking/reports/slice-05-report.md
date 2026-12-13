@@ -5,7 +5,7 @@
 | Fecha | 2026-12-13 |
 | Rama / commit | `feat/hu2-seat-map-locking` / shared + backend `493b4fd`, frontend `5803c01`; documentación en el commit siguiente |
 | Autoría | AngelicaAgudelo + IA (Claude Code, ver `docs/ia.md`) |
-| Checklist aprobado el | 2026-12-13, con las propuestas D1 a D10 tal como se plantearon |
+| Checklist aprobado el | 2026-12-13, con las propuestas D1 a D10 tal como se plantearon; desviaciones, corrección de la nota de S2 y deuda aprobadas y S5 cerrada el mismo día (sección 6.1) |
 
 ## 1. Resumen
 - **Salas por vuelo:**
@@ -90,20 +90,23 @@ Las propuestas D1 a D10 del checklist se aprobaron antes de empezar y no se repi
 
 | # | Desviación | Justificación | Aprobada por |
 |---|---|---|---|
-| 1 | La spec de Playwright define `FLIGHT_JOIN = 'flight.join'` como literal en lugar de importarlo de `@skysworn/shared`. | Playwright carga `shared` como CommonJS y no encuentra exportaciones con nombre (`SyntaxError` en el primer rojo). Las specs existentes solo importan tipos. | IA; pendiente |
-| 2 | La prueba de S3 "otra pestaña ve el asiento bloqueado y su clic recibe el toast de colisión" ahora corta el socket de la pestaña B (`route('**/socket.io/**', abort)`). | Con S5, B ve el bloqueo en vivo y nunca hace clic en un mapa viejo. Sin el corte, el caso dejaría de probar el 409 en el navegador real. | IA; pendiente |
-| 3 | "Volver a la búsqueda" del aviso es un **enlace** con aspecto de botón secundario. El estilo se extrajo a `buttonStyles.ts` (`buttonClassName`). | Lleva a otra página, así que semánticamente es un enlace. Exportar la función desde `Button.tsx` rompía la regla de lint `react-refresh/only-export-components`. | IA; pendiente |
-| 4 | El aviso de cancelación mide lo mismo que el mapa y el panel (`max-w-lg`, y `53.5rem` desde `lg`), no todo el ancho. | En la primera captura (1280 px) el aviso llegaba a 1200 px mientras el contenido de abajo terminaba en unos 856 px, y su borde derecho no se alineaba con nada. | IA (regla de `~/AGENTS.md`: cuidar el detalle visual); pendiente |
-| 5 | Con el vuelo cancelado, la cabina completa (también la leyenda) se atenúa al 60 %. | Un asiento disponible deshabilitado se ve igual que uno habilitado: sin atenuar, el bloqueo no se notaba en la captura. | IA; pendiente |
-| 6 | `FlightsView` resalta la tarjeta cuando cambia el cupo, pero no muestra un toast. | En la demo de dos pestañas cada bloqueo y cada liberación cambian el cupo: un toast por clic sería ruido. El cambio de estado (HU1) sí conserva su toast. | IA; pendiente |
-| 7 | El simulador de estado lista solo los vuelos visibles (los mismos que filtra Q16). | Así el simulador nunca ofrece un vuelo que no está en pantalla. | IA; pendiente |
+| 1 | La spec de Playwright define `FLIGHT_JOIN = 'flight.join'` como literal en lugar de importarlo de `@skysworn/shared`. | Playwright carga `shared` como CommonJS y no encuentra exportaciones con nombre (`SyntaxError` en el primer rojo). Las specs existentes solo importan tipos. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 2 | La prueba de S3 "otra pestaña ve el asiento bloqueado y su clic recibe el toast de colisión" ahora corta el socket de la pestaña B (`route('**/socket.io/**', abort)`). | Con S5, B ve el bloqueo en vivo y nunca hace clic en un mapa viejo. Sin el corte, el caso dejaría de probar el 409 en el navegador real. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 3 | "Volver a la búsqueda" del aviso es un **enlace** con aspecto de botón secundario. El estilo se extrajo a `buttonStyles.ts` (`buttonClassName`). | Lleva a otra página, así que semánticamente es un enlace. Exportar la función desde `Button.tsx` rompía la regla de lint `react-refresh/only-export-components`. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 4 | El aviso de cancelación mide lo mismo que el mapa y el panel (`max-w-lg`, y `53.5rem` desde `lg`), no todo el ancho. | En la primera captura (1280 px) el aviso llegaba a 1200 px mientras el contenido de abajo terminaba en unos 856 px, y su borde derecho no se alineaba con nada. | IA (regla de `~/AGENTS.md`: cuidar el detalle visual); **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 5 | Con el vuelo cancelado, la cabina completa (también la leyenda) se atenúa al 60 %. | Un asiento disponible deshabilitado se ve igual que uno habilitado: sin atenuar, el bloqueo no se notaba en la captura. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 6 | `FlightsView` resalta la tarjeta cuando cambia el cupo, pero no muestra un toast. | En la demo de dos pestañas cada bloqueo y cada liberación cambian el cupo: un toast por clic sería ruido. El cambio de estado (HU1) sí conserva su toast. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 7 | El simulador de estado lista solo los vuelos visibles (los mismos que filtra Q16). | Así el simulador nunca ofrece un vuelo que no está en pantalla. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
 
 **Corrección a la nota de S2 (D4).** El hallazgo 2 de `slice-02-report.md` decía que la rama "Agotado / Sin cupos" de `FlightCard` se alcanzaría con la caída de cupos de `flight.availability_changed`. Con Q16 no es así: un cupo en 0 siempre es menor que `passengers` (≥ 1), así que el vuelo se **oculta**. La rama se conserva y solo se alcanza con un estado `SOLD_OUT` o `CANCELLED` del simulador (HU1).
+
+### 6.1 Cierre de S5 (2026-12-13)
+La persona responsable del repositorio aprobó las desviaciones 1 a 7, la corrección de la nota de S2 y la deuda de la sección 7 (incluida D9), y **dio por cerrada S5** sin pendientes.
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
 |---|---|---|
-| **D9, aprobada como deuda:** un evento que llega mientras el `GET /seats` inicial está en vuelo se descarta. Si la respuesta se tomó antes del evento, el mapa queda desactualizado hasta el siguiente evento de ese asiento o la siguiente reconexión. La ventana es de milisegundos al montar | Baja | — |
+| **D9, aprobada como deuda (confirmada al cerrar S5):** un evento que llega mientras el `GET /seats` inicial está en vuelo se descarta. Si la respuesta se tomó antes del evento, el mapa queda desactualizado hasta el siguiente evento de ese asiento o la siguiente reconexión. La ventana es de milisegundos al montar | Baja | — |
 | La disponibilidad se calcula de forma asíncrona, después de la respuesta HTTP. Con dos cambios casi simultáneos del mismo vuelo, los eventos pueden llegar en otro orden y dejar un cupo viejo hasta el siguiente cambio (es la deuda "sin control de orden de eventos" de HU1) | Baja | — |
 | Cada cambio de bloqueo hace un `COUNT` en PostgreSQL y un SCAN en Redis para recalcular el cupo. Es aceptable a escala de demo; con mucho tráfico conviene agrupar o cachear | Baja | — |
 | Heredadas: panel lejos en pantallas angostas, *hover* Durazno y axe sobre el panel con asientos propios | Media / Baja | S7 (T7.1 a T7.3) |
