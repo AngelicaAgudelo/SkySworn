@@ -24,7 +24,9 @@ docs/brand/
 ├── icons/
 │   ├── search-flights.png           # Ícono: Busca vuelos
 │   ├── easy-booking.png             # Ícono: Reserva fácil
-│   └── travel-calm.png              # Ícono: Viaja tranquilo
+│   ├── travel-calm.png              # Ícono: Viaja tranquilo
+│   ├── seat.svg                     # Ícono lineal (currentColor): Asiento
+│   └── lock.svg                     # Ícono lineal (currentColor): Candado / asiento bloqueado
 ├── photography/
 │   └── hero-sunset-wing.jpg         # Fotografía hero oficial (atardecer sobre nubes)
 └── reference/

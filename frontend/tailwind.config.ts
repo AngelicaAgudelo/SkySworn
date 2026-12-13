@@ -16,6 +16,8 @@ export default {
           white: 'var(--sw-white)',
           muted: 'var(--sw-text-muted)',
           border: 'var(--sw-border-soft)',
+          // Disabled neutral for BOOKED seats, derived from the muted text token.
+          neutral: 'color-mix(in srgb, var(--sw-text-muted) 22%, var(--sw-white))',
         },
       },
       fontFamily: {

@@ -5,6 +5,8 @@ import {
   formatTime,
   formatDayLabel,
   dayOffset,
+  formatDepartureDay,
+  formatSurcharge,
 } from './format';
 
 const normalize = (s: string) => s.replace(/\s/g, ' ');
@@ -40,5 +42,17 @@ describe('flight card formatting', () => {
 
   it('formatDayLabel shows the searched date without a time zone shift', () => {
     expect(formatDayLabel('2026-12-20')).toMatch(/20.*dic/i);
+  });
+});
+
+describe('seat map formatting', () => {
+  it('formatDepartureDay uses the Colombia calendar day', () => {
+    expect(formatDepartureDay('2026-12-16T00:45:00Z')).toBe('mar, 15 de dic');
+    expect(formatDepartureDay('2026-12-16T15:30:00Z')).toBe('mié, 16 de dic');
+  });
+
+  it('formatSurcharge turns a price modifier into a percentage', () => {
+    expect(formatSurcharge(1.8)).toBe('80 %');
+    expect(formatSurcharge(1.25)).toBe('25 %');
   });
 });

@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import * as healthService from './services/health.service';
+import * as seatsService from './services/seats.service';
+import { buildSeatMap, FLIGHT_ID } from './test/seatMap';
 import { ApiError } from './services/api.client';
 
 function renderAt(path: string) {
@@ -47,6 +49,14 @@ describe('App', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Volver a la búsqueda' }));
     expect(screen.getByRole('button', { name: 'Buscar vuelos' })).toBeInTheDocument();
+  });
+
+  it('renders the seat map view at /flights/:flightId/seats', async () => {
+    mockHealthy();
+    vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(buildSeatMap());
+    renderAt(`/flights/${FLIGHT_ID}/seats`);
+    expect(await screen.findByRole('heading', { name: 'Elige tus asientos' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Buscar vuelos' })).not.toBeInTheDocument();
   });
 
   it('reports when the backend is unavailable', async () => {

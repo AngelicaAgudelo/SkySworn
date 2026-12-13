@@ -4,6 +4,7 @@ import { MainLayout } from './components/layout/MainLayout';
 import { getHealth } from './services/health.service';
 import { FlightsView } from './views/flights/FlightsView';
 import { NotFoundView } from './views/not-found/NotFoundView';
+import { SeatMapView } from './views/seats/SeatMapView';
 
 type ApiState = 'checking' | 'up' | 'down';
 
@@ -36,6 +37,7 @@ export default function App() {
     <MainLayout>
       <Routes>
         <Route path="/" element={<FlightsView />} />
+        <Route path="/flights/:flightId/seats" element={<SeatMapView />} />
         <Route path="*" element={<NotFoundView />} />
       </Routes>
       <p className="mt-8 inline-flex items-center gap-2 text-xs text-sw-muted">

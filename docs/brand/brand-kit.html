@@ -359,6 +359,17 @@
       color: var(--sw-text-muted);
     }
 
+    /* Line icons (SVG, currentColor): painted through a mask in any brand color. */
+    .line-icon {
+      display: inline-block;
+      width: 72px;
+      height: 72px;
+      margin-bottom: 0.85rem;
+      background-color: var(--sw-red);
+      -webkit-mask: var(--icon) center / contain no-repeat;
+      mask: var(--icon) center / contain no-repeat;
+    }
+
     /* UI Demo */
     .ui-demo {
       display: flex;
@@ -614,6 +625,16 @@
           <img src="./icons/travel-calm.png" alt="Viaja tranquilo" />
           <h3>Viaja tranquilo</h3>
           <p>Gestión transparente de itinerarios, equipaje y respaldo en cada reserva.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/seat.svg')" role="img" aria-label="Asiento"></span>
+          <h3>Asiento</h3>
+          <p>Mapa de cabina: identifica los asientos y su clase.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/lock.svg')" role="img" aria-label="Candado"></span>
+          <h3>Candado</h3>
+          <p>Asiento bloqueado temporalmente por otro pasajero.</p>
         </div>
       </div>
 
