@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3 está **✅ completada** (2026-12-13, `reports/slice-03-report.md`, que incluye C4). S4 está **implementada y en revisión** (`reports/slice-04-report.md`); S5 a S7 siguen en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3 y S4 están **✅ completadas** (2026-12-13, `reports/slice-03-report.md`, que incluye C4, y `reports/slice-04-report.md`); S5 a S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -306,7 +306,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `curl -X DELETE -H 'x-session-id: <otra>' …` | 403 |
 | `redis-cli` después de liberar | sin la llave del asiento, ni el miembro en `session_locks` ni en `locks:expirations` |
 
-### Checklist de completitud S4 — 🔎 implementada, en revisión (2026-12-13, ver `reports/slice-04-report.md`; checklist aprobado con las discrepancias 1 a 10)
+### Checklist de completitud S4 — ✅ completada (2026-12-13, ver `reports/slice-04-report.md`; checklist aprobado con las discrepancias 1 a 10; desviaciones 1 a 8 y deuda aprobadas en su sección 6.1)
 - [x] Liberación atómica por Lua con verificación de propiedad
 - [x] 403, 404, 400 y 503 cubiertos
 - [x] Índices de Redis consistentes después de liberar
@@ -400,7 +400,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 |---|---|---|
 | T7.1 | Responsive a 640 px (dos ventanas lado a lado en 1280 px); foco visible; `aria-label` por asiento ("3A, Business, disponible"); desde S3, el panel "Tu selección" no puede quedar debajo de las 20 filas en pantallas angostas (panel fijo abajo o resumen compacto) | `views/seats/` |
 | T7.2 | Revisión de pixel perfection con capturas en ambas vistas, con la leyenda y los colores del spec §5; **prioridad aprobada en S3:** el *hover* de un asiento disponible debe diferenciarse del relleno Durazno de "bloqueado por otro" | `frontend/src/` |
-| T7.3 | Playwright completo: pasajeros → mapa → bloqueo multi-asiento → sincronización en 2 contextos → liberación → expiración; axe sin violaciones serias | `frontend/e2e/` |
+| T7.3 | Playwright completo: pasajeros → mapa → bloqueo multi-asiento → sincronización en 2 contextos → liberación → expiración; axe sin violaciones serias, **aprobado en S4:** también sobre el panel "Tu selección" con asientos propios (`×` y "Liberar todos") | `frontend/e2e/` |
 | T7.4 | Verificaciones estáticas: `check:hex`, sin `dangerouslySetInnerHTML`, sin SQL concatenado | scripts |
 | T7.5 | Stack desde cero: `docker compose down -v && docker compose up --build` + migraciones + seed | raíz |
 | T7.6 | Documentación: `docs/architecture.md` (módulo seats, llaves de Redis, Lua, worker, salas), README (demo de dos pestañas), `docs/ia.md` | `docs/`, raíz |

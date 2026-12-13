@@ -5,7 +5,7 @@
 | Fecha | 2026-12-13 |
 | Rama / commit | `feat/hu2-seat-map-locking` / backend `58d1e25`, frontend `603548c`, prueba adicional `6b12af8`; documentación en el commit siguiente |
 | Autoría | AngelicaAgudelo + IA (Claude Code, ver `docs/ia.md`) |
-| Checklist aprobado el | 2026-12-13 (con las discrepancias 1 a 10 tal como se propusieron) |
+| Checklist aprobado el | 2026-12-13 (con las discrepancias 1 a 10 tal como se propusieron); desviaciones y deuda aprobadas y S4 cerrada el mismo día (sección 6.1) |
 
 ## 1. Resumen
 - **`DELETE /api/flights/:flightId/seats/:seatId/lock`** con el header `x-session-id` (UUID v4):
@@ -95,21 +95,24 @@ Las discrepancias 1 a 10 del checklist se aprobaron antes de empezar y no se rep
 
 | # | Desviación | Justificación | Aprobada por |
 |---|---|---|---|
-| 1 | En "Liberar todos", el toast nombra solo los asientos que siguen siendo propios (503 o sin red). Los que reciben 403 o 404 no salen en el toast: se recarga el mapa y aparecen como libres o de otro. Al liberar un solo asiento, cualquier error muestra el motivo del servidor. | El usuario pidió soltarlo todo, y un asiento cuyo bloqueo ya no es suyo cumple ese objetivo. Decirle "no pudimos liberar 1B" cuando 1B ya no es suyo sería falso. | IA; pendiente |
-| 2 | El header se valida con un decorador nuevo, `RequestHeader` (`common/http/`), y no con `@Headers()`. | `@Headers()` de Nest no acepta pipes (lo mostró el typecheck). El decorador reutiliza `parseUuidV4`, con el mismo formato de error que los parámetros de ruta. | IA; pendiente |
-| 3 | "Liberar todos" va debajo de la lista, alineado a la derecha, y no junto al progreso. | En el panel de 320 px, la captura de Playwright mostró que "Asientos seleccionados: 1 de 2" y "Liberar todos" no cabían en una fila y los dos textos se partían en dos líneas (versión descartada, sin commit). | IA (regla de `~/AGENTS.md`: cuidar el detalle visual); pendiente |
-| 4 | "Continuar al pago" se deshabilita mientras hay una liberación en vuelo. | Evita continuar con N de N mientras uno de esos asientos se está soltando. | IA; pendiente |
-| 5 | La spec de Playwright se escribió después de las pruebas RTL y de la implementación. Su rojo se obtuvo con los 4 archivos de la implementación apartados (`git stash`). | Es el mismo método que la desviación 9 de S3: un rojo real contra el producto sin la funcionalidad. | IA; pendiente |
-| 6 | La prueba del pipe con el header ausente pasó desde el principio. | `ParseUUIDPipe` ya rechazaba `undefined`; la prueba deja fijado ese comportamiento. El rojo de la regla está en la e2e (`13`). | IA; pendiente |
-| 7 | La prueba RTL de S3 que lee el texto de cada fila del panel ahora espera el `×` al final (`'1A — Business$ 496.800×'`). | La fila incluye su control de liberación; el precio y la etiqueta no cambian. | IA; pendiente |
-| 8 | Un valor de bloqueo que no es JSON válido responde `NOT_OWNER` (403), no `NOT_FOUND`. | La llave existe y no se puede demostrar que sea del que la pide. Borrarla o responder 404 dejaría liberar algo de dueño desconocido. | IA; pendiente |
+| 1 | En "Liberar todos", el toast nombra solo los asientos que siguen siendo propios (503 o sin red). Los que reciben 403 o 404 no salen en el toast: se recarga el mapa y aparecen como libres o de otro. Al liberar un solo asiento, cualquier error muestra el motivo del servidor. | El usuario pidió soltarlo todo, y un asiento cuyo bloqueo ya no es suyo cumple ese objetivo. Decirle "no pudimos liberar 1B" cuando 1B ya no es suyo sería falso. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 2 | El header se valida con un decorador nuevo, `RequestHeader` (`common/http/`), y no con `@Headers()`. | `@Headers()` de Nest no acepta pipes (lo mostró el typecheck). El decorador reutiliza `parseUuidV4`, con el mismo formato de error que los parámetros de ruta. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 3 | "Liberar todos" va debajo de la lista, alineado a la derecha, y no junto al progreso. | En el panel de 320 px, la captura de Playwright mostró que "Asientos seleccionados: 1 de 2" y "Liberar todos" no cabían en una fila y los dos textos se partían en dos líneas (versión descartada, sin commit). | IA (regla de `~/AGENTS.md`: cuidar el detalle visual); **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 4 | "Continuar al pago" se deshabilita mientras hay una liberación en vuelo. | Evita continuar con N de N mientras uno de esos asientos se está soltando. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 5 | La spec de Playwright se escribió después de las pruebas RTL y de la implementación. Su rojo se obtuvo con los 4 archivos de la implementación apartados (`git stash`). | Es el mismo método que la desviación 9 de S3: un rojo real contra el producto sin la funcionalidad. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 6 | La prueba del pipe con el header ausente pasó desde el principio. | `ParseUUIDPipe` ya rechazaba `undefined`; la prueba deja fijado ese comportamiento. El rojo de la regla está en la e2e (`13`). | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 7 | La prueba RTL de S3 que lee el texto de cada fila del panel ahora espera el `×` al final (`'1A — Business$ 496.800×'`). | La fila incluye su control de liberación; el precio y la etiqueta no cambian. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+| 8 | Un valor de bloqueo que no es JSON válido responde `NOT_OWNER` (403), no `NOT_FOUND`. | La llave existe y no se puede demostrar que sea del que la pide. Borrarla o responder 404 dejaría liberar algo de dueño desconocido. | IA; **Aprobada** (persona responsable del repositorio, 2026-12-13) |
+
+### 6.1 Cierre de S4 (2026-12-13)
+La persona responsable del repositorio aprobó las desviaciones 1 a 8 y la deuda de la sección 7, y **dio por cerrada S4** sin pendientes. Cubrir con axe el panel "Tu selección" con asientos propios (`×` y "Liberar todos") pasa a S7 (T7.3).
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
 |---|---|---|
 | La carrera DELETE ∥ POST verifica los invariantes en cada ronda, pero no obliga a que se den los dos órdenes (que gane el POST o que pierda), ni se midió cuántas veces ocurre cada uno | Baja | — |
 | Hasta S5, una segunda pestaña no ve las liberaciones de la primera hasta que hace clic o recarga | — | S5 |
-| La prueba de axe solo recorre el mapa sin asientos propios; el panel con `×` y "Liberar todos" no pasa por axe | Baja | S7 |
+| La prueba de axe solo recorre el mapa sin asientos propios; el panel con `×` y "Liberar todos" no pasa por axe | Baja | S7 (T7.3, aprobada) |
 | Heredadas de S3 (panel lejos en pantallas angostas y *hover* Durazno) | Media / Baja | S7 (T7.1, T7.2) |
 
 ## 8. Riesgos y siguientes pasos
