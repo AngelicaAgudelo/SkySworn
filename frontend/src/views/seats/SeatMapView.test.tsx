@@ -547,6 +547,25 @@ describe('SeatMapView — releasing seats', () => {
     },
   );
 
+  it('if refreshing the stale map fails, the current map stays on screen', async () => {
+    vi.spyOn(seatsService, 'getSeatMap')
+      .mockResolvedValueOnce(buildSeatMap({ '1A': MINE() }))
+      .mockRejectedValueOnce(new ApiError(0, 'No se pudo conectar con el servidor'));
+    renderView('?passengers=2');
+    await waitFor(() => expect(seatButton('1A')).toHaveAccessibleName(/seleccionado por ti$/));
+    vi.spyOn(seatsService, 'releaseSeat').mockRejectedValue(
+      new ApiError(404, 'Este asiento ya no está seleccionado'),
+    );
+
+    await userEvent.click(seatButton('1A'));
+
+    expect(screen.getByTestId('toast-region')).toHaveTextContent(
+      'Este asiento ya no está seleccionado',
+    );
+    await waitFor(() => expect(seatButton('1A')).toBeEnabled());
+    expect(screen.getByRole('heading', { name: 'Elige tus asientos' })).toBeInTheDocument();
+  });
+
   it('offers no "Liberar todos" without own seats', async () => {
     await openMap('?passengers=2', { '4A': LOCKED_BY_OTHER });
     expect(
