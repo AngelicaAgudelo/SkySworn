@@ -147,18 +147,20 @@ function Ticket({ booking }: { booking: BookingConfirmationDTO }) {
               >
                 {booking.pnrCode}
               </p>
-              <Button variant="secondary" onClick={() => void copy()}>
-                Copiar código
-              </Button>
+              <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                {/* Always in the accessibility tree, so the first message is announced too. */}
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className={copyMessage ? 'text-sm font-semibold text-sw-charcoal' : 'sr-only'}
+                >
+                  {copyMessage}
+                </p>
+                <Button variant="secondary" onClick={() => void copy()}>
+                  Copiar código
+                </Button>
+              </div>
             </div>
-            {/* Always in the accessibility tree, so the first message is announced too. */}
-            <p
-              role="status"
-              aria-live="polite"
-              className={copyMessage ? 'text-sm font-semibold text-sw-charcoal' : 'sr-only'}
-            >
-              {copyMessage}
-            </p>
             <p
               data-testid="booking-flight"
               className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-sw-border pt-3 text-sm text-sw-muted"
