@@ -117,6 +117,32 @@ describe('App (e2e): health and cross-cutting security', () => {
     });
   });
 
+  describe('CORS for bookings', () => {
+    const path = '/api/bookings';
+
+    it('preflight of POST with idempotency-key and x-session-id from the authorized origin is allowed', async () => {
+      const res = await request(app.getHttpServer())
+        .options(path)
+        .set('Origin', TEST_ENV.FRONTEND_ORIGIN)
+        .set('Access-Control-Request-Method', 'POST')
+        .set('Access-Control-Request-Headers', 'content-type,idempotency-key,x-session-id')
+        .expect(204);
+      expect(res.headers['access-control-allow-origin']).toBe(TEST_ENV.FRONTEND_ORIGIN);
+      expect(res.headers['access-control-allow-methods']).toContain('POST');
+      const allowed = res.headers['access-control-allow-headers']?.toLowerCase().split(',');
+      expect(allowed).toEqual(expect.arrayContaining(['idempotency-key', 'x-session-id']));
+    });
+
+    it('preflight with idempotency-key from another origin gets no CORS headers', async () => {
+      const res = await request(app.getHttpServer())
+        .options(path)
+        .set('Origin', 'https://evil.example.com')
+        .set('Access-Control-Request-Method', 'POST')
+        .set('Access-Control-Request-Headers', 'idempotency-key,x-session-id');
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
+    });
+  });
+
   describe('headers', () => {
     it('does not expose X-Powered-By', async () => {
       const res = await request(app.getHttpServer()).get('/api/health');

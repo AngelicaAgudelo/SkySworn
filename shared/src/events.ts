@@ -67,3 +67,11 @@ export interface FlightAvailabilityChangedPayload {
   /** Total seats minus BOOKED minus active locks. */
   availableSeats: number;
 }
+
+/** Emitted internally after a booking commits and forwarded to the `flight:{flightId}` room. */
+export const SEAT_BOOKED = 'seat.booked' as const;
+
+export interface SeatBookedPayload {
+  flightId: string;
+  seatIds: string[];
+}

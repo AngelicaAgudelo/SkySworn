@@ -74,6 +74,7 @@ describe('GET /api/flights/:flightId/seats (e2e)', () => {
         'basePrice',
         'departureTime',
         'destination',
+        'extraBaggageFeeCop',
         'flightId',
         'flightNumber',
         'origin',
@@ -89,6 +90,8 @@ describe('GET /api/flights/:flightId/seats (e2e)', () => {
       departureTime: `${day}T15:30:00.000Z`,
       basePrice: 250_000,
       status: FlightStatus.DELAYED,
+      // Default EXTRA_BAGGAGE_FEE_COP (HU3 Q4).
+      extraBaggageFeeCop: 120_000,
     });
     expect(body.seats).toHaveLength(120);
     const order = body.seats.map((s) => [s.rowNumber, s.columnLetter]);

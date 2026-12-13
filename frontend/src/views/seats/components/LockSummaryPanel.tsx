@@ -1,4 +1,4 @@
-import type { SeatDTO } from '@skysworn/shared';
+import { seatPrice, type SeatDTO } from '@skysworn/shared';
 import { Button } from '../../../components/ui/Button';
 import { formatPrice } from '../../flights/format';
 import { SEAT_CLASS_LABELS } from '../seatAppearance';
@@ -6,11 +6,6 @@ import { LockCountdown } from './LockCountdown';
 
 const TEXT_ACTION =
   'rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent';
-
-/** COP has no cents: each seat price is rounded once, and the total adds those prices. */
-function seatPrice(basePrice: number, seat: SeatDTO): number {
-  return Math.round(basePrice * seat.priceModifier);
-}
 
 export interface LockSummaryPanelProps {
   /** This session's seats, in cabin order. */
@@ -36,7 +31,7 @@ export function LockSummaryPanel({
   onReleaseAll,
   onContinue,
 }: LockSummaryPanelProps) {
-  const total = seats.reduce((sum, seat) => sum + seatPrice(basePrice, seat), 0);
+  const total = seats.reduce((sum, seat) => sum + seatPrice(basePrice, seat.priceModifier), 0);
   const busy = seats.some((seat) => pendingSeatIds.has(seat.id));
   // Spec §5: the countdown follows the lock that expires first.
   const nearestExpiry = seats
@@ -64,7 +59,7 @@ export function LockSummaryPanel({
               </span>
               <span className="flex items-center gap-2">
                 <span className="tabular-nums text-sw-charcoal">
-                  {formatPrice(seatPrice(basePrice, seat))}
+                  {formatPrice(seatPrice(basePrice, seat.priceModifier))}
                 </span>
                 <button
                   type="button"

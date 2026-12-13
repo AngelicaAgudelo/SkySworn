@@ -58,6 +58,7 @@ export class SeatsService {
       departureTime: flight.departureTime.toISOString(),
       basePrice: flight.basePrice,
       status: flight.status,
+      extraBaggageFeeCop: this.config.get('EXTRA_BAGGAGE_FEE_COP', { infer: true }),
       seats: seats.map((seat) => toSeatDTO(seat, locks.get(seat.id))),
     };
   }

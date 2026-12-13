@@ -68,6 +68,24 @@ export class EnvironmentVariables {
   @Min(1000)
   SEAT_LOCK_THROTTLE_TTL_MS = 60_000;
 
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  BOOKING_THROTTLE_LIMIT = 10;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1000)
+  BOOKING_THROTTLE_TTL_MS = 60_000;
+
+  /** Price of one extra checked bag in whole COP (HU3 Q4); 0 is valid, so blank is not read as 0. */
+  @Transform(({ value }) =>
+    typeof value === 'string' && value.trim() === '' ? NaN : Number(value),
+  )
+  @IsInt()
+  @Min(0)
+  EXTRA_BAGGAGE_FEE_COP = 120_000;
+
   /** Lifetime of a seat lock; tests shorten it (A5). */
   @Type(() => Number)
   @IsInt()

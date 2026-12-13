@@ -24,8 +24,8 @@ export async function createApp(options: NestApplicationOptions = {}): Promise<I
   app.enableCors({
     origin: (origin, callback) => callback(null, origin === allowedOrigin),
     methods: ['GET', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-    // x-session-id identifies the lock holder on DELETE (spec §6).
-    allowedHeaders: ['Content-Type', 'x-session-id'],
+    // x-session-id identifies the lock holder; idempotency-key deduplicates bookings (HU3 spec §6).
+    allowedHeaders: ['Content-Type', 'x-session-id', 'idempotency-key'],
     // The countdown reads the server clock from Date (D6); CORS hides it by default.
     exposedHeaders: ['Date'],
     maxAge: 600,

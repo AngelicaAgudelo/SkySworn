@@ -15,6 +15,7 @@ const config: Config = {
     './src/flights/': { lines: 80 },
     './src/seats/': { lines: 80 },
     './src/realtime/': { lines: 80 },
+    './src/bookings/': { lines: 80 },
   },
 };
 
