@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); S2 tiene las correcciones C1 a C3 pendientes antes de S3 (sección 6.1 de su reporte); S3 a S7 siguen en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte); S3 a S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -220,7 +220,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `curl -i "…/api/flights?…&passengers=7"` | 400 con `errors[{ field: 'passengers' }]` |
 | Navegador | captura del stepper y de la navegación al mapa |
 
-### Checklist de completitud S2 — ✅ completada (2026-12-13), con correcciones C1 a C3 pendientes antes de S3 (ver `reports/slice-02-report.md`, sección 6.1)
+### Checklist de completitud S2 — ✅ completada (2026-12-13), correcciones C1 a C3 cerradas (ver `reports/slice-02-report.md`, sección 6.1)
 - [x] `passengers` validado de forma estricta (1 a 6) en la API, con 1 por defecto
 - [x] Vuelos sin cupo suficiente excluidos en el backend (desviación Q16 documentada)
 - [x] Stepper integrado en la barra de búsqueda, con ícono y límites

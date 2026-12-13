@@ -106,7 +106,7 @@ Tipografías oficiales disponibles en **Google Fonts**:
 - [`icons/seat.svg`](./icons/seat.svg) — **Asiento** (mapa de cabina)
 - [`icons/lock.svg`](./icons/lock.svg) — **Candado** (asiento bloqueado por otro pasajero)
 - [`icons/passenger.svg`](./icons/passenger.svg) — **Pasajero** (selector de cantidad de pasajeros)
-- [`icons/luggage.svg`](./icons/luggage.svg) — **Equipaje** (equipaje de mano en la tarjeta de vuelo)
+- [`icons/luggage.svg`](./icons/luggage.svg) — **Equipaje** (uso en la UI diferido a HU3, cuando el equipaje se modele en la reserva)
 - [`icons/swap.svg`](./icons/swap.svg) — **Intercambio** (invertir origen y destino)
 
 ### Fotografía
