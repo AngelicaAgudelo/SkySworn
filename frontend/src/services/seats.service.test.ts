@@ -1,4 +1,4 @@
-import { getSeatMap, lockSeat } from './seats.service';
+import { getSeatMap, lockSeat, releaseSeat } from './seats.service';
 
 describe('getSeatMap', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -44,6 +44,33 @@ describe('lockSeat', () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
     vi.stubGlobal('fetch', fetchMock);
     await lockSeat('../a', 'b/c', { sessionId: 'abc' });
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'http://localhost:3000/api/flights/..%2Fa/seats/b%2Fc/lock',
+    );
+  });
+});
+
+describe('releaseSeat', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('sends DELETE /api/flights/:flightId/seats/:seatId/lock with the session in x-session-id', async () => {
+    const body = { flightId: 'f1', seatId: 's1', status: 'AVAILABLE' };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(releaseSeat('f1', 's1', 'abc')).resolves.toEqual(body);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://localhost:3000/api/flights/f1/seats/s1/lock');
+    expect(init.method).toBe('DELETE');
+    expect(init.headers['x-session-id']).toBe('abc');
+    expect(init.body).toBeUndefined();
+  });
+
+  it('encodes both ids in the path', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    vi.stubGlobal('fetch', fetchMock);
+    await releaseSeat('../a', 'b/c', 'abc');
     expect(fetchMock.mock.calls[0][0]).toBe(
       'http://localhost:3000/api/flights/..%2Fa/seats/b%2Fc/lock',
     );

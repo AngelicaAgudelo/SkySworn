@@ -37,6 +37,15 @@ describe('apiRequest', () => {
     expect(init.headers['Content-Type']).toBe('application/json');
   });
 
+  it('sends extra headers without a body or Content-Type', async () => {
+    const fetchMock = mockFetch({ body: {} });
+    await apiRequest('/x', { method: 'DELETE', headers: { 'x-session-id': 'abc' } });
+    const init = fetchMock.mock.calls[0][1];
+    expect(init.method).toBe('DELETE');
+    expect(init.body).toBeUndefined();
+    expect(init.headers).toEqual({ Accept: 'application/json', 'x-session-id': 'abc' });
+  });
+
   it('throws ApiError with status, message and per-field errors[] on 400', async () => {
     const errors = [{ field: 'origin', message: 'Código IATA inválido' }];
     mockFetch({

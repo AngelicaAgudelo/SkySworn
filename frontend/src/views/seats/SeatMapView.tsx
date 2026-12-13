@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   DEFAULT_PASSENGERS,
   parsePassengers,
+  SeatStatus,
   type FlightSeatMapDTO,
   type SeatDTO,
 } from '@skysworn/shared';
@@ -11,7 +12,7 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Toast, type ToastMessage } from '../../components/ui/Toast';
 import { useSessionId } from '../../hooks/useSessionId';
 import { ApiError } from '../../services/api.client';
-import { getSeatMap, lockSeat } from '../../services/seats.service';
+import { getSeatMap, lockSeat, releaseSeat } from '../../services/seats.service';
 import { formatDepartureDay, formatPrice, formatTime } from '../flights/format';
 import { AircraftSeatGrid } from './components/AircraftSeatGrid';
 import { LockSummaryPanel } from './components/LockSummaryPanel';
@@ -24,8 +25,27 @@ type ViewState =
   | { kind: 'error'; error: ApiError }
   | { kind: 'success'; map: FlightSeatMapDTO };
 
+type PendingAction = 'lock' | 'release';
+
 function toApiError(error: unknown): ApiError {
   return error instanceof ApiError ? error : new ApiError(0, 'Ocurrió un error inesperado');
+}
+
+/** 403 or 404 on a release: the lock expired or changed hands, so the seat is not ours. */
+function lockIsGone(error: ApiError): boolean {
+  return error.status === 403 || error.status === 404;
+}
+
+function releasedSeat(seat: SeatDTO): SeatDTO {
+  return { ...seat, status: SeatStatus.AVAILABLE, lockedBy: null, lockExpiresAt: null };
+}
+
+const seatList = new Intl.ListFormat('es', { type: 'conjunction' });
+
+function releaseFailureMessage(seatNumbers: string[]): string {
+  return seatNumbers.length === 1
+    ? `No pudimos liberar el asiento ${seatNumbers[0]}`
+    : `No pudimos liberar los asientos ${seatList.format(seatNumbers)}`;
 }
 
 function FlightSummary({ map }: { map: FlightSeatMapDTO }) {
@@ -58,7 +78,7 @@ export function SeatMapView() {
   const [state, setState] = useState<ViewState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const { sessionId, sessionHash } = useSessionId();
-  const [pendingSeatIds, setPendingSeatIds] = useState<ReadonlySet<string>>(new Set());
+  const [pending, setPendingMap] = useState<ReadonlyMap<string, PendingAction>>(new Map());
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastIdRef = useRef(0);
 
@@ -68,55 +88,95 @@ export function SeatMapView() {
   };
   const dismissToast = useCallback(() => setToast(null), []);
 
+  const pendingSeatIds: ReadonlySet<string> = new Set(pending.keys());
+  const pendingLocks = [...pending.values()].filter((action) => action === 'lock').length;
   const mySeats =
     state.kind === 'success'
       ? state.map.seats.filter((seat) => seatAppearance(seat, sessionHash) === 'mine')
       : [];
 
-  const replaceSeat = (updated: SeatDTO) =>
+  const replaceSeats = (updated: SeatDTO[]) => {
+    const byId = new Map(updated.map((seat) => [seat.id, seat]));
     setState((current) =>
       current.kind === 'success'
         ? {
             kind: 'success',
             map: {
               ...current.map,
-              seats: current.map.seats.map((seat) => (seat.id === updated.id ? updated : seat)),
+              seats: current.map.seats.map((seat) => byId.get(seat.id) ?? seat),
             },
           }
         : current,
     );
+  };
 
-  const setPending = (seatId: string, pending: boolean) =>
-    setPendingSeatIds((current) => {
-      const next = new Set(current);
-      if (pending) next.add(seatId);
-      else next.delete(seatId);
+  const setPending = (seatIds: string[], action: PendingAction | null) =>
+    setPendingMap((current) => {
+      const next = new Map(current);
+      for (const seatId of seatIds) {
+        if (action) next.set(seatId, action);
+        else next.delete(seatId);
+      }
       return next;
     });
 
-  const selectSeat = async (seat: SeatDTO) => {
-    if (pendingSeatIds.has(seat.id) || seatAppearance(seat, sessionHash) !== 'available') return;
+  // Refreshes a stale map in place, without the loading skeleton.
+  const refreshMap = () =>
+    getSeatMap(flightId)
+      .then((map) => setState({ kind: 'success', map }))
+      .catch(() => undefined);
+
+  const lockAvailableSeat = async (seat: SeatDTO) => {
     // The server enforces the cap too; this only avoids a request that can only fail.
-    if (mySeats.length + pendingSeatIds.size >= passengers) {
+    if (mySeats.length + pendingLocks >= passengers) {
       showToast('Ya elegiste todos tus asientos');
       return;
     }
 
-    setPending(seat.id, true);
+    setPending([seat.id], 'lock');
     try {
-      replaceSeat(await lockSeat(flightId, seat.id, { sessionId, maxSeats: passengers }));
+      replaceSeats([await lockSeat(flightId, seat.id, { sessionId, maxSeats: passengers })]);
     } catch (error) {
       const apiError = toApiError(error);
       showToast(apiError.message);
       // A 409 means the map is stale (another holder, a booking or a status change).
-      if (apiError.status === 409) {
-        await getSeatMap(flightId)
-          .then((map) => setState({ kind: 'success', map }))
-          .catch(() => undefined);
-      }
+      if (apiError.status === 409) await refreshMap();
     } finally {
-      setPending(seat.id, false);
+      setPending([seat.id], null);
     }
+  };
+
+  /** Q5: one DELETE per seat, in parallel; a seat whose release fails stays ours. */
+  const releaseSeats = async (seats: SeatDTO[]) => {
+    const targets = seats.filter((seat) => !pending.has(seat.id));
+    if (targets.length === 0) return;
+    const ids = targets.map((seat) => seat.id);
+
+    setPending(ids, 'release');
+    const results = await Promise.allSettled(
+      targets.map((seat) => releaseSeat(flightId, seat.id, sessionId)),
+    );
+    const failures = results.flatMap((result, i) =>
+      result.status === 'rejected' ? [{ seat: targets[i], error: toApiError(result.reason) }] : [],
+    );
+    replaceSeats(targets.filter((_, i) => results[i].status === 'fulfilled').map(releasedSeat));
+
+    if (targets.length === 1 && failures.length === 1) {
+      showToast(failures[0].error.message);
+    } else {
+      // Seats whose lock is gone are no longer ours either: only the ones we still hold count.
+      const kept = failures.filter((f) => !lockIsGone(f.error)).map((f) => f.seat.seatNumber);
+      if (kept.length > 0) showToast(releaseFailureMessage(kept));
+    }
+    if (failures.some((f) => lockIsGone(f.error))) await refreshMap();
+    setPending(ids, null);
+  };
+
+  const onSeatClick = (seat: SeatDTO) => {
+    if (pending.has(seat.id)) return;
+    const appearance = seatAppearance(seat, sessionHash);
+    if (appearance === 'mine') void releaseSeats([seat]);
+    else if (appearance === 'available') void lockAvailableSeat(seat);
   };
 
   useEffect(() => {
@@ -190,7 +250,7 @@ export function SeatMapView() {
                 seats={state.map.seats}
                 myLockHash={sessionHash}
                 pendingSeatIds={pendingSeatIds}
-                onSelect={(seat) => void selectSeat(seat)}
+                onSelect={onSeatClick}
               />
             </section>
             <div className="w-full max-w-lg lg:sticky lg:top-6 lg:w-80">
@@ -198,6 +258,9 @@ export function SeatMapView() {
                 seats={mySeats}
                 passengers={passengers}
                 basePrice={state.map.basePrice}
+                pendingSeatIds={pendingSeatIds}
+                onRelease={(seat) => void releaseSeats([seat])}
+                onReleaseAll={() => void releaseSeats(mySeats)}
                 onContinue={() => showToast('Pago disponible próximamente')}
               />
             </div>

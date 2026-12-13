@@ -19,8 +19,9 @@ export class ApiError extends Error {
 type QueryValue = string | number | boolean | undefined | null;
 
 export interface ApiRequestOptions {
-  method?: 'GET' | 'PATCH' | 'POST';
+  method?: 'GET' | 'PATCH' | 'POST' | 'DELETE';
   query?: Record<string, QueryValue>;
+  headers?: Record<string, string>;
   body?: unknown;
   signal?: AbortSignal;
 }
@@ -39,7 +40,7 @@ function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
 }
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
 
   let response: Response;

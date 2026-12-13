@@ -213,9 +213,10 @@ describe('SeatMapView — locking seats', () => {
     await openMap('?passengers=3', { '1A': MINE(), '10C': MINE() });
 
     const items = within(panel()).getAllByRole('listitem');
+    // Each row ends with its × release control.
     expect(items.map((i) => normalize(i.textContent))).toEqual([
-      '1A — Business$ 496.800',
-      '10C — Economy$ 276.000',
+      '1A — Business$ 496.800×',
+      '10C — Economy$ 276.000×',
     ]);
     expect(normalize(within(panel()).getByTestId('selection-total').textContent)).toBe(
       'Total$ 772.800',
@@ -310,5 +311,257 @@ describe('SeatMapView — locking seats', () => {
       'Asiento 4A, Economy, bloqueado por otro pasajero',
     );
     expect(screen.getByTestId('selection-progress')).toHaveTextContent('1 de 2');
+  });
+});
+
+describe('SeatMapView — releasing seats', () => {
+  const SESSION_ID = '0f8e3b1c-6a2d-4c55-9e7a-2b1f4d6c8a90';
+  const EXPIRES_AT = '2026-12-13T10:05:00.000Z';
+  let myHash: string;
+
+  beforeAll(async () => {
+    myHash = await hashSessionId(SESSION_ID);
+  });
+
+  beforeEach(() => sessionStorage.setItem(SESSION_ID_STORAGE_KEY, SESSION_ID));
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    sessionStorage.clear();
+  });
+
+  const MINE = (): Partial<SeatDTO> => ({
+    status: SeatStatus.LOCKED,
+    lockedBy: myHash,
+    lockExpiresAt: EXPIRES_AT,
+  });
+
+  const seatId = (seatNumber: string) =>
+    (buildSeatMap().seats.find((s) => s.seatNumber === seatNumber) as SeatDTO).id;
+
+  const released = (seatNumber: string) => ({
+    flightId: FLIGHT_ID,
+    seatId: seatId(seatNumber),
+    status: SeatStatus.AVAILABLE,
+  });
+
+  const seatButton = (seatNumber: string) =>
+    screen.getByRole('button', { name: new RegExp(`^Asiento ${seatNumber},`) });
+  const panel = () => screen.getByRole('region', { name: 'Tu selección' });
+  const removeButton = (seatNumber: string) =>
+    within(panel()).getByRole('button', { name: `Liberar asiento ${seatNumber}` });
+  const releaseAllButton = () => within(panel()).getByRole('button', { name: 'Liberar todos' });
+  const listed = () =>
+    within(panel())
+      .queryAllByRole('listitem')
+      .map((i) => normalize(i.textContent).split(' — ')[0]);
+
+  async function openMap(search: string, overrides: Record<string, Partial<SeatDTO>> = {}) {
+    const getSeatMap = vi
+      .spyOn(seatsService, 'getSeatMap')
+      .mockResolvedValue(buildSeatMap(overrides));
+    renderView(search);
+    await screen.findByRole('heading', { name: 'Elige tus asientos' });
+    await waitFor(() =>
+      expect(within(panel()).queryAllByRole('listitem')).toHaveLength(
+        Object.values(overrides).filter((o) => o.lockedBy === myHash).length,
+      ),
+    );
+    return getSeatMap;
+  }
+
+  it('a click on an own seat releases it with this tab session', async () => {
+    await openMap('?passengers=2', { '1A': MINE(), '10C': MINE() });
+    let resolve!: (value: ReturnType<typeof released>) => void;
+    const release = vi
+      .spyOn(seatsService, 'releaseSeat')
+      .mockReturnValue(new Promise((r) => (resolve = r)));
+    const lock = vi.spyOn(seatsService, 'lockSeat');
+
+    await userEvent.click(seatButton('1A'));
+
+    expect(release).toHaveBeenCalledWith(FLIGHT_ID, seatId('1A'), SESSION_ID);
+    expect(lock).not.toHaveBeenCalled();
+    expect(seatButton('1A')).toBeDisabled();
+    expect(seatButton('1A')).toHaveAttribute('aria-busy', 'true');
+    expect(removeButton('1A')).toBeDisabled();
+
+    await act(async () => resolve(released('1A')));
+
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
+    expect(seatButton('1A')).toBeEnabled();
+    expect(screen.getByTestId('selection-progress')).toHaveTextContent('1 de 2');
+    expect(listed()).toEqual(['10C']);
+    expect(normalize(within(panel()).getByTestId('selection-total').textContent)).toBe(
+      'Total$ 276.000',
+    );
+  });
+
+  it('a second click while the release is in flight sends nothing', async () => {
+    await openMap('?passengers=2', { '1A': MINE() });
+    const release = vi
+      .spyOn(seatsService, 'releaseSeat')
+      .mockReturnValue(new Promise(() => undefined));
+
+    await userEvent.click(seatButton('1A'));
+    await userEvent.click(seatButton('1A'));
+    await userEvent.click(removeButton('1A'));
+
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+
+  it('the × of a listed seat releases only that seat', async () => {
+    await openMap('?passengers=3', { '1A': MINE(), '10C': MINE() });
+    const release = vi.spyOn(seatsService, 'releaseSeat').mockResolvedValue(released('10C'));
+
+    await userEvent.click(removeButton('10C'));
+
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(release).toHaveBeenCalledWith(FLIGHT_ID, seatId('10C'), SESSION_ID);
+    await waitFor(() => expect(listed()).toEqual(['1A']));
+    expect(seatButton('10C')).toHaveAccessibleName('Asiento 10C, Economy, disponible');
+    expect(screen.getByTestId('selection-progress')).toHaveTextContent('1 de 3');
+  });
+
+  it('a released seat frees the cap: an available seat can be locked again', async () => {
+    await openMap('?passengers=1', { '1A': MINE() });
+    vi.spyOn(seatsService, 'releaseSeat').mockResolvedValue(released('1A'));
+    const lock = vi.spyOn(seatsService, 'lockSeat').mockReturnValue(new Promise(() => undefined));
+
+    await userEvent.click(removeButton('1A'));
+    await waitFor(() => expect(listed()).toEqual([]));
+    await userEvent.click(seatButton('5D'));
+
+    expect(lock).toHaveBeenCalledTimes(1);
+  });
+
+  it('"Liberar todos" releases every own seat in parallel and is disabled meanwhile', async () => {
+    await openMap('?passengers=3', { '1A': MINE(), '2B': MINE(), '10C': MINE() });
+    const resolvers = new Map<string, () => void>();
+    const release = vi
+      .spyOn(seatsService, 'releaseSeat')
+      .mockImplementation(
+        (_flightId, id) =>
+          new Promise((r) =>
+            resolvers.set(id, () => r({ flightId: FLIGHT_ID, seatId: id, status: 'AVAILABLE' })),
+          ),
+      );
+
+    await userEvent.click(releaseAllButton());
+
+    expect(release).toHaveBeenCalledTimes(3);
+    expect(new Set(release.mock.calls.map((c) => c[1]))).toEqual(
+      new Set([seatId('1A'), seatId('2B'), seatId('10C')]),
+    );
+    expect(releaseAllButton()).toBeDisabled();
+    expect(removeButton('2B')).toBeDisabled();
+    expect(seatButton('2B')).toBeDisabled();
+
+    await act(async () => resolvers.forEach((resolve) => resolve()));
+
+    expect(screen.getByTestId('selection-progress')).toHaveTextContent('0 de 3');
+    expect(listed()).toEqual([]);
+    expect(
+      within(panel()).queryByRole('button', { name: 'Liberar todos' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('"Liberar todos" with a partial failure keeps the failed seat as mine and says so (Q5)', async () => {
+    await openMap('?passengers=3', { '1A': MINE(), '2B': MINE(), '10C': MINE() });
+    vi.spyOn(seatsService, 'releaseSeat').mockImplementation(async (_flightId, id) => {
+      if (id === seatId('2B')) {
+        throw new ApiError(
+          503,
+          'Servicio no disponible temporalmente, intenta de nuevo en un momento',
+        );
+      }
+      return { flightId: FLIGHT_ID, seatId: id, status: 'AVAILABLE' };
+    });
+
+    await userEvent.click(releaseAllButton());
+
+    await waitFor(() => expect(listed()).toEqual(['2B']));
+    expect(seatButton('2B')).toHaveAccessibleName('Asiento 2B, Business, seleccionado por ti');
+    expect(seatButton('2B')).toBeEnabled();
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
+    expect(screen.getByTestId('toast-region')).toHaveTextContent(
+      'No pudimos liberar el asiento 2B',
+    );
+    expect(releaseAllButton()).toBeEnabled();
+  });
+
+  it('names every seat that failed when several do', async () => {
+    await openMap('?passengers=3', { '1A': MINE(), '2B': MINE(), '10C': MINE() });
+    vi.spyOn(seatsService, 'releaseSeat').mockImplementation(async (_flightId, id) => {
+      if (id === seatId('10C')) return { flightId: FLIGHT_ID, seatId: id, status: 'AVAILABLE' };
+      throw new ApiError(0, 'No se pudo conectar con el servidor');
+    });
+
+    await userEvent.click(releaseAllButton());
+
+    expect(await screen.findByText('No pudimos liberar los asientos 1A y 2B')).toBeInTheDocument();
+    expect(listed()).toEqual(['1A', '2B']);
+  });
+
+  it('when the lock store is down a single release keeps the seat and shows the error', async () => {
+    await openMap('?passengers=2', { '1A': MINE() });
+    vi.spyOn(seatsService, 'releaseSeat').mockRejectedValue(
+      new ApiError(503, 'Servicio no disponible temporalmente, intenta de nuevo en un momento'),
+    );
+
+    await userEvent.click(seatButton('1A'));
+
+    expect(await screen.findByText(/Servicio no disponible/)).toBeInTheDocument();
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, seleccionado por ti');
+    expect(seatButton('1A')).toBeEnabled();
+  });
+
+  it.each([
+    [404, 'Este asiento ya no está seleccionado', {}, 'disponible'],
+    [
+      403,
+      'Este asiento está seleccionado por otro pasajero',
+      LOCKED_BY_OTHER,
+      'bloqueado por otro pasajero',
+    ],
+  ])(
+    'on a %i the seat is no longer mine: shows the reason and refreshes the map without skeleton',
+    async (status, message, refreshed, appearance) => {
+      const getSeatMap = vi
+        .spyOn(seatsService, 'getSeatMap')
+        .mockResolvedValueOnce(buildSeatMap({ '1A': MINE() }))
+        .mockResolvedValueOnce(buildSeatMap({ '1A': refreshed }));
+      renderView('?passengers=2');
+      await waitFor(() => expect(seatButton('1A')).toHaveAccessibleName(/seleccionado por ti$/));
+      vi.spyOn(seatsService, 'releaseSeat').mockRejectedValue(new ApiError(status, message));
+
+      await userEvent.click(seatButton('1A'));
+
+      expect(screen.getByTestId('toast-region')).toHaveTextContent(message);
+      await waitFor(() =>
+        expect(seatButton('1A')).toHaveAccessibleName(`Asiento 1A, Business, ${appearance}`),
+      );
+      expect(getSeatMap).toHaveBeenCalledTimes(2);
+      expect(screen.queryByTestId('seat-map-skeleton')).not.toBeInTheDocument();
+      expect(screen.getByTestId('selection-progress')).toHaveTextContent('0 de 2');
+    },
+  );
+
+  it('offers no "Liberar todos" without own seats', async () => {
+    await openMap('?passengers=2', { '4A': LOCKED_BY_OTHER });
+    expect(
+      within(panel()).queryByRole('button', { name: 'Liberar todos' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('"Continuar al pago" waits while a release is in flight', async () => {
+    await openMap('?passengers=1', { '1A': MINE() });
+    vi.spyOn(seatsService, 'releaseSeat').mockReturnValue(new Promise(() => undefined));
+    const continueButton = within(panel()).getByRole('button', { name: 'Continuar al pago' });
+    expect(continueButton).toBeEnabled();
+
+    await userEvent.click(removeButton('1A'));
+
+    expect(continueButton).toBeDisabled();
   });
 });

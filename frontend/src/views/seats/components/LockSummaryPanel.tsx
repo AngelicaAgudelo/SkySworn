@@ -3,6 +3,9 @@ import { Button } from '../../../components/ui/Button';
 import { formatPrice } from '../../flights/format';
 import { SEAT_CLASS_LABELS } from '../seatAppearance';
 
+const TEXT_ACTION =
+  'rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent';
+
 /** COP has no cents: each seat price is rounded once, and the total adds those prices. */
 function seatPrice(basePrice: number, seat: SeatDTO): number {
   return Math.round(basePrice * seat.priceModifier);
@@ -13,6 +16,10 @@ export interface LockSummaryPanelProps {
   seats: SeatDTO[];
   passengers: number;
   basePrice: number;
+  /** Seats with a request in flight: their controls wait for it. */
+  pendingSeatIds: ReadonlySet<string>;
+  onRelease: (seat: SeatDTO) => void;
+  onReleaseAll: () => void;
   onContinue: () => void;
 }
 
@@ -20,9 +27,13 @@ export function LockSummaryPanel({
   seats,
   passengers,
   basePrice,
+  pendingSeatIds,
+  onRelease,
+  onReleaseAll,
   onContinue,
 }: LockSummaryPanelProps) {
   const total = seats.reduce((sum, seat) => sum + seatPrice(basePrice, seat), 0);
+  const busy = seats.some((seat) => pendingSeatIds.has(seat.id));
   return (
     <section
       aria-label="Tu selección"
@@ -41,12 +52,35 @@ export function LockSummaryPanel({
               <span className="font-semibold text-sw-charcoal">
                 {seat.seatNumber} — {SEAT_CLASS_LABELS[seat.seatClass]}
               </span>
-              <span className="tabular-nums text-sw-charcoal">
-                {formatPrice(seatPrice(basePrice, seat))}
+              <span className="flex items-center gap-2">
+                <span className="tabular-nums text-sw-charcoal">
+                  {formatPrice(seatPrice(basePrice, seat))}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Liberar asiento ${seat.seatNumber}`}
+                  title={`Liberar asiento ${seat.seatNumber}`}
+                  disabled={pendingSeatIds.has(seat.id)}
+                  aria-busy={pendingSeatIds.has(seat.id) || undefined}
+                  onClick={() => onRelease(seat)}
+                  className={`${TEXT_ACTION} flex h-8 w-8 items-center justify-center text-xl leading-none`}
+                >
+                  ×
+                </button>
               </span>
             </li>
           ))}
         </ul>
+      )}
+      {seats.length > 0 && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onReleaseAll}
+          className={`${TEXT_ACTION} -mt-2 self-end px-2 py-1 text-sm`}
+        >
+          Liberar todos
+        </button>
       )}
       <p
         data-testid="selection-total"
@@ -57,7 +91,11 @@ export function LockSummaryPanel({
           {formatPrice(total)}
         </span>
       </p>
-      <Button disabled={seats.length !== passengers} onClick={onContinue} className="w-full">
+      <Button
+        disabled={seats.length !== passengers || busy}
+        onClick={onContinue}
+        className="w-full"
+      >
         Continuar al pago
       </Button>
     </section>

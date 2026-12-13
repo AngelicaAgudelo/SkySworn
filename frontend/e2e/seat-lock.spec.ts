@@ -95,4 +95,60 @@ test.describe('seat locking', () => {
     ).toBeDisabled();
     await tabB.screenshot({ path: test.info().outputPath('seat-lock-409.png'), fullPage: true });
   });
+
+  test('releases one seat with ×, another with a click, then the rest with "Liberar todos"', async ({
+    page,
+    request,
+  }) => {
+    const flightId = await firstFlightId(request, dayFromToday(4));
+    await page.goto(`/flights/${flightId}/seats?passengers=2`);
+    const panel = page.getByRole('region', { name: 'Tu selección' });
+    const progress = panel.getByTestId('selection-progress');
+    const seatButton = (seat: string, state: string) =>
+      page.getByRole('button', { name: `${seat}, ${state}` });
+
+    const [first, second] = await seatNamesAvailable(page, 2);
+    for (const seat of [first, second]) {
+      await seatButton(seat, 'disponible').click();
+      await expect(seatButton(seat, 'seleccionado por ti')).toBeVisible();
+    }
+    await expect(progress).toHaveText('Asientos seleccionados: 2 de 2');
+    const seatNumber = (seat: string) => seat.replace(/^Asiento (\w+),.*$/, '$1');
+
+    await panel.getByRole('button', { name: `Liberar asiento ${seatNumber(first)}` }).click();
+    await expect(seatButton(first, 'disponible')).toBeEnabled();
+    await expect(progress).toHaveText('Asientos seleccionados: 1 de 2');
+    await expect(panel.getByRole('listitem')).toHaveCount(1);
+    await page.screenshot({
+      path: test.info().outputPath('seat-release-1-of-2.png'),
+      fullPage: true,
+      animations: 'disabled',
+    });
+
+    await seatButton(second, 'seleccionado por ti').click();
+    await expect(seatButton(second, 'disponible')).toBeEnabled();
+    await expect(progress).toHaveText('Asientos seleccionados: 0 de 2');
+
+    for (const seat of [first, second]) {
+      await seatButton(seat, 'disponible').click();
+      await expect(seatButton(seat, 'seleccionado por ti')).toBeVisible();
+    }
+    await panel.getByRole('button', { name: 'Liberar todos' }).click();
+    for (const seat of [first, second]) {
+      await expect(seatButton(seat, 'disponible')).toBeEnabled();
+    }
+    await expect(progress).toHaveText('Asientos seleccionados: 0 de 2');
+    await expect(panel.getByRole('button', { name: 'Liberar todos' })).toHaveCount(0);
+    await page.screenshot({
+      path: test.info().outputPath('seat-release-all.png'),
+      fullPage: true,
+      animations: 'disabled',
+    });
+
+    // The server agrees: after F5 nothing is held by this tab.
+    await page.reload();
+    await expect(seatButton(first, 'disponible')).toBeVisible();
+    await expect(seatButton(second, 'disponible')).toBeVisible();
+    await expect(progress).toHaveText('Asientos seleccionados: 0 de 2');
+  });
 });
