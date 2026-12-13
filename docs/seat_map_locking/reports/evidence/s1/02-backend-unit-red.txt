@@ -1,0 +1,20 @@
+    4 import type { ActiveSeatLock, SeatLockPort } from './ports/seat-lock.port';
+                    ~~~~~~~~~~~~~~
+    src/seats/seats.service.spec.ts:7:38 - error TS2307: Cannot find module './seats.repository' or its corresponding type declarations.
+
+    7 import type { SeatsRepository } from './seats.repository';
+                                           ~~~~~~~~~~~~~~~~~~~~
+    src/seats/seats.service.spec.ts:8:30 - error TS2307: Cannot find module './seats.service' or its corresponding type declarations.
+
+    8 import { SeatsService } from './seats.service';
+                                   ~~~~~~~~~~~~~~~~~
+    src/seats/seats.service.spec.ts:142:23 - error TS7006: Parameter 's' implicitly has an 'any' type.
+
+    142     expect(seats.map((s) => s.status)).toEqual([SeatStatus.AVAILABLE]);
+                              ~
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        11.702 s
+Ran all test suites matching /src\\seats/i.

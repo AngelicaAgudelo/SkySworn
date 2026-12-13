@@ -1,0 +1,935 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/views/flights/FlightsView.test.tsx (31 tests | 5 failed) 11759ms
+   ❯ FlightsView (31)
+     ❯ passengers stepper after a search (7)
+       × re-runs the search with the new count: raising 4 to 5 drops the 4-seat flight 587ms
+       × "Seleccionar" then opens the seat map with the new count 1508ms
+       × lowering the count brings the 4-seat flight back 1510ms
+       × re-runs a search that is still loading so a stale count never lands 270ms
+       × does not search with an invalid form and drops the results that no longer match the count 598ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > re-runs the search with the new count: raising 4 to 5 drops the 4-seat flight
+AssertionError: expected last "searchFlights" call to have been called with [ …(2) ]
+
+- Expected
++ Received
+
+@@ -1,11 +1,11 @@
+  [
+    {
+      "departureDate": "2099-12-20",
+      "destination": "MDE",
+      "origin": "BOG",
+-     "passengers": 5,
++     "passengers": 4,
+      "tripType": "ONE_WAY",
+    },
+    AbortSignal {
+      Symbol(kEvents): undefined,
+      Symbol(events.maxEventTargetListeners): 0,
+
+ ❯ src/views/flights/FlightsView.test.tsx:310:19
+    308|       await user.click(screen.getByRole('button', { name: 'Agregar un …
+    309|
+    310|       expect(spy).toHaveBeenLastCalledWith(
+       |                   ^
+    311|         expect.objectContaining({ passengers: 5 }),
+    312|         expect.any(AbortSignal),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > "Seleccionar" then opens the seat map with the new count
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <article
+  aria-label="Vuelo SK013-1220"
+  class="flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"
+>
+  <div
+    class="flex flex-1 flex-col gap-2"
+  >
+    <div
+      class="flex items-center gap-3"
+    >
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+          data-testid="departure-time"
+        >
+          14:45
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          BOG
+        </p>
+      </div>
+      <div
+        class="flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"
+      >
+        <span>
+          55 min
+        </span>
+        <span
+          aria-hidden="true"
+          class="my-1 h-px w-full bg-sw-peach"
+        />
+        <span>
+          Directo
+        </span>
+      </div>
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+        >
+          15:40
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          MDE
+        </p>
+      </div>
+    </div>
+    <p
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"
+    >
+      <span
+        class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+      >
+        A tiempo
+      </span>
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        SK013-1220
+      </span>
+      <span>
+        Hora local (Colombia)
+      </span>
+      <span>
+        4 cupos disponibles
+      </span>
+    </p>
+  </div>
+  <div
+    class="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"
+  >
+    <div
+      class="sm:text-right"
+    >
+      <p
+        class="text-xs text-sw-muted"
+      >
+        Tarifa desde
+      </p>
+      <p
+        class="font-heading text-xl font-bold text-sw-red"
+        data-testid="flight-price"
+      >
+        $ 250.000
+      </p>
+    </div>
+    <button
+      class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "
+      type="button"
+    >
+      <img
+        alt=""
+        class="h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"
+        src="/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"
+      />
+      Seleccionar
+    </button>
+  </div>
+</article> instead
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <div
+        class="flex flex-col gap-6"
+      >
+        <section
+          aria-labelledby="search-title"
+          class="flex flex-col gap-3"
+        >
+          <h1
+            class="flex items-center gap-3 text-2xl font-bold text-sw-red sm:text-3xl"
+            id="search-title"
+          >
+            <img
+              alt=""
+              class="h-12 w-12 shrink-0 object-contain"
+              src="/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/search-flights.png"
+            />
+            Tu próximo destino, más cerca.
+          </h1>
+          <form
+            aria-label="Buscar vuelos"
+            class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+            novalidate=""
+          >
+            <div
+              class="mb-4"
+            >
+              <div
+                aria-label="Tipo de viaje"
+                class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+                role="radiogroup"
+              >
+                <button
+                  aria-checked="true"
+                  class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+                  role="radio"
+                  tabindex="0"
+                  type="button"
+                >
+                  Solo ida
+                </button>
+                <button
+                  aria-checked="false"
+                  class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+                  role="radio"
+                  tabindex="-1"
+                  type="button"
+                >
+                  Ida y vuelta
+                </button>
+              </div>
+            </div>
+            <div
+              class="grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[2fr_1fr_auto_auto]"
+            >
+              <div
+                class="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:col-span-2 lg:col-span-1"
+              >
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium text-sw-charcoal"
+                    for=":r21:"
+                  >
+                    Origen
+                  </label>
+                  <select
+                    aria-invalid="false"
+                    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange focus-visible:ring-2 focus-visible:ring-sw-orange border-sw-border "
+                    id=":r21:"
+                  >
+                    <option
+                      value=""
+                    >
+                      Selecciona
+                    </option>
+                    <option
+                      value="BOG"
+                    >
+                      BOG — Bogotá
+                    </option>
+                    <option
+                      value="MDE"
+                    >
+                      MDE — Medellín
+                    </option>
+                    <option
+                      value="CTG"
+                    >
+                      CTG — Cartagena
+                    </option>
+                    <option
+                      value="CLO"
+                    >
+                      CLO — Cali
+                    </option>
+                  </select>
+                </div>
+                <button
+                  aria-label="Invertir origen y destino"
+                  class="mt-6 flex h-[2.875rem] w-10 items-center justify-center rounded-sw-pill border border-sw-border bg-sw-white text-sw-red transition-colors hover:border-sw-orange hover:bg-sw-ivory"
+                  title="Invertir origen y destino"
+                  type="button"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="inline-block shrink-0 bg-current h-5 w-5"
+                    data-testid="icon-swap"
+                    style="mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M4%208h15'/%3e%3cpath%20d='M15.5%204.5%2019%208l-3.5%203.5'/%3e%3cpath%20d='M20%2016H5'/%3e%3cpath%20d='M8.5%2012.5%205%2016l3.5%203.5'/%3e%3c/svg%3e\") center / contain no-repeat;"
+                  />
+                </button>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium text-sw-charcoal"
+                    for=":r22:"
+                  >
+                    Destino
+                  </label>
+                  <select
+                    aria-invalid="false"
+                    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange focus-visible:ring-2 focus-visible:ring-sw-orange border-sw-bord...
+ ❯ src/views/flights/FlightsView.test.tsx:325:81
+    323|       await user.click(screen.getByRole('button', { name: 'Agregar un …
+    324|       await waitFor(() =>
+    325|         expect(screen.queryByRole('article', { name: 'Vuelo SK013-1220…
+       |                                                                                 ^
+    326|       );
+    327|       const card = screen.getByRole('article', { name: 'Vuelo SK011-12…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > lowering the count brings the 4-seat flight back
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <article
+  aria-label="Vuelo SK013-1220"
+  class="flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"
+>
+  <div
+    class="flex flex-1 flex-col gap-2"
+  >
+    <div
+      class="flex items-center gap-3"
+    >
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+          data-testid="departure-time"
+        >
+          14:45
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          BOG
+        </p>
+      </div>
+      <div
+        class="flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"
+      >
+        <span>
+          55 min
+        </span>
+        <span
+          aria-hidden="true"
+          class="my-1 h-px w-full bg-sw-peach"
+        />
+        <span>
+          Directo
+        </span>
+      </div>
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+        >
+          15:40
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          MDE
+        </p>
+      </div>
+    </div>
+    <p
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"
+    >
+      <span
+        class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+      >
+        A tiempo
+      </span>
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        SK013-1220
+      </span>
+      <span>
+        Hora local (Colombia)
+      </span>
+      <span>
+        4 cupos disponibles
+      </span>
+    </p>
+  </div>
+  <div
+    class="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"
+  >
+    <div
+      class="sm:text-right"
+    >
+      <p
+        class="text-xs text-sw-muted"
+      >
+        Tarifa desde
+      </p>
+      <p
+        class="font-heading text-xl font-bold text-sw-red"
+        data-testid="flight-price"
+      >
+        $ 250.000
+      </p>
+    </div>
+    <button
+      class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "
+      type="button"
+    >
+      <img
+        alt=""
+        class="h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"
+        src="/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"
+      />
+      Seleccionar
+    </button>
+  </div>
+</article> instead
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <div
+        class="flex flex-col gap-6"
+      >
+        <section
+          aria-labelledby="search-title"
+          class="flex flex-col gap-3"
+        >
+          <h1
+            class="flex items-center gap-3 text-2xl font-bold text-sw-red sm:text-3xl"
+            id="search-title"
+          >
+            <img
+              alt=""
+              class="h-12 w-12 shrink-0 object-contain"
+              src="/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/search-flights.png"
+            />
+            Tu próximo destino, más cerca.
+          </h1>
+          <form
+            aria-label="Buscar vuelos"
+            class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+            novalidate=""
+          >
+            <div
+              class="mb-4"
+            >
+              <div
+                aria-label="Tipo de viaje"
+                class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+                role="radiogroup"
+              >
+                <button
+                  aria-checked="true"
+                  class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+                  role="radio"
+                  tabindex="0"
+                  type="button"
+                >
+                  Solo ida
+                </button>
+                <button
+                  aria-checked="false"
+                  class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+                  role="radio"
+                  tabindex="-1"
+                  type="button"
+                >
+                  Ida y vuelta
+                </button>
+              </div>
+            </div>
+            <div
+              class="grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[2fr_1fr_auto_auto]"
+            >
+              <div
+                class="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:col-span-2 lg:col-span-1"
+              >
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium text-sw-charcoal"
+                    for=":r26:"
+                  >
+                    Origen
+                  </label>
+                  <select
+                    aria-invalid="false"
+                    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange focus-visible:ring-2 focus-visible:ring-sw-orange border-sw-border "
+                    id=":r26:"
+                  >
+                    <option
+                      value=""
+                    >
+                      Selecciona
+                    </option>
+                    <option
+                      value="BOG"
+                    >
+                      BOG — Bogotá
+                    </option>
+                    <option
+                      value="MDE"
+                    >
+                      MDE — Medellín
+                    </option>
+                    <option
+                      value="CTG"
+                    >
+                      CTG — Cartagena
+                    </option>
+                    <option
+                      value="CLO"
+                    >
+                      CLO — Cali
+                    </option>
+                  </select>
+                </div>
+                <button
+                  aria-label="Invertir origen y destino"
+                  class="mt-6 flex h-[2.875rem] w-10 items-center justify-center rounded-sw-pill border border-sw-border bg-sw-white text-sw-red transition-colors hover:border-sw-orange hover:bg-sw-ivory"
+                  title="Invertir origen y destino"
+                  type="button"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="inline-block shrink-0 bg-current h-5 w-5"
+                    data-testid="icon-swap"
+                    style="mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M4%208h15'/%3e%3cpath%20d='M15.5%204.5%2019%208l-3.5%203.5'/%3e%3cpath%20d='M20%2016H5'/%3e%3cpath%20d='M8.5%2012.5%205%2016l3.5%203.5'/%3e%3c/svg%3e\") center / contain no-repeat;"
+                  />
+                </button>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium text-sw-charcoal"
+                    for=":r27:"
+                  >
+                    Destino
+                  </label>
+                  <select
+                    aria-invalid="false"
+                    class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange focus-visible:ring-2 focus-visible:ring-sw-orange border-sw-bord...
+ ❯ src/views/flights/FlightsView.test.tsx:338:81
+    336|       await user.click(screen.getByRole('button', { name: 'Agregar un …
+    337|       await waitFor(() =>
+    338|         expect(screen.queryByRole('article', { name: 'Vuelo SK013-1220…
+       |                                                                                 ^
+    339|       );
+    340|       await user.click(screen.getByRole('button', { name: 'Quitar un p…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > re-runs a search that is still loading so a stale count never lands
+AssertionError: expected "searchFlights" to be called 2 times, but got 1 times
+ ❯ src/views/flights/FlightsView.test.tsx:355:19
+    353|       await user.click(screen.getByRole('button', { name: 'Agregar un …
+    354|
+    355|       expect(spy).toHaveBeenCalledTimes(2);
+       |                   ^
+    356|       expect(spy.mock.calls[0][1]?.aborted).toBe(true);
+    357|       expect(spy).toHaveBeenLastCalledWith(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > does not search with an invalid form and drops the results that no longer match the count
+TestingLibraryElementError: Found multiple elements with the role "article"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+<article
+  aria-label="Vuelo SK011-1220"
+  class="flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"
+>
+  <div
+    class="flex flex-1 flex-col gap-2"
+  >
+    <div
+      class="flex items-center gap-3"
+    >
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+          data-testid="departure-time"
+        >
+          05:15
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          BOG
+        </p>
+      </div>
+      <div
+        class="flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"
+      >
+        <span>
+          55 min
+        </span>
+        <span
+          aria-hidden="true"
+          class="my-1 h-px w-full bg-sw-peach"
+        />
+        <span>
+          Directo
+        </span>
+      </div>
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+        >
+          06:10
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          MDE
+        </p>
+      </div>
+    </div>
+    <p
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"
+    >
+      <span
+        class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+      >
+        A tiempo
+      </span>
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        SK011-1220
+      </span>
+      <span>
+        Hora local (Colombia)
+      </span>
+      <span>
+        96 cupos disponibles
+      </span>
+    </p>
+  </div>
+  <div
+    class="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"
+  >
+    <div
+      class="sm:text-right"
+    >
+      <p
+        class="text-xs text-sw-muted"
+      >
+        Tarifa desde
+      </p>
+      <p
+        class="font-heading text-xl font-bold text-sw-red"
+        data-testid="flight-price"
+      >
+        $ 250.000
+      </p>
+    </div>
+    <button
+      class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "
+      type="button"
+    >
+      <img
+        alt=""
+        class="h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"
+        src="/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"
+      />
+      Seleccionar
+    </button>
+  </div>
+</article>
+
+Ignored nodes: comments, script, style
+<article
+  aria-label="Vuelo SK013-1220"
+  class="flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"
+>
+  <div
+    class="flex flex-1 flex-col gap-2"
+  >
+    <div
+      class="flex items-center gap-3"
+    >
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+          data-testid="departure-time"
+        >
+          14:45
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          BOG
+        </p>
+      </div>
+      <div
+        class="flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"
+      >
+        <span>
+          55 min
+        </span>
+        <span
+          aria-hidden="true"
+          class="my-1 h-px w-full bg-sw-peach"
+        />
+        <span>
+          Directo
+        </span>
+      </div>
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+        >
+          15:40
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          MDE
+        </p>
+      </div>
+    </div>
+    <p
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"
+    >
+      <span
+        class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+      >
+        A tiempo
+      </span>
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        SK013-1220
+      </span>
+      <span>
+        Hora local (Colombia)
+      </span>
+      <span>
+        4 cupos disponibles
+      </span>
+    </p>
+  </div>
+  <div
+    class="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"
+  >
+    <div
+      class="sm:text-right"
+    >
+      <p
+        class="text-xs text-sw-muted"
+      >
+        Tarifa desde
+      </p>
+      <p
+        class="font-heading text-xl font-bold text-sw-red"
+        data-testid="flight-price"
+      >
+        $ 250.000
+      </p>
+    </div>
+    <button
+      class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "
+      type="button"
+    >
+      <img
+        alt=""
+        class="h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"
+        src="/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"
+      />
+      Seleccionar
+    </button>
+  </div>
+</article>
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <section
+        aria-labelledby="search-title"
+        class="flex flex-col gap-3"
+      >
+        <h1
+          class="flex items-center gap-3 text-2xl font-bold text-sw-red sm:text-3xl"
+          id="search-title"
+        >
+          <img
+            alt=""
+            class="h-12 w-12 shrink-0 object-contain"
+            src="/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/search-flights.png"
+          />
+          Tu próximo destino, más cerca.
+        </h1>
+        <form
+          aria-label="Buscar vuelos"
+          class="rounded-sw-lg bg-sw-white p-4 shadow-sw-card sm:p-6"
+          novalidate=""
+        >
+          <div
+            class="mb-4"
+          >
+            <div
+              aria-label="Tipo de viaje"
+              class="inline-flex rounded-sw-md border border-sw-border bg-sw-ivory p-1"
+              role="radiogroup"
+            >
+              <button
+                aria-checked="true"
+                class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange bg-sw-white text-sw-red shadow-sw-card"
+                role="radio"
+                tabindex="0"
+                type="button"
+              >
+                Solo ida
+              </button>
+              <button
+                aria-checked="false"
+                class="rounded-sw-sm px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sw-orange text-sw-muted hover:text-sw-charcoal"
+                role="radio"
+                tabindex="-1"
+                type="button"
+              >
+                Ida y vuelta
+              </button>
+            </div>
+          </div>
+          <div
+            class="grid gap-4 sm:grid-cols-2 lg:items-start lg:grid-cols-[2fr_1fr_auto_auto]"
+          >
+            <div
+              class="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:col-span-2 lg:col-span-1"
+            >
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium text-sw-charcoal"
+                  for=":r2p:"
+                >
+                  Origen
+                </label>
+                <select
+                  aria-invalid="false"
+                  class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange focus-visible:ring-2 focus-visible:ring-sw-orange border-sw-border "
+                  id=":r2p:"
+                >
+                  <option
+                    value=""
+                  >
+                    Selecciona
+                  </option>
+                  <option
+                    value="BOG"
+                  >
+                    BOG — Bogotá
+                  </option>
+                  <option
+                    value="MDE"
+                  >
+                    MDE — Medellín
+                  </option>
+                  <option
+                    value="CTG"
+                  >
+                    CTG — Cartagena
+                  </option>
+                  <option
+                    value="CLO"
+                  >
+                    CLO — Cali
+                  </option>
+                </select>
+              </div>
+              <button
+                aria-label="Invertir origen y destino"
+                class="mt-6 flex h-[2.875rem] w-10 items-center justify-center rounded-sw-pill border border-sw-border bg-sw-white text-sw-red transition-colors hover:border-sw-orange hover:bg-sw-ivory"
+                title="Invertir origen y destino"
+                type="button"
+              >
+                <span
+                  aria-hidden="true"
+                  class="inline-block shrink-0 bg-current h-5 w-5"
+                  data-testid="icon-swap"
+                  style="mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M4%208h15'/%3e%3cpath%20d='M15.5%204.5%2019%208l-3.5%203.5'/%3e%3cpath%20d='M20%2016H5'/%3e%3cpath%20d='M8.5%2012.5%205%2016l3.5%203.5'/%3e%3c/svg%3e\") center / contain no-repeat;"
+                />
+              </button>
+              <div
+                class="flex flex-col gap-1"
+              >
+                <label
+                  class="text-sm font-medium text-sw-charcoal"
+                  for=":r2q:"
+                >
+                  Destino
+                </label>
+                <select
+                  aria-describedby=":r2q:-error"
+                  aria-invalid="true"
+                  class="w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange focus-visible:ring-2 focus-visible:ring-sw-orange border-sw-red "
+                  id=":r2q:"
+                >
+                  <option
+                    value=""
+                  >
+                    ...
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getElementError ../node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError ../node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/FlightsView.test.tsx:393:21
+    391|
+    392|       expect(spy).toHaveBeenCalledTimes(1);
+    393|       expect(screen.queryByRole('article')).not.toBeInTheDocument();
+       |                     ^
+    394|       expect(screen.getByText(/Elige origen, destino y fecha/)).toBeIn…
+    395|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 26 passed (31)
+   Start at  09:24:07
+   Duration  16.04s (tests 81%, environment 11%, setup 3%, import 3%, transform 2%)
+

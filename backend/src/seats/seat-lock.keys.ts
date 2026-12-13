@@ -1,30 +1,48 @@
 /**
- * Redis contract for temporary seat locks (decision Q3, provisional until Objective 2):
+ * Redis contract for temporary seat locks (spec §4, decision Q1):
  *
- *   seat-lock:{flightId}:{seatId}   (value: session id; TTL = lock duration)
+ *   lock:flight:{flightId}:seat:{seatId}    value `{ sessionId, expiresAt }`, TTL = lock duration
+ *   session_locks:{flightId}:{sessionId}    Set of the seatIds a session holds on a flight
+ *   locks:expirations                       Sorted Set, member `{flightId}:{seatId}`, score = expiry
+ *   locks:holders                           Hash, field `{flightId}:{seatId}`, value = sessionId (D2)
  *
- * Objective 1 only reads them to subtract them from `availableSeats`.
+ * The holders hash outlives the lock key, so the expiration worker knows which session index
+ * to clean once Redis has dropped the expired lock.
  */
-export const SEAT_LOCK_PREFIX = 'seat-lock';
+export const EXPIRATIONS_KEY = 'locks:expirations';
+export const HOLDERS_KEY = 'locks:holders';
+export const LOCK_KEY_PREFIX = 'lock:flight:';
+export const SESSION_LOCKS_PREFIX = 'session_locks:';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const KEY = /^seat-lock:([0-9a-f-]{36}):.+$/i;
 
-function assertFlightId(flightId: string): void {
-  // Prevents building arbitrary SCAN patterns (`*`, `?`, `[`…).
-  if (!UUID.test(flightId)) throw new Error('Invalid flightId for a seat lock key');
+function assertUuid(value: string, name: string): void {
+  // Keeps glob characters (`*`, `?`, `[`) out of keys and SCAN patterns.
+  if (!UUID.test(value)) throw new Error(`Invalid ${name} for a seat lock key`);
 }
 
-export function seatLockKey(flightId: string, seatId: string): string {
-  assertFlightId(flightId);
-  return `${SEAT_LOCK_PREFIX}:${flightId}:${seatId}`;
+export function flightLockKeyPrefix(flightId: string): string {
+  assertUuid(flightId, 'flightId');
+  return `${LOCK_KEY_PREFIX}${flightId}:seat:`;
 }
 
-export function seatLockPattern(flightId: string): string {
-  assertFlightId(flightId);
-  return `${SEAT_LOCK_PREFIX}:${flightId}:*`;
+export function lockKey(flightId: string, seatId: string): string {
+  assertUuid(seatId, 'seatId');
+  return `${flightLockKeyPrefix(flightId)}${seatId}`;
 }
 
-export function flightIdFromLockKey(key: string): string | null {
-  return KEY.exec(key)?.[1] ?? null;
+export function flightLocksPattern(flightId: string): string {
+  return `${flightLockKeyPrefix(flightId)}*`;
+}
+
+export function expirationMember(flightId: string, seatId: string): string {
+  assertUuid(flightId, 'flightId');
+  assertUuid(seatId, 'seatId');
+  return `${flightId}:${seatId}`;
+}
+
+export function sessionLocksKey(flightId: string, sessionId: string): string {
+  assertUuid(flightId, 'flightId');
+  assertUuid(sessionId, 'sessionId');
+  return `${SESSION_LOCKS_PREFIX}${flightId}:${sessionId}`;
 }

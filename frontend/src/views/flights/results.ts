@@ -1,4 +1,5 @@
 import type {
+  FlightAvailabilityChangedPayload,
   FlightDTO,
   FlightSearchResponseDTO,
   FlightStatusChangedPayload,
@@ -36,4 +37,26 @@ export function applyStatusChange(
   const flight = findFlight(results, flightId);
   if (!flight || flight.status === status) return results;
   return replaceFlight(results, { ...flight, status });
+}
+
+/** Returns the same object when the flight is not on screen or already has that count. */
+export function applyAvailabilityChange(
+  results: FlightSearchResponseDTO,
+  { flightId, availableSeats }: FlightAvailabilityChangedPayload,
+): FlightSearchResponseDTO {
+  const flight = findFlight(results, flightId);
+  if (!flight || flight.availableSeats === availableSeats) return results;
+  return replaceFlight(results, { ...flight, availableSeats });
+}
+
+/**
+ * Q16: only flights with a seat for every passenger are shown. Applied at render time, so a
+ * flight hidden by a live drop comes back when seats free up again.
+ */
+export function withRoomFor(
+  results: FlightSearchResponseDTO,
+  passengers: number,
+): FlightSearchResponseDTO {
+  const withRoom = (flights: FlightDTO[]) => flights.filter((f) => f.availableSeats >= passengers);
+  return { outbound: withRoom(results.outbound), inbound: withRoom(results.inbound) };
 }

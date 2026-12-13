@@ -1,0 +1,6 @@
+Map URL: http://localhost:5173/flights/ac078368-994f-4141-8642-225362800d33/seats?passengers=2
+Seats verified: { first: '1B', second: '2B', third: '2C' }
+Console/Page errors: 0
+=== REDIS AFTER RELEASE ===
+
+

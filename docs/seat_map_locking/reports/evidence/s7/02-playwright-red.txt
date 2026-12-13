@@ -1,0 +1,161 @@
+[WebServer] (node:21300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:23652) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+[WebServer] (node:25360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:6028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:13228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:24960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:23076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chrome] › e2e\seat-polish.spec.ts:50:3 › seat map polish and accessibility (S7) › keeps "Tu selección" accessible without scrolling at 625 px and 640 px and renders the seat icon (7.5s)
+(node:24508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 [chrome] › e2e\seat-polish.spec.ts:94:3 › seat map polish and accessibility (S7) › differentiates available seat hover from blocked-by-other peach fill (5.4s)
+(node:3048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 [chrome] › e2e\seat-polish.spec.ts:135:3 › seat map polish and accessibility (S7) › passes keyboard navigation, visible focus and axe WCAG 2 A/AA with own seats at 1280 px and 640 px (6.7s)
+(node:6820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  4 [chrome-short-ttl] › e2e\hu2-full-flow.spec.ts:32:1 › full HU2 flow in two side-by-side tabs: passengers -> map -> multi-lock -> live sync -> manual release -> TTL expiry (6.7s)
+
+
+  1) [chrome] › e2e\seat-polish.spec.ts:50:3 › seat map polish and accessibility (S7) › keeps "Tu selección" accessible without scrolling at 625 px and 640 px and renders the seat icon 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('icon-seat')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('icon-seat') with timeout 5000ms
+      - waiting for getByTestId('icon-seat')
+
+
+      56 |     await openMap(page, flightId, 2);
+      57 |
+    > 58 |     await expect(page.getByTestId('icon-seat')).toBeVisible();
+         |                                                 ^
+      59 |
+      60 |     const panel = page.getByRole('region', { name: 'Tu selección' });
+      61 |     const continueButton = panel.getByRole('button', { name: 'Continuar al pago' });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\seat-polish.spec.ts:58:49
+
+    Error Context: test-results\seat-polish-seat-map-polis-5d9b2-x-and-renders-the-seat-icon-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\seat-polish-seat-map-polis-5d9b2-x-and-renders-the-seat-icon-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\seat-polish-seat-map-polis-5d9b2-x-and-renders-the-seat-icon-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chrome] › e2e\seat-polish.spec.ts:94:3 › seat map polish and accessibility (S7) › differentiates available seat hover from blocked-by-other peach fill 
+
+    Error: expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "rgb(255, 176, 120)"
+
+      126 |
+      127 |     expect(hoverBg).not.toBe(restingBg);
+    > 128 |     expect(hoverBg).not.toBe(blockedBg);
+          |                         ^
+      129 |     await tabA.screenshot({ path: test.info().outputPath('seat-hover-vs-blocked.png') });
+      130 |
+      131 |     await tabB.getByRole('region', { name: 'Tu selección' }).getByRole('button', { name: 'Liberar todos' }).click();
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\seat-polish.spec.ts:128:25
+
+    Error Context: test-results\seat-polish-seat-map-polis-13e86-blocked-by-other-peach-fill-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\seat-polish-seat-map-polis-13e86-blocked-by-other-peach-fill-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\seat-polish-seat-map-polis-13e86-blocked-by-other-peach-fill-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chrome] › e2e\seat-polish.spec.ts:135:3 › seat map polish and accessibility (S7) › passes keyboard navigation, visible focus and axe WCAG 2 A/AA with own seats at 1280 px and 640 px 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('button', { name: 'Asiento 1A, Business, seleccionado por ti' })
+    Expected: "true"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: 'Asiento 1A, Business, seleccionado por ti' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Asiento 1A, Business, seleccionado por ti' })
+        14 × locator resolved to <button type="button" data-column="A" data-appearance="mine" title="Asiento 1A, Business, seleccionado por ti" aria-label="Asiento 1A, Business, seleccionado por ti" class="inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-9 w-9 sm:h-10 sm:w-10 transition-[background-color,border-color,box-shadow,transform] duration-300 border-sw-coral bg-sw-coral text-sw-white hover:-translate-y-px ring-0">…</button>
+           - unexpected value "null"
+
+
+      157 |     await page.keyboard.press('Enter');
+      158 |     const firstMine = seatButton(page, first, 'seleccionado por ti');
+    > 159 |     await expect(firstMine).toHaveAttribute('aria-pressed', 'true');
+          |                             ^
+      160 |
+      161 |     await seatButton(page, second, 'disponible').click();
+      162 |     const panel = page.getByRole('region', { name: 'Tu selección' });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\seat-polish.spec.ts:159:29
+
+    Error Context: test-results\seat-polish-seat-map-polis-ee3d6-seats-at-1280-px-and-640-px-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\seat-polish-seat-map-polis-ee3d6-seats-at-1280-px-and-640-px-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\seat-polish-seat-map-polis-ee3d6-seats-at-1280-px-and-640-px-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chrome-short-ttl] › e2e\hu2-full-flow.spec.ts:32:1 › full HU2 flow in two side-by-side tabs: passengers -> map -> multi-lock -> live sync -> manual release -> TTL expiry 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 900
+    Received:    1649
+
+      64 |   const continueA = panelA.getByRole('button', { name: 'Continuar al pago' });
+      65 |   const ctaBox = await continueA.boundingBox();
+    > 66 |   expect(ctaBox!.y + ctaBox!.height).toBeLessThanOrEqual(900);
+         |                                      ^
+      67 |
+      68 |   // 4. Tab A locks 2 seats; Tab B sees both locked live; "Continuar al pago" enables with red countdown.
+      69 |   const available = tabA.getByRole('button', { name: /, disponible$/ });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\hu2-full-flow.spec.ts:66:38
+
+    Error Context: test-results\hu2-full-flow-full-HU2-flo-b0787-manual-release---TTL-expiry-chrome-short-ttl\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\hu2-full-flow-full-HU2-flo-b0787-manual-release---TTL-expiry-chrome-short-ttl\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\hu2-full-flow-full-HU2-flo-b0787-manual-release---TTL-expiry-chrome-short-ttl\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chrome] › e2e\seat-polish.spec.ts:50:3 › seat map polish and accessibility (S7) › keeps "Tu selección" accessible without scrolling at 625 px and 640 px and renders the seat icon 
+    [chrome] › e2e\seat-polish.spec.ts:94:3 › seat map polish and accessibility (S7) › differentiates available seat hover from blocked-by-other peach fill 
+    [chrome] › e2e\seat-polish.spec.ts:135:3 › seat map polish and accessibility (S7) › passes keyboard navigation, visible focus and axe WCAG 2 A/AA with own seats at 1280 px and 640 px 
+    [chrome-short-ttl] › e2e\hu2-full-flow.spec.ts:32:1 › full HU2 flow in two side-by-side tabs: passengers -> map -> multi-lock -> live sync -> manual release -> TTL expiry 

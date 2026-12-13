@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import {
+  FLIGHT_AVAILABILITY_CHANGED,
   FLIGHT_STATUS_CHANGED,
   FLIGHTS_SUBSCRIBE,
   type FlightStatusChangedPayload,
@@ -14,7 +15,11 @@ const payload: FlightStatusChangedPayload = {
 };
 
 function setup() {
-  const handlers = { onStatusChanged: vi.fn(), onReconnect: vi.fn() };
+  const handlers = {
+    onStatusChanged: vi.fn(),
+    onAvailabilityChanged: vi.fn(),
+    onReconnect: vi.fn(),
+  };
   const hook = renderHook((props) => useFlightSocket(props), { initialProps: handlers });
   return { handlers, hook, socket: lastSocket() };
 }
@@ -56,7 +61,7 @@ describe('useFlightSocket', () => {
 
   it('forwards status changes to the latest handler without reconnecting', () => {
     const { handlers, hook, socket } = setup();
-    const next = { onStatusChanged: vi.fn(), onReconnect: vi.fn() };
+    const next = { onStatusChanged: vi.fn(), onAvailabilityChanged: vi.fn(), onReconnect: vi.fn() };
     hook.rerender(next);
 
     act(() => socket.serverSend(FLIGHT_STATUS_CHANGED, payload));
@@ -64,6 +69,17 @@ describe('useFlightSocket', () => {
     expect(fakeSockets).toHaveLength(1);
     expect(handlers.onStatusChanged).not.toHaveBeenCalled();
     expect(next.onStatusChanged).toHaveBeenCalledWith(payload);
+  });
+
+  it('forwards availability changes to the latest handler', () => {
+    const { handlers, hook, socket } = setup();
+    const next = { onStatusChanged: vi.fn(), onAvailabilityChanged: vi.fn(), onReconnect: vi.fn() };
+    hook.rerender(next);
+
+    act(() => socket.serverSend(FLIGHT_AVAILABILITY_CHANGED, { flightId: 'a', availableSeats: 7 }));
+
+    expect(handlers.onAvailabilityChanged).not.toHaveBeenCalled();
+    expect(next.onAvailabilityChanged).toHaveBeenCalledWith({ flightId: 'a', availableSeats: 7 });
   });
 
   it('disconnects and drops its listeners on unmount', () => {

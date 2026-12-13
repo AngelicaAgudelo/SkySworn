@@ -1,6 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { AIRPORTS, TripType, type FlightSearchQuery } from '@skysworn/shared';
+import { BrandIcon } from '../../../components/ui/BrandIcon';
 import { Button } from '../../../components/ui/Button';
+import { FIELD_HEIGHT_CLASS } from '../../../components/ui/fieldStyles';
 import { Input } from '../../../components/ui/Input';
 import { SegmentedControl } from '../../../components/ui/SegmentedControl';
 import { Select } from '../../../components/ui/Select';
@@ -10,10 +12,12 @@ import {
   swapRoute,
   toSearchQuery,
   validateSearchForm,
+  withPassengers,
   withTripType,
   type SearchFormField,
   type SearchFormValues,
 } from '../searchForm';
+import { PassengerStepper } from './PassengerStepper';
 
 const AIRPORT_OPTIONS = AIRPORTS.map((a) => ({ value: a.code, label: `${a.code} — ${a.city}` }));
 const TRIP_TYPE_OPTIONS = [
@@ -23,12 +27,19 @@ const TRIP_TYPE_OPTIONS = [
 
 export interface SearchBarProps {
   onSearch: (query: FlightSearchQuery) => void;
+  /** Called on every stepper change with the form's query, or `null` while the form is invalid. */
+  onPassengersChange?: (query: FlightSearchQuery | null) => void;
   loading?: boolean;
   /** `YYYY-MM-DD` in UTC; defaults to today UTC. */
   today?: string;
 }
 
-export function SearchBar({ onSearch, loading = false, today = todayUtc() }: SearchBarProps) {
+export function SearchBar({
+  onSearch,
+  onPassengersChange,
+  loading = false,
+  today = todayUtc(),
+}: SearchBarProps) {
   const [values, setValues] = useState<SearchFormValues>(EMPTY_SEARCH_FORM);
   const [touched, setTouched] = useState<Partial<Record<SearchFormField, boolean>>>({});
 
@@ -54,6 +65,13 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
   const update = (field: SearchFormField) => (value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
     setTouched((prev) => ({ ...prev, [field]: true }));
+  };
+
+  const changePassengers = (passengers: number) => {
+    const next = withPassengers(values, passengers);
+    setValues(next);
+    const nextIsValid = Object.keys(validateSearchForm(next, today)).length === 0;
+    onPassengersChange?.(nextIsValid ? toSearchQuery(next) : null);
   };
 
   const swap = () => {
@@ -87,10 +105,14 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
       </div>
       <div
         className={`grid gap-4 sm:grid-cols-2 lg:items-start ${
-          isRoundTrip ? 'lg:grid-cols-[2fr_1fr_1fr_auto]' : 'lg:grid-cols-[2fr_1fr_auto]'
+          isRoundTrip ? 'lg:grid-cols-4' : 'lg:grid-cols-[2fr_1fr_auto_auto]'
         }`}
       >
-        <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:col-span-2 lg:col-span-1">
+        <div
+          className={`grid grid-cols-[1fr_auto_1fr] items-start gap-2 sm:col-span-2 ${
+            isRoundTrip ? '' : 'lg:col-span-1'
+          }`}
+        >
           <Select
             label="Origen"
             options={AIRPORT_OPTIONS}
@@ -103,9 +125,9 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
             onClick={swap}
             aria-label="Invertir origen y destino"
             title="Invertir origen y destino"
-            className="mt-6 flex h-[2.875rem] w-10 items-center justify-center rounded-sw-pill border border-sw-border bg-sw-white text-lg text-sw-red transition-colors hover:border-sw-orange hover:bg-sw-ivory"
+            className={`mt-6 flex ${FIELD_HEIGHT_CLASS} w-10 items-center justify-center rounded-sw-pill border border-sw-border bg-sw-white text-sw-red transition-colors hover:border-sw-orange hover:bg-sw-ivory`}
           >
-            <span aria-hidden="true">⇄</span>
+            <BrandIcon name="swap" className="h-5 w-5" />
           </button>
           <Select
             label="Destino"
@@ -133,10 +155,17 @@ export function SearchBar({ onSearch, loading = false, today = todayUtc() }: Sea
             onChange={(e) => update('returnDate')(e.target.value)}
           />
         )}
+        <PassengerStepper
+          value={values.passengers}
+          onChange={changePassengers}
+          className={isRoundTrip ? 'lg:col-span-2' : undefined}
+        />
         <Button
           type="submit"
           disabled={!isValid || loading}
-          className={`w-full lg:mt-6 lg:w-auto ${isRoundTrip ? 'sm:col-span-2 lg:col-span-1' : 'sm:mt-6'}`}
+          className={`w-full lg:mt-6 ${
+            isRoundTrip ? 'sm:mt-6 lg:col-span-2' : 'sm:col-span-2 lg:col-span-1 lg:w-auto'
+          }`}
         >
           {loading ? 'Buscando…' : 'Buscar vuelos'}
         </Button>

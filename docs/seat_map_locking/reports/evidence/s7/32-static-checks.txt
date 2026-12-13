@@ -1,0 +1,18 @@
+=== CHECK:HEX ===
+
+> skysworn@0.1.0 check:hex
+> npm run check:hex -w frontend
+
+
+> @skysworn/frontend@0.1.0 check:hex
+> node ../scripts/check-hex.mjs src/components src/views
+
+check:hex — 0 matches in: src/components, src/views
+=== CHECK:HEX (all frontend/src) ===
+check:hex — 0 matches in: frontend/src
+=== GREP hex colors in frontend/tailwind.config.ts ===
+0 matches
+=== GREP dangerouslySetInnerHTML (frontend/src) ===
+0 matches
+=== GREP SQL concatenation/interpolation (backend/src) ===
+0 matches

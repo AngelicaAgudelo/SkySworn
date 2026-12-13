@@ -7,6 +7,8 @@ class RedisLifecycle implements OnModuleDestroy {
   constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
 
   async onModuleDestroy(): Promise<void> {
+    // Closing an already closed client again keeps the process alive for about 2 s.
+    if (this.redis.status === 'end') return;
     await this.redis.quit().catch(() => this.redis.disconnect());
   }
 }
@@ -25,7 +27,9 @@ class RedisLifecycle implements OnModuleDestroy {
           enableOfflineQueue: true,
         });
         // Without a listener ioredis reports every reconnection failure as an "Unhandled error event".
-        client.on('error', (error) => logger.warn(`Redis connection: ${error.message}`));
+        client.on('error', (error: NodeJS.ErrnoException) =>
+          logger.warn(`Redis connection: ${error.message || error.code || error.name}`),
+        );
         return client;
       },
     },

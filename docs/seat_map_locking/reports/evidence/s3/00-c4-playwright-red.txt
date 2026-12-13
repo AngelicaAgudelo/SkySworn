@@ -1,0 +1,100 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chrome] › e2e\passengers.spec.ts:114:3 › passengers › the stepper controls sit centered in their box at 625, 800 and 1366 px (6.7s)
+
+
+  1) [chrome] › e2e\passengers.spec.ts:114:3 › passengers › the stepper controls sit centered in their box at 625, 800 and 1366 px 
+
+    Error: one-way at 625px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    415
+
+      137 |         expect
+      138 |           .soft(Math.abs(leftGap - rightGap), `${trip} at ${width}px`)
+    > 139 |           .toBeLessThanOrEqual(1);
+          |            ^
+      140 |       }
+      141 |     }
+      142 |   });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\passengers.spec.ts:139:12
+
+    Error: one-way at 800px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    206
+
+      137 |         expect
+      138 |           .soft(Math.abs(leftGap - rightGap), `${trip} at ${width}px`)
+    > 139 |           .toBeLessThanOrEqual(1);
+          |            ^
+      140 |       }
+      141 |     }
+      142 |   });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\passengers.spec.ts:139:12
+
+    Error: round-trip at 625px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    415
+
+      137 |         expect
+      138 |           .soft(Math.abs(leftGap - rightGap), `${trip} at ${width}px`)
+    > 139 |           .toBeLessThanOrEqual(1);
+          |            ^
+      140 |       }
+      141 |     }
+      142 |   });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\passengers.spec.ts:139:12
+
+    Error: round-trip at 800px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    206
+
+      137 |         expect
+      138 |           .soft(Math.abs(leftGap - rightGap), `${trip} at ${width}px`)
+    > 139 |           .toBeLessThanOrEqual(1);
+          |            ^
+      140 |       }
+      141 |     }
+      142 |   });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\passengers.spec.ts:139:12
+
+    Error: round-trip at 1366px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    382
+
+      137 |         expect
+      138 |           .soft(Math.abs(leftGap - rightGap), `${trip} at ${width}px`)
+    > 139 |           .toBeLessThanOrEqual(1);
+          |            ^
+      140 |       }
+      141 |     }
+      142 |   });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\passengers.spec.ts:139:12
+
+    Error Context: test-results\passengers-passengers-the--c120e--box-at-625-800-and-1366-px-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\passengers-passengers-the--c120e--box-at-625-800-and-1366-px-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\passengers-passengers-the--c120e--box-at-625-800-and-1366-px-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chrome] › e2e\passengers.spec.ts:114:3 › passengers › the stepper controls sit centered in their box at 625, 800 and 1366 px 

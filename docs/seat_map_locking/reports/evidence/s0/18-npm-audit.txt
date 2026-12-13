@@ -1,0 +1,7 @@
+$ npm audit --audit-level=critical
+exit=0
+{ info: 0, low: 1, moderate: 21, high: 0, critical: 0, total: 22 }
+direct: @nestjs/cli low fix: {"name":"@nestjs/cli","version":"12.0.13","isSemVerMajor":true}
+direct: jest moderate fix: {"name":"jest","version":"25.0.0","isSemVerMajor":true}
+direct: ts-jest moderate fix: {"name":"ts-jest","version":"29.1.2","isSemVerMajor":true}
+direct: typeorm moderate fix: {"name":"typeorm","version":"1.1.4","isSemVerMajor":true}

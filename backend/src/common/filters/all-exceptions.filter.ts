@@ -21,6 +21,7 @@ const STATUS_TEXT: Record<number, string> = {
 const DEFAULT_MESSAGES: Record<number, string> = {
   429: 'Demasiadas solicitudes, intenta de nuevo en un momento',
   500: 'Error interno',
+  503: 'Servicio no disponible temporalmente, intenta de nuevo en un momento',
 };
 
 export function statusText(status: number): string {
@@ -44,7 +45,12 @@ export function toErrorResponse(exception: unknown): ApiErrorResponse {
 
   // Never forward a 5xx message: it may contain Postgres/Redis internals.
   if (statusCode >= 500) {
-    return { statusCode, error, message: DEFAULT_MESSAGES[500], errors: [] };
+    return {
+      statusCode,
+      error,
+      message: DEFAULT_MESSAGES[statusCode] ?? DEFAULT_MESSAGES[500],
+      errors: [],
+    };
   }
   if (DEFAULT_MESSAGES[statusCode]) {
     return { statusCode, error, message: DEFAULT_MESSAGES[statusCode], errors: [] };
@@ -65,6 +71,13 @@ export function toErrorResponse(exception: unknown): ApiErrorResponse {
   return { statusCode, error, message, errors };
 }
 
+function describeForLog(exception: unknown): string {
+  if (!(exception instanceof Error)) return String(exception);
+  const { cause } = exception;
+  if (cause === undefined) return exception.stack ?? exception.message;
+  return `${exception.stack ?? exception.message}\nCaused by: ${describeForLog(cause)}`;
+}
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
@@ -78,7 +91,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       const request = http.getRequest<Request>();
       this.logger.error(
         `${request?.method} ${request?.url} → ${body.statusCode}`,
-        exception instanceof Error ? exception.stack : String(exception),
+        describeForLog(exception),
       );
     }
 

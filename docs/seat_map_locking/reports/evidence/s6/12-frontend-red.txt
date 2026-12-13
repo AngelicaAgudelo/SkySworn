@@ -1,0 +1,995 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/services/api.client.test.ts (9 tests | 2 failed) 70ms
+   ❯ apiRequest (9)
+     × learns the server clock from the Date header of any answer (200), for the countdown (D6) 20ms
+     × learns the server clock from the Date header of any answer (409), for the countdown (D6) 3ms
+ ❯ src/views/seats/components/LockCountdown.test.tsx (8 tests | 8 failed) 343ms
+   ❯ LockCountdown (8)
+     × shows the time left as MM:SS next to its label 233ms
+     × counts down every second 19ms
+     × turns red only under one minute 19ms
+     × stops at 00:00 and never shows a negative time 20ms
+     × an expiry already in the past shows 00:00 12ms
+     × follows a new expiry when the nearest lock changes 11ms
+     × a local clock 2 minutes behind does not change the time left 11ms
+     × a local clock 2 minutes ahead does not change the time left 9ms
+ ❯ src/services/serverClock.test.ts (10 tests | 3 failed) 64ms
+   ❯ serverClock (10)
+     × a local clock 2 minutes behind still gives the server time within a second 22ms
+     × a local clock 2 minutes ahead still gives the server time within a second 3ms
+     × narrows the estimate with every answer, despite the one-second resolution of Date 4ms
+ ❯ src/views/seats/SeatMapView.test.tsx (56 tests | 7 failed) 32077ms
+   ❯ SeatMapView — lock expiry and countdown (S6) (8)
+     × the panel counts down to the nearest expiry among own seats 338ms
+     × the countdown turns red in the last minute 247ms
+     × at 00:00 an own seat leaves the selection, turns available and says so; the server event changes nothing more 568ms
+     × own seats that expire together get one message naming them all 184ms
+     × a seat whose lock by another passenger expired turns available on time, with the transition 494ms
+     × a lock that already expired when the map loads shows as available 3507ms
+     × expires on the server clock, not on a local clock 2 minutes behind 135ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/services/api.client.test.ts > apiRequest > learns the server clock from the Date header of any answer (200), for the countdown (D6)
+AssertionError: expected 119995 to be less than or equal to 1500
+ ❯ src/services/api.client.test.ts:39:50
+     37|       await apiRequest('/health').catch(() => undefined);
+     38|
+     39|       expect(Math.abs(serverNow() - serverTime)).toBeLessThanOrEqual(1…
+       |                                                  ^
+     40|     },
+     41|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/18]⎯
+
+ FAIL  src/services/api.client.test.ts > apiRequest > learns the server clock from the Date header of any answer (409), for the countdown (D6)
+AssertionError: expected 120000 to be less than or equal to 1500
+ ❯ src/services/api.client.test.ts:39:50
+     37|       await apiRequest('/health').catch(() => undefined);
+     38|
+     39|       expect(Math.abs(serverNow() - serverTime)).toBeLessThanOrEqual(1…
+       |                                                  ^
+     40|     },
+     41|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/18]⎯
+
+ FAIL  src/services/serverClock.test.ts > serverClock > a local clock 2 minutes behind still gives the server time within a second
+ FAIL  src/services/serverClock.test.ts > serverClock > a local clock 2 minutes ahead still gives the server time within a second
+AssertionError: expected 120000 to be less than or equal to 1000
+ ❯ src/services/serverClock.test.ts:34:54
+     32|     sample(LOCAL - 40, offset);
+     33|
+     34|     expect(Math.abs(serverNow() - (LOCAL + offset))).toBeLessThanOrEqu…
+       |                                                      ^
+     35|   });
+     36|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/18]⎯
+
+ FAIL  src/services/serverClock.test.ts > serverClock > narrows the estimate with every answer, despite the one-second resolution of Date
+AssertionError: expected 120350 to be less than or equal to 100
+ ❯ src/services/serverClock.test.ts:53:54
+     51|     }
+     52|
+     53|     expect(Math.abs(serverNow() - (LOCAL + offset))).toBeLessThanOrEqu…
+       |                                                      ^
+     54|   });
+     55|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/18]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — lock expiry and countdown (S6) > the panel counts down to the nearest expiry among own seats
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  <p
+    class="text-sm text-sw-charcoal"
+    data-testid="selection-progress"
+  />
+
+  --------------------------------------------------list:
+
+  Name "":
+  <ul
+    class="flex flex-col divide-y divide-sw-border"
+  />
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  <li
+    class="flex items-center justify-between gap-4 py-2 text-sm"
+  />
+
+  Name "":
+  <li
+    class="flex items-center justify-between gap-4 py-2 text-sm"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Liberar asiento 1A":
+  <button
+    aria-label="Liberar asiento 1A"
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent flex h-8 w-8 items-center justify-center text-xl leading-none"
+    title="Liberar asiento 1A"
+    type="button"
+  />
+
+  Name "Liberar asiento 10C":
+  <button
+    aria-label="Liberar asiento 10C"
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent flex h-8 w-8 items-center justify-center text-xl leading-none"
+    title="Liberar asiento 10C"
+    type="button"
+  />
+
+  --------------------------------------------------button:
+
+  Name "Liberar todos":
+  <button
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent -mt-2 self-end px-2 py-1 text-sm"
+    type="button"
+  />
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  <p
+    class="flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"
+    data-testid="selection-total"
+  />
+
+  --------------------------------------------------button:
+
+  Name "Continuar al pago":
+  <button
+    class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"
+    disabled=""
+    type="button"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<section
+  aria-label="Tu selección"
+  class="flex flex-col gap-4 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6"
+>
+  <p
+    class="text-sm text-sw-charcoal"
+    data-testid="selection-progress"
+  >
+    Asientos seleccionados:
+     
+    <span
+      class="font-heading font-bold tabular-nums"
+    >
+      2
+       de 
+      3
+    </span>
+  </p>
+  <ul
+    class="flex flex-col divide-y divide-sw-border"
+  >
+    <li
+      class="flex items-center justify-between gap-4 py-2 text-sm"
+    >
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        1A
+         — 
+        Business
+      </span>
+      <span
+        class="flex items-center gap-2"
+      >
+        <span
+          class="tabular-nums text-sw-charcoal"
+        >
+          $ 496.800
+        </span>
+        <button
+          aria-label="Liberar asiento 1A"
+          class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent flex h-8 w-8 items-center justify-center text-xl leading-none"
+          title="Liberar asiento 1A"
+          type="button"
+        >
+          ×
+        </button>
+      </span>
+    </li>
+    <li
+      class="flex items-center justify-between gap-4 py-2 text-sm"
+    >
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        10C
+         — 
+        Economy
+      </span>
+      <span
+        class="flex items-center gap-2"
+      >
+        <span
+          class="tabular-nums text-sw-charcoal"
+        >
+          $ 276.000
+        </span>
+        <button
+          aria-label="Liberar asiento 10C"
+          class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent flex h-8 w-8 items-center justify-center text-xl leading-none"
+          title="Liberar asiento 10C"
+          type="button"
+        >
+          ×
+        </button>
+      </span>
+    </li>
+  </ul>
+  <button
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent -mt-2 self-end px-2 py-1 text-sm"
+    type="button"
+  >
+    Liberar todos
+  </button>
+  <p
+    class="flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"
+    data-testid="selection-total"
+  >
+    <span
+      class="font-heading font-semibold text-sw-charcoal"
+    >
+      Total
+    </span>
+    <span
+      class="font-heading text-xl font-bold tabular-nums text-sw-red"
+    >
+      $ 772.800
+    </span>
+  </p>
+  <button
+    class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"
+    disabled=""
+    type="button"
+  >
+    Continuar al pago
+  </button>
+</section>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/seats/SeatMapView.test.tsx:925:28
+    923|     });
+    924|
+    925|     expect(within(panel()).getByRole('timer')).toHaveTextContent('02:0…
+       |                            ^
+    926|   });
+    927|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/18]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — lock expiry and countdown (S6) > the countdown turns red in the last minute
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  <p
+    class="text-sm text-sw-charcoal"
+    data-testid="selection-progress"
+  />
+
+  --------------------------------------------------list:
+
+  Name "":
+  <ul
+    class="flex flex-col divide-y divide-sw-border"
+  />
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  <li
+    class="flex items-center justify-between gap-4 py-2 text-sm"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Liberar asiento 1A":
+  <button
+    aria-label="Liberar asiento 1A"
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent flex h-8 w-8 items-center justify-center text-xl leading-none"
+    title="Liberar asiento 1A"
+    type="button"
+  />
+
+  --------------------------------------------------button:
+
+  Name "Liberar todos":
+  <button
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent -mt-2 self-end px-2 py-1 text-sm"
+    type="button"
+  />
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  <p
+    class="flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"
+    data-testid="selection-total"
+  />
+
+  --------------------------------------------------button:
+
+  Name "Continuar al pago":
+  <button
+    class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"
+    type="button"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<section
+  aria-label="Tu selección"
+  class="flex flex-col gap-4 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6"
+>
+  <p
+    class="text-sm text-sw-charcoal"
+    data-testid="selection-progress"
+  >
+    Asientos seleccionados:
+     
+    <span
+      class="font-heading font-bold tabular-nums"
+    >
+      1
+       de 
+      1
+    </span>
+  </p>
+  <ul
+    class="flex flex-col divide-y divide-sw-border"
+  >
+    <li
+      class="flex items-center justify-between gap-4 py-2 text-sm"
+    >
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        1A
+         — 
+        Business
+      </span>
+      <span
+        class="flex items-center gap-2"
+      >
+        <span
+          class="tabular-nums text-sw-charcoal"
+        >
+          $ 496.800
+        </span>
+        <button
+          aria-label="Liberar asiento 1A"
+          class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent flex h-8 w-8 items-center justify-center text-xl leading-none"
+          title="Liberar asiento 1A"
+          type="button"
+        >
+          ×
+        </button>
+      </span>
+    </li>
+  </ul>
+  <button
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent -mt-2 self-end px-2 py-1 text-sm"
+    type="button"
+  >
+    Liberar todos
+  </button>
+  <p
+    class="flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"
+    data-testid="selection-total"
+  >
+    <span
+      class="font-heading font-semibold text-sw-charcoal"
+    >
+      Total
+    </span>
+    <span
+      class="font-heading text-xl font-bold tabular-nums text-sw-red"
+    >
+      $ 496.800
+    </span>
+  </p>
+  <button
+    class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"
+    type="button"
+  >
+    Continuar al pago
+  </button>
+</section>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/seats/SeatMapView.test.tsx:936:28
+    934|   it('the countdown turns red in the last minute', async () => {
+    935|     await openMap('?passengers=1', { '1A': mineFor(61_000) });
+    936|     expect(within(panel()).getByRole('timer')).not.toHaveClass('text-s…
+       |                            ^
+    937|
+    938|     tick(2000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/18]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — lock expiry and countdown (S6) > at 00:00 an own seat leaves the selection, turns available and says so; the server event changes nothing more
+Error: expect(element).toHaveAccessibleName()
+
+Expected element to have accessible name:
+  Asiento 1A, Business, disponible
+Received:
+  Asiento 1A, Business, seleccionado por ti
+ ❯ src/views/seats/SeatMapView.test.tsx:949:30
+    947|     tick(5100);
+    948|
+    949|     expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Busines…
+       |                              ^
+    950|     expect(seatButton('1A')).not.toHaveAttribute('data-highlighted');
+    951|     expect(screen.getByTestId('selection-progress')).toHaveTextContent(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/18]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — lock expiry and countdown (S6) > own seats that expire together get one message naming them all
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Se venció el tiempo de reserva de los asientos 1A y 1B
+Received:
+
+ ❯ src/views/seats/SeatMapView.test.tsx:970:48
+    968|     tick(3100);
+    969|
+    970|     expect(screen.getByTestId('toast-region')).toHaveTextContent(
+       |                                                ^
+    971|       'Se venció el tiempo de reserva de los asientos 1A y 1B',
+    972|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/18]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — lock expiry and countdown (S6) > a seat whose lock by another passenger expired turns available on time, with the transition
+Error: expect(element).toHaveAccessibleName()
+
+Expected element to have accessible name:
+  Asiento 5D, Economy, disponible
+Received:
+  Asiento 5D, Economy, bloqueado por otro pasajero
+ ❯ src/views/seats/SeatMapView.test.tsx:984:30
+    982|     tick(200);
+    983|
+    984|     expect(seatButton('5D')).toHaveAccessibleName('Asiento 5D, Economy…
+       |                              ^
+    985|     expect(seatButton('5D')).toBeEnabled();
+    986|     expect(seatButton('5D')).toHaveAttribute('data-highlighted', 'true…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/18]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — lock expiry and countdown (S6) > a lock that already expired when the map loads shows as available
+Error: expect(element).toHaveAccessibleName()
+
+Expected element to have accessible name:
+  Asiento 5D, Economy, disponible
+Received:
+  Asiento 5D, Economy, bloqueado por otro pasajero
+
+Ignored nodes: comments, script, style
+<html>
+  <head>
+    <title>
+      SkySworn — Asientos
+    </title>
+  </head>
+  <body>
+    <div>
+      <div
+        class="flex flex-col gap-6"
+      >
+        <a
+          class="self-start rounded-sw-sm font-heading text-sm font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"
+          data-discover="true"
+          href="/"
+        >
+          Volver a la búsqueda
+        </a>
+        <header
+          class="flex flex-col gap-2"
+        >
+          <h1
+            class="text-2xl font-bold text-sw-red sm:text-3xl"
+          >
+            Elige tus asientos
+          </h1>
+          <p
+            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"
+            data-testid="flight-summary"
+          >
+            <span
+              class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+            >
+              A tiempo
+            </span>
+            <span
+              class="font-semibold text-sw-charcoal"
+            >
+              SK013-1215
+            </span>
+            <span
+              class="font-semibold text-sw-charcoal"
+            >
+              BOG
+               → 
+              MDE
+            </span>
+            <span>
+              mar, 15 de dic
+               · 
+              19:45
+               (hora Colombia)
+            </span>
+            <span>
+              Tarifa base
+               
+              <span
+                class="font-heading font-bold text-sw-red"
+              >
+                $ 276.000
+              </span>
+            </span>
+          </p>
+        </header>
+        <div
+          class="flex flex-col gap-6 lg:flex-row lg:items-start"
+        >
+          <section
+            aria-label="Mapa de la cabina"
+            class="flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card transition-opacity sm:p-6 "
+          >
+            <ul
+              aria-label="Leyenda de asientos"
+              class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm"
+            >
+              <li
+                class="inline-flex items-center gap-2"
+              >
+                <span
+                  class="inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-muted bg-sw-ivory text-sw-charcoal"
+                  data-appearance="available"
+                  data-testid="seat-swatch"
+                />
+                <span>
+                  Disponible
+                </span>
+              </li>
+              <li
+                class="inline-flex items-center gap-2"
+              >
+                <span
+                  class="inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-coral bg-sw-coral text-sw-white"
+                  data-appearance="mine"
+                  data-testid="seat-swatch"
+                >
+                  <span
+                    aria-hidden="true"
+                  >
+                    ✓
+                  </span>
+                </span>
+                <span>
+                  Seleccionado por ti
+                </span>
+              </li>
+              <li
+                class="inline-flex items-center gap-2"
+              >
+                <span
+                  class="inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-peach bg-sw-peach text-sw-charcoal"
+                  data-appearance="other"
+                  data-testid="seat-swatch"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="inline-block shrink-0 bg-current h-4 w-4"
+                    data-testid="icon-lock"
+                    style="mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3crect%20x='5'%20y='10'%20width='14'%20height='11'%20rx='3'/%3e%3cpath%20d='M8%2010V7a4%204%200%200%201%208%200v3'/%3e%3cpath%20d='M12%2014.5v2.5'/%3e%3c/svg%3e\") center / contain no-repeat;"
+                  />
+                </span>
+                <span>
+                  Bloqueado por otro pasajero
+                </span>
+              </li>
+              <li
+                class="inline-flex items-center gap-2"
+              >
+                <span
+                  class="inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-neutral bg-sw-neutral text-sw-muted"
+                  data-appearance="booked"
+                  data-testid="seat-swatch"
+                />
+                <span>
+                  Ocupado
+                </span>
+              </li>
+            </ul>
+            <div
+              class="flex flex-col gap-5"
+            >
+              <div
+                aria-hidden="true"
+                class="grid grid-cols-[1.5rem_repeat(3,2....
+ ❯ src/views/seats/SeatMapView.test.tsx:994:32
+    992|
+    993|     await waitFor(() =>
+    994|       expect(seatButton('5D')).toHaveAccessibleName('Asiento 5D, Econo…
+       |                                ^
+    995|     );
+    996|     expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Busines…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ checkRealTimersCallback ../node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/18]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — lock expiry and countdown (S6) > expires on the server clock, not on a local clock 2 minutes behind
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  <p
+    class="text-sm text-sw-charcoal"
+    data-testid="selection-progress"
+  />
+
+  --------------------------------------------------list:
+
+  Name "":
+  <ul
+    class="flex flex-col divide-y divide-sw-border"
+  />
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  <li
+    class="flex items-center justify-between gap-4 py-2 text-sm"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Liberar asiento 1A":
+  <button
+    aria-label="Liberar asiento 1A"
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent flex h-8 w-8 items-center justify-center text-xl leading-none"
+    title="Liberar asiento 1A"
+    type="button"
+  />
+
+  --------------------------------------------------button:
+
+  Name "Liberar todos":
+  <button
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent -mt-2 self-end px-2 py-1 text-sm"
+    type="button"
+  />
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  <p
+    class="flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"
+    data-testid="selection-total"
+  />
+
+  --------------------------------------------------button:
+
+  Name "Continuar al pago":
+  <button
+    class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"
+    type="button"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<section
+  aria-label="Tu selección"
+  class="flex flex-col gap-4 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6"
+>
+  <p
+    class="text-sm text-sw-charcoal"
+    data-testid="selection-progress"
+  >
+    Asientos seleccionados:
+     
+    <span
+      class="font-heading font-bold tabular-nums"
+    >
+      1
+       de 
+      1
+    </span>
+  </p>
+  <ul
+    class="flex flex-col divide-y divide-sw-border"
+  >
+    <li
+      class="flex items-center justify-between gap-4 py-2 text-sm"
+    >
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        1A
+         — 
+        Business
+      </span>
+      <span
+        class="flex items-center gap-2"
+      >
+        <span
+          class="tabular-nums text-sw-charcoal"
+        >
+          $ 496.800
+        </span>
+        <button
+          aria-label="Liberar asiento 1A"
+          class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent flex h-8 w-8 items-center justify-center text-xl leading-none"
+          title="Liberar asiento 1A"
+          type="button"
+        >
+          ×
+        </button>
+      </span>
+    </li>
+  </ul>
+  <button
+    class="rounded-sw-sm font-heading font-semibold text-sw-red transition-colors hover:bg-sw-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sw-orange disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent -mt-2 self-end px-2 py-1 text-sm"
+    type="button"
+  >
+    Liberar todos
+  </button>
+  <p
+    class="flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"
+    data-testid="selection-total"
+  >
+    <span
+      class="font-heading font-semibold text-sw-charcoal"
+    >
+      Total
+    </span>
+    <span
+      class="font-heading text-xl font-bold tabular-nums text-sw-red"
+    >
+      $ 496.800
+    </span>
+  </p>
+  <button
+    class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"
+    type="button"
+  >
+    Continuar al pago
+  </button>
+</section>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/seats/SeatMapView.test.tsx:1006:28
+    1004|     });
+    1005|
+    1006|     expect(within(panel()).getByRole('timer').textContent).toMatch(/^0…
+       |                            ^
+    1007|     tick(88_000);
+    1008|     expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Busines…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/18]⎯
+
+ FAIL  src/views/seats/components/LockCountdown.test.tsx > LockCountdown > shows the time left as MM:SS next to its label
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ timer src/views/seats/components/LockCountdown.test.tsx:8:28
+      6| const at = (ms: number) => new Date(NOW + ms).toISOString();
+      7|
+      8| const timer = () => screen.getByRole('timer');
+       |                            ^
+      9| const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+     10|
+ ❯ src/views/seats/components/LockCountdown.test.tsx:26:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/18]⎯
+
+ FAIL  src/views/seats/components/LockCountdown.test.tsx > LockCountdown > counts down every second
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ timer src/views/seats/components/LockCountdown.test.tsx:8:28
+      6| const at = (ms: number) => new Date(NOW + ms).toISOString();
+      7|
+      8| const timer = () => screen.getByRole('timer');
+       |                            ^
+      9| const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+     10|
+ ❯ src/views/seats/components/LockCountdown.test.tsx:32:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/18]⎯
+
+ FAIL  src/views/seats/components/LockCountdown.test.tsx > LockCountdown > turns red only under one minute
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ timer src/views/seats/components/LockCountdown.test.tsx:8:28
+      6| const at = (ms: number) => new Date(NOW + ms).toISOString();
+      7|
+      8| const timer = () => screen.getByRole('timer');
+       |                            ^
+      9| const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+     10|
+ ❯ src/views/seats/components/LockCountdown.test.tsx:42:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/18]⎯
+
+ FAIL  src/views/seats/components/LockCountdown.test.tsx > LockCountdown > stops at 00:00 and never shows a negative time
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ timer src/views/seats/components/LockCountdown.test.tsx:8:28
+      6| const at = (ms: number) => new Date(NOW + ms).toISOString();
+      7|
+      8| const timer = () => screen.getByRole('timer');
+       |                            ^
+      9| const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+     10|
+ ❯ src/views/seats/components/LockCountdown.test.tsx:57:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/18]⎯
+
+ FAIL  src/views/seats/components/LockCountdown.test.tsx > LockCountdown > an expiry already in the past shows 00:00
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ timer src/views/seats/components/LockCountdown.test.tsx:8:28
+      6| const at = (ms: number) => new Date(NOW + ms).toISOString();
+      7|
+      8| const timer = () => screen.getByRole('timer');
+       |                            ^
+      9| const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+     10|
+ ❯ src/views/seats/components/LockCountdown.test.tsx:64:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/18]⎯
+
+ FAIL  src/views/seats/components/LockCountdown.test.tsx > LockCountdown > follows a new expiry when the nearest lock changes
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ timer src/views/seats/components/LockCountdown.test.tsx:8:28
+      6| const at = (ms: number) => new Date(NOW + ms).toISOString();
+      7|
+      8| const timer = () => screen.getByRole('timer');
+       |                            ^
+      9| const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+     10|
+ ❯ src/views/seats/components/LockCountdown.test.tsx:69:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/18]⎯
+
+ FAIL  src/views/seats/components/LockCountdown.test.tsx > LockCountdown > a local clock 2 minutes behind does not change the time left
+ FAIL  src/views/seats/components/LockCountdown.test.tsx > LockCountdown > a local clock 2 minutes ahead does not change the time left
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ timer src/views/seats/components/LockCountdown.test.tsx:8:28
+      6| const at = (ms: number) => new Date(NOW + ms).toISOString();
+      7|
+      8| const timer = () => screen.getByRole('timer');
+       |                            ^
+      9| const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+     10|
+ ❯ src/views/seats/components/LockCountdown.test.tsx:84:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/18]⎯
+
+
+ Test Files  4 failed | 22 passed (26)
+      Tests  20 failed | 246 passed (266)
+   Start at  13:04:28
+   Duration  42.00s (environment 52%, tests 28%, setup 15%, import 3%, transform 1%, worker 1%)
+
+Environment  jsdom was created 26 times · 129.33s total, 52% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

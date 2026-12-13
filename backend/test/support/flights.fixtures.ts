@@ -1,10 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import type Redis from 'ioredis';
-import { FlightStatus } from '@skysworn/shared';
+import { FlightStatus, SeatClass, SeatStatus } from '@skysworn/shared';
 import { REDIS_CLIENT } from '../../src/common/redis/redis.constants';
 import { Flight } from '../../src/flights/flight.entity';
-import { Seat, SeatClass, SeatStatus } from '../../src/seats/seat.entity';
+import { lockKey } from '../../src/seats/seat-lock.keys';
+import { Seat } from '../../src/seats/seat.entity';
 
 export interface FlightFixture {
   flightNumber: string;
@@ -72,4 +74,15 @@ export function getDataSource(app: INestApplication): DataSource {
 
 export function getRedis(app: INestApplication): Redis {
   return app.get<Redis>(REDIS_CLIENT);
+}
+
+/** Writes a lock with the spec contract (value `{ sessionId, expiresAt }`) and returns its key. */
+export async function putSeatLock(redis: Redis, flightId: string, ttlMs = 60_000): Promise<string> {
+  const key = lockKey(flightId, randomUUID());
+  const value = JSON.stringify({
+    sessionId: randomUUID(),
+    expiresAt: new Date(Date.now() + ttlMs).toISOString(),
+  });
+  await redis.set(key, value, 'PX', ttlMs);
+  return key;
 }

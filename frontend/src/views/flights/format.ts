@@ -30,6 +30,13 @@ const dayLabelFormatter = new Intl.DateTimeFormat('es-CO', {
   timeZone: 'UTC',
 });
 
+const departureDayFormatter = new Intl.DateTimeFormat('es-CO', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: DISPLAY_TIME_ZONE,
+});
+
 export function formatPrice(value: number): string {
   return priceFormatter.format(value);
 }
@@ -59,4 +66,14 @@ export function formatSeats(count: number): string {
 
 export function formatDayLabel(day: string): string {
   return dayLabelFormatter.format(new Date(`${day}T00:00:00Z`));
+}
+
+/** The local (Colombia) calendar day of a departure. */
+export function formatDepartureDay(iso: string): string {
+  return departureDayFormatter.format(new Date(iso));
+}
+
+/** `1.8` → `80 %`. */
+export function formatSurcharge(priceModifier: number): string {
+  return `${Math.round((priceModifier - 1) * 100)} %`;
 }

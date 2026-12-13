@@ -1,0 +1,12 @@
+     × formatDepartureDay uses the Colombia calendar day 8ms
+     × formatSurcharge turns a price modifier into a percentage 2ms
+ FAIL  src/App.test.tsx [ src/App.test.tsx ]
+ FAIL  src/services/seats.service.test.ts [ src/services/seats.service.test.ts ]
+ FAIL  src/views/seats/SeatMapView.test.tsx [ src/views/seats/SeatMapView.test.tsx ]
+ FAIL  src/views/seats/components/AircraftSeatGrid.test.tsx [ src/views/seats/components/AircraftSeatGrid.test.tsx ]
+ FAIL  src/views/seats/components/SeatLegend.test.tsx [ src/views/seats/components/SeatLegend.test.tsx ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/views/flights/format.test.ts > seat map formatting > formatDepartureDay uses the Colombia calendar day
+ FAIL  src/views/flights/format.test.ts > seat map formatting > formatSurcharge turns a price modifier into a percentage
+ Test Files  6 failed | 16 passed (22)
+      Tests  2 failed | 133 passed (135)

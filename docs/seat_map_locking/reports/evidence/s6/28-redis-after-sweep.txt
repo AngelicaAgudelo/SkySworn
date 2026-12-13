@@ -1,0 +1,8 @@
+$ docker exec skysworn-redis-1 redis-cli ZRANGE locks:expirations 0 -1 WITHSCORES
+
+$ docker exec skysworn-redis-1 redis-cli HGETALL locks:holders
+
+$ docker exec skysworn-redis-1 redis-cli --scan --pattern 'lock:flight:*'
+
+$ docker exec skysworn-redis-1 redis-cli --scan --pattern 'session_locks:*'
+

@@ -1,0 +1,78 @@
+[WebServer] (node:7108) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+  ✘  1 [chrome] › e2e\seat-lock.spec.ts:27:3 › seat locking › locks 2 of 2 seats, enables "Continuar al pago" and keeps them as mine after F5 (8.0s)
+  ✘  2 [chrome] › e2e\seat-lock.spec.ts:72:3 › seat locking › another tab sees the seat as locked and its click gets the collision toast (8.5s)
+
+
+  1) [chrome] › e2e\seat-lock.spec.ts:27:3 › seat locking › locks 2 of 2 seats, enables "Continuar al pago" and keeps them as mine after F5 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('region', { name: 'Tu selección' }).getByTestId('selection-progress')
+    Expected: "Asientos seleccionados: 0 de 2"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('region', { name: 'Tu selección' }).getByTestId('selection-progress') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Tu selección' }).getByTestId('selection-progress')
+
+
+      33 |     const panel = page.getByRole('region', { name: 'Tu selección' });
+      34 |     const continueButton = panel.getByRole('button', { name: 'Continuar al pago' });
+    > 35 |     await expect(panel.getByTestId('selection-progress')).toHaveText(
+         |                                                           ^
+      36 |       'Asientos seleccionados: 0 de 2',
+      37 |     );
+      38 |     await expect(continueButton).toBeDisabled();
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\seat-lock.spec.ts:35:59
+
+    Error Context: test-results\seat-lock-seat-locking-loc-5f2d6-keeps-them-as-mine-after-F5-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\seat-lock-seat-locking-loc-5f2d6-keeps-them-as-mine-after-F5-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\seat-lock-seat-locking-loc-5f2d6-keeps-them-as-mine-after-F5-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chrome] › e2e\seat-lock.spec.ts:72:3 › seat locking › another tab sees the seat as locked and its click gets the collision toast 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: 'Asiento 1A, Business, seleccionado por ti' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: 'Asiento 1A, Business, seleccionado por ti' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Asiento 1A, Business, seleccionado por ti' })
+
+
+      84 |
+      85 |     await tabA.getByRole('button', { name: `${seat}, disponible` }).click();
+    > 86 |     await expect(tabA.getByRole('button', { name: `${seat}, seleccionado por ti` })).toBeVisible();
+         |                                                                                      ^
+      87 |
+      88 |     // Tab B still shows the stale map (no realtime until S5): its click collides.
+      89 |     await tabB.getByRole('button', { name: `${seat}, disponible` }).click();
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\seat-lock.spec.ts:86:86
+
+    Error Context: test-results\seat-lock-seat-locking-ano-4fb6e-ck-gets-the-collision-toast-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\seat-lock-seat-locking-ano-4fb6e-ck-gets-the-collision-toast-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\seat-lock-seat-locking-ano-4fb6e-ck-gets-the-collision-toast-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chrome] › e2e\seat-lock.spec.ts:27:3 › seat locking › locks 2 of 2 seats, enables "Continuar al pago" and keeps them as mine after F5 
+    [chrome] › e2e\seat-lock.spec.ts:72:3 › seat locking › another tab sees the seat as locked and its click gets the collision toast 

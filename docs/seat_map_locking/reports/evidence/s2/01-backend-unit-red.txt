@@ -1,0 +1,8 @@
+FAIL unit src/flights/dto/search-flights-query.dto.spec.ts
+    src/flights/dto/search-flights-query.dto.spec.ts:36:37 - error TS2339: Property 'passengers' does not exist on type 'SearchFlightsQueryDto'.
+    src/flights/dto/search-flights-query.dto.spec.ts:40:76 - error TS2339: Property 'passengers' does not exist on type 'SearchFlightsQueryDto'.
+PASS unit src/flights/dto/update-flight-status.dto.spec.ts (13.505 s)
+FAIL unit src/flights/flights.service.spec.ts (14.717 s)
+    × excludes flights with fewer available seats (locks included) than passengers (7 ms)
+      × applies the passengers filter to both legs (3 ms)
+Tests:       2 failed, 18 passed, 20 total

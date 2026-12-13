@@ -1,0 +1,9 @@
+ ✓ src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > re-runs the search with the new count: raising 4 to 5 drops the 4-seat flight 465ms
+ ✓ src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > "Seleccionar" then opens the seat map with the new count 524ms
+ ✓ src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > lowering the count brings the 4-seat flight back 591ms
+ ✓ src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > re-runs a search that is still loading so a stale count never lands 280ms
+ ✓ src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > does not search when the stepper changes before the first search 233ms
+ ✓ src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > does not search after a failed search 292ms
+ ✓ src/views/flights/FlightsView.test.tsx > FlightsView > passengers stepper after a search > does not search with an invalid form and drops the results that no longer match the count 542ms
+ Test Files  1 passed (1)
+      Tests  31 passed (31)

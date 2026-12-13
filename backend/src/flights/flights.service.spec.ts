@@ -52,7 +52,14 @@ describe('toFlightDTO', () => {
 });
 
 const repository = { findByRouteAndDay: jest.fn(), updateStatus: jest.fn() };
-const seatLocks: jest.Mocked<SeatLockPort> = { countActiveLocks: jest.fn() };
+const seatLocks: jest.Mocked<SeatLockPort> = {
+  countActiveLocks: jest.fn(),
+  getFlightLocks: jest.fn(),
+  acquireLock: jest.fn(),
+  releaseLock: jest.fn(),
+  getSessionLocks: jest.fn(),
+  claimExpiredLocks: jest.fn(),
+};
 const events = { emit: jest.fn() };
 const service = new FlightsService(
   repository as unknown as FlightsRepository,
@@ -95,6 +102,25 @@ describe('FlightsService.search', () => {
     expect(result).toEqual({ outbound: [], inbound: [] });
     expect(seatLocks.countActiveLocks).not.toHaveBeenCalled();
   });
+  it('excludes flights with fewer available seats (locks included) than passengers', async () => {
+    const exact = row({ bookedSeats: 116 });
+    const short = row({ id: '44444444-4444-4444-8444-444444444444', bookedSeats: 115 });
+    repository.findByRouteAndDay.mockResolvedValue([exact, short]);
+    seatLocks.countActiveLocks.mockResolvedValue(new Map([[short.id, 2]]));
+    const query = {
+      tripType: TripType.ONE_WAY,
+      origin: 'BOG',
+      destination: 'MDE',
+      departureDate: '2026-12-20',
+    };
+
+    const withFour = await service.search({ ...query, passengers: 4 });
+    const withFive = await service.search({ ...query, passengers: 5 });
+
+    expect(withFour.outbound.map((f) => [f.id, f.availableSeats])).toEqual([[exact.id, 4]]);
+    expect(withFive.outbound).toEqual([]);
+  });
+
   describe('ROUND_TRIP', () => {
     const query = {
       tripType: TripType.ROUND_TRIP,
@@ -140,6 +166,18 @@ describe('FlightsService.search', () => {
       pending.forEach((release) => release());
       await expect(search).resolves.toEqual({ outbound: [], inbound: [] });
       expect(seatLocks.countActiveLocks).not.toHaveBeenCalled();
+    });
+
+    it('applies the passengers filter to both legs', async () => {
+      repository.findByRouteAndDay.mockImplementation((origin: string) =>
+        Promise.resolve(origin === 'BOG' ? [out] : [back]),
+      );
+      seatLocks.countActiveLocks.mockResolvedValue(new Map([[back.id, 4]]));
+
+      const result = await service.search({ ...query, passengers: 107 });
+
+      expect(result.outbound.map((f) => f.id)).toEqual([out.id]);
+      expect(result.inbound).toEqual([]);
     });
 
     it('returns inbound flights even when there is no outbound flight', async () => {

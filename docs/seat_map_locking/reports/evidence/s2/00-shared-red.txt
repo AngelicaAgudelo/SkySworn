@@ -1,0 +1,40 @@
+     × the spec range is 1 to 6 with 1 by default 20ms
+     × parses "1" as 1 2ms
+     × parses "4" as 4 1ms
+     × parses "6" as 6 1ms
+     × rejects "0" 1ms
+     × rejects "7" 1ms
+     × rejects "1.5" 1ms
+     × rejects "abc" 1ms
+     × rejects "1e0" 1ms
+     × rejects "-1" 1ms
+     × rejects " 2" 1ms
+     × rejects "2 " 1ms
+     × rejects "02" 1ms
+     × rejects "+3" 0ms
+     × rejects "0x3" 1ms
+     × rejects "" 1ms
+     × rejects "10" 0ms
+     × rejects the non-string null 2ms
+     × rejects the non-string undefined 1ms
+     × rejects the non-string 3 1ms
+     × rejects the non-string "3" 1ms
+     × rejects the non-string {} 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/passengers.test.ts > shared/passengers > the spec range is 1 to 6 with 1 by default
+ FAIL  test/passengers.test.ts > shared/passengers > parses "1" as 1
+ FAIL  test/passengers.test.ts > shared/passengers > parses "4" as 4
+ FAIL  test/passengers.test.ts > shared/passengers > parses "6" as 6
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "0"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "7"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "1.5"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "abc"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "1e0"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "-1"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects " 2"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "2 "
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "02"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "+3"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "0x3"
+ FAIL  test/passengers.test.ts > shared/passengers > rejects ""
+ FAIL  test/passengers.test.ts > shared/passengers > rejects "10"

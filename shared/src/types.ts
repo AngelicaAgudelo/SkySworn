@@ -51,6 +51,8 @@ export interface FlightSearchQuery {
   destination: string;
   departureDate: string;
   returnDate?: string;
+  /** 1 to 6; the API uses 1 when absent and drops flights with fewer available seats (Q16). */
+  passengers?: number;
 }
 
 export interface ApiFieldError {
@@ -82,4 +84,64 @@ export interface HealthResponse {
   status: 'ok' | 'error';
   postgres: DependencyState;
   redis: DependencyState;
+}
+
+export const SeatClass = Object.freeze({
+  ECONOMY: 'ECONOMY',
+  BUSINESS: 'BUSINESS',
+} as const);
+export type SeatClass = (typeof SeatClass)[keyof typeof SeatClass];
+
+/** Effective status: PostgreSQL stores only AVAILABLE and BOOKED; LOCKED comes from Redis. */
+export const SeatStatus = Object.freeze({
+  AVAILABLE: 'AVAILABLE',
+  LOCKED: 'LOCKED',
+  BOOKED: 'BOOKED',
+} as const);
+export type SeatStatus = (typeof SeatStatus)[keyof typeof SeatStatus];
+
+export interface SeatDTO {
+  id: string;
+  flightId: string;
+  /** e.g. `3A`. */
+  seatNumber: string;
+  rowNumber: number;
+  columnLetter: string;
+  seatClass: SeatClass;
+  /** Multiplies the flight base fare. */
+  priceModifier: number;
+  status: SeatStatus;
+  /** `hashSessionId` of the holder, never the raw sessionId (Q2); `null` unless LOCKED. */
+  lockedBy: string | null;
+  /** ISO 8601; `null` unless LOCKED. */
+  lockExpiresAt: string | null;
+}
+
+/** Seats ordered by `rowNumber`, then `columnLetter`. */
+export interface FlightSeatMapDTO {
+  flightId: string;
+  flightNumber: string;
+  origin: string;
+  destination: string;
+  /** ISO 8601, UTC. */
+  departureTime: string;
+  /** Base fare in COP. */
+  basePrice: number;
+  status: FlightStatus;
+  seats: SeatDTO[];
+}
+
+/** Body of `POST /api/flights/:flightId/seats/:seatId/lock`. */
+export interface LockSeatRequest {
+  /** UUID v4 of the browser tab; never published (Q2). */
+  sessionId: string;
+  /** 1 to 6; the server caps it at 6 seats per session and flight either way. */
+  maxSeats?: number;
+}
+
+/** Response of `DELETE /api/flights/:flightId/seats/:seatId/lock`. */
+export interface ReleaseSeatResponse {
+  flightId: string;
+  seatId: string;
+  status: typeof SeatStatus.AVAILABLE;
 }

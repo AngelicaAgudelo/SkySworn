@@ -1,6 +1,12 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { FLIGHT_STATUS_CHANGED, type FlightDTO, type FlightStatus } from '@skysworn/shared';
+import {
+  FLIGHT_AVAILABILITY_CHANGED,
+  FLIGHT_STATUS_CHANGED,
+  type FlightDTO,
+  type FlightStatus,
+} from '@skysworn/shared';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { FlightsView } from './FlightsView';
 import * as flightsService from '../../services/flights.service';
 import { ApiError } from '../../services/api.client';
@@ -22,6 +28,22 @@ const flight = (
   availableSeats: 100,
 });
 
+function SeatMapRoute() {
+  const location = useLocation();
+  return <p data-testid="seat-map-route">{`${location.pathname}${location.search}`}</p>;
+}
+
+function renderView() {
+  return render(
+    <MemoryRouter>
+      <Routes>
+        <Route path="/" element={<FlightsView />} />
+        <Route path="/flights/:flightId/seats" element={<SeatMapRoute />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
 const DATE = '2099-12-20';
 const RETURN_DATE = '2099-12-23';
 
@@ -37,7 +59,7 @@ describe('FlightsView', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('prompts for a search before the first one', () => {
-    render(<FlightsView />);
+    renderView();
     expect(screen.getByText(/Elige origen, destino y fecha/)).toBeInTheDocument();
   });
 
@@ -49,11 +71,17 @@ describe('FlightsView', () => {
       ],
       inbound: [],
     });
-    render(<FlightsView />);
+    renderView();
     await fillAndSearch();
 
     expect(spy).toHaveBeenCalledWith(
-      { tripType: 'ONE_WAY', origin: 'BOG', destination: 'MDE', departureDate: DATE },
+      {
+        tripType: 'ONE_WAY',
+        origin: 'BOG',
+        destination: 'MDE',
+        departureDate: DATE,
+        passengers: 1,
+      },
       expect.any(AbortSignal),
     );
     const cards = await screen.findAllByRole('article');
@@ -67,7 +95,7 @@ describe('FlightsView', () => {
 
   it('shows a friendly empty state that suggests another date or the reverse route', async () => {
     vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({ outbound: [], inbound: [] });
-    render(<FlightsView />);
+    renderView();
     await fillAndSearch();
     const empty = await screen.findByTestId('empty-results');
     expect(empty).toHaveTextContent(/No encontramos vuelos/);
@@ -81,7 +109,7 @@ describe('FlightsView', () => {
 
   it('shows the loading state while waiting', async () => {
     vi.spyOn(flightsService, 'searchFlights').mockReturnValue(new Promise(() => undefined));
-    render(<FlightsView />);
+    renderView();
     await fillAndSearch();
     expect(screen.getByRole('status')).toHaveTextContent('Buscando vuelos');
     const outbound = screen.getByRole('region', { name: 'Vuelos de ida' });
@@ -96,7 +124,7 @@ describe('FlightsView', () => {
         { field: 'departureDate', message: 'La fecha no puede ser anterior a hoy' },
       ]),
     );
-    render(<FlightsView />);
+    renderView();
     await fillAndSearch();
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Parámetros inválidos');
@@ -107,7 +135,7 @@ describe('FlightsView', () => {
       outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
       inbound: [],
     });
-    render(<FlightsView />);
+    renderView();
     await fillAndSearch();
     expect(await screen.findByRole('region', { name: /Vuelos de ida/ })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /Vuelos de vuelta/ })).not.toBeInTheDocument();
@@ -136,7 +164,7 @@ describe('FlightsView', () => {
           flight('c', 'SK201-1223', `${RETURN_DATE}T19:00:00Z`, back),
         ],
       });
-      render(<FlightsView />);
+      renderView();
       await fillAndSearchRoundTrip();
 
       expect(spy).toHaveBeenCalledWith(
@@ -146,6 +174,7 @@ describe('FlightsView', () => {
           destination: 'MDE',
           departureDate: DATE,
           returnDate: RETURN_DATE,
+          passengers: 1,
         },
         expect.any(AbortSignal),
       );
@@ -171,7 +200,7 @@ describe('FlightsView', () => {
         outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
         inbound: [],
       });
-      render(<FlightsView />);
+      renderView();
       await fillAndSearchRoundTrip();
 
       const outbound = await screen.findByRole('region', { name: /Vuelos de ida/ });
@@ -181,17 +210,194 @@ describe('FlightsView', () => {
     });
   });
 
-  it('"Seleccionar" announces that seat selection is coming soon', async () => {
-    vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
-      outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
-      inbound: [],
+  describe('"Seleccionar"', () => {
+    const outboundId = '11111111-1111-4111-8111-111111111111';
+    const inboundId = '22222222-2222-4222-8222-222222222222';
+
+    async function searchWith(passengers: number, tripType: 'ONE_WAY' | 'ROUND_TRIP') {
+      vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+        outbound: [flight(outboundId, 'SK100-1220', `${DATE}T11:00:00Z`)],
+        inbound:
+          tripType === 'ROUND_TRIP'
+            ? [flight(inboundId, 'SK200-1223', `${RETURN_DATE}T08:00:00Z`, back)]
+            : [],
+      });
+      renderView();
+      const user = userEvent.setup();
+      if (tripType === 'ROUND_TRIP') {
+        await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+      }
+      for (let i = 1; i < passengers; i += 1) {
+        await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+      }
+      await user.selectOptions(screen.getByLabelText('Origen'), 'BOG');
+      await user.selectOptions(screen.getByLabelText('Destino'), 'MDE');
+      fireEvent.change(screen.getByLabelText('Fecha de ida'), { target: { value: DATE } });
+      if (tripType === 'ROUND_TRIP') {
+        fireEvent.change(screen.getByLabelText('Fecha de regreso'), {
+          target: { value: RETURN_DATE },
+        });
+      }
+      await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+      return user;
+    }
+
+    const back = { origin: 'MDE', destination: 'BOG' };
+
+    it('sends passengers in the search', async () => {
+      await searchWith(3, 'ONE_WAY');
+      expect(flightsService.searchFlights).toHaveBeenCalledWith(
+        expect.objectContaining({ passengers: 3 }),
+        expect.any(AbortSignal),
+      );
     });
-    render(<FlightsView />);
-    await fillAndSearch();
-    await userEvent.click(await screen.findByRole('button', { name: 'Seleccionar' }));
-    expect(screen.getByTestId('toast-region')).toHaveTextContent(
-      'Selección de asientos disponible próximamente',
-    );
+
+    it('opens the seat map of the outbound flight with passengers', async () => {
+      const user = await searchWith(3, 'ONE_WAY');
+      const card = await screen.findByRole('article', { name: 'Vuelo SK100-1220' });
+      await user.click(within(card).getByRole('button', { name: 'Seleccionar' }));
+      expect(screen.getByTestId('seat-map-route')).toHaveTextContent(
+        `/flights/${outboundId}/seats?passengers=3`,
+      );
+    });
+
+    it('opens the seat map of the inbound flight with passengers', async () => {
+      const user = await searchWith(2, 'ROUND_TRIP');
+      const card = await screen.findByRole('article', { name: 'Vuelo SK200-1223' });
+      await user.click(within(card).getByRole('button', { name: 'Seleccionar' }));
+      expect(screen.getByTestId('seat-map-route')).toHaveTextContent(
+        `/flights/${inboundId}/seats?passengers=2`,
+      );
+    });
+  });
+
+  describe('passengers stepper after a search', () => {
+    const roomy = { ...flight('roomy', 'SK011-1220', `${DATE}T10:15:00Z`), availableSeats: 96 };
+    const almostFull = {
+      ...flight('almost', 'SK013-1220', `${DATE}T19:45:00Z`),
+      availableSeats: 4,
+    };
+
+    function mockSeatAwareSearch() {
+      return vi.spyOn(flightsService, 'searchFlights').mockImplementation(async (query) => ({
+        outbound: [roomy, almostFull].filter((f) => f.availableSeats >= (query.passengers ?? 1)),
+        inbound: [],
+      }));
+    }
+
+    async function setPassengers(user: ReturnType<typeof userEvent.setup>, passengers: number) {
+      for (let i = 1; i < passengers; i += 1) {
+        await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+      }
+    }
+
+    async function fillRoute(user: ReturnType<typeof userEvent.setup>) {
+      await user.selectOptions(screen.getByLabelText('Origen'), 'BOG');
+      await user.selectOptions(screen.getByLabelText('Destino'), 'MDE');
+      fireEvent.change(screen.getByLabelText('Fecha de ida'), { target: { value: DATE } });
+    }
+
+    async function searchWithFour() {
+      const spy = mockSeatAwareSearch();
+      renderView();
+      const user = userEvent.setup();
+      await setPassengers(user, 4);
+      await fillRoute(user);
+      await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+      expect(await screen.findByRole('article', { name: 'Vuelo SK013-1220' })).toBeInTheDocument();
+      return { spy, user };
+    }
+
+    it('re-runs the search with the new count: raising 4 to 5 drops the 4-seat flight', async () => {
+      const { spy, user } = await searchWithFour();
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+
+      expect(spy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ passengers: 5 }),
+        expect.any(AbortSignal),
+      );
+      await waitFor(() =>
+        expect(screen.queryByRole('article', { name: 'Vuelo SK013-1220' })).not.toBeInTheDocument(),
+      );
+      expect(screen.getByRole('article', { name: 'Vuelo SK011-1220' })).toBeInTheDocument();
+      expect(screen.getByTestId('passenger-count')).toHaveTextContent('5');
+    });
+
+    it('"Seleccionar" then opens the seat map with the new count', async () => {
+      const { user } = await searchWithFour();
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+      await waitFor(() =>
+        expect(screen.queryByRole('article', { name: 'Vuelo SK013-1220' })).not.toBeInTheDocument(),
+      );
+      const card = screen.getByRole('article', { name: 'Vuelo SK011-1220' });
+      await user.click(within(card).getByRole('button', { name: 'Seleccionar' }));
+      expect(screen.getByTestId('seat-map-route')).toHaveTextContent(
+        '/flights/roomy/seats?passengers=5',
+      );
+    });
+
+    it('lowering the count brings the 4-seat flight back', async () => {
+      const { user } = await searchWithFour();
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+      await waitFor(() =>
+        expect(screen.queryByRole('article', { name: 'Vuelo SK013-1220' })).not.toBeInTheDocument(),
+      );
+      await user.click(screen.getByRole('button', { name: 'Quitar un pasajero' }));
+      expect(await screen.findByRole('article', { name: 'Vuelo SK013-1220' })).toBeInTheDocument();
+    });
+
+    it('re-runs a search that is still loading so a stale count never lands', async () => {
+      const spy = vi
+        .spyOn(flightsService, 'searchFlights')
+        .mockReturnValueOnce(new Promise(() => undefined))
+        .mockResolvedValueOnce({ outbound: [roomy], inbound: [] });
+      renderView();
+      const user = userEvent.setup();
+      await fillRoute(user);
+      await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+
+      expect(spy).toHaveBeenCalledTimes(2);
+      expect(spy.mock.calls[0][1]?.aborted).toBe(true);
+      expect(spy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ passengers: 2 }),
+        expect.any(AbortSignal),
+      );
+      expect(await screen.findByRole('article', { name: 'Vuelo SK011-1220' })).toBeInTheDocument();
+    });
+
+    it('does not search when the stepper changes before the first search', async () => {
+      const spy = mockSeatAwareSearch();
+      renderView();
+      const user = userEvent.setup();
+      await fillRoute(user);
+      await setPassengers(user, 3);
+      expect(spy).not.toHaveBeenCalled();
+      expect(screen.getByText(/Elige origen, destino y fecha/)).toBeInTheDocument();
+    });
+
+    it('does not search after a failed search', async () => {
+      const spy = vi
+        .spyOn(flightsService, 'searchFlights')
+        .mockRejectedValue(new ApiError(503, 'Servicio no disponible'));
+      renderView();
+      const user = userEvent.setup();
+      await fillRoute(user);
+      await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+      await screen.findByRole('alert');
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not search with an invalid form and drops the results that no longer match the count', async () => {
+      const { spy, user } = await searchWithFour();
+      await user.selectOptions(screen.getByLabelText('Destino'), 'BOG');
+      await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('article')).not.toBeInTheDocument();
+      expect(screen.getByText(/Elige origen, destino y fecha/)).toBeInTheDocument();
+    });
   });
 
   describe('status simulator', () => {
@@ -205,7 +411,7 @@ describe('FlightsView', () => {
         ...a,
         status: 'CANCELLED',
       });
-      render(<FlightsView />);
+      renderView();
       await fillAndSearch();
 
       const card = await screen.findByRole('article', { name: 'Vuelo SK100-1220' });
@@ -228,7 +434,7 @@ describe('FlightsView', () => {
         outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
         inbound: [],
       });
-      render(<FlightsView />);
+      renderView();
       await fillAndSearch();
       await screen.findByRole('article');
       expect(screen.queryByText('Simulador de estado')).not.toBeInTheDocument();
@@ -237,7 +443,7 @@ describe('FlightsView', () => {
     it('is hidden when there are no flights to change', async () => {
       vi.stubEnv('STATUS_SIMULATOR_ENABLED', 'true');
       vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({ outbound: [], inbound: [] });
-      render(<FlightsView />);
+      renderView();
       await fillAndSearch();
       await screen.findByText(/No encontramos vuelos/);
       expect(screen.queryByText('Simulador de estado')).not.toBeInTheDocument();
@@ -266,7 +472,7 @@ describe('FlightsView', () => {
       const spy = vi
         .spyOn(flightsService, 'searchFlights')
         .mockResolvedValue({ outbound: flights, inbound: [] });
-      render(<FlightsView />);
+      renderView();
       await fillAndSearch();
       await screen.findAllByRole('article');
       return spy;
@@ -303,7 +509,7 @@ describe('FlightsView', () => {
           }),
         ],
       });
-      render(<FlightsView />);
+      renderView();
       const user = userEvent.setup();
       await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
       await user.selectOptions(screen.getByLabelText('Origen'), 'BOG');
@@ -343,7 +549,7 @@ describe('FlightsView', () => {
     });
 
     it('ignores events before the first search', () => {
-      render(<FlightsView />);
+      renderView();
       sendStatus('a', 'CANCELLED');
       expect(screen.getByTestId('toast-region')).toBeEmptyDOMElement();
     });
@@ -373,7 +579,13 @@ describe('FlightsView', () => {
 
       expect(spy).toHaveBeenCalledTimes(2);
       expect(spy).toHaveBeenLastCalledWith(
-        { tripType: 'ONE_WAY', origin: 'BOG', destination: 'MDE', departureDate: DATE },
+        {
+          tripType: 'ONE_WAY',
+          origin: 'BOG',
+          destination: 'MDE',
+          departureDate: DATE,
+          passengers: 1,
+        },
         expect.any(AbortSignal),
       );
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -404,7 +616,7 @@ describe('FlightsView', () => {
           outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
           inbound: [],
         });
-      render(<FlightsView />);
+      renderView();
       await fillAndSearch();
       await screen.findByRole('alert');
 
@@ -414,9 +626,114 @@ describe('FlightsView', () => {
       expect(spy).toHaveBeenCalledTimes(2);
     });
 
+    describe('flight.availability_changed', () => {
+      const sendAvailability = (flightId: string, availableSeats: number) =>
+        act(() =>
+          lastSocket().serverSend(FLIGHT_AVAILABILITY_CHANGED, { flightId, availableSeats }),
+        );
+
+      it('updates the seat count in place and highlights the card, without a toast', async () => {
+        await searchOneWay([
+          flight('a', 'SK100-1220', `${DATE}T11:00:00Z`),
+          flight('b', 'SK101-1220', `${DATE}T16:30:00Z`),
+        ]);
+
+        sendAvailability('b', 57);
+
+        const card = screen.getByRole('article', { name: 'Vuelo SK101-1220' });
+        expect(within(card).getByText('57 cupos disponibles')).toBeInTheDocument();
+        expect(card).toHaveAttribute('data-highlighted', 'true');
+        expect(screen.getByRole('article', { name: 'Vuelo SK100-1220' })).not.toHaveAttribute(
+          'data-highlighted',
+        );
+        expect(screen.getByTestId('toast-region')).toBeEmptyDOMElement();
+      });
+
+      it('hides a flight whose seats fall below the passengers and brings it back (Q16)', async () => {
+        vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+          outbound: [
+            flight('a', 'SK100-1220', `${DATE}T11:00:00Z`),
+            { ...flight('b', 'SK101-1220', `${DATE}T16:30:00Z`), availableSeats: 3 },
+          ],
+          inbound: [],
+        });
+        renderView();
+        const user = userEvent.setup();
+        await user.click(screen.getByRole('button', { name: 'Agregar un pasajero' }));
+        await fillAndSearch();
+        await screen.findByRole('article', { name: 'Vuelo SK101-1220' });
+
+        sendAvailability('b', 1);
+        expect(screen.queryByRole('article', { name: 'Vuelo SK101-1220' })).not.toBeInTheDocument();
+        expect(screen.getByRole('article', { name: 'Vuelo SK100-1220' })).toBeInTheDocument();
+
+        sendAvailability('b', 2);
+        const back = screen.getByRole('article', { name: 'Vuelo SK101-1220' });
+        expect(within(back).getByText('2 cupos disponibles')).toBeInTheDocument();
+        expect(within(back).getByRole('button', { name: 'Seleccionar' })).toBeEnabled();
+      });
+
+      it('shows the empty state when the only flight runs out of seats', async () => {
+        await searchOneWay([flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)]);
+
+        sendAvailability('a', 0);
+
+        expect(screen.queryByRole('article')).not.toBeInTheDocument();
+        expect(
+          screen.getByText('No encontramos vuelos para esta ruta y fecha.'),
+        ).toBeInTheDocument();
+      });
+
+      it('updates a flight in the return section', async () => {
+        vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+          outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
+          inbound: [
+            flight('r', 'SK200-1223', `${RETURN_DATE}T08:00:00Z`, {
+              origin: 'MDE',
+              destination: 'BOG',
+            }),
+          ],
+        });
+        renderView();
+        const user = userEvent.setup();
+        await user.click(screen.getByRole('radio', { name: 'Ida y vuelta' }));
+        await user.selectOptions(screen.getByLabelText('Origen'), 'BOG');
+        await user.selectOptions(screen.getByLabelText('Destino'), 'MDE');
+        fireEvent.change(screen.getByLabelText('Fecha de ida'), { target: { value: DATE } });
+        fireEvent.change(screen.getByLabelText('Fecha de regreso'), {
+          target: { value: RETURN_DATE },
+        });
+        await user.click(screen.getByRole('button', { name: 'Buscar vuelos' }));
+        const inbound = await screen.findByRole('region', { name: /Vuelos de vuelta/ });
+
+        sendAvailability('r', 12);
+
+        expect(within(inbound).getByText('12 cupos disponibles')).toBeInTheDocument();
+      });
+
+      it('ignores flights that are not on screen and events before the first search', async () => {
+        renderView();
+        sendAvailability('a', 0);
+        expect(screen.queryByRole('article')).not.toBeInTheDocument();
+
+        vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
+          outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],
+          inbound: [],
+        });
+        await fillAndSearch();
+        await screen.findByRole('article');
+
+        sendAvailability('elsewhere', 0);
+
+        const card = screen.getByRole('article');
+        expect(within(card).getByText('100 cupos disponibles')).toBeInTheDocument();
+        expect(card).not.toHaveAttribute('data-highlighted');
+      });
+    });
+
     it('does not query on reconnect before any search', () => {
       const spy = vi.spyOn(flightsService, 'searchFlights');
-      render(<FlightsView />);
+      renderView();
       reconnect();
       expect(spy).not.toHaveBeenCalled();
     });

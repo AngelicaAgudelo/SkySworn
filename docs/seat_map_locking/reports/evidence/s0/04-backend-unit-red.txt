@@ -1,0 +1,103 @@
+FAIL unit src/common/config/env.validation.spec.ts
+  ● Test suite failed to run
+
+    src/common/config/env.validation.spec.ts:22:16 - error TS2551: Property 'SEARCH_THROTTLE_LIMIT' does not exist on type 'EnvironmentVariables'. Did you mean 'THROTTLE_LIMIT'?
+
+    22     expect(env.SEARCH_THROTTLE_LIMIT).toBe(60);
+                      ~~~~~~~~~~~~~~~~~~~~~
+
+      src/common/config/env.validation.ts:39:3
+        39   THROTTLE_LIMIT = 100;
+             ~~~~~~~~~~~~~~
+        'THROTTLE_LIMIT' is declared here.
+    src/common/config/env.validation.spec.ts:23:16 - error TS2551: Property 'SEARCH_THROTTLE_TTL_MS' does not exist on type 'EnvironmentVariables'. Did you mean 'THROTTLE_TTL_MS'?
+
+    23     expect(env.SEARCH_THROTTLE_TTL_MS).toBe(60000);
+                      ~~~~~~~~~~~~~~~~~~~~~~
+
+      src/common/config/env.validation.ts:34:3
+        34   THROTTLE_TTL_MS = 60_000;
+             ~~~~~~~~~~~~~~~
+        'THROTTLE_TTL_MS' is declared here.
+    src/common/config/env.validation.spec.ts:24:16 - error TS2551: Property 'STATUS_THROTTLE_LIMIT' does not exist on type 'EnvironmentVariables'. Did you mean 'THROTTLE_LIMIT'?
+
+    24     expect(env.STATUS_THROTTLE_LIMIT).toBe(20);
+                      ~~~~~~~~~~~~~~~~~~~~~
+
+      src/common/config/env.validation.ts:39:3
+        39   THROTTLE_LIMIT = 100;
+             ~~~~~~~~~~~~~~
+        'THROTTLE_LIMIT' is declared here.
+    src/common/config/env.validation.spec.ts:25:16 - error TS2551: Property 'STATUS_THROTTLE_TTL_MS' does not exist on type 'EnvironmentVariables'. Did you mean 'THROTTLE_TTL_MS'?
+
+    25     expect(env.STATUS_THROTTLE_TTL_MS).toBe(60000);
+                      ~~~~~~~~~~~~~~~~~~~~~~
+
+      src/common/config/env.validation.ts:34:3
+        34   THROTTLE_TTL_MS = 60_000;
+             ~~~~~~~~~~~~~~~
+        'THROTTLE_TTL_MS' is declared here.
+    src/common/config/env.validation.spec.ts:26:16 - error TS2339: Property 'SEAT_LOCK_THROTTLE_LIMIT' does not exist on type 'EnvironmentVariables'.
+
+    26     expect(env.SEAT_LOCK_THROTTLE_LIMIT).toBe(120);
+                      ~~~~~~~~~~~~~~~~~~~~~~~~
+    src/common/config/env.validation.spec.ts:27:16 - error TS2339: Property 'SEAT_LOCK_THROTTLE_TTL_MS' does not exist on type 'EnvironmentVariables'.
+
+    27     expect(env.SEAT_LOCK_THROTTLE_TTL_MS).toBe(60000);
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/common/config/env.validation.spec.ts:37:16 - error TS2551: Property 'SEARCH_THROTTLE_LIMIT' does not exist on type 'EnvironmentVariables'. Did you mean 'THROTTLE_LIMIT'?
+
+    37     expect(env.SEARCH_THROTTLE_LIMIT).toBe(5);
+                      ~~~~~~~~~~~~~~~~~~~~~
+
+      src/common/config/env.validation.ts:39:3
+        39   THROTTLE_LIMIT = 100;
+             ~~~~~~~~~~~~~~
+        'THROTTLE_LIMIT' is declared here.
+    src/common/config/env.validation.spec.ts:38:16 - error TS2551: Property 'STATUS_THROTTLE_TTL_MS' does not exist on type 'EnvironmentVariables'. Did you mean 'THROTTLE_TTL_MS'?
+
+    38     expect(env.STATUS_THROTTLE_TTL_MS).toBe(2000);
+                      ~~~~~~~~~~~~~~~~~~~~~~
+
+      src/common/config/env.validation.ts:34:3
+        34   THROTTLE_TTL_MS = 60_000;
+             ~~~~~~~~~~~~~~~
+        'THROTTLE_TTL_MS' is declared here.
+    src/common/config/env.validation.spec.ts:39:16 - error TS2339: Property 'SEAT_LOCK_THROTTLE_LIMIT' does not exist on type 'EnvironmentVariables'.
+
+    39     expect(env.SEAT_LOCK_THROTTLE_LIMIT).toBe(1000);
+                      ~~~~~~~~~~~~~~~~~~~~~~~~
+
+FAIL unit src/seats/seat-lock.keys.spec.ts
+  ● Test suite failed to run
+
+    src/seats/seat-lock.keys.spec.ts:1:10 - error TS2305: Module '"./seat-lock.keys"' has no exported member 'EXPIRATIONS_KEY'.
+
+    1 import { EXPIRATIONS_KEY, flightLocksPattern, lockKey, sessionLocksKey } from './seat-lock.keys';
+               ~~~~~~~~~~~~~~~
+    src/seats/seat-lock.keys.spec.ts:1:27 - error TS2305: Module '"./seat-lock.keys"' has no exported member 'flightLocksPattern'.
+
+    1 import { EXPIRATIONS_KEY, flightLocksPattern, lockKey, sessionLocksKey } from './seat-lock.keys';
+                                ~~~~~~~~~~~~~~~~~~
+    src/seats/seat-lock.keys.spec.ts:1:47 - error TS2305: Module '"./seat-lock.keys"' has no exported member 'lockKey'.
+
+    1 import { EXPIRATIONS_KEY, flightLocksPattern, lockKey, sessionLocksKey } from './seat-lock.keys';
+                                                    ~~~~~~~
+    src/seats/seat-lock.keys.spec.ts:1:56 - error TS2305: Module '"./seat-lock.keys"' has no exported member 'sessionLocksKey'.
+
+    1 import { EXPIRATIONS_KEY, flightLocksPattern, lockKey, sessionLocksKey } from './seat-lock.keys';
+                                                             ~~~~~~~~~~~~~~~
+
+FAIL unit src/common/filters/all-exceptions.filter.spec.ts
+  ● Test suite failed to run
+
+    src/common/filters/all-exceptions.filter.spec.ts:10:42 - error TS2307: Cannot find module '../../seats/seat-lock.errors' or its corresponding type declarations.
+
+    10 import { SeatLockUnavailableError } from '../../seats/seat-lock.errors';
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Test Suites: 3 failed, 3 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        11.359 s, estimated 25 s
+Ran all test suites matching /src\\seats|src\\common\\config|src\\common\\filters/i.

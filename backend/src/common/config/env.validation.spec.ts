@@ -17,6 +17,76 @@ describe('validateEnv', () => {
     expect(env.THROTTLE_LIMIT).toBe(100);
   });
 
+  it('applies the per-route rate limits decided in Q11', () => {
+    const env = validateEnv({ ...VALID });
+    expect(env.SEARCH_THROTTLE_LIMIT).toBe(60);
+    expect(env.SEARCH_THROTTLE_TTL_MS).toBe(60000);
+    expect(env.STATUS_THROTTLE_LIMIT).toBe(20);
+    expect(env.STATUS_THROTTLE_TTL_MS).toBe(60000);
+    expect(env.SEAT_LOCK_THROTTLE_LIMIT).toBe(120);
+    expect(env.SEAT_LOCK_THROTTLE_TTL_MS).toBe(60000);
+  });
+
+  it('parses the per-route rate limits from strings', () => {
+    const env = validateEnv({
+      ...VALID,
+      SEARCH_THROTTLE_LIMIT: '5',
+      STATUS_THROTTLE_TTL_MS: '2000',
+      SEAT_LOCK_THROTTLE_LIMIT: '1000',
+    });
+    expect(env.SEARCH_THROTTLE_LIMIT).toBe(5);
+    expect(env.STATUS_THROTTLE_TTL_MS).toBe(2000);
+    expect(env.SEAT_LOCK_THROTTLE_LIMIT).toBe(1000);
+  });
+
+  it.each([
+    'SEARCH_THROTTLE_LIMIT',
+    'STATUS_THROTTLE_LIMIT',
+    'SEAT_LOCK_THROTTLE_LIMIT',
+    'SEARCH_THROTTLE_TTL_MS',
+    'STATUS_THROTTLE_TTL_MS',
+    'SEAT_LOCK_THROTTLE_TTL_MS',
+  ])('rejects %s when it is not a positive integer', (key) => {
+    for (const value of ['0', '-1', '1.5', 'abc', '']) {
+      expect(() => validateEnv({ ...VALID, [key]: value })).toThrow(key);
+    }
+  });
+
+  it.each(['SEARCH_THROTTLE_TTL_MS', 'STATUS_THROTTLE_TTL_MS', 'SEAT_LOCK_THROTTLE_TTL_MS'])(
+    'rejects a %s window shorter than one second',
+    (key) => {
+      expect(() => validateEnv({ ...VALID, [key]: '999' })).toThrow(key);
+    },
+  );
+
+  it('locks seats for 5 minutes by default and accepts a shorter TTL for tests (A5)', () => {
+    expect(validateEnv({ ...VALID }).SEAT_LOCK_TTL_SECONDS).toBe(300);
+    expect(validateEnv({ ...VALID, SEAT_LOCK_TTL_SECONDS: '2' }).SEAT_LOCK_TTL_SECONDS).toBe(2);
+  });
+
+  it('rejects a SEAT_LOCK_TTL_SECONDS that is not a positive integer', () => {
+    for (const value of ['0', '-1', '1.5', 'abc', '']) {
+      expect(() => validateEnv({ ...VALID, SEAT_LOCK_TTL_SECONDS: value })).toThrow(
+        'SEAT_LOCK_TTL_SECONDS',
+      );
+    }
+  });
+
+  it('sweeps expired locks every 5 s by default and accepts a shorter interval for tests (D3)', () => {
+    expect(validateEnv({ ...VALID }).SEAT_LOCK_SWEEP_INTERVAL_MS).toBe(5000);
+    expect(
+      validateEnv({ ...VALID, SEAT_LOCK_SWEEP_INTERVAL_MS: '200' }).SEAT_LOCK_SWEEP_INTERVAL_MS,
+    ).toBe(200);
+  });
+
+  it('rejects a SEAT_LOCK_SWEEP_INTERVAL_MS outside 100..60000 or not an integer', () => {
+    for (const value of ['99', '60001', '0', '-5', '1.5', 'abc', '']) {
+      expect(() => validateEnv({ ...VALID, SEAT_LOCK_SWEEP_INTERVAL_MS: value })).toThrow(
+        'SEAT_LOCK_SWEEP_INTERVAL_MS',
+      );
+    }
+  });
+
   it('parses PORT and STATUS_SIMULATOR_ENABLED from strings', () => {
     const env = validateEnv({ ...VALID, PORT: '4000', STATUS_SIMULATOR_ENABLED: 'true' });
     expect(env.PORT).toBe(4000);

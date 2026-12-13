@@ -11,7 +11,7 @@ async function main(): Promise<void> {
       `SELECT (SELECT COUNT(*) FROM flights)::int AS flights, (SELECT COUNT(*) FROM seats)::int AS seats`,
     );
     console.log(
-      `Seed (${today} UTC): +${result.flightsInserted} flights, +${result.seatsInserted} seats. ` +
+      `Seed (${today} UTC): +${result.flightsInserted} flights, +${result.seatsInserted} seats, ${result.seatsBooked} seats booked. ` +
         `Database total: ${flights} flights, ${seats} seats.`,
     );
   } finally {

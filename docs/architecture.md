@@ -1,6 +1,6 @@
 # Arquitectura — SkySworn
 
-> Versión final de la HU1 (S5). Cada sección indica el slice en que se introdujo.
+> HU1 completa (S0 a S5) y HU2 completa (`docs/seat_map_locking/`, S0 a S7). Cada sección indica el slice en que se introdujo; las etapas de la HU2 se marcan "HU2 S<N>".
 
 ## 1. Visión general
 
@@ -15,7 +15,8 @@ flowchart LR
     SEC["common: config, pipes, filtro, CORS, throttler, body 10kb"]
     H["common/health"]
     F["flights (S1 en adelante)"]
-    RT["realtime (S4)"]
+    S["seats + worker TTL (HU2 S0–S7)"]
+    RT["realtime (S4, HU2 S5)"]
   end
   SH[("shared: tipos y eventos")]
   PG[("PostgreSQL 16: fuente de verdad")]
@@ -24,12 +25,17 @@ flowchart LR
   FE -->|"REST /api"| SEC
   SEC --> H
   SEC --> F
-  F -.->|"flight.status_changed (EventEmitter2)"| RT
+  SEC --> S
+  F -.->|"flight.status_changed, flight.availability_changed (EventEmitter2)"| RT
+  S -.->|"seat.locked, seat.released (EventEmitter2)"| RT
+  S -.->|"seat.locked, seat.released"| F
   RT -.->|"Socket.io"| FE
   H --> PG
   H --> RD
   F --> PG
   F -->|"SeatLockPort"| RD
+  S --> PG
+  S -->|"SeatLockPort (Lua + TTL)"| RD
   SH --- FE
   SH --- SEC
 ```
@@ -38,7 +44,7 @@ flowchart LR
 
 | Workspace | Paquete | Rol |
 |---|---|---|
-| `shared/` | `@skysworn/shared` | Contratos congelados del spec §5 (`TripType`, `FlightStatus`, `FlightDTO`, `FlightSearchResponseDTO`, `UpdateFlightStatusRequest`, `FLIGHT_STATUS_CHANGED`, `FLIGHTS_FEED_ROOM`, `FlightStatusChangedPayload`) y extras: `FLIGHTS_SUBSCRIBE` / `FLIGHTS_UNSUBSCRIBE` (A8), `AIRPORTS` (Q8), `ApiErrorResponse` (A2), `HealthResponse`. |
+| `shared/` | `@skysworn/shared` | Contratos congelados de HU1 (`TripType`, `FlightStatus`, `FlightDTO`, `FlightSearchResponseDTO`, `UpdateFlightStatusRequest`, `FLIGHT_STATUS_CHANGED`, `FLIGHTS_FEED_ROOM`, `FlightStatusChangedPayload`, `FLIGHTS_SUBSCRIBE` / `FLIGHTS_UNSUBSCRIBE`, `AIRPORTS`, `ApiErrorResponse`, `HealthResponse`) y HU2 (`SeatClass`, `SeatStatus`, `SeatDTO`, `FlightSeatMapDTO`, `LockSeatRequest`, `ReleaseSeatResponse`, `SeatReleaseReason`, `hashSessionId`, `parsePassengers`, `FLIGHT_JOIN`, `FLIGHT_LEAVE`, `SEAT_LOCKED`, `SEAT_RELEASED`, `FLIGHT_AVAILABILITY_CHANGED`, `flightRoom`). |
 | `backend/` | `@skysworn/backend` | API NestJS bajo el prefijo `/api`. |
 | `frontend/` | `@skysworn/frontend` | SPA React. |
 
@@ -46,24 +52,26 @@ flowchart LR
 - El backend (CommonJS) usa el build `shared/dist` (`npm run build -w shared`, ejecutado automáticamente por los scripts raíz).
 - El frontend compila el código fuente directamente vía alias de Vite (`@skysworn/shared → shared/src/index.ts`), sin paso de build intermedio.
 - Los "enums" son objetos congelados `as const` más un tipo unión: funcionan con `@IsEnum` de class-validator y no requieren `enum` de TypeScript en el bundle del frontend.
+- **Toolchain (HU2 S0):** un solo TypeScript 6.0 en todo el monorepo (Nest CLI 12 lo exige). `backend` y `shared` emiten CommonJS con `moduleResolution: Bundler` (TS 6 depreca `node10`); el frontend usa `paths` sin `baseUrl`. Vitest 5 es solo ESM, por eso la configuración de `shared` es `vitest.config.mts`.
 
 ## 3. Backend (`backend/src/`)
 
 | Carpeta | Contenido |
 |---|---|
 | `app.factory.ts` | `createApp()`: única forma de construir la app (la usan `main.ts` y las pruebas e2e), con toda la seguridad transversal. |
-| `common/config/` | `validateEnv`: valida el entorno al arrancar con class-validator; si falta `DATABASE_URL`, `REDIS_URL` o `FRONTEND_ORIGIN` la app no inicia. |
+| `common/config/` | `validateEnv`: valida el entorno al arrancar con class-validator; si falta `DATABASE_URL`, `REDIS_URL` o `FRONTEND_ORIGIN` la app no inicia. Los límites por ruta (`SEARCH_THROTTLE_*`, `STATUS_THROTTLE_*`, `SEAT_LOCK_THROTTLE_*`) son enteros ≥ 1 y ventanas ≥ 1000 ms (HU2 S0). `SEAT_LOCK_TTL_SECONDS` (defecto 300, ≥ 1, HU2 S3) y `SEAT_LOCK_SWEEP_INTERVAL_MS` (defecto 5000, `100..60000`, HU2 S6). |
 | `common/database/` | TypeORM (`synchronize: false`, solo migraciones) con opciones compartidas entre Nest y el CLI. |
 | `common/redis/` | Cliente ioredis global (token `REDIS_CLIENT`), cierre ordenado al apagar. |
 | `common/pipes/` | `createValidationPipe()` global: `whitelist`, `forbidNonWhitelisted`, `transform`; errores con formato A2. `parseUuidV4(field)`: UUID v4 estricto en parámetros de ruta, error A2 en `field`. |
-| `common/filters/` | `AllExceptionsFilter`: códigos HTTP semánticos; cualquier error no controlado o 5xx → `500 "Error interno"` sin stack, SQL ni mensajes de Postgres/Redis (se registra internamente). |
-| `common/security/` | Body parser JSON/urlencoded con límite de **10 kb**; sus errores (413, JSON malformado) responden con formato A2. |
+| `common/filters/` | `AllExceptionsFilter`: códigos HTTP semánticos; cualquier error no controlado o 5xx → `500 "Error interno"` sin stack, SQL ni mensajes de Postgres/Redis; un 503 responde "Servicio no disponible temporalmente, intenta de nuevo en un momento" (HU2 S0). Se registra internamente con la cadena de causas (`Caused by:`). |
+| `common/security/` | Body parser JSON/urlencoded con límite de **10 kb**; sus errores (413, JSON malformado) responden con formato A2. `route-throttle.ts` (HU2 S0): `RouteThrottlerGuard` (guard global) y el decorador `@RouteThrottle('search' \| 'status' \| 'seatLock')`, que reemplaza el límite global de esa ruta por el de sus variables de entorno. |
+| `common/http/` | `RequestHeader` (HU2 S4): decorador de parámetro que lee un header por nombre y, a diferencia de `@Headers()`, acepta pipes. |
 | `common/health/` | `GET /api/health` → `{ status, postgres, redis }`, 503 si alguna dependencia no responde en 1,5 s. |
-| `common/validation/` | Fechas de calendario en UTC (`isCalendarDate`, `todayUtc`, `utcDayRange`) y decoradores de class-validator (`IsCalendarDate`, `IsNotBeforeTodayUtc`, `IsDifferentFrom`, `IsAbsentUnless`, `NormalizeIata`). |
+| `common/validation/` | Fechas de calendario en UTC (`isCalendarDate`, `todayUtc`, `utcDayRange`) y decoradores de class-validator (`IsCalendarDate`, `IsNotBeforeTodayUtc`, `IsDifferentFrom`, `IsAbsentUnless`, `NormalizeIata`; HU2 S2: `ParsePassengers` + `IsPassengerCount`, que aceptan solo dígitos decimales en rango vía `parsePassengers` de `shared`). |
 | `database/` | `data-source.ts` (CLI de TypeORM y seed), `entities.ts`, `migrations/` (lista explícita `MIGRATIONS`, sin globs: funciona igual con ts-node, Jest y `dist/`) y `seed/` (siembra idempotente). |
-| `flights/` | `flight.entity.ts`, `dto/search-flights-query.dto.ts`, `dto/update-flight-status.dto.ts`, `flights.repository.ts` (QueryBuilder parametrizado; `updateStatus` es un único `UPDATE … RETURNING` en CTE con el conteo de asientos), `flights.mapper.ts` (`toFlightDTO`, único punto de salida), `flights.service.ts` (emite `flight.status_changed` tras persistir), `flights.controller.ts` (`GET /api/flights` 60 req/min, `PATCH /api/flights/:id/status` 20 req/min), `status-simulator.guard.ts` (flag `STATUS_SIMULATOR_ENABLED`: apagado → 404 idéntico al de una ruta inexistente). |
-| `realtime/` | `realtime.gateway.ts` (`RealtimeGateway`: `flights:subscribe` / `flights:unsubscribe` entran y salen de la sala `flights:feed` y responden con ack `true`; `@OnEvent(flight.status_changed)` reenvía a la sala exactamente `{ flightId, status, updatedAt }`), `origin-restricted-io.adapter.ts` (adaptador Socket.io: CORS y handshake solo desde `FRONTEND_ORIGIN`, mensajes ≤ 10 kb). |
-| `seats/` | `seat.entity.ts`, `ports/seat-lock.port.ts` (`SEAT_LOCK_PORT`), `adapters/redis-seat-lock.adapter.ts`, `seat-lock.keys.ts` (contrato de llaves). `SeatsModule` exporta solo el puerto. |
+| `flights/` | `flight.entity.ts`, `dto/search-flights-query.dto.ts`, `dto/update-flight-status.dto.ts`, `flights.repository.ts` (QueryBuilder parametrizado; `updateStatus` es un único `UPDATE … RETURNING` en CTE con el conteo de asientos), `flights.mapper.ts` (`toFlightDTO`, único punto de salida), `flights.service.ts` (emite `flight.status_changed` tras persistir; HU2 S2: `search` descarta los vuelos con `availableSeats < passengers`, con los bloqueos vigentes ya restados, Q16), `flights.controller.ts` (`GET /api/flights` con `@RouteThrottle('search')`, 60 req/min por defecto; `PATCH /api/flights/:id/status` con `@RouteThrottle('status')`, 20 req/min por defecto), `status-simulator.guard.ts` (flag `STATUS_SIMULATOR_ENABLED`: apagado → 404 idéntico al de una ruta inexistente). HU2 S5: `flight-availability.listener.ts` (`FlightAvailabilityListener`: con cada `seat.locked` o `seat.released`, venga de una petición o del worker de S6, lee `countSeats` y `countActiveLocks` y emite `flight.availability_changed` con `availableSeats(counts, locks)`, la misma fórmula de `toFlightDTO`; si Redis o PostgreSQL fallan, registra un aviso y no emite). |
+| `realtime/` | `realtime.gateway.ts` (`RealtimeGateway`: `flights:subscribe` / `flights:unsubscribe` entran y salen de la sala `flights:feed` y responden con ack `true`; `@OnEvent(flight.status_changed)` reenvía a la sala exactamente `{ flightId, status, updatedAt }`), `origin-restricted-io.adapter.ts` (adaptador Socket.io: CORS y handshake solo desde `FRONTEND_ORIGIN`, mensajes ≤ 10 kb). HU2 S5: `flight.join` / `flight.leave` con `{ flightId }` validan UUID v4 (`isUUID(…, '4')`) antes de tocar salas y responden con ack `true` o `false`; un socket está en una sola sala `flight:{id}` (al unirse a otra sale de la anterior); `seat.locked` y `seat.released` van solo a `flight:{id}`, `flight.availability_changed` a `flights:feed`, y `flight.status_changed` a las dos salas en una sola emisión. Cada listener reenvía solo los campos del contrato (sección 10.1). |
+| `seats/` | `seat.entity.ts`, `ports/seat-lock.port.ts` (`SEAT_LOCK_PORT`), `adapters/redis-seat-lock.adapter.ts`, `seat-lock.keys.ts` (contrato de llaves, sección 6), `seat-lock.errors.ts` (`SeatLockUnavailableError`: el adaptador traduce cualquier fallo de Redis a 503, *fail-closed*). HU2 S1: `seats.repository.ts` (`findFlightWithSeats`: vuelo por PK y asientos por `flight_id` ordenados por fila y columna), `seats.service.ts` (`getSeatMap`: PostgreSQL + `getFlightLocks`; `BOOKED` gana sobre cualquier bloqueo; `lockedBy` = `hashSessionId`), `seats.mapper.ts` (`toSeatDTO`, único punto de salida de un asiento) y `seats.controller.ts` (`GET /api/flights/:flightId/seats`: 400 / 404 / 503). HU2 S3: `POST /api/flights/:flightId/seats/:seatId/lock` (`@HttpCode(200)`, `@RouteThrottle('seatLock')`, body `dto/lock-seat.dto.ts`) → `SeatsService.lock`: `findFlightSeat` busca el asiento por `id` y `flight_id` (404 si el vuelo no existe o el asiento es de otro vuelo); 409 si el vuelo no está SCHEDULED ni DELAYED o el asiento está BOOKED; después `acquireLock` con el tope `min(maxSeats ?? 6, 6)` y `SEAT_LOCK_TTL_SECONDS` (300 por defecto): `TAKEN` o `LIMIT_REACHED` → 409; `ACQUIRED` emite `seat.locked` (`SeatLockedPayload`) en el bus interno; `ALREADY_HELD` devuelve el bloqueo vigente sin evento. HU2 S4: `DELETE /api/flights/:flightId/seats/:seatId/lock` (`@RouteThrottle('seatLock')`, header `x-session-id` validado como UUID v4 con `@RequestHeader` + `parseUuidV4`) → `SeatsService.release`, que decide solo con Redis (`releaseLock`; solo `lock` crea llaves, después de comprobar que el asiento es del vuelo): `RELEASED` → 200 `{ flightId, seatId, status: 'AVAILABLE' }` y `seat.released` (`SeatReleasedPayload`, `reason: 'MANUAL'`) en el bus interno; `NOT_OWNER` → 403; `NOT_FOUND` → 404 (vuelo o asiento inexistente, de otro vuelo, vencido o nunca bloqueado). HU2 S6: `workers/seat-lock-expiration.worker.ts` (`SeatLockExpirationWorker`: `setInterval` cada `SEAT_LOCK_SWEEP_INTERVAL_MS`, sin solapamiento, acotado a 50 lotes de 100 por tick, registra un solo `warn` por caída de Redis, espera y limpia el intervalo en `onModuleDestroy`; reclama vencidos con `claimExpiredLocks` y emite `seat.released` con `reason: 'EXPIRED'`, que el gateway y `FlightAvailabilityListener` propagan). La entidad usa los enums de `shared`; el enum persistido sigue siendo solo `AVAILABLE` y `BOOKED` (`PersistedSeatStatus`). `SeatsModule` exporta solo el puerto. |
 
 ### 3.1 Seguridad transversal
 
@@ -71,10 +79,11 @@ flowchart LR
 |---|---|
 | Validación de entrada | ValidationPipe global con whitelist + forbidNonWhitelisted |
 | Errores sin fuga de información | Filtro global; mensajes 5xx genéricos |
-| CORS | Solo `FRONTEND_ORIGIN` recibe `Access-Control-Allow-Origin`; métodos `GET`, `PATCH`, `OPTIONS` |
+| CORS | Solo `FRONTEND_ORIGIN` recibe `Access-Control-Allow-Origin`; métodos `GET`, `PATCH`, `POST`, `DELETE`, `OPTIONS`, headers permitidos `Content-Type` y `x-session-id` (HU2 S3), y header expuesto `Date` para sincronizar el contador regresivo (HU2 S6) |
 | Origen del WebSocket | El navegador no aplica CORS al upgrade de WebSocket: `OriginRestrictedIoAdapter` rechaza con 403 cualquier handshake (polling o websocket) cuyo `Origin` no sea `FRONTEND_ORIGIN`, incluido el que no trae `Origin` |
 | Tamaño de payload | 10 kb (413) |
-| Rate limiting | `ThrottlerGuard` global (por defecto 100 req/min por IP, configurable con `THROTTLE_LIMIT`/`THROTTLE_TTL_MS`); límites por ruta en S1 (búsqueda 60/min) y S3 (PATCH 20/min) |
+| Rate limiting | `RouteThrottlerGuard` global (por defecto 100 req/min por IP, configurable con `THROTTLE_LIMIT`/`THROTTLE_TTL_MS`); límites por ruta desde variables de entorno validadas (HU2 S0): búsqueda 60/min, PATCH 20/min, lock/unlock 120/min |
+| Redis caído | 503 con mensaje controlado, sin stack ni detalles de conexión (HU2 S0) |
 | Cabeceras | `X-Powered-By` deshabilitado |
 | Contenedores | Backend como usuario `node`; puertos publicados solo en `127.0.0.1` |
 
@@ -91,19 +100,25 @@ flowchart LR
 | Carpeta | Contenido |
 |---|---|
 | `styles/` | `index.css` importa `@brand/tokens.css`; Tailwind mapea la paleta a las variables CSS (`bg-sw-ivory`, `text-sw-red`, `shadow-sw-cta`…). |
-| `components/layout/` | `Header` (logo oficial desde `docs/brand` y lema "Every journey, a promise.") y `MainLayout`. |
-| `services/` | `api.client.ts` (base URL por `VITE_API_URL`, lanza `ApiError` con `errors[]`), `health.service.ts`, `flights.service.ts` (`searchFlights`, `updateFlightStatus`). |
-| `hooks/` | `useFlightSocket` (una conexión por vista montada contra el origen de `VITE_API_URL`; se suscribe a `flights:feed` en cada `connect`; `onReconnect` solo tras una desconexión; handlers por ref, sin reconectar al re-renderizar; desconecta al desmontar), `useHighlight` (ids resaltados durante un tiempo; repetir reinicia el plazo). |
+| `App.tsx` (HU2 S0) | `react-router-dom` 7 (`BrowserRouter` en `main.tsx`): `/` → `FlightsView`, `/flights/:flightId/seats` → `SeatMapView` (HU2 S1), cualquier otra ruta → `views/not-found/NotFoundView` con enlace de vuelta a la búsqueda. El indicador de salud del API se muestra en todas las rutas. React Router 8 exige React 19, por eso se usa la 7. |
+| `components/layout/` | `Header` (logo oficial desde `docs/brand`, enlace SPA a `/`, y lema "Every journey, a promise.") y `MainLayout`. |
+| `services/` | `api.client.ts` (base URL por `VITE_API_URL`, lanza `ApiError` con `errors[]`; desde HU2 S6 registra el header `Date` de cada respuesta en `serverClock.ts`), `serverClock.ts` (HU2 S6: estima `serverNow()` intersectando los intervalos de desfase entre el header `Date` y el RTT de cada respuesta, reiniciando si el reloj local salta), `health.service.ts`, `flights.service.ts` (`searchFlights`, `updateFlightStatus`), `seats.service.ts` (`getSeatMap`, HU2 S1; `lockSeat`, HU2 S3; `releaseSeat`, HU2 S4, con el `sessionId` en el header `x-session-id`). Desde HU2 S4, `apiRequest` acepta `DELETE` y headers adicionales. |
+| `hooks/` | `useFlightSocket` (una conexión por vista montada contra el origen de `VITE_API_URL`; se suscribe a `flights:feed` en cada `connect`; `onReconnect` solo tras una desconexión; handlers por ref, sin reconectar al re-renderizar; desconecta al desmontar; HU2 S5: también `onAvailabilityChanged`), `useSeatMapSocket` (HU2 S5: una conexión por mapa; `flight.join` en cada `connect`, `flight.leave` y desconexión al desmontar; si cambia el vuelo, abre un socket nuevo; `onSeatLocked`, `onSeatReleased`, `onStatusChanged` y `onReconnect`), `useHighlight` (ids resaltados durante un tiempo; repetir reinicia el plazo). La URL del socket y la regla "volver a entrar en cada `connect`, avisar solo después de una caída" viven en `services/socket.ts` (`SOCKET_URL`, `rejoinOnConnect`). |
 | `config.ts` | `isStatusSimulatorEnabled()`: lee `STATUS_SIMULATOR_ENABLED`, la misma variable del backend (Vite usa el `.env` raíz con `envDir` y la expone con `envPrefix`). |
-| `components/ui/` | `Button` (CTA coral con texto blanco en tamaño "texto grande" WCAG —19 px bold— porque blanco sobre coral da 3,2:1; el hover eleva el botón en vez de pasar a naranja, que daba 2,6:1; ícono opcional del kit en blanco; deshabilitado en marfil con texto atenuado), `Skeleton` (bloque decorativo `aria-hidden` con pulso solo si el usuario no pide menos movimiento), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`), `SegmentedControl` (`role="radiogroup"` con tabindex itinerante y flechas), `StatusBadge` (A tiempo / Retrasado durazno / Cancelado rojo / Agotado contorno rojo), `Toast` (región `aria-live="polite"` siempre montada, se cierra a los 4 s). |
-| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; mientras carga ya muestra las secciones de la búsqueda con tarjetas skeleton y un `role="status"` solo para lectores de pantalla; cancela la búsqueda anterior con `AbortController`; ícono `search-flights` junto al título del bloque de búsqueda), `components/SearchBar` (tipo de viaje "Solo ida" / "Ida y vuelta", selects `IATA — Ciudad`, fecha de ida con `min` = hoy UTC, fecha de regreso con `min` = fecha de ida, validación inline, botón ⇄ que invierte origen y destino y revalida ambos campos; en pantallas angostas origen ⇄ destino comparten fila), `components/FlightResultsSection` (sección con encabezado de ruta; `flights = null` → 3 `FlightCardSkeleton` con la misma caja que la tarjeta real; lista vacía → `EmptyResults` con el ícono `travel-calm` y una sugerencia: otra fecha o invertir la ruta), `components/FlightCard` (badge del estado efectivo; CTA "Seleccionar" con el ícono `easy-booking`; botón deshabilitado con el motivo y sin conteo de cupos si no se puede seleccionar), `components/StatusSimulator` (panel `<details>` plegable: vuelo cargado + estado → PATCH → reemplaza la tarjeta con la respuesta), `flightStatus.ts` (`effectiveStatus`, `canSelectFlight`: Q4), `results.ts` (`replaceFlight`, `findFlight`, `applyStatusChange`: inmutables; devuelven la misma referencia si no hay cambio), `searchForm.ts` (validación pura y `withTripType`, que limpia el regreso al pasar a solo ida) y `format.ts` (COP, hora de Colombia, duración). |
+| `components/ui/` | `Button` (CTA coral con texto blanco en tamaño "texto grande" WCAG —19 px bold— porque blanco sobre coral da 3,2:1; el hover eleva el botón en vez de pasar a naranja, que daba 2,6:1; ícono opcional del kit en blanco; deshabilitado en marfil con texto atenuado), `Skeleton` (bloque decorativo `aria-hidden` con pulso solo si el usuario no pide menos movimiento), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`), `SegmentedControl` (`role="radiogroup"` con tabindex itinerante y flechas), `StatusBadge` (A tiempo / Retrasado durazno / Cancelado rojo / Agotado contorno rojo), `Toast` (región `aria-live="polite"` siempre montada, se cierra a los 4 s; `placement="above-sticky"` la eleva arriba en `< lg` para no tapar el panel inferior del mapa, HU2 S7). |
+| `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; mientras carga ya muestra las secciones de la búsqueda con tarjetas skeleton y un `role="status"` solo para lectores de pantalla; cancela la búsqueda anterior con `AbortController`; ícono `search-flights` junto al título del bloque de búsqueda), `components/SearchBar` (tipo de viaje "Solo ida" / "Ida y vuelta", selects `IATA — Ciudad`, fecha de ida con `min` = hoy UTC, fecha de regreso con `min` = fecha de ida, validación inline, botón con el ícono `swap` que invierte origen y destino y revalida ambos campos; en pantallas angostas origen ⇄ destino comparten fila; HU2 S2: en escritorio, solo ida ocupa una fila e ida y vuelta dos en 4 columnas, con pasajeros bajo la ruta y el botón bajo las fechas; todos los controles miden 46 px con `FIELD_HEIGHT_CLASS`; cada cambio del stepper llama a `onPassengersChange` con la consulta del formulario, o `null` si es inválido), `components/PassengerStepper` (HU2 S2: ícono `passenger` junto a `−` / N / `+` de 1 a 6 con los botones deshabilitados en los extremos y el conteo en una región `aria-live`), `components/FlightResultsSection` (sección con encabezado de ruta; `flights = null` → 3 `FlightCardSkeleton` con la misma caja que la tarjeta real; lista vacía → `EmptyResults` con el ícono `travel-calm` y una sugerencia: otra fecha o invertir la ruta), `components/FlightCard` (badge del estado efectivo; CTA "Seleccionar" con el ícono `easy-booking`; botón deshabilitado con el motivo y sin conteo de cupos si no se puede seleccionar), `components/StatusSimulator` (panel `<details>` plegable: vuelo cargado + estado → PATCH → reemplaza la tarjeta con la respuesta), `flightStatus.ts` (`effectiveStatus`, `canSelectFlight`: Q4); desde HU2 S2, "Seleccionar" navega a `/flights/:id/seats?passengers=N` con el N de la búsqueda en pantalla, que siempre coincide con el stepper: si hay una búsqueda en pantalla (cargando o con resultados), cambiar el stepper la repite con skeletons, o descarta los resultados si el formulario quedó inválido, `results.ts` (`replaceFlight`, `findFlight`, `applyStatusChange` y, desde HU2 S5, `applyAvailabilityChange`: inmutables; devuelven la misma referencia si no hay cambio; `withRoomFor` aplica Q16 al pintar, así que un vuelo oculto por una caída de cupo vuelve a aparecer cuando se liberan asientos), `searchForm.ts` (validación pura, `withTripType`, que limpia el regreso al pasar a solo ida, y `withPassengers`, que acota a 1–6) y `format.ts` (COP, hora de Colombia, duración). |
+| `views/seats/` (HU2 S1–S7) | `SeatMapView` (cargando con skeleton y `role="status"`; 404 → "Vuelo no encontrado"; otro error → alerta con "Reintentar"; éxito → encabezado con ícono `seat` de la marca junto a "Elige tus asientos", resumen del vuelo y tarjeta de cabina con la leyenda arriba; HU2 S2: N sale de `?passengers` con `parsePassengers` y vale 1 si falta o es inválido, A8; título "SkySworn — Asientos"), `components/AircraftSeatGrid` (filas numeradas `A B C` · pasillo · `D E F` en una grilla CSS; filas consecutivas de una misma clase forman una sección con su título: "Business · recargo 80 %" / "Economy"), `components/SeatButton` (`aria-label` "Asiento 3A, Business, disponible"; `aria-pressed` en asientos interactivos `available`/`mine`; deshabilitado si está ocupado o bloqueado por otro; *hover* de libre en `sw-peach-soft` + borde coral y elevación de 1 px para distinguirlo del relleno Durazno sólido de "bloqueado por otro"; `scroll-mb-64` en `< lg` para no ocultar el foco tras el panel inferior, HU2 S7), `components/SeatLegend` y `SeatGlyph`, `components/seatStyles.ts` y `seatAppearance.ts`. HU2 S3: clic en libre → `lockSeat` (`sessionId` + `maxSeats=N`, `aria-busy` en vuelo, 409 → toast + recarga sin skeleton). `components/LockSummaryPanel` (región única "Tu selección": en `< lg` queda fija al pie con `sticky bottom-0 z-30` y lista acotada `max-h-28 overflow-y-auto`, y en `lg+` es barra lateral `sticky top-6`; muestra "N de M", `2A — Business` con precio en COP redondeado, `×` por fila, "Liberar todos" en paralelo con `Promise.allSettled`, total y "Continuar al pago" habilitado solo con N de N, HU2 S3/S4/S7). HU2 S5: `seatEvents.ts` (reducers idempotentes, `data-highlighted` 2 s para cambios de otros, aviso y bloqueo total ante `CANCELLED`, recarga al reconectar). HU2 S6: `components/LockCountdown` (`MM:SS` contra `serverNow()`, rojo `< 60 s`, piso `00:00`) y vencimiento local con reconciliación idempotente ante `seat.released` `EXPIRED`. |
+| `hooks/useSessionId.ts` (HU2 S3) | UUID v4 por pestaña en `sessionStorage` (`skysworn.sessionId`; un valor que no es UUID v4 se reemplaza) y su `hashSessionId`. El `sessionId` solo viaja en el body del POST y en el header `x-session-id` del DELETE (HU2 S4). |
+| `components/ui/BrandIcon.tsx` (HU2 S1) | Pinta los SVG lineales del kit (`seat`, `lock`; desde HU2 S2 también `passenger` y `swap`) con `currentColor` mediante `mask`, sin copiar los archivos ni insertar HTML. |
 | `utils/` | `dates.ts` (`todayUtc`, `isCalendarDate`). |
 
-- **Kit de marca sin duplicar activos:** alias `@brand → docs/brand` y `server.fs.allow` en Vite.
+- **Kit de marca sin duplicar activos:** alias `@brand → docs/brand` y `server.fs.allow` en Vite. Única excepción: `public/favicon.png` (64 px, 2,7 kB) derivado de `docs/brand/logo/app-icon.png`, porque `index.html` no resuelve alias y el original pesa 549 kB.
+- **SPA en Docker:** nginx responde `index.html` para cualquier ruta (`try_files`), así las rutas del router sobreviven a F5.
 - **Sin hexadecimales quemados:** `npm run check:hex -w frontend` revisa `src/components` y `src/views`.
 - **XSS:** ESLint prohíbe `dangerouslySetInnerHTML` (`no-restricted-syntax`).
-- **Íconos del kit:** solo `search-flights` (búsqueda), `easy-booking` (CTA de tarjeta) y `travel-calm` (estado vacío), importados desde `@brand/icons`. El swap usa el carácter ⇄ porque el kit no trae ícono para eso (Q9).
-- **Accesibilidad:** labels en todos los controles, anillo de foco naranja en inputs y selects, contraste verificado con axe-core (WCAG 2 A/AA) en la prueba de Playwright.
+- **Íconos del kit:** `search-flights` (búsqueda), `easy-booking` (CTA de tarjeta) y `travel-calm` (estado vacío), importados desde `@brand/icons`; desde HU2 S1, `lock.svg` en los asientos bloqueados por otro pasajero; desde HU2 S2, `passenger.svg` (selector) y `swap.svg` (invertir ruta); y desde HU2 S7, `seat.svg` junto al título de `SeatMapView`, todos vía `BrandIcon`; `luggage.svg` está en el kit, pero su uso en la UI se difiere a HU3.
+- **Tokens derivados sin hexadecimales:** en `tailwind.config.ts`, `sw-neutral` (`color-mix` de `--sw-text-muted` con `--sw-white`, HU2 S1) pinta asientos ocupados y `sw-peach-soft` (`color-mix` de `--sw-peach` al 28 % con `--sw-ivory`, HU2 S7) diferencia el *hover* de un asiento disponible del relleno Durazno sólido de "bloqueado por otro".
+- **Accesibilidad:** labels y `aria-pressed` en controles interactivos, anillo de foco naranja visible (`:focus-visible`), `scroll-mb-64` en asientos para no quedar tapados tras el panel inferior en pantallas angostas, y contraste/estructura verificados con `axe-core` (WCAG 2 A/AA) en búsqueda, mapa solo lectura y mapa con asientos propios en `1280 px` y `640 px`.
 
 ## 5. Infraestructura
 
@@ -113,11 +128,34 @@ flowchart LR
 | `docker-compose.test.yml` (también Playwright) | La suite de Playwright crea su propia base `skysworn_e2e` en `postgres-test`, la migra y la siembra en cada corrida |
 | `docker-compose.test.yml` | `postgres-test` (5433) y `redis-test` (6380) con datos en `tmpfs` |
 
-## 6. Contrato de llaves Redis (provisional, Q3)
+## 6. Contrato de llaves Redis (HU2 S0, Q1 del plan de la HU2)
 
-`seat-lock:{flightId}:{seatId}` con TTL. En S1 el `RedisSeatLockAdapter` las cuenta en modo solo lectura; el Objetivo 2 las escribirá.
+| Llave | Tipo | Contenido |
+|---|---|---|
+| `lock:flight:{flightId}:seat:{seatId}` | String con TTL | `{ sessionId, expiresAt }` en JSON |
+| `session_locks:{flightId}:{sessionId}` | Set | `seatId` bloqueados por la sesión en ese vuelo |
+| `locks:expirations` | Sorted Set | miembro `{flightId}:{seatId}`, score = vencimiento (ms de Redis `TIME`) |
+| `locks:holders` | Hash (HU2 S6) | campo `{flightId}:{seatId}`, valor = `sessionId` (sobrevive a la llave para que el worker limpie `session_locks`) |
 
-Implementación (S1): `seats/seat-lock.keys.ts` construye las llaves y el patrón `seat-lock:{flightId}:*`; rechaza `flightId` que no sea UUID para no generar patrones de SCAN arbitrarios. `RedisSeatLockAdapter.countActiveLocks(flightIds)` usa `SCAN … MATCH … COUNT 200` (nunca `KEYS`) con un cursor por vuelo, enviando los SCAN pendientes de cada ronda en un único pipeline y deduplicando llaves. Redis no devuelve llaves con TTL vencido, así que solo se cuentan bloqueos vigentes.
+El esquema provisional `seat-lock:{flightId}:{seatId}` de la HU1 se eliminó; sus llaves ya no se cuentan. Desde la HU2 S3 se escriben solo mediante el script de adquisición (abajo).
+
+Implementación: `seats/seat-lock.keys.ts` exporta `lockKey`, `flightLocksPattern` (`lock:flight:{flightId}:seat:*`), `sessionLocksKey` y `EXPIRATIONS_KEY`; exige UUID en `flightId`, `seatId` y `sessionId` para que ningún comodín (`*`, `?`, `[`) llegue a una llave o a un patrón de SCAN. `RedisSeatLockAdapter.countActiveLocks(flightIds)` usa `SCAN … MATCH … COUNT 200` (nunca `KEYS`) con un cursor por vuelo, enviando los SCAN pendientes de cada ronda en un único pipeline y deduplicando llaves. Redis no devuelve llaves con TTL vencido, así que solo se cuentan bloqueos vigentes.
+
+`getFlightLocks(flightId)` (HU2 S1) reutiliza el mismo SCAN y lee los valores con un `MGET`; descarta las llaves que vencieron entre SCAN y MGET, los valores que no cumplen el contrato y los bloqueos cuyo `expiresAt` ya pasó (Q10). Es el único lugar que aplica esa regla.
+
+**Adquisición (HU2 S3, Q4 y Q9):** `adapters/seat-lock.scripts.ts` contiene un único script Lua, registrado con `defineCommand` (EVALSHA). En una sola operación atómica:
+1. Si la llave del asiento existe, devuelve `ALREADY_HELD` con su `expiresAt` cuando es de la misma sesión (no renueva el TTL), o `TAKEN` en otro caso. Un valor ilegible cuenta como ajeno y nunca se sobrescribe.
+2. Quita de `session_locks` los asientos cuyo bloqueo venció o cambió de dueño.
+3. Si la sesión ya tiene `maxSeats` asientos, devuelve `LIMIT_REACHED`.
+4. Si no, lee `TIME` de Redis, escribe la llave con `SET … NX EX ttl`, hace `SADD` + `EXPIRE ttl` en el set de la sesión (el bloqueo más nuevo es el último en vencer), `ZADD locks:expirations <vencimiento en ms> {flightId}:{seatId}` y `HSET locks:holders {flightId}:{seatId} sessionId` (HU2 S6).
+
+El `expiresAt` en ISO se calcula en Lua a partir de `TIME`, así que todas las instancias del API y el worker de S6 usan un solo reloj. `getSessionLocks(flightId, sessionId)` lee el set con `SMEMBERS` + `MGET` y descarta los bloqueos vencidos o ajenos.
+
+**Liberación (HU2 S4):** un segundo script Lua del mismo archivo, también con `defineCommand`. Si la llave no existe devuelve `NOT_FOUND` sin tocar nada: el miembro de `locks:expirations` de un bloqueo recién vencido le corresponde al worker de S6 (A3). Si el `sessionId` guardado no es el del header devuelve `NOT_OWNER`. Si es el dueño, hace `DEL` de la llave, `SREM` en `session_locks`, `ZREM` en `locks:expirations` y `HDEL` en `locks:holders` en la misma operación, así que nunca quedan miembros huérfanos (un set vacío desaparece solo).
+
+**Expiración automática (HU2 S6):** un tercer script Lua (`CLAIM_EXPIRED_LOCKS_SCRIPT`, registrado con `defineCommand`) lee `TIME` en ms y obtiene hasta `limit` miembros con `ZRANGEBYSCORE locks:expirations -inf nowMs LIMIT 0 limit`. Para cada miembro revisa `PTTL` de su llave de lock: si sigue viva (`ttl > 0`), reajusta su score a `nowMs + ttl`; si ya no existe (`ttl == -2`), hace `ZREM`, lee `sessionId` desde `locks:holders`, ejecuta `SREM` en `session_locks` + `HDEL` en `locks:holders` y devuelve el miembro como reclamado (si `ttl == -1`, limpia los índices sin anunciar evento). Como Lua es atómico, dos barridos en paralelo nunca reclaman el mismo asiento. `SeatLockExpirationWorker` ejecuta el barrido en lotes de 100 (hasta 50 lotes por tick) cada `SEAT_LOCK_SWEEP_INTERVAL_MS` y emite `seat.released` (`EXPIRED`) en el bus interno.
+
+**`lockedBy` público (Q2):** la API nunca publica el `sessionId`; publica `hashSessionId(sessionId)` (SHA-256 hex con Web Crypto, en `shared`), que el frontend calcula con `useSessionId` (HU2 S3) para reconocer sus propios asientos.
 
 ## 7. Datos (S1)
 
@@ -150,6 +188,7 @@ erDiagram
 - Índice `ix_flights_route_departure (origin, destination, departure_time)`; el `EXPLAIN` de la búsqueda lo usa (`reports/evidence/s1/05-explain.txt`).
 - Las restricciones viven en la BD además de en la API (defensa en profundidad).
 - **Seed** (`npm run seed -w backend`): días hoy+1 … hoy+14 en UTC, 12 rutas, 3–4 horarios (10:15, 15:30, 19:45 y 23:30 UTC), 120 asientos por vuelo (filas 1–3 BUSINESS). Número de vuelo `SK{ruta}{horario}-{MMDD}`; `ON CONFLICT DO NOTHING` lo hace idempotente. Los asientos se generan con un único `INSERT … SELECT` parametrizado sobre `generate_series` (≈ 70 000 filas en segundos).
+- **Asientos BOOKED del seed (HU2 S1, Q6):** `seedBookedSeatNumbers(flight)` elige de forma determinista los asientos ocupados de cada vuelo (12 a 54 según horario y día), repartidos por la cabina con un hash estable (FNV-1a + finalizador de MurmurHash3). BOG → MDE de las 19:45 UTC queda casi lleno todos los días (4 libres). Un único `UPDATE … FROM unnest(...)` parametrizado solo cambia asientos `AVAILABLE`: la segunda corrida no reserva nada y una base sembrada antes converge al patrón.
 
 ## 8. Flujo de búsqueda (S1 + S2)
 
@@ -160,7 +199,7 @@ sequenceDiagram
   participant S as FlightsService
   participant R as FlightsRepository
   participant L as SeatLockPort (Redis)
-  UI->>C: GET /api/flights?tripType&origin&destination&departureDate[&returnDate]
+  UI->>C: GET /api/flights?tripType&origin&destination&departureDate[&returnDate][&passengers]
   C->>C: ValidationPipe + SearchFlightsQueryDto (400 por campo)
   C->>S: search(query)
   par ida
@@ -171,6 +210,7 @@ sequenceDiagram
   R-->>S: vuelos [día 00:00Z, día+1 00:00Z) + total y BOOKED
   S->>L: countActiveLocks(ids de ida + vuelta) (una sola llamada)
   L-->>S: Map(flightId → bloqueos)
+  S->>S: descarta availableSeats < passengers (1 por defecto; HU2 S2, Q16)
   S-->>UI: { outbound, inbound } (FlightDTO[]; inbound = [] en ONE_WAY)
 ```
 
@@ -195,8 +235,8 @@ sequenceDiagram
   Note over E: RealtimeGateway lo reenvía por Socket.io (sección 10)
 ```
 
-- La UI trata `availableSeats = 0` como agotado y la cancelación siempre gana (`effectiveStatus`); solo SCHEDULED y DELAYED con cupos permiten seleccionar.
-- "Seleccionar" muestra el toast "Selección de asientos disponible próximamente" (A7) hasta el Objetivo 2.
+- La UI trata `availableSeats = 0` como agotado y la cancelación siempre gana (`effectiveStatus`); solo SCHEDULED y DELAYED con cupos suficientes para `passengers` permiten seleccionar.
+- "Seleccionar" navega a `/flights/:flightId/seats?passengers=N` (HU2 S2); en `SeatMapView`, "Continuar al pago" (habilitado con N de N asientos) muestra el toast "Pago disponible próximamente" (Q8) hasta el Objetivo 3.
 
 ## 10. Tiempo real (S4)
 
@@ -221,13 +261,40 @@ sequenceDiagram
 - **Reconexión:** Socket.io reconecta solo; en cada `connect` posterior a una caída el hook vuelve a suscribirse y la vista repite `GET /api/flights` con la última consulta. Con resultados en pantalla la re-consulta es silenciosa (sin "Buscando…", y si falla se conservan los resultados); si la última búsqueda había fallado, se reintenta de forma visible.
 - **Sin orden de eventos:** dos eventos del mismo vuelo se aplican en el orden de llegada (deuda del plan, severidad baja).
 
-## 11. Pruebas y controles estáticos (S5)
+### 10.1 Salas por vuelo (HU2 S5)
+
+```mermaid
+sequenceDiagram
+  participant A as Pestaña A (mapa)
+  participant B as Pestaña B (mapa)
+  participant C as Pestaña C (lista)
+  participant S as SeatsService
+  participant L as FlightAvailabilityListener
+  participant G as RealtimeGateway
+  B->>G: flight.join { flightId } (UUID v4)
+  G-->>B: ack true (sale de otra sala flight:*)
+  C->>G: flights:subscribe
+  A->>S: POST …/lock (o DELETE)
+  S->>G: seat.locked / seat.released (EventEmitter2)
+  G->>B: to(flight:{id}).emit(seat.*)
+  S->>L: seat.locked / seat.released
+  L->>L: countSeats + countActiveLocks
+  L->>G: flight.availability_changed
+  G->>C: to(flights:feed).emit(flight.availability_changed)
+```
+
+- **Mapa:** los eventos se aplican con reducers idempotentes; el eco de un cambio propio no cambia nada ni resalta. Los eventos que llegan antes de que cargue el mapa se descartan (deuda D9 del plan).
+- **Reconexión:** en cada `connect` posterior a una caída, el hook vuelve a hacer `flight.join` y la vista vuelve a pedir `GET /api/flights/:flightId/seats`; si falla, se conserva el mapa actual.
+- **Cancelación:** `flight.status_changed` llega también a la sala del vuelo, así que el mapa no necesita suscribirse a todo el feed.
+- **Lista:** el cupo se actualiza en el lugar con resaltado y sin toast; Q16 se aplica al pintar.
+
+## 11. Pruebas y controles estáticos (HU1 S5, HU2 S0–S7)
 
 | Nivel | Herramienta | Qué cubre |
 |---|---|---|
-| Unitarias | Jest (backend), Vitest + RTL (frontend, shared) | DTOs, validadores, servicios, mapper, reducers puros, hooks y componentes |
-| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`) | API completa, migraciones, seed, adaptador Redis, gateway con 2 clientes reales |
-| End-to-end | Playwright (`frontend/e2e/`) | Flujos ONE_WAY y ROUND_TRIP, skeleton, vacío, swap, 625 px sin desbordes, axe WCAG 2 A/AA y tiempo real con **2 contextos de navegador** (DELAYED → CANCELLED → SOLD_OUT sin recarga) |
+| Unitarias | Jest (backend: 208), Vitest + RTL (frontend: 271, shared: 78) | DTOs, validadores, servicios, mappers, worker de expiración, reloj de servidor, reducers puros, hooks y componentes |
+| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`, 197 pruebas) | API completa, migraciones, seed determinista, scripts Lua de adquisición/liberación/expiración en concurrencia (10 sesiones simultáneas, carreras `DELETE ∥ POST`), rate limits, CORS y gateway con clientes reales |
+| End-to-end | Playwright (`frontend/e2e/`, 30 pruebas en `chrome` y `chrome-short-ttl`) | HU1 (ONE_WAY, ROUND_TRIP, skeleton, vacío, swap, 625 px, tiempo real 2 contextos) y HU2 (pasajeros 1–6, mapa de cabina, bloqueo multi-asiento + F5 + colisión 409, liberación `×`/clic/"Liberar todos", tiempo real en 3 contextos y cancelación en vivo, panel inferior `sticky` en 625/640 px, *hover* diferenciado, teclado + `axe` WCAG 2 A/AA con asientos propios en 1280/640 px, y flujo integral de 2 pestañas con expiración TTL corta) |
 
 ```mermaid
 flowchart LR
@@ -237,7 +304,7 @@ flowchart LR
   API --> RD[("redis-test :6380")]
 ```
 
-- Puertos, base y carpeta de compilación propios: la suite corre aunque `npm run dev` esté activo y nunca toca la base de desarrollo.
+- Puertos, base y carpeta de compilación propios: la suite corre aunque `npm run dev` o Docker estén activos y nunca toca la base de desarrollo. Desde HU2 S6, el proyecto `chrome-short-ttl` levanta además un API propio en `:3101` contra Redis DB `/1` (`SEAT_LOCK_TTL_SECONDS=6`, barrido cada 200 ms) y su propio Vite en `:5181`, para `seat-expiry.spec.ts` y `hu2-full-flow.spec.ts`.
 - Usa el Chrome instalado (`channel: 'chrome'`); con `PW_BROWSER=bundled` usa el Chromium de `npx playwright install chromium`.
 
 **Controles estáticos (ESLint, `npm run lint`):** en `frontend/` se prohíbe `dangerouslySetInnerHTML`; en `backend/` se prohíbe pasar a `query`, `where`, `select`, `orderBy`, `from`, joins y similares un template literal con interpolaciones o una concatenación con `+` (SQL armado con valores). `npm run check:hex` bloquea colores hexadecimales en componentes y vistas.

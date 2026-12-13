@@ -1,0 +1,123 @@
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/shared
+
+ ❯ test/seats.test.ts (11 tests | 2 failed) 25ms
+   ❯ seat release contracts (HU2 spec §4) (3)
+     × SeatReleaseReason exposes exactly MANUAL and EXPIRED 6ms
+     × seat.released carries the seat and the reason 1ms
+ ❯  TS  test/seats.test.ts (11 tests)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'SEAT_RELEASED'.
+ ❯ test/seats.test.ts:8:3
+      6|   SeatClass,
+      7|   SEAT_LOCKED,
+      8|   SEAT_RELEASED,
+       |   ^
+      9|   SeatReleaseReason,
+     10|   SeatStatus,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'SeatReleaseReason'.
+ ❯ test/seats.test.ts:9:3
+      7|   SEAT_LOCKED,
+      8|   SEAT_RELEASED,
+      9|   SeatReleaseReason,
+       |   ^
+     10|   SeatStatus,
+     11|   type FlightSeatMapDTO,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'ReleaseSeatResponse'.
+ ❯ test/seats.test.ts:13:8
+     11|   type FlightSeatMapDTO,
+     12|   type LockSeatRequest,
+     13|   type ReleaseSeatResponse,
+       |        ^
+     14|   type SeatDTO,
+     15|   type SeatLockedPayload,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'SeatReleasedPayload'.
+ ❯ test/seats.test.ts:16:8
+     14|   type SeatDTO,
+     15|   type SeatLockedPayload,
+     16|   type SeatReleasedPayload,
+       |        ^
+     17| } from '../src';
+     18|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/seats.test.ts > seat release contracts (HU2 spec §4) > SeatReleaseReason exposes exactly MANUAL and EXPIRED
+AssertionError: expected undefined to deeply equal { Object (MANUAL, EXPIRED) }
+
+- Expected:
+{
+  "EXPIRED": "EXPIRED",
+  "MANUAL": "MANUAL",
+}
+
++ Received:
+undefined
+
+ ❯ test/seats.test.ts:106:31
+    104|
+    105|   it('SeatReleaseReason exposes exactly MANUAL and EXPIRED', () => {
+    106|     expect(SeatReleaseReason).toEqual({ MANUAL: 'MANUAL', EXPIRED: 'EX…
+       |                               ^
+    107|     expect(Object.isFrozen(SeatReleaseReason)).toBe(true);
+    108|     expectTypeOf<SeatReleaseReason>().toEqualTypeOf<'MANUAL' | 'EXPIRE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/seats.test.ts > seat release contracts (HU2 spec §4) > seat.released carries the seat and the reason
+AssertionError: expected undefined to be 'seat.released' // Object.is equality
+
+- Expected:
+"seat.released"
+
++ Received:
+undefined
+
+ ❯ test/seats.test.ts:112:27
+    110|
+    111|   it('seat.released carries the seat and the reason', () => {
+    112|     expect(SEAT_RELEASED).toBe('seat.released');
+       |                           ^
+    113|     expectTypeOf<SeatReleasedPayload>().toEqualTypeOf<{
+    114|       flightId: string;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  2 failed | 70 passed (72)
+Type Errors  no errors
+   Start at  11:19:24
+   Duration  2.67s (typecheck 88%, transform 5%, import 3%, tests 2%, worker 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\shared
+npm error workspace @skysworn/shared@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\shared
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c vitest run --typecheck

@@ -1,0 +1,43 @@
+       × opens the seat map of the inbound flight with passengers 336ms
+       × opens the seat map of the outbound flight with passengers 239ms
+       × renders two sections with their route headings and cards 507ms
+       × re-queries with the current filters after a reconnect and keeps results on screen 254ms
+       × sends passengers in the search 334ms
+       × uses the passengers of the search on screen, not the stepper edited afterwards 181ms
+      Tests  20 failed | 148 passed (168)
+     × calls onSearch with the ONE_WAY query on submit 473ms
+     × calls onSearch with the ROUND_TRIP query on submit 346ms
+     × falls back to 1 passenger for "" 1057ms
+     × falls back to 1 passenger for "?passengers=0" 1089ms
+     × falls back to 1 passenger for "?passengers=2.5" 1065ms
+     × falls back to 1 passenger for "?passengers=7" 1119ms
+     × falls back to 1 passenger for "?passengers=abc" 1071ms
+     × goes up to 6 and stops there 242ms
+     × searches and renders the cards in the received order under the route heading 1034ms
+     × searches with the chosen count 372ms
+     × shows the selection progress against the passengers in the URL 1064ms
+     × shows times, duration, flight number, route, seats and price 506ms
+     × starts at 1 with the passenger icon and cannot go below 1 348ms
+     × the swap button uses the brand swap icon 39ms
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > shows times, duration, flight number, route, seats and price
+ FAIL  src/views/flights/components/SearchBar.test.tsx > SearchBar (ONE_WAY) > calls onSearch with the ONE_WAY query on submit
+ FAIL  src/views/flights/components/SearchBar.test.tsx > SearchBar (ROUND_TRIP) > calls onSearch with the ROUND_TRIP query on submit
+ FAIL  src/views/flights/components/SearchBar.test.tsx > SearchBar icons > the swap button uses the brand swap icon
+ FAIL  src/views/flights/components/SearchBar.test.tsx > SearchBar passengers stepper > goes up to 6 and stops there
+ FAIL  src/views/flights/components/SearchBar.test.tsx > SearchBar passengers stepper > searches with the chosen count
+ FAIL  src/views/flights/components/SearchBar.test.tsx > SearchBar passengers stepper > starts at 1 with the passenger icon and cannot go below 1
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > "Seleccionar" > opens the seat map of the inbound flight with passengers
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > "Seleccionar" > opens the seat map of the outbound flight with passengers
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > "Seleccionar" > sends passengers in the search
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > "Seleccionar" > uses the passengers of the search on screen, not the stepper edited afterwards
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > re-queries with the current filters after a reconnect and keeps results on screen
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > ROUND_TRIP > renders two sections with their route headings and cards
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > searches and renders the cards in the received order under the route heading
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView > falls back to 1 passenger for ""
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView > falls back to 1 passenger for "?passengers=0"
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView > falls back to 1 passenger for "?passengers=2.5"
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView > falls back to 1 passenger for "?passengers=7"
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView > falls back to 1 passenger for "?passengers=abc"
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView > shows the selection progress against the passengers in the URL
+ Test Files  4 failed | 18 passed (22)
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯

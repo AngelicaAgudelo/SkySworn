@@ -1,0 +1,10 @@
+$ curl -i -X POST .../seats/<3B>/lock -d '{"sessionId":"<same tab session>","maxSeats":2}'
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+Content-Length: 119
+
+{"statusCode":409,"error":"Conflict","message":"Ya seleccionaste el máximo de 2 asientos para este vuelo","errors":[]}
+
+
+$ same request with maxSeats=99
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"maxSeats","message":"Debe ser un número entero entre 1 y 6"}]}

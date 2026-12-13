@@ -11,11 +11,15 @@ export default {
           coral: 'var(--sw-coral)',
           orange: 'var(--sw-orange)',
           peach: 'var(--sw-peach)',
+          // Soft hover tint for available seats, derived from brand tokens to stay distinct from solid peach locks.
+          'peach-soft': 'color-mix(in srgb, var(--sw-peach) 28%, var(--sw-ivory))',
           ivory: 'var(--sw-ivory)',
           charcoal: 'var(--sw-charcoal)',
           white: 'var(--sw-white)',
           muted: 'var(--sw-text-muted)',
           border: 'var(--sw-border-soft)',
+          // Disabled neutral for BOOKED seats, derived from the muted text token.
+          neutral: 'color-mix(in srgb, var(--sw-text-muted) 22%, var(--sw-white))',
         },
       },
       fontFamily: {

@@ -1,0 +1,88 @@
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/shared
+
+ ❯ test/seats.test.ts (8 tests | 1 failed) 80ms
+   ❯ seat locking contracts (HU2 spec §4) (2)
+     × seat.locked carries the hashed holder and the expiry, never the raw sessionId 24ms
+ ❯  TS  test/seats.test.ts (8 tests)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'SEAT_LOCKED'.
+ ❯ test/seats.test.ts:7:3
+      5|   hashSessionId,
+      6|   SeatClass,
+      7|   SEAT_LOCKED,
+       |   ^
+      8|   SeatStatus,
+      9|   type FlightSeatMapDTO,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'LockSeatRequest'.
+ ❯ test/seats.test.ts:10:8
+      8|   SeatStatus,
+      9|   type FlightSeatMapDTO,
+     10|   type LockSeatRequest,
+       |        ^
+     11|   type SeatDTO,
+     12|   type SeatLockedPayload,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'SeatLockedPayload'.
+ ❯ test/seats.test.ts:12:8
+     10|   type LockSeatRequest,
+     11|   type SeatDTO,
+     12|   type SeatLockedPayload,
+       |        ^
+     13| } from '../src';
+     14|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/seats.test.ts > seat locking contracts (HU2 spec §4) > seat.locked carries the hashed holder and the expiry, never the raw sessionId
+AssertionError: expected undefined to be 'seat.locked' // Object.is equality
+
+- Expected:
+"seat.locked"
+
++ Received:
+undefined
+
+ ❯ test/seats.test.ts:82:25
+     80|
+     81|   it('seat.locked carries the hashed holder and the expiry, never the …
+     82|     expect(SEAT_LOCKED).toBe('seat.locked');
+       |                         ^
+     83|     expectTypeOf<SeatLockedPayload>().toEqualTypeOf<{
+     84|       flightId: string;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  1 failed | 65 passed (66)
+Type Errors  no errors
+   Start at  10:14:28
+   Duration  3.89s (typecheck 89%, import 4%, tests 4%, worker 1%, transform 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\shared
+npm error workspace @skysworn/shared@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\shared
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c vitest run --typecheck

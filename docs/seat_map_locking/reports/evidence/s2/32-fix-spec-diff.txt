@@ -1,0 +1,3 @@
+$ git diff --stat -- docs/seat_map_locking/spec.md
+$ git diff --stat 54ddf45 HEAD -- docs/seat_map_locking/spec.md
+(empty: spec.md unchanged by the C1-C3 fixes; last commit touching it: 39ad453)

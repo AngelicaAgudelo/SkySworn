@@ -1,0 +1,2 @@
+$ git diff --stat 39ad453 -- docs/seat_map_locking/spec.md
+(vacío)

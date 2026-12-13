@@ -1,4 +1,5 @@
 import type { ApiErrorResponse, ApiFieldError } from '@skysworn/shared';
+import { recordServerDate } from './serverClock';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api').replace(
   /\/$/,
@@ -19,8 +20,9 @@ export class ApiError extends Error {
 type QueryValue = string | number | boolean | undefined | null;
 
 export interface ApiRequestOptions {
-  method?: 'GET' | 'PATCH' | 'POST';
+  method?: 'GET' | 'PATCH' | 'POST' | 'DELETE';
   query?: Record<string, QueryValue>;
+  headers?: Record<string, string>;
   body?: unknown;
   signal?: AbortSignal;
 }
@@ -39,10 +41,11 @@ function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
 }
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
 
   let response: Response;
+  const sentAt = Date.now();
   try {
     response = await fetch(buildUrl(path, options.query), {
       method: options.method ?? 'GET',
@@ -53,6 +56,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   } catch {
     throw new ApiError(0, 'No se pudo conectar con el servidor');
   }
+  recordServerDate(response.headers.get('Date'), sentAt, Date.now());
 
   const payload: unknown = await response.json().catch(() => undefined);
   if (!response.ok) {

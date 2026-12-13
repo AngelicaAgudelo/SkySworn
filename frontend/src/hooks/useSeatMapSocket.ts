@@ -1,0 +1,53 @@
+import { useEffect, useRef } from 'react';
+import { io } from 'socket.io-client';
+import {
+  FLIGHT_JOIN,
+  FLIGHT_LEAVE,
+  FLIGHT_STATUS_CHANGED,
+  SEAT_LOCKED,
+  SEAT_RELEASED,
+  type FlightStatusChangedPayload,
+  type SeatLockedPayload,
+  type SeatReleasedPayload,
+} from '@skysworn/shared';
+import { rejoinOnConnect, SOCKET_URL } from '../services/socket';
+
+export interface SeatMapSocketHandlers {
+  onSeatLocked: (payload: SeatLockedPayload) => void;
+  onSeatReleased: (payload: SeatReleasedPayload) => void;
+  onStatusChanged: (payload: FlightStatusChangedPayload) => void;
+  /** Called on every connect that follows a lost connection: events may have been missed. */
+  onReconnect: () => void;
+}
+
+/** One connection per seat map, in the room of `flightId` on every connect. */
+export function useSeatMapSocket(flightId: string, handlers: SeatMapSocketHandlers): void {
+  const handlersRef = useRef(handlers);
+  useEffect(() => {
+    handlersRef.current = handlers;
+  });
+
+  useEffect(() => {
+    const socket = io(SOCKET_URL);
+    rejoinOnConnect(
+      socket,
+      () => socket.emit(FLIGHT_JOIN, { flightId }),
+      () => handlersRef.current.onReconnect(),
+    );
+    socket.on(SEAT_LOCKED, (payload: SeatLockedPayload) =>
+      handlersRef.current.onSeatLocked(payload),
+    );
+    socket.on(SEAT_RELEASED, (payload: SeatReleasedPayload) =>
+      handlersRef.current.onSeatReleased(payload),
+    );
+    socket.on(FLIGHT_STATUS_CHANGED, (payload: FlightStatusChangedPayload) =>
+      handlersRef.current.onStatusChanged(payload),
+    );
+
+    return () => {
+      socket.emit(FLIGHT_LEAVE, { flightId });
+      socket.off();
+      socket.disconnect();
+    };
+  }, [flightId]);
+}

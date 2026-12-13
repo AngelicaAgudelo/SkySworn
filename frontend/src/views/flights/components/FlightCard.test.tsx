@@ -32,6 +32,13 @@ describe('FlightCard', () => {
     expect(q.getByRole('button', { name: 'Seleccionar' })).toBeEnabled();
   });
 
+  it('shows no luggage label or icon: the flight model has no luggage data', () => {
+    render(<FlightCard flight={flight} />);
+    const card = screen.getByRole('article', { name: 'Vuelo SK101-1220' });
+    expect(within(card).queryByText(/equipaje/i)).not.toBeInTheDocument();
+    expect(within(card).queryByTestId('icon-luggage')).not.toBeInTheDocument();
+  });
+
   it('marks +1 when arrival falls on the next local day', () => {
     render(
       <FlightCard

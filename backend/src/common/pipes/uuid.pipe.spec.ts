@@ -4,9 +4,10 @@ import { parseUuidV4 } from './uuid.pipe';
 
 const metadata = { type: 'param' as const, data: 'id' };
 
-async function errorBody(value: string): Promise<ApiErrorResponse> {
+async function errorBody(value: string | undefined): Promise<ApiErrorResponse> {
   try {
-    await parseUuidV4('id').transform(value, metadata);
+    // An absent header reaches the pipe as undefined.
+    await parseUuidV4('id').transform(value as string, metadata);
   } catch (error) {
     expect(error).toBeInstanceOf(BadRequestException);
     return (error as BadRequestException).getResponse() as ApiErrorResponse;
@@ -24,6 +25,8 @@ describe('parseUuidV4', () => {
     ['not a UUID', 'abc'],
     ['a v1 UUID', 'a8098c1a-f86e-11da-bd1a-00112444be1e'],
     ['the nil UUID', '00000000-0000-0000-0000-000000000000'],
+    ['a missing value (absent header)', undefined],
+    ['an empty value', ''],
   ])('rejects %s with the field error format', async (_label, value) => {
     expect(await errorBody(value)).toEqual({
       statusCode: 400,

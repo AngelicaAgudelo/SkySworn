@@ -25,4 +25,9 @@ describe('ui/Toast', () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
+
+  it('supports placing the live region clear of a sticky bottom bar on narrow viewports', () => {
+    render(<Toast toast={null} onDismiss={() => undefined} placement="above-sticky" />);
+    expect(screen.getByTestId('toast-region')).toHaveClass('top-20', 'lg:bottom-6');
+  });
 });

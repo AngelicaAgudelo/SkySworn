@@ -1,0 +1,43 @@
+[WebServer] (node:13768) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+  ✘  1 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.3s)
+
+
+  1) [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('region', { name: 'Tu selección' }).getByTestId('lock-countdown').getByRole('timer')
+    Expected pattern: /^00:0\d$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('region', { name: 'Tu selección' }).getByTestId('lock-countdown').getByRole('timer') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Tu selección' }).getByTestId('lock-countdown').getByRole('timer')
+
+
+      71 |   const panelA = tabA.getByRole('region', { name: 'Tu selección' });
+      72 |   const countdown = panelA.getByTestId('lock-countdown');
+    > 73 |   await expect(countdown.getByRole('timer')).toHaveText(/^00:0\d$/);
+         |                                              ^
+      74 |   // Under a minute from the start: the TTL is a few seconds.
+      75 |   await expect(countdown).toHaveAttribute('data-urgent', 'true');
+      76 |   await panelA.screenshot({ path: test.info().outputPath('expiry-a-countdown-red.png') });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\seat-expiry.spec.ts:73:46
+
+    Error Context: test-results\seat-expiry-a-lock-that-ru-8c460--is-free-again-in-both-tabs-chrome-short-ttl\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\seat-expiry-a-lock-that-ru-8c460--is-free-again-in-both-tabs-chrome-short-ttl\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\seat-expiry-a-lock-that-ru-8c460--is-free-again-in-both-tabs-chrome-short-ttl\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs 

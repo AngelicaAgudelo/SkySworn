@@ -1,12 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import type { FlightStatus } from '@skysworn/shared';
+import { SeatStatus, type FlightStatus } from '@skysworn/shared';
 import { utcDayRange } from '../common/validation/calendar-date';
-import { SeatStatus } from '../seats/seat.entity';
 import { Flight } from './flight.entity';
 
-export interface FlightWithSeatCounts {
+export interface SeatCounts {
+  totalSeats: number;
+  bookedSeats: number;
+}
+
+export interface FlightWithSeatCounts extends SeatCounts {
   id: string;
   flightNumber: string;
   origin: string;
@@ -15,8 +19,6 @@ export interface FlightWithSeatCounts {
   arrivalTime: Date;
   basePrice: number;
   status: FlightStatus;
-  totalSeats: number;
-  bookedSeats: number;
 }
 
 export interface UpdatedFlight extends FlightWithSeatCounts {
@@ -91,6 +93,17 @@ export class FlightsRepository {
       .getRawMany<RawFlightRow>();
 
     return rows.map((row) => ({ ...row, basePrice: Number(row.basePrice) }));
+  }
+
+  /** Both counts are 0 for an unknown flight. */
+  async countSeats(flightId: string): Promise<SeatCounts> {
+    const [row] = await this.flights.query<SeatCounts[]>(
+      `SELECT COUNT(*)::int AS "totalSeats",
+              (COUNT(*) FILTER (WHERE status = $2))::int AS "bookedSeats"
+       FROM seats WHERE flight_id = $1`,
+      [flightId, SeatStatus.BOOKED],
+    );
+    return row;
   }
 
   /** `null` when the flight does not exist. */

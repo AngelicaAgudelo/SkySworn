@@ -1,0 +1,9 @@
+
+> skysworn@0.1.0 check:hex
+> npm run check:hex -w frontend
+
+
+> @skysworn/frontend@0.1.0 check:hex
+> node ../scripts/check-hex.mjs src/components src/views
+
+check:hex — 0 matches in: src/components, src/views

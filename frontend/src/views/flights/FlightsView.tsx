@@ -1,10 +1,13 @@
 import searchFlightsIcon from '@brand/icons/search-flights.png';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type {
-  FlightDTO,
-  FlightSearchQuery,
-  FlightSearchResponseDTO,
-  FlightStatusChangedPayload,
+import { useNavigate } from 'react-router-dom';
+import {
+  DEFAULT_PASSENGERS,
+  type FlightAvailabilityChangedPayload,
+  type FlightDTO,
+  type FlightSearchQuery,
+  type FlightSearchResponseDTO,
+  type FlightStatusChangedPayload,
 } from '@skysworn/shared';
 import { STATUS_LABELS } from '../../components/ui/statusLabels';
 import { Toast, type ToastMessage } from '../../components/ui/Toast';
@@ -16,7 +19,13 @@ import { searchFlights } from '../../services/flights.service';
 import { FlightResultsSection } from './components/FlightResultsSection';
 import { SearchBar } from './components/SearchBar';
 import { StatusSimulator } from './components/StatusSimulator';
-import { applyStatusChange, findFlight, replaceFlight } from './results';
+import {
+  applyAvailabilityChange,
+  applyStatusChange,
+  findFlight,
+  replaceFlight,
+  withRoomFor,
+} from './results';
 
 type ViewState =
   | { kind: 'idle' }
@@ -38,6 +47,7 @@ export function FlightsView() {
   const stateRef = useRef(state);
   const toastIdRef = useRef(0);
   const { highlightedIds, highlight } = useHighlight(HIGHLIGHT_MS);
+  const navigate = useNavigate();
 
   useEffect(() => () => controllerRef.current?.abort(), []);
   useEffect(() => {
@@ -50,8 +60,13 @@ export function FlightsView() {
   };
   const dismissToast = useCallback(() => setToast(null), []);
 
-  // Seat selection arrives with Objective 2 (A7).
-  const handleSelect = () => showToast('Selección de asientos disponible próximamente');
+  // The stepper re-runs the search on screen, so its count always matches the stepper.
+  const handleSelect = (flight: FlightDTO) => {
+    const current = stateRef.current;
+    if (current.kind !== 'success') return;
+    const passengers = current.query.passengers ?? DEFAULT_PASSENGERS;
+    navigate(`/flights/${encodeURIComponent(flight.id)}/seats?passengers=${passengers}`);
+  };
 
   const handleFlightUpdated = (flight: FlightDTO) =>
     setState((current) =>
@@ -79,6 +94,20 @@ export function FlightsView() {
 
   const handleSearch = (query: FlightSearchQuery) => runSearch(query, { silent: false });
 
+  // Not silent: the cards on screen were filtered with the previous count and must not stay
+  // selectable, nor survive a failed re-run, under the new one.
+  const handlePassengersChange = (query: FlightSearchQuery | null) => {
+    const { kind } = stateRef.current;
+    if (kind !== 'loading' && kind !== 'success') return;
+    if (query) {
+      void runSearch(query, { silent: false });
+      return;
+    }
+    controllerRef.current?.abort();
+    lastQueryRef.current = null;
+    setState({ kind: 'idle' });
+  };
+
   const handleStatusChanged = (payload: FlightStatusChangedPayload) => {
     const current = stateRef.current;
     if (current.kind !== 'success') return;
@@ -93,6 +122,18 @@ export function FlightsView() {
     showToast(`Vuelo ${flight.flightNumber} ahora está ${STATUS_LABELS[payload.status]}`);
   };
 
+  const handleAvailabilityChanged = (payload: FlightAvailabilityChangedPayload) => {
+    const current = stateRef.current;
+    if (current.kind !== 'success') return;
+    if (applyAvailabilityChange(current.results, payload) === current.results) return;
+    setState((latest) =>
+      latest.kind === 'success'
+        ? { ...latest, results: applyAvailabilityChange(latest.results, payload) }
+        : latest,
+    );
+    highlight(payload.flightId);
+  };
+
   // Events missed while offline are recovered by asking the API again with the same filters.
   const handleReconnect = () => {
     const query = lastQueryRef.current;
@@ -101,7 +142,16 @@ export function FlightsView() {
     void runSearch(query, { silent: kind === 'success' });
   };
 
-  useFlightSocket({ onStatusChanged: handleStatusChanged, onReconnect: handleReconnect });
+  useFlightSocket({
+    onStatusChanged: handleStatusChanged,
+    onAvailabilityChanged: handleAvailabilityChanged,
+    onReconnect: handleReconnect,
+  });
+
+  const shown =
+    state.kind === 'success'
+      ? withRoomFor(state.results, state.query.passengers ?? DEFAULT_PASSENGERS)
+      : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,7 +163,11 @@ export function FlightsView() {
           <img src={searchFlightsIcon} alt="" className="h-12 w-12 shrink-0 object-contain" />
           Tu próximo destino, más cerca.
         </h1>
-        <SearchBar onSearch={handleSearch} loading={state.kind === 'loading'} />
+        <SearchBar
+          onSearch={handleSearch}
+          onPassengersChange={handlePassengersChange}
+          loading={state.kind === 'loading'}
+        />
       </section>
 
       <section aria-live="polite" className="flex flex-col gap-3">
@@ -149,9 +203,10 @@ export function FlightsView() {
           <div className="flex flex-col gap-8">
             {state.kind === 'success' &&
               isStatusSimulatorEnabled() &&
-              state.results.outbound.length + state.results.inbound.length > 0 && (
+              shown &&
+              shown.outbound.length + shown.inbound.length > 0 && (
                 <StatusSimulator
-                  flights={[...state.results.outbound, ...state.results.inbound]}
+                  flights={[...shown.outbound, ...shown.inbound]}
                   onUpdated={handleFlightUpdated}
                 />
               )}
@@ -160,7 +215,7 @@ export function FlightsView() {
               origin={state.query.origin}
               destination={state.query.destination}
               day={state.query.departureDate}
-              flights={state.kind === 'success' ? state.results.outbound : null}
+              flights={shown?.outbound ?? null}
               emptyMessage="No encontramos vuelos para esta ruta y fecha."
               emptySuggestion="Prueba otra fecha o intenta invertir la ruta."
               onSelect={handleSelect}
@@ -172,7 +227,7 @@ export function FlightsView() {
                 origin={state.query.destination}
                 destination={state.query.origin}
                 day={state.query.returnDate}
-                flights={state.kind === 'success' ? state.results.inbound : null}
+                flights={shown?.inbound ?? null}
                 emptyMessage="No encontramos vuelos de regreso para esta fecha."
                 emptySuggestion="Prueba otra fecha de regreso."
                 onSelect={handleSelect}

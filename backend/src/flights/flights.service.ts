@@ -1,6 +1,7 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
+  DEFAULT_PASSENGERS,
   FLIGHT_STATUS_CHANGED,
   TripType,
   type FlightDTO,
@@ -32,8 +33,13 @@ export class FlightsService {
     if (all.length === 0) return { outbound: [], inbound: [] };
 
     const locks = await this.seatLocks.countActiveLocks(all.map((f) => f.id));
-    const toDTO = (f: FlightWithSeatCounts) => toFlightDTO(f, locks.get(f.id) ?? 0);
-    return { outbound: outbound.map(toDTO), inbound: inbound.map(toDTO) };
+    const passengers = query.passengers ?? DEFAULT_PASSENGERS;
+    // Q16: flights without room for every passenger are left out instead of flagged.
+    const withRoom = (flights: FlightWithSeatCounts[]) =>
+      flights
+        .map((f) => toFlightDTO(f, locks.get(f.id) ?? 0))
+        .filter((f) => f.availableSeats >= passengers);
+    return { outbound: withRoom(outbound), inbound: withRoom(inbound) };
   }
 
   async updateStatus(id: string, status: FlightStatus): Promise<FlightDTO> {

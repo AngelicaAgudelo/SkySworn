@@ -1,0 +1,384 @@
+FAIL e2e test/seats-expiration.e2e-spec.ts (15.961 s)
+  ● Expiration of seat locks by the worker (e2e, real sweep, TTL 1 s) › an expired lock is released by the sweep: seat.released EXPIRED to the room and the availability to the feed
+
+    Condition not met within 4000 ms
+
+      141 |     const deadline = Date.now() + timeoutMs;
+      142 |     while (!(await condition())) {
+    > 143 |       if (Date.now() > deadline) throw new Error(`Condition not met within ${timeoutMs} ms`);
+          |                                        ^
+      144 |       await new Promise((resolve) => setTimeout(resolve, 50));
+      145 |     }
+      146 |   }
+
+      at until (test/seats-expiration.e2e-spec.ts:143:40)
+      at async Object.<anonymous> (test/seats-expiration.e2e-spec.ts:170:5)
+
+  ● Expiration of seat locks by the worker (e2e, real sweep, TTL 1 s) › after the sweep no index keeps the lock, the map shows the seat available and another session can lock it
+
+    Condition not met within 4000 ms
+
+      141 |     const deadline = Date.now() + timeoutMs;
+      142 |     while (!(await condition())) {
+    > 143 |       if (Date.now() > deadline) throw new Error(`Condition not met within ${timeoutMs} ms`);
+          |                                        ^
+      144 |       await new Promise((resolve) => setTimeout(resolve, 50));
+      145 |     }
+      146 |   }
+
+      at until (test/seats-expiration.e2e-spec.ts:143:40)
+      at async Object.<anonymous> (test/seats-expiration.e2e-spec.ts:186:5)
+
+FAIL e2e test/seat-lock.adapter.e2e-spec.ts (10.082 s)
+  ● RedisSeatLockAdapter (integration) › acquireLock (Q4, Q9) › writes the lock, the session index and the expirations index with the Redis clock
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "10276c54-1534-43ea-aeee-df7e62e26e04"
+    Received: null
+
+      184 |         expiry,
+      185 |       );
+    > 186 |       expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, seatId))).toBe(sessionId);
+          |                                                                                 ^
+      187 |     });
+      188 |
+      189 |     it('returns the lock the session already holds without renewing it', async () => {
+
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:186:81)
+
+  ● RedisSeatLockAdapter (integration) › acquireLock (Q4, Q9) › rejects a seat held by another session and leaves its lock intact
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "fdd57899-262a-4c95-b2fa-ab26837f62b4"
+    Received: null
+
+      208 |       expect(await redis.get(lockKey(flightId, seatId))).toBe(value);
+      209 |       expect(await redis.exists(sessionLocksKey(flightId, other))).toBe(0);
+    > 210 |       expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, seatId))).toBe(owner);
+          |                                                                                 ^
+      211 |     });
+      212 |
+      213 |     it('stops at maxSeats and keeps the session index at the cap', async () => {
+
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:210:81)
+
+  ● RedisSeatLockAdapter (integration) › releaseLock (spec §6) › removes the lock, its session index member and its expirations member
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "23bded63-5839-40cc-b1d2-f036d38f05dd"
+    Received: null
+
+      314 |       expect(await redis.exists(lockKey(flightId, kept))).toBe(1);
+      315 |       expect(await score(kept)).not.toBeNull();
+    > 316 |       expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, kept))).toBe(sessionId);
+          |                                                                               ^
+      317 |     });
+      318 |
+      319 |     it('drops the session index once its last seat is released', async () => {
+
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:316:79)
+
+  ● RedisSeatLockAdapter (integration) › releaseLock (spec §6) › refuses another session and leaves the lock and both indexes intact
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "839ea162-354a-49ea-87af-c2eb8a632aa4"
+    Received: null
+
+      335 |       expect(await release(seatId, other)).toBe('NOT_OWNER');
+      336 |
+    > 337 |       expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, seatId))).toBe(owner);
+          |                                                                                 ^
+      338 |
+      339 |       expect(await redis.get(lockKey(flightId, seatId))).toBe(value);
+      340 |       expect(await redis.ttl(lockKey(flightId, seatId))).toBeLessThanOrEqual(ttl);
+
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:337:81)
+
+  ● RedisSeatLockAdapter (integration) › releaseLock (spec §6) › leaves the expirations member of an expired lock to the worker (A3)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "fc50f1aa-bb98-453d-b547-18599444c428"
+    Received: null
+
+      357 |
+      358 |       expect(await score(seatId)).toBe(before);
+    > 359 |       expect(await redis.hget(HOLDERS_KEY, expirationMember(flightId, seatId))).toBe(sessionId);
+          |                                                                                 ^
+      360 |     });
+      361 |
+      362 |     it('lets another session lock the seat right after the release', async () => {
+
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:359:81)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › claims an expired lock once and removes it from every index
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:424:20)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › claims an expired lock once and removes it from every index
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:414:13)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › never claims a lock that has not expired
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:439:20)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › never claims a lock that has not expired
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:414:13)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › leaves a seat another session locked again after the expiry
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:450:20)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › leaves a seat another session locked again after the expiry
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:414:13)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › keeps an entry whose score says expired while its lock is still alive, and moves it to the lock expiry
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:465:20)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › keeps an entry whose score says expired while its lock is still alive, and moves it to the lock expiry
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:414:13)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › hands each expired lock to exactly one of several sweeps running at the same time
+
+    Not implemented (limit 4)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at test/seat-lock.adapter.e2e-spec.ts:480:49
+          at Array.from (<anonymous>)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:480:15)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › hands each expired lock to exactly one of several sweeps running at the same time
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:414:13)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › claims at most `limit` entries per call and says when more may be waiting
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:494:13)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › claims at most `limit` entries per call and says when more may be waiting
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:414:13)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › drops the session index once its last seat expired and was claimed
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:519:20)
+
+  ● RedisSeatLockAdapter (integration) › claimExpiredLocks (D1, D2) › drops the session index once its last seat expired and was claimed
+
+    Not implemented (limit 100)
+
+      113 |
+      114 |   async claimExpiredLocks(limit: number): Promise<ClaimExpiredLocksResult> {
+    > 115 |     throw new Error(`Not implemented (limit ${limit})`);
+          |           ^
+      116 |   }
+      117 |
+      118 |   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
+
+      at RedisSeatLockAdapter.claimExpiredLocks (src/seats/adapters/redis-seat-lock.adapter.ts:115:11)
+      at claimAll (test/seat-lock.adapter.e2e-spec.ts:404:52)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:414:13)
+
+  ● RedisSeatLockAdapter (integration) › reports an unreachable Redis as SeatLockUnavailableError
+
+    expect(received).rejects.toBeInstanceOf(expected)
+
+    Expected constructor: SeatLockUnavailableError
+    Received constructor: Error
+
+      556 |         }),
+      557 |       ).rejects.toBeInstanceOf(SeatLockUnavailableError);
+    > 558 |       await expect(unreachable.claimExpiredLocks(10)).rejects.toBeInstanceOf(
+          |                                                               ^
+      559 |         SeatLockUnavailableError,
+      560 |       );
+      561 |     } finally {
+
+      at Object.toBeInstanceOf (../node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (test/seat-lock.adapter.e2e-spec.ts:558:63)
+
+FAIL e2e test/app.e2e-spec.ts
+  ● App (e2e): health and cross-cutting security › CORS › authorized origin: the Date header is readable, for the countdown clock offset (D6)
+
+    expect(received).toContain(expected) // indexOf
+
+    Matcher error: received value must not be null nor undefined
+
+    Received has value: undefined
+
+      74 |         .get('/api/health')
+      75 |         .set('Origin', TEST_ENV.FRONTEND_ORIGIN);
+    > 76 |       expect(res.headers['access-control-expose-headers']?.toLowerCase()).toContain('date');
+         |                                                                           ^
+      77 |       expect(res.headers.date).toBeDefined();
+      78 |     });
+      79 |
+
+      at Object.<anonymous> (test/app.e2e-spec.ts:76:75)
+
+Test Suites: 3 failed, 3 total
+Tests:       16 failed, 30 passed, 46 total
+Snapshots:   0 total
+Time:        28.467 s
+Ran all test suites matching /test\\seat-lock.adapter.e2e-spec.ts|test\\seats-expiration.e2e-spec.ts|test\\app.e2e-spec.ts/i.

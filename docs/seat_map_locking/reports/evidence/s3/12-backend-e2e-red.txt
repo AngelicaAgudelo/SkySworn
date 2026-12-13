@@ -1,0 +1,140 @@
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+FAIL e2e test/seats-lock.e2e-spec.ts
+  ● Test suite failed to run
+
+    [96mtest/seats-lock.e2e-spec.ts[0m:[93m10[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"@skysworn/shared"' has no exported member 'SEAT_LOCKED'.
+
+    [7m10[0m   SEAT_LOCKED,
+    [7m  [0m [91m  ~~~~~~~~~~~[0m
+    [96mtest/seats-lock.e2e-spec.ts[0m:[93m13[0m:[93m8[0m - [91merror[0m[90m TS2305: [0mModule '"@skysworn/shared"' has no exported member 'SeatLockedPayload'.
+
+    [7m13[0m   type SeatLockedPayload,
+    [7m  [0m [91m       ~~~~~~~~~~~~~~~~~[0m
+    [96mtest/seats-lock.e2e-spec.ts[0m:[93m20[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/seats/seat-lock.keys"' has no exported member 'expirationMember'.
+
+    [7m20[0m   expirationMember,
+    [7m  [0m [91m  ~~~~~~~~~~~~~~~~[0m
+
+FAIL e2e test/seats-lock-throttle.e2e-spec.ts (7.065 s)
+  ● POST /api/flights/:flightId/seats/:seatId/lock — rate limit from SEAT_LOCK_THROTTLE_* (e2e) › the request over the configured limit gets 429 in the error format
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2"
+    Received: undefined
+
+    [0m [90m 27 |[39m       [36mconst[39m res [33m=[39m [36mawait[39m request(server)[33m.[39mpost(path)[33m.[39msend({ sessionId[33m:[39m randomUUID() })[33m;[39m
+     [90m 28 |[39m       expect(res[33m.[39mstatus)[33m.[39mtoBe([35m404[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 29 |[39m       expect(res[33m.[39mheaders[[32m'x-ratelimit-limit'[39m])[33m.[39mtoBe([32m'2'[39m)[33m;[39m
+     [90m    |[39m                                                [31m[1m^[22m[39m
+     [90m 30 |[39m     }
+     [90m 31 |[39m     [36mconst[39m res [33m=[39m [36mawait[39m request(server)[33m.[39mpost(path)[33m.[39msend({ sessionId[33m:[39m randomUUID() })[33m.[39mexpect([35m429[39m)[33m;[39m
+     [90m 32 |[39m     expect(res[33m.[39mbody)[33m.[39mtoMatchObject({ statusCode[33m:[39m [35m429[39m[33m,[39m error[33m:[39m [32m'Too Many Requests'[39m[33m,[39m errors[33m:[39m [] })[33m;[39m[0m
+
+      at Object.<anonymous> (test/seats-lock-throttle.e2e-spec.ts:29:48)
+
+PASS e2e test/seed.e2e-spec.ts (32.081 s)
+PASS e2e test/flights-status.e2e-spec.ts
+PASS e2e test/seats-map.e2e-spec.ts
+PASS e2e test/realtime.e2e-spec.ts
+PASS e2e test/flights-passengers.e2e-spec.ts
+PASS e2e test/flights-round-trip.e2e-spec.ts
+PASS e2e test/flights-search.e2e-spec.ts
+PASS e2e test/flights-throttle.e2e-spec.ts
+PASS e2e test/flights-search-validation.e2e-spec.ts
+PASS e2e test/flights-status-disabled.e2e-spec.ts
+PASS e2e test/throttler.e2e-spec.ts
+FAIL e2e test/app.e2e-spec.ts
+  ● App (e2e): health and cross-cutting security › CORS for seat locks › preflight of POST with x-session-id from the authorized origin is allowed
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "POST"
+    Received string:    "GET,PATCH,OPTIONS"
+
+    [0m [90m 93 |[39m           [33m.[39mexpect([35m204[39m)[33m;[39m
+     [90m 94 |[39m         expect(res[33m.[39mheaders[[32m'access-control-allow-origin'[39m])[33m.[39mtoBe([33mTEST_ENV[39m[33m.[39m[33mFRONTEND_ORIGIN[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 95 |[39m         expect(res[33m.[39mheaders[[32m'access-control-allow-methods'[39m])[33m.[39mtoContain(method)[33m;[39m
+     [90m    |[39m                                                             [31m[1m^[22m[39m
+     [90m 96 |[39m         expect(res[33m.[39mheaders[[32m'access-control-allow-headers'[39m][33m?[39m[33m.[39mtoLowerCase())[33m.[39mtoContain(
+     [90m 97 |[39m           [32m'x-session-id'[39m[33m,[39m
+     [90m 98 |[39m         )[33m;[39m[0m
+
+      at test/app.e2e-spec.ts:95:61
+
+  ● App (e2e): health and cross-cutting security › CORS for seat locks › preflight of DELETE with x-session-id from the authorized origin is allowed
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "DELETE"
+    Received string:    "GET,PATCH,OPTIONS"
+
+    [0m [90m 93 |[39m           [33m.[39mexpect([35m204[39m)[33m;[39m
+     [90m 94 |[39m         expect(res[33m.[39mheaders[[32m'access-control-allow-origin'[39m])[33m.[39mtoBe([33mTEST_ENV[39m[33m.[39m[33mFRONTEND_ORIGIN[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 95 |[39m         expect(res[33m.[39mheaders[[32m'access-control-allow-methods'[39m])[33m.[39mtoContain(method)[33m;[39m
+     [90m    |[39m                                                             [31m[1m^[22m[39m
+     [90m 96 |[39m         expect(res[33m.[39mheaders[[32m'access-control-allow-headers'[39m][33m?[39m[33m.[39mtoLowerCase())[33m.[39mtoContain(
+     [90m 97 |[39m           [32m'x-session-id'[39m[33m,[39m
+     [90m 98 |[39m         )[33m;[39m[0m
+
+      at test/app.e2e-spec.ts:95:61
+
+PASS e2e test/flights-redis-down.e2e-spec.ts
+PASS e2e test/flights-status-throttle.e2e-spec.ts
+FAIL e2e test/seat-lock.adapter.e2e-spec.ts
+  ● Test suite failed to run
+
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m7[0m:[93m3[0m - [91merror[0m[90m TS2305: [0mModule '"../src/seats/seat-lock.keys"' has no exported member 'expirationMember'.
+
+    [7m7[0m   expirationMember,
+    [7m [0m [91m  ~~~~~~~~~~~~~~~~[0m
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m150[0m:[93m22[0m - [91merror[0m[90m TS2339: [0mProperty 'acquireLock' does not exist on type 'RedisSeatLockAdapter'.
+
+    [7m150[0m       return adapter.acquireLock({ flightId, seatId, sessionId, maxSeats, ttlSeconds });
+    [7m   [0m [91m                     ~~~~~~~~~~~[0m
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m236[0m:[93m30[0m - [91merror[0m[90m TS7006: [0mParameter 'r' implicitly has an 'any' type.
+
+    [7m236[0m       expect(results.filter((r) => r.outcome === 'ACQUIRED')).toHaveLength(1);
+    [7m   [0m [91m                             ~[0m
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m237[0m:[93m30[0m - [91merror[0m[90m TS7006: [0mParameter 'r' implicitly has an 'any' type.
+
+    [7m237[0m       expect(results.filter((r) => r.outcome === 'TAKEN')).toHaveLength(9);
+    [7m   [0m [91m                             ~[0m
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m246[0m:[93m24[0m - [91merror[0m[90m TS2339: [0mProperty 'acquireLock' does not exist on type 'RedisSeatLockAdapter'.
+
+    [7m246[0m         return adapter.acquireLock({
+    [7m   [0m [91m                       ~~~~~~~~~~~[0m
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m260[0m:[93m35[0m - [91merror[0m[90m TS2339: [0mProperty 'getSessionLocks' does not exist on type 'RedisSeatLockAdapter'.
+
+    [7m260[0m       const locks = await adapter.getSessionLocks(flightId, sessionId);
+    [7m   [0m [91m                                  ~~~~~~~~~~~~~~~[0m
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m269[0m:[93m28[0m - [91merror[0m[90m TS2339: [0mProperty 'getSessionLocks' does not exist on type 'RedisSeatLockAdapter'.
+
+    [7m269[0m       expect(await adapter.getSessionLocks(flightId, randomUUID())).toEqual([]);
+    [7m   [0m [91m                           ~~~~~~~~~~~~~~~[0m
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m289[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'acquireLock' does not exist on type 'RedisSeatLockAdapter'.
+
+    [7m289[0m         unreachable.acquireLock({
+    [7m   [0m [91m                    ~~~~~~~~~~~[0m
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m297[0m:[93m32[0m - [91merror[0m[90m TS2339: [0mProperty 'getSessionLocks' does not exist on type 'RedisSeatLockAdapter'.
+
+    [7m297[0m       await expect(unreachable.getSessionLocks(randomUUID(), randomUUID())).rejects.toBeInstanceOf(
+    [7m   [0m [91m                               ~~~~~~~~~~~~~~~[0m
+
+PASS e2e test/migrations.e2e-spec.ts
+
+Test Suites: 4 failed, 14 passed, 18 total
+Tests:       3 failed, 101 passed, 104 total
+Snapshots:   0 total
+Time:        86.927 s, estimated 87 s
+Ran all test suites.
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest-e2e.config.ts --runInBand

@@ -1,4 +1,11 @@
-import { AIRPORTS, TripType, type FlightSearchQuery } from '@skysworn/shared';
+import {
+  AIRPORTS,
+  DEFAULT_PASSENGERS,
+  MAX_PASSENGERS,
+  MIN_PASSENGERS,
+  TripType,
+  type FlightSearchQuery,
+} from '@skysworn/shared';
 import { isCalendarDate } from '../../utils/dates';
 
 export interface SearchFormValues {
@@ -8,6 +15,7 @@ export interface SearchFormValues {
   departureDate: string;
   /** Only meaningful in ROUND_TRIP; kept empty in ONE_WAY. */
   returnDate: string;
+  passengers: number;
 }
 
 export const EMPTY_SEARCH_FORM: SearchFormValues = {
@@ -16,9 +24,10 @@ export const EMPTY_SEARCH_FORM: SearchFormValues = {
   destination: '',
   departureDate: '',
   returnDate: '',
+  passengers: DEFAULT_PASSENGERS,
 };
 
-export type SearchFormField = Exclude<keyof SearchFormValues, 'tripType'>;
+export type SearchFormField = Exclude<keyof SearchFormValues, 'tripType' | 'passengers'>;
 export type SearchFormErrors = Partial<Record<SearchFormField, string>>;
 
 const AIRPORT_CODES = new Set(AIRPORTS.map((a) => a.code));
@@ -73,6 +82,13 @@ export function withTripType(values: SearchFormValues, tripType: TripType): Sear
 
 export function swapRoute(values: SearchFormValues): SearchFormValues {
   return { ...values, origin: values.destination, destination: values.origin };
+}
+
+export function withPassengers(values: SearchFormValues, passengers: number): SearchFormValues {
+  return {
+    ...values,
+    passengers: Math.min(MAX_PASSENGERS, Math.max(MIN_PASSENGERS, passengers)),
+  };
 }
 
 export function toSearchQuery(values: SearchFormValues): FlightSearchQuery {

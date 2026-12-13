@@ -101,6 +101,14 @@ Tipografías oficiales disponibles en **Google Fonts**:
 - [`icons/easy-booking.png`](./icons/easy-booking.png) — **Reserva fácil**
 - [`icons/travel-calm.png`](./icons/travel-calm.png) — **Viaja tranquilo**
 
+Íconos lineales de interfaz en SVG (viewBox 24 × 24, trazo de 1,75 px con extremos y uniones redondeados, sin relleno). Usan `currentColor`, así que toman el color del texto o del token que se les aplique:
+
+- [`icons/seat.svg`](./icons/seat.svg) — **Asiento** (mapa de cabina)
+- [`icons/lock.svg`](./icons/lock.svg) — **Candado** (asiento bloqueado por otro pasajero)
+- [`icons/passenger.svg`](./icons/passenger.svg) — **Pasajero** (selector de cantidad de pasajeros)
+- [`icons/luggage.svg`](./icons/luggage.svg) — **Equipaje** (uso en la UI diferido a HU3, cuando el equipaje se modele en la reserva)
+- [`icons/swap.svg`](./icons/swap.svg) — **Intercambio** (invertir origen y destino)
+
 ### Fotografía
 Fotografía luminosa de cielos cálidos y atardeceres sobre las nubes desde la ventana o el ala de un avión:
 

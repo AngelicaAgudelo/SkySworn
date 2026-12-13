@@ -69,6 +69,14 @@ describe('App (e2e): health and cross-cutting security', () => {
       expect(res.headers['access-control-allow-origin']).toBe(TEST_ENV.FRONTEND_ORIGIN);
     });
 
+    it('authorized origin: the Date header is readable, for the countdown clock offset (D6)', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/health')
+        .set('Origin', TEST_ENV.FRONTEND_ORIGIN);
+      expect(res.headers['access-control-expose-headers']?.toLowerCase()).toContain('date');
+      expect(res.headers.date).toBeDefined();
+    });
+
     it('preflight from the authorized origin allows PATCH', async () => {
       const res = await request(app.getHttpServer())
         .options('/api/flights/x/status')
@@ -76,6 +84,36 @@ describe('App (e2e): health and cross-cutting security', () => {
         .set('Access-Control-Request-Method', 'PATCH')
         .expect(204);
       expect(res.headers['access-control-allow-methods']).toContain('PATCH');
+    });
+  });
+
+  describe('CORS for seat locks', () => {
+    const path = '/api/flights/x/seats/y/lock';
+
+    it.each(['POST', 'DELETE'])(
+      'preflight of %s with x-session-id from the authorized origin is allowed',
+      async (method) => {
+        const res = await request(app.getHttpServer())
+          .options(path)
+          .set('Origin', TEST_ENV.FRONTEND_ORIGIN)
+          .set('Access-Control-Request-Method', method)
+          .set('Access-Control-Request-Headers', 'content-type,x-session-id')
+          .expect(204);
+        expect(res.headers['access-control-allow-origin']).toBe(TEST_ENV.FRONTEND_ORIGIN);
+        expect(res.headers['access-control-allow-methods']).toContain(method);
+        expect(res.headers['access-control-allow-headers']?.toLowerCase()).toContain(
+          'x-session-id',
+        );
+      },
+    );
+
+    it('preflight from another origin gets no CORS headers', async () => {
+      const res = await request(app.getHttpServer())
+        .options(path)
+        .set('Origin', 'https://evil.example.com')
+        .set('Access-Control-Request-Method', 'DELETE')
+        .set('Access-Control-Request-Headers', 'x-session-id');
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
     });
   });
 

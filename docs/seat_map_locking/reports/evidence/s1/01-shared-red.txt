@@ -1,0 +1,25 @@
+TypeError: hashSessionId is not a function
+ ❯ test/seats.test.ts:66:39
+     64|   it('never returns the sessionId itself and differs per session', asy…
+     65|     const other = '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f';
+     66|     const [a, b] = await Promise.all([hashSessionId(sessionId), hashSe…
+       |                                       ^
+     67|     expect(a).toMatch(/^[0-9a-f]{64}$/);
+     68|     expect(a).not.toContain(sessionId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  4 failed | 30 passed (34)
+Type Errors  no errors
+   Start at  03:08:11
+   Duration  3.39s (typecheck 92%, transform 4%, import 2%, tests 1%, worker 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\shared
+npm error workspace @skysworn/shared@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\shared
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c vitest run --typecheck

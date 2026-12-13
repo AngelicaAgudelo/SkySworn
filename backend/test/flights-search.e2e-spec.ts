@@ -5,12 +5,12 @@ import type Redis from 'ioredis';
 import type { FlightSearchResponseDTO } from '@skysworn/shared';
 import { createApp } from '../src/app.factory';
 import { addDaysUtc, todayUtc } from '../src/common/validation/calendar-date';
-import { seatLockKey } from '../src/seats/seat-lock.keys';
 import {
   deleteFlightsOnRoutes,
   getDataSource,
   getRedis,
   insertFlight,
+  putSeatLock,
 } from './support/flights.fixtures';
 
 /** Routes reserved for this file so it never clashes with other test data. */
@@ -25,6 +25,7 @@ describe('GET /api/flights — ONE_WAY search (e2e)', () => {
   const nextDay = addDaysUtc(day, 1);
   const prevDay = addDaysUtc(day, -1);
   const ids: Record<string, string> = {};
+  const lockKeys: string[] = [];
 
   beforeAll(async () => {
     app = await createApp({ logger: false });
@@ -50,16 +51,15 @@ describe('GET /api/flights — ONE_WAY search (e2e)', () => {
     }
 
     // 2 active locks on "noon", 1 on another flight and 1 that expires right away.
-    await redis.set(seatLockKey(ids.noon, 'seat-a'), 'session-1', 'EX', 60);
-    await redis.set(seatLockKey(ids.noon, 'seat-b'), 'session-2', 'EX', 60);
-    await redis.set(seatLockKey(ids.night, 'seat-c'), 'session-3', 'EX', 60);
-    await redis.set(seatLockKey(ids.noon, 'seat-expired'), 'session-4', 'PX', 50);
+    lockKeys.push(await putSeatLock(redis, ids.noon));
+    lockKeys.push(await putSeatLock(redis, ids.noon));
+    lockKeys.push(await putSeatLock(redis, ids.night));
+    lockKeys.push(await putSeatLock(redis, ids.noon, 50));
     await new Promise((resolve) => setTimeout(resolve, 150));
   });
 
   afterAll(async () => {
-    const keys = await redis.keys('seat-lock:*');
-    if (keys.length > 0) await redis.del(...keys);
+    if (lockKeys.length > 0) await redis.del(...lockKeys);
     await deleteFlightsOnRoutes(db, [ORIGIN, DESTINATION]);
     await app.close();
   });
@@ -77,6 +77,14 @@ describe('GET /api/flights — ONE_WAY search (e2e)', () => {
     expect(outbound.map((f) => f.flightNumber)).toEqual(['TS-MIDNIGHT', 'TS-NOON', 'TS-NIGHT']);
     const times = outbound.map((f) => Date.parse(f.departureTime));
     expect([...times].sort((a, b) => a - b)).toEqual(times);
+  });
+
+  it('applies the default search rate limit (Q11: 60 per minute)', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/flights')
+      .query({ tripType: 'ONE_WAY', origin: ORIGIN, destination: DESTINATION, departureDate: day })
+      .expect(200);
+    expect(res.headers['x-ratelimit-limit']).toBe('60');
   });
 
   it('includes the 23:30Z flight and excludes the next-day 00:30Z one', async () => {

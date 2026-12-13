@@ -1,0 +1,161 @@
+
+> skysworn@0.1.0 typecheck
+> npm run build -w shared && npm run typecheck --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @skysworn/backend@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @skysworn/frontend@0.1.0 typecheck
+> tsc -p tsconfig.json && tsc -p tsconfig.e2e.json
+
+
+> skysworn@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> skysworn@0.1.0 test
+> npm run build -w shared && npm run test --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v3.2.7 <repo>/shared
+
+ ✓ test/contracts.test.ts (11 tests) 16ms
+ ✓  TS  test/contracts.test.ts (11 tests)
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+Type Errors  no errors
+   Start at  02:09:18
+   Duration  3.23s (transform 58ms, setup 0ms, collect 143ms, tests 16ms, environment 0ms, prepare 504ms, typecheck 2.96s)
+
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+PASS unit src/seats/seat-lock.keys.spec.ts (19.182 s)
+PASS unit src/common/config/env.validation.spec.ts (22.391 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts (23.388 s)
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (23.739 s)
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts (24.525 s)
+PASS unit src/common/health/health.controller.spec.ts (25.805 s)
+PASS unit src/common/health/health.service.spec.ts (26.099 s)
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/common/pipes/uuid.pipe.spec.ts
+PASS unit src/flights/dto/update-flight-status.dto.spec.ts (5.152 s)
+PASS unit src/flights/flights.service.spec.ts (8.759 s)
+
+Test Suites: 11 passed, 11 total
+Tests:       105 passed, 105 total
+Snapshots:   0 total
+Time:        30.217 s, estimated 32 s
+Ran all test suites.
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 <repo>/frontend
+
+ ✓ src/components/layout/Header.test.tsx (3 tests) 287ms
+ ✓ src/components/ui/SegmentedControl.test.tsx (4 tests) 614ms
+ ✓ src/App.test.tsx (3 tests) 497ms
+   ✓ App > shows the brand header and the backend OK status  352ms
+ ✓ src/views/flights/components/FlightCard.test.tsx (9 tests) 1028ms
+   ✓ FlightCard > shows times, duration, flight number, route, seats and price  427ms
+ ✓ src/views/flights/components/StatusSimulator.test.tsx (5 tests) 1892ms
+   ✓ StatusSimulator > is collapsed until opened  540ms
+   ✓ StatusSimulator > applies the chosen status and reports the updated flight  565ms
+   ✓ StatusSimulator > shows the API error and does not report an update  452ms
+ ✓ src/views/flights/components/SearchBar.test.tsx (18 tests) 3814ms
+   ✓ SearchBar (ONE_WAY) > lists airports as "IATA — Ciudad"  352ms
+   ✓ SearchBar (ONE_WAY) > keeps the button disabled until the data is valid  328ms
+   ✓ SearchBar (ROUND_TRIP) > requires the return date before enabling the search  333ms
+   ✓ SearchBar (ROUND_TRIP) > shows an inline error when the departure ends up after the return  311ms
+   ✓ SearchBar (ROUND_TRIP) > switching back to ONE_WAY clears the return value and its error  379ms
+   ✓ SearchBar (ROUND_TRIP) > calls onSearch with the ROUND_TRIP query on submit  319ms
+ ✓ src/hooks/useFlightSocket.test.ts (5 tests) 72ms
+ ✓ src/components/ui/ui.test.tsx (3 tests) 327ms
+ ✓ src/components/ui/StatusBadge.test.tsx (4 tests) 109ms
+ ✓ src/components/ui/Toast.test.tsx (2 tests) 105ms
+ ✓ src/views/flights/FlightsView.test.tsx (22 tests) 7895ms
+   ✓ FlightsView > searches and renders the cards in the received order under the route heading  867ms
+   ✓ FlightsView > shows a friendly empty state that suggests another date or the reverse route  330ms
+   ✓ FlightsView > shows the loading state while waiting  458ms
+   ✓ FlightsView > shows the API error with the per-field detail  324ms
+   ✓ FlightsView > ROUND_TRIP > renders two sections with their route headings and cards  417ms
+   ✓ FlightsView > ROUND_TRIP > shows the empty message per section  394ms
+   ✓ FlightsView > "Seleccionar" announces that seat selection is coming soon  310ms
+   ✓ FlightsView > status simulator > updates the card in place with the PATCH response  765ms
+   ✓ FlightsView > status simulator > is hidden when STATUS_SIMULATOR_ENABLED is not "true"  343ms
+   ✓ FlightsView > realtime > updates the card in place, highlights it and announces the change  424ms
+   ✓ FlightsView > realtime > updates a flight in the return section  372ms
+   ✓ FlightsView > realtime > keeps the search filters untouched  318ms
+   ✓ FlightsView > realtime > ignores events for flights that are not on screen  468ms
+   ✓ FlightsView > realtime > the highlight fades after about 2 seconds  315ms
+   ✓ FlightsView > realtime > re-queries with the current filters after a reconnect and keeps results on screen  310ms
+   ✓ FlightsView > realtime > a failed refresh keeps the current results  362ms
+   ✓ FlightsView > realtime > retries a search that failed while the server was down  365ms
+ ✓ src/services/api.client.test.ts (6 tests) 29ms
+ ✓ src/services/flights.service.test.ts (4 tests) 17ms
+ ✓ src/views/flights/flightStatus.test.ts (14 tests) 10ms
+ ✓ src/views/flights/searchForm.test.ts (15 tests) 14ms
+ ✓ src/views/flights/results.test.ts (10 tests) 15ms
+ ✓ src/views/flights/format.test.ts (6 tests) 12ms
+ ✓ src/utils/dates.test.ts (2 tests) 6ms
+
+ Test Files  18 passed (18)
+      Tests  135 passed (135)
+   Start at  02:09:57
+   Duration  19.97s (transform 1.75s, setup 19.92s, collect 7.40s, tests 16.74s, environment 66.69s, prepare 8.28s)
+
+
+> skysworn@0.1.0 test:e2e
+> npm run build -w shared && npm run test:e2e -w backend
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+PASS e2e test/seed.e2e-spec.ts (13.681 s)
+PASS e2e test/realtime.e2e-spec.ts (6.822 s)
+PASS e2e test/flights-search.e2e-spec.ts
+PASS e2e test/flights-throttle.e2e-spec.ts
+PASS e2e test/flights-round-trip.e2e-spec.ts
+PASS e2e test/flights-status-throttle.e2e-spec.ts
+PASS e2e test/flights-status.e2e-spec.ts
+PASS e2e test/flights-search-validation.e2e-spec.ts
+PASS e2e test/app.e2e-spec.ts
+PASS e2e test/throttler.e2e-spec.ts
+PASS e2e test/flights-status-disabled.e2e-spec.ts
+PASS e2e test/seat-lock.adapter.e2e-spec.ts
+PASS e2e test/migrations.e2e-spec.ts
+
+Test Suites: 13 passed, 13 total
+Tests:       81 passed, 81 total
+Snapshots:   0 total
+Time:        54.915 s
+Ran all test suites.

@@ -1,0 +1,157 @@
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/shared
+
+ ❯ test/seats.test.ts (14 tests | 3 failed) 20ms
+   ❯ seat map realtime contracts (HU2 spec §4) (3)
+     × client → server flight room events 5ms
+     × flightRoom names the per-flight room 1ms
+     × flight.availability_changed carries the flight and its available seats 1ms
+ ❯  TS  test/seats.test.ts (14 tests)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'FLIGHT_AVAILABILITY_CHANGED'.
+ ❯ test/seats.test.ts:4:3
+      2| import { describe, expect, expectTypeOf, it } from 'vitest';
+      3| import {
+      4|   FLIGHT_AVAILABILITY_CHANGED,
+       |   ^
+      5|   FLIGHT_JOIN,
+      6|   FLIGHT_LEAVE,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'FLIGHT_JOIN'.
+ ❯ test/seats.test.ts:5:3
+      3| import {
+      4|   FLIGHT_AVAILABILITY_CHANGED,
+      5|   FLIGHT_JOIN,
+       |   ^
+      6|   FLIGHT_LEAVE,
+      7|   flightRoom,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'FLIGHT_LEAVE'.
+ ❯ test/seats.test.ts:6:3
+      4|   FLIGHT_AVAILABILITY_CHANGED,
+      5|   FLIGHT_JOIN,
+      6|   FLIGHT_LEAVE,
+       |   ^
+      7|   flightRoom,
+      8|   FlightStatus,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'flightRoom'.
+ ❯ test/seats.test.ts:7:3
+      5|   FLIGHT_JOIN,
+      6|   FLIGHT_LEAVE,
+      7|   flightRoom,
+       |   ^
+      8|   FlightStatus,
+      9|   hashSessionId,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'FlightAvailabilityChangedPayload'.
+ ❯ test/seats.test.ts:15:8
+     13|   SeatReleaseReason,
+     14|   SeatStatus,
+     15|   type FlightAvailabilityChangedPayload,
+       |        ^
+     16|   type FlightRoomRequest,
+     17|   type FlightSeatMapDTO,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  test/seats.test.ts [ test/seats.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'FlightRoomRequest'.
+ ❯ test/seats.test.ts:16:8
+     14|   SeatStatus,
+     15|   type FlightAvailabilityChangedPayload,
+     16|   type FlightRoomRequest,
+       |        ^
+     17|   type FlightSeatMapDTO,
+     18|   type LockSeatRequest,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/seats.test.ts > seat map realtime contracts (HU2 spec §4) > client → server flight room events
+AssertionError: expected undefined to be 'flight.join' // Object.is equality
+
+- Expected:
+"flight.join"
+
++ Received:
+undefined
+
+ ❯ test/seats.test.ts:129:25
+    127| describe('seat map realtime contracts (HU2 spec §4)', () => {
+    128|   it('client → server flight room events', () => {
+    129|     expect(FLIGHT_JOIN).toBe('flight.join');
+       |                         ^
+    130|     expect(FLIGHT_LEAVE).toBe('flight.leave');
+    131|     expectTypeOf<FlightRoomRequest>().toEqualTypeOf<{ flightId: string…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  test/seats.test.ts > seat map realtime contracts (HU2 spec §4) > flightRoom names the per-flight room
+TypeError: flightRoom is not a function
+ ❯ test/seats.test.ts:135:12
+    133|
+    134|   it('flightRoom names the per-flight room', () => {
+    135|     expect(flightRoom('3f1c2b9e-8f4a-4c7d-9b2e-1a2b3c4d5e6f')).toBe(
+       |            ^
+    136|       'flight:3f1c2b9e-8f4a-4c7d-9b2e-1a2b3c4d5e6f',
+    137|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  test/seats.test.ts > seat map realtime contracts (HU2 spec §4) > flight.availability_changed carries the flight and its available seats
+AssertionError: expected undefined to be 'flight.availability_changed' // Object.is equality
+
+- Expected:
+"flight.availability_changed"
+
++ Received:
+undefined
+
+ ❯ test/seats.test.ts:141:41
+    139|
+    140|   it('flight.availability_changed carries the flight and its available…
+    141|     expect(FLIGHT_AVAILABILITY_CHANGED).toBe('flight.availability_chan…
+       |                                         ^
+    142|     expectTypeOf<FlightAvailabilityChangedPayload>().toEqualTypeOf<{
+    143|       flightId: string;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  3 failed | 75 passed (78)
+Type Errors  no errors
+   Start at  12:05:43
+   Duration  2.86s (typecheck 89%, transform 4%, import 4%, tests 2%, worker 2%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\shared
+npm error workspace @skysworn/shared@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\shared
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c vitest run --typecheck

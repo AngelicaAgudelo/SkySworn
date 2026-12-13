@@ -1,0 +1,373 @@
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+FAIL e2e test/seats-release.e2e-spec.ts (5.969 s)
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › the owner gets 200, the seat is AVAILABLE again and every index is clean
+
+    expected 200 "OK", got 404 "Not Found"
+
+    [0m [90m 118 |[39m     [36mawait[39m lock(flight[33m.[39mid[33m,[39m kept[33m.[39mid[33m,[39m sessionId)[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m 119 |[39m
+    [31m[1m>[22m[39m[90m 120 |[39m     [36mconst[39m res [33m=[39m [36mawait[39m release(flight[33m.[39mid[33m,[39m target[33m.[39mid[33m,[39m sessionId)[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m     |[39m                                                                [31m[1m^[22m[39m
+     [90m 121 |[39m
+     [90m 122 |[39m     expect(res[33m.[39mbody)[33m.[39mtoEqual({ flightId[33m:[39m flight[33m.[39mid[33m,[39m seatId[33m:[39m target[33m.[39mid[33m,[39m status[33m:[39m [32m'AVAILABLE'[39m })[33m;[39m
+     [90m 123 |[39m     expect([36mawait[39m mapSeat(flight[33m.[39mid[33m,[39m target[33m.[39mid))[33m.[39mtoMatchObject({[0m
+
+      at Object.<anonymous> (test/seats-release.e2e-spec.ts:120:64)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Test._releaseServer (../node_modules/supertest/lib/test.js:224:26)
+      at fn (../node_modules/supertest/lib/test.js:384:12)
+      at Test.callback (../node_modules/superagent/src/node/index.js:1199:3)
+      at fn (../node_modules/superagent/src/node/index.js:1555:18)
+      at IncomingMessage.<anonymous> (../node_modules/superagent/src/node/parsers/json.js:24:7)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › emits seat.released (MANUAL) once; a second DELETE answers 404 without an event
+
+    expected 200 "OK", got 404 "Not Found"
+
+    [0m [90m 137 |[39m     [36mconst[39m events [33m=[39m collectReleased()[33m;[39m
+     [90m 138 |[39m     [36mtry[39m {
+    [31m[1m>[22m[39m[90m 139 |[39m       [36mawait[39m release(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid[33m,[39m sessionId)[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m     |[39m                                                        [31m[1m^[22m[39m
+     [90m 140 |[39m       [36mawait[39m release(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid[33m,[39m sessionId)[33m.[39mexpect([35m404[39m)[33m;[39m
+     [90m 141 |[39m
+     [90m 142 |[39m       expect(events[33m.[39mreceived)[33m.[39mtoEqual([[0m
+
+      at Object.<anonymous> (test/seats-release.e2e-spec.ts:139:56)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Test._releaseServer (../node_modules/supertest/lib/test.js:224:26)
+      at fn (../node_modules/supertest/lib/test.js:384:12)
+      at Test.callback (../node_modules/superagent/src/node/index.js:1199:3)
+      at fn (../node_modules/superagent/src/node/index.js:1555:18)
+      at IncomingMessage.<anonymous> (../node_modules/superagent/src/node/parsers/json.js:24:7)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › another session gets 403 and the lock stays intact
+
+    expected 403 "Forbidden", got 404 "Not Found"
+
+    [0m [90m 157 |[39m     [36mconst[39m events [33m=[39m collectReleased()[33m;[39m
+     [90m 158 |[39m     [36mtry[39m {
+    [31m[1m>[22m[39m[90m 159 |[39m       [36mconst[39m res [33m=[39m [36mawait[39m release(flight[33m.[39mid[33m,[39m target[33m.[39mid[33m,[39m randomUUID())[33m.[39mexpect([35m403[39m)[33m;[39m
+     [90m     |[39m                                                                     [31m[1m^[22m[39m
+     [90m 160 |[39m
+     [90m 161 |[39m       expect(res[33m.[39mbody)[33m.[39mtoMatchObject({
+     [90m 162 |[39m         statusCode[33m:[39m [35m403[39m[33m,[39m[0m
+
+      at Object.<anonymous> (test/seats-release.e2e-spec.ts:159:69)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Test._releaseServer (../node_modules/supertest/lib/test.js:224:26)
+      at fn (../node_modules/supertest/lib/test.js:384:12)
+      at Test.callback (../node_modules/superagent/src/node/index.js:1199:3)
+      at fn (../node_modules/superagent/src/node/index.js:1555:18)
+      at IncomingMessage.<anonymous> (../node_modules/superagent/src/node/parsers/json.js:24:7)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › a lock can be released on a flight cancelled after it was taken
+
+    expected 200 "OK", got 404 "Not Found"
+
+    [0m [90m 182 |[39m     [36mawait[39m db[33m.[39mgetRepository([33mFlight[39m)[33m.[39mupdate(flight[33m.[39mid[33m,[39m { status[33m:[39m [33mFlightStatus[39m[33m.[39m[33mCANCELLED[39m })[33m;[39m
+     [90m 183 |[39m
+    [31m[1m>[22m[39m[90m 184 |[39m     [36mawait[39m release(flight[33m.[39mid[33m,[39m seats[[35m1[39m][33m.[39mid[33m,[39m sessionId)[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m     |[39m                                                      [31m[1m^[22m[39m
+     [90m 185 |[39m     [36mawait[39m expectIndexesWithout(flight[33m.[39mid[33m,[39m seats[[35m1[39m][33m.[39mid[33m,[39m sessionId)[33m;[39m
+     [90m 186 |[39m   })[33m;[39m
+     [90m 187 |[39m[0m
+
+      at Object.<anonymous> (test/seats-release.e2e-spec.ts:184:54)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Test._releaseServer (../node_modules/supertest/lib/test.js:224:26)
+      at fn (../node_modules/supertest/lib/test.js:384:12)
+      at Test.callback (../node_modules/superagent/src/node/index.js:1199:3)
+      at fn (../node_modules/superagent/src/node/index.js:1555:18)
+      at IncomingMessage.<anonymous> (../node_modules/superagent/src/node/parsers/json.js:24:7)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › 404: no active lock › a seat that was never locked
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "message": "Este asiento ya no está seleccionado",
+    +   "message": "Cannot DELETE /api/flights/b983c1c1-7faa-41d6-9a47-f5bd41e9feef/seats/9f75ff87-9b45-4c7d-8037-164bf91b101d/lock",
+        "statusCode": 404,
+      }
+
+    [0m [90m 191 |[39m
+     [90m 192 |[39m       [36mconst[39m res [33m=[39m [36mawait[39m release(flight[33m.[39mid[33m,[39m seats[[35m3[39m][33m.[39mid[33m,[39m randomUUID())[33m.[39mexpect([35m404[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 193 |[39m       expect(res[33m.[39mbody)[33m.[39mtoMatchObject({
+     [90m     |[39m                        [31m[1m^[22m[39m
+     [90m 194 |[39m         statusCode[33m:[39m [35m404[39m[33m,[39m
+     [90m 195 |[39m         message[33m:[39m [32m'Este asiento ya no está seleccionado'[39m[33m,[39m
+     [90m 196 |[39m       })[33m;[39m[0m
+
+      at Object.<anonymous> (test/seats-release.e2e-spec.ts:193:24)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › input validation › a missing x-session-id answers 400
+
+    expected 400 "Bad Request", got 404 "Not Found"
+
+    [0m [90m 224 |[39m     it([32m'a missing x-session-id answers 400'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m 225 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+    [31m[1m>[22m[39m[90m 226 |[39m       [36mconst[39m res [33m=[39m [36mawait[39m release(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid)[33m.[39mexpect([35m400[39m)[33m;[39m
+     [90m     |[39m                                                         [31m[1m^[22m[39m
+     [90m 227 |[39m       expect(res[33m.[39mbody)[33m.[39mtoEqual(fieldError([32m'x-session-id'[39m))[33m;[39m
+     [90m 228 |[39m     })[33m;[39m
+     [90m 229 |[39m[0m
+
+      at Object.<anonymous> (test/seats-release.e2e-spec.ts:226:57)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Test._releaseServer (../node_modules/supertest/lib/test.js:224:26)
+      at fn (../node_modules/supertest/lib/test.js:384:12)
+      at Test.callback (../node_modules/superagent/src/node/index.js:1199:3)
+      at fn (../node_modules/superagent/src/node/index.js:1555:18)
+      at IncomingMessage.<anonymous> (../node_modules/superagent/src/node/parsers/json.js:24:7)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › input validation › x-session-id="not-a-uuid" answers 400 and leaves the lock intact
+
+    expected 400 "Bad Request", got 404 "Not Found"
+
+    [0m [90m 234 |[39m         [36mawait[39m lock(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid[33m,[39m randomUUID())[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m 235 |[39m
+    [31m[1m>[22m[39m[90m 236 |[39m         [36mconst[39m res [33m=[39m [36mawait[39m release(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid[33m,[39m header)[33m.[39mexpect([35m400[39m)[33m;[39m
+     [90m     |[39m                                                                   [31m[1m^[22m[39m
+     [90m 237 |[39m
+     [90m 238 |[39m         expect(res[33m.[39mbody)[33m.[39mtoEqual(fieldError([32m'x-session-id'[39m))[33m;[39m
+     [90m 239 |[39m         expect([36mawait[39m redis[33m.[39mexists(lockKey(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid)))[33m.[39mtoBe([35m1[39m)[33m;[39m[0m
+
+      at test/seats-release.e2e-spec.ts:236:67
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Test._releaseServer (../node_modules/supertest/lib/test.js:224:26)
+      at fn (../node_modules/supertest/lib/test.js:384:12)
+      at Test.callback (../node_modules/superagent/src/node/index.js:1199:3)
+      at fn (../node_modules/superagent/src/node/index.js:1555:18)
+      at IncomingMessage.<anonymous> (../node_modules/superagent/src/node/parsers/json.js:24:7)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › input validation › x-session-id="a8098c1a-f86e-11da-bd1a-00112444be1e" answers 400 and leaves the lock intact
+
+    expected 400 "Bad Request", got 404 "Not Found"
+
+    [0m [90m 234 |[39m         [36mawait[39m lock(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid[33m,[39m randomUUID())[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m 235 |[39m
+    [31m[1m>[22m[39m[90m 236 |[39m         [36mconst[39m res [33m=[39m [36mawait[39m release(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid[33m,[39m header)[33m.[39mexpect([35m400[39m)[33m;[39m
+     [90m     |[39m                                                                   [31m[1m^[22m[39m
+     [90m 237 |[39m
+     [90m 238 |[39m         expect(res[33m.[39mbody)[33m.[39mtoEqual(fieldError([32m'x-session-id'[39m))[33m;[39m
+     [90m 239 |[39m         expect([36mawait[39m redis[33m.[39mexists(lockKey(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid)))[33m.[39mtoBe([35m1[39m)[33m;[39m[0m
+
+      at test/seats-release.e2e-spec.ts:236:67
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Test._releaseServer (../node_modules/supertest/lib/test.js:224:26)
+      at fn (../node_modules/supertest/lib/test.js:384:12)
+      at Test.callback (../node_modules/superagent/src/node/index.js:1199:3)
+      at fn (../node_modules/superagent/src/node/index.js:1555:18)
+      at IncomingMessage.<anonymous> (../node_modules/superagent/src/node/parsers/json.js:24:7)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › input validation › an invalid flightId answers 400
+
+    expected 400 "Bad Request", got 404 "Not Found"
+
+    [0m [90m 245 |[39m       [[32m'seatId'[39m[33m,[39m randomUUID()[33m,[39m [32m'abc'[39m][33m,[39m
+     [90m 246 |[39m     ])([32m'an invalid %s answers 400'[39m[33m,[39m [36masync[39m (field[33m,[39m flightId[33m,[39m seatId) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 247 |[39m       [36mconst[39m res [33m=[39m [36mawait[39m release(flightId[33m,[39m seatId[33m,[39m randomUUID())[33m.[39mexpect([35m400[39m)[33m;[39m
+     [90m     |[39m                                                                 [31m[1m^[22m[39m
+     [90m 248 |[39m       expect(res[33m.[39mbody)[33m.[39mtoEqual(fieldError(field))[33m;[39m
+     [90m 249 |[39m     })[33m;[39m
+     [90m 250 |[39m   })[33m;[39m[0m
+
+      at test/seats-release.e2e-spec.ts:247:65
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Test._releaseServer (../node_modules/supertest/lib/test.js:224:26)
+      at fn (../node_modules/supertest/lib/test.js:384:12)
+      at Test.callback (../node_modules/superagent/src/node/index.js:1199:3)
+      at fn (../node_modules/superagent/src/node/index.js:1555:18)
+      at IncomingMessage.<anonymous> (../node_modules/superagent/src/node/parsers/json.js:24:7)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › input validation › an invalid seatId answers 400
+
+    expected 400 "Bad Request", got 404 "Not Found"
+
+    [0m [90m 245 |[39m       [[32m'seatId'[39m[33m,[39m randomUUID()[33m,[39m [32m'abc'[39m][33m,[39m
+     [90m 246 |[39m     ])([32m'an invalid %s answers 400'[39m[33m,[39m [36masync[39m (field[33m,[39m flightId[33m,[39m seatId) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 247 |[39m       [36mconst[39m res [33m=[39m [36mawait[39m release(flightId[33m,[39m seatId[33m,[39m randomUUID())[33m.[39mexpect([35m400[39m)[33m;[39m
+     [90m     |[39m                                                                 [31m[1m^[22m[39m
+     [90m 248 |[39m       expect(res[33m.[39mbody)[33m.[39mtoEqual(fieldError(field))[33m;[39m
+     [90m 249 |[39m     })[33m;[39m
+     [90m 250 |[39m   })[33m;[39m[0m
+
+      at test/seats-release.e2e-spec.ts:247:65
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Test._releaseServer (../node_modules/supertest/lib/test.js:224:26)
+      at fn (../node_modules/supertest/lib/test.js:384:12)
+      at Test.callback (../node_modules/superagent/src/node/index.js:1199:3)
+      at fn (../node_modules/superagent/src/node/index.js:1555:18)
+      at IncomingMessage.<anonymous> (../node_modules/superagent/src/node/parsers/json.js:24:7)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › races against real Redis › owner DELETE in parallel with another session POST never leaves orphan index members
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 264 |[39m         ])[33m;[39m
+     [90m 265 |[39m
+    [31m[1m>[22m[39m[90m 266 |[39m         expect(released[33m.[39mstatus)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 267 |[39m         expect([[35m200[39m[33m,[39m [35m409[39m])[33m.[39mtoContain(locked[33m.[39mstatus)[33m;[39m
+     [90m 268 |[39m         expect([36mawait[39m redis[33m.[39msismember(sessionLocksKey(flight[33m.[39mid[33m,[39m owner)[33m,[39m seat[33m.[39mid))[33m.[39mtoBe([35m0[39m)[33m;[39m
+     [90m 269 |[39m         [36mconst[39m score [33m=[39m [36mawait[39m redis[33m.[39mzscore([33mEXPIRATIONS_KEY[39m[33m,[39m expirationMember(flight[33m.[39mid[33m,[39m seat[33m.[39mid))[33m;[39m[0m
+
+      at Object.<anonymous> (test/seats-release.e2e-spec.ts:266:33)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock (e2e) › races against real Redis › two simultaneous DELETE of the owner: exactly one 200, one 404 and one event
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   200,
+    +   404,
+        404,
+      ]
+
+    [0m [90m 292 |[39m         ])[33m;[39m
+     [90m 293 |[39m
+    [31m[1m>[22m[39m[90m 294 |[39m         expect(responses[33m.[39mmap((r) [33m=>[39m r[33m.[39mstatus)[33m.[39msort())[33m.[39mtoEqual([[35m200[39m[33m,[39m [35m404[39m])[33m;[39m
+     [90m     |[39m                                                       [31m[1m^[22m[39m
+     [90m 295 |[39m         expect(events[33m.[39mreceived)[33m.[39mtoHaveLength([35m1[39m)[33m;[39m
+     [90m 296 |[39m         [36mawait[39m expectIndexesWithout(flight[33m.[39mid[33m,[39m seats[[35m9[39m][33m.[39mid[33m,[39m sessionId)[33m;[39m
+     [90m 297 |[39m       } [36mfinally[39m {[0m
+
+      at Object.<anonymous> (test/seats-release.e2e-spec.ts:294:55)
+
+  ● DELETE /api/flights/:flightId/seats/:seatId/lock with Redis unavailable (e2e) › fails closed with 503, a controlled message and no internal details
+
+    expected 503 "Service Unavailable", got 404 "Not Found"
+
+    [0m [90m 334 |[39m       [33m.[39m[36mdelete[39m([32m`/api/flights/${flight.id}/seats/${seatId}/lock`[39m)
+     [90m 335 |[39m       [33m.[39m[36mset[39m([32m'x-session-id'[39m[33m,[39m randomUUID())
+    [31m[1m>[22m[39m[90m 336 |[39m       [33m.[39mexpect([35m503[39m)[33m;[39m
+     [90m     |[39m        [31m[1m^[22m[39m
+     [90m 337 |[39m     expect(res[33m.[39mbody)[33m.[39mtoEqual({
+     [90m 338 |[39m       statusCode[33m:[39m [35m503[39m[33m,[39m
+     [90m 339 |[39m       error[33m:[39m [32m'Service Unavailable'[39m[33m,[39m[0m
+
+      at Object.<anonymous> (test/seats-release.e2e-spec.ts:336:8)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+PASS e2e test/seed.e2e-spec.ts (21.54 s)
+PASS e2e test/seats-lock.e2e-spec.ts
+FAIL e2e test/seat-lock.adapter.e2e-spec.ts
+  ● Test suite failed to run
+
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m289[0m:[93m15[0m - [91merror[0m[90m TS2339: [0mProperty 'releaseLock' does not exist on type 'RedisSeatLockAdapter'.
+
+    [7m289[0m       adapter.releaseLock({ flightId, seatId, sessionId });
+    [7m   [0m [91m              ~~~~~~~~~~~[0m
+    [96mtest/seat-lock.adapter.e2e-spec.ts[0m:[93m404[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'releaseLock' does not exist on type 'RedisSeatLockAdapter'.
+
+    [7m404[0m         unreachable.releaseLock({
+    [7m   [0m [91m                    ~~~~~~~~~~~[0m
+
+PASS e2e test/flights-search.e2e-spec.ts
+PASS e2e test/flights-round-trip.e2e-spec.ts
+PASS e2e test/flights-search-validation.e2e-spec.ts
+PASS e2e test/flights-status-throttle.e2e-spec.ts
+PASS e2e test/flights-throttle.e2e-spec.ts
+FAIL e2e test/seats-lock-throttle.e2e-spec.ts
+  ● POST and DELETE /api/flights/:flightId/seats/:seatId/lock — rate limit from SEAT_LOCK_THROTTLE_* (e2e) › DELETE is limited by the same configuration (Q11)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2"
+    Received: undefined
+
+    [0m [90m 40 |[39m       [36mconst[39m res [33m=[39m [36mawait[39m request(server)[33m.[39m[36mdelete[39m(path)[33m.[39m[36mset[39m([32m'x-session-id'[39m[33m,[39m randomUUID())[33m;[39m
+     [90m 41 |[39m       expect(res[33m.[39mstatus)[33m.[39mtoBe([35m404[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 42 |[39m       expect(res[33m.[39mheaders[[32m'x-ratelimit-limit'[39m])[33m.[39mtoBe([32m'2'[39m)[33m;[39m
+     [90m    |[39m                                                [31m[1m^[22m[39m
+     [90m 43 |[39m     }
+     [90m 44 |[39m     [36mconst[39m res [33m=[39m [36mawait[39m request(server)[33m.[39m[36mdelete[39m(path)[33m.[39m[36mset[39m([32m'x-session-id'[39m[33m,[39m randomUUID())[33m.[39mexpect([35m429[39m)[33m;[39m
+     [90m 45 |[39m     expect(res[33m.[39mbody)[33m.[39mtoMatchObject({ statusCode[33m:[39m [35m429[39m[33m,[39m error[33m:[39m [32m'Too Many Requests'[39m[33m,[39m errors[33m:[39m [] })[33m;[39m[0m
+
+      at Object.<anonymous> (test/seats-lock-throttle.e2e-spec.ts:42:48)
+
+PASS e2e test/flights-passengers.e2e-spec.ts
+PASS e2e test/seats-map.e2e-spec.ts
+PASS e2e test/app.e2e-spec.ts
+PASS e2e test/realtime.e2e-spec.ts
+PASS e2e test/flights-status-disabled.e2e-spec.ts
+PASS e2e test/flights-redis-down.e2e-spec.ts
+PASS e2e test/throttler.e2e-spec.ts
+PASS e2e test/flights-status.e2e-spec.ts
+PASS e2e test/migrations.e2e-spec.ts
+
+Test Suites: 3 failed, 16 passed, 19 total
+Tests:       14 failed, 127 passed, 141 total
+Snapshots:   0 total
+Time:        69.052 s, estimated 90 s
+Ran all test suites.
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest-e2e.config.ts --runInBand

@@ -1,0 +1,15 @@
+    × without passengers behaves as 1 passenger (91 ms)
+    × keeps the almost full flight with exactly 4 passengers (10 ms)
+    × excludes it with 5 passengers, active locks included (9 ms)
+    × applies the same rule to the inbound leg of a ROUND_TRIP (9 ms)
+    × passengers="0" → 400 on passengers without echoing the value (13 ms)
+    × passengers="7" → 400 on passengers without echoing the value (8 ms)
+    × passengers="1.5" → 400 on passengers without echoing the value (7 ms)
+    × passengers="abc" → 400 on passengers without echoing the value (8 ms)
+    × passengers="1e0" → 400 on passengers without echoing the value (9 ms)
+    × passengers="" → 400 on passengers without echoing the value (7 ms)
+    expected 200 "OK", got 400 "Bad Request"
+    expected 200 "OK", got 400 "Bad Request"
+    expected 200 "OK", got 400 "Bad Request"
+    expected 200 "OK", got 400 "Bad Request"
+Tests:       10 failed, 10 total

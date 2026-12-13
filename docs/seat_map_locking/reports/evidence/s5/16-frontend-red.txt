@@ -1,0 +1,863 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/hooks/useSeatMapSocket.test.ts (0 test)
+ ❯ src/hooks/useFlightSocket.test.ts (6 tests | 1 failed) 164ms
+   ❯ useFlightSocket (6)
+     × forwards availability changes to the latest handler 32ms
+ ❯ src/views/flights/results.test.ts (15 tests | 5 failed) 24ms
+   ❯ applyAvailabilityChange (3)
+     × updates the count in either list and keeps the other list by reference 5ms
+     × returns the same object for an unknown flight or an unchanged count 1ms
+     × does not mutate the input 1ms
+   ❯ withRoomFor (Q16) (2)
+     × keeps only the flights with a seat for every passenger, in order 1ms
+     × a flight with no seats left never has room 1ms
+ ❯ src/views/seats/SeatMapView.test.tsx (48 tests | 14 failed) 14723ms
+   ❯ SeatMapView — realtime (14)
+     × joins the room of this flight once connected 97ms
+     × a seat locked by another passenger turns locked at once, with a transition 72ms
+     × a seat released by another passenger turns available at once, with a transition 62ms
+     × the transition fades after about 2 seconds 44ms
+     × the echo of an own lock or release changes nothing and has no transition 77ms
+     × applying the same event twice is idempotent 75ms
+     × an own seat released by the server leaves the selection 41ms
+     × never changes a BOOKED seat 37ms
+     × ignores events of another flight 47ms
+     × after a reconnect, joins again and refreshes the map without the skeleton 170ms
+     × a failed refresh after a reconnect keeps the current map 63ms
+     × a delay updates the flight status badge and keeps the map usable 27ms
+     ❯ cancelled flight (2)
+       × a live cancellation blocks every interaction and offers the way back 50ms
+       × a map that loads already cancelled is blocked the same way 73ms
+ ❯ src/views/flights/FlightsView.test.tsx (36 tests | 4 failed) 14669ms
+   ❯ FlightsView (36)
+     ❯ realtime (15)
+       ❯ flight.availability_changed (5)
+         × updates the seat count in place and highlights the card, without a toast 230ms
+         × hides a flight whose seats fall below the passengers and brings it back (Q16) 321ms
+         × shows the empty state when the only flight runs out of seats 259ms
+         × updates a flight in the return section 423ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hooks/useSeatMapSocket.test.ts [ src/hooks/useSeatMapSocket.test.ts ]
+Error: Failed to resolve import "./useSeatMapSocket" from "src/hooks/useSeatMapSocket.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/hooks/useSeatMapSocket.test.ts:13:61
+  8  |  } from "@skysworn/shared";
+  9  |  import { fakeSockets, lastSocket } from "../test/fakeSocket";
+  10 |  import { useSeatMapSocket } from "./useSeatMapSocket";
+     |                                    ^
+  11 |  const FLIGHT_A = "11111111-1111-4111-8111-111111111111";
+  12 |  const FLIGHT_B = "33333333-3333-4333-8333-333333333333";
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hooks/useFlightSocket.test.ts > useFlightSocket > forwards availability changes to the latest handler
+AssertionError: expected "vi.fn()" to be called with arguments: [ Array(1) ]
+
+Number of calls: 0
+
+ ❯ src/hooks/useFlightSocket.test.ts:78:40
+     76|
+     77|     expect(handlers.onAvailabilityChanged).not.toHaveBeenCalled();
+     78|     expect(next.onAvailabilityChanged).toHaveBeenCalledWith({ flightId…
+       |                                        ^
+     79|   });
+     80|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > flight.availability_changed > updates the seat count in place and highlights the card, without a toast
+TestingLibraryElementError: Unable to find an element with the text: 57 cupos disponibles. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<article[39m
+  [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+  [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-center gap-3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+          [33mdata-testid[39m=[32m"departure-time"[39m
+        [36m>[39m
+          [0m11:30[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mBOG[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0m55 min[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+        [36m/>[39m
+        [36m<span>[39m
+          [0mDirecto[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+        [36m>[39m
+          [0m12:25[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mMDE[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"[39m
+      [36m>[39m
+        [0mA tiempo[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+      [36m>[39m
+        [0mSK101-1220[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mHora local (Colombia)[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0m100 cupos disponibles[0m
+      [36m</span>[39m
+    [36m</p>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sm:text-right"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+      [36m>[39m
+        [0mTarifa desde[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+        [33mdata-testid[39m=[32m"flight-price"[39m
+      [36m>[39m
+        [0m$ 250.000[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<img[39m
+        [33malt[39m=[32m""[39m
+        [33mclass[39m=[32m"h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"[39m
+        [33msrc[39m=[32m"/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"[39m
+      [36m/>[39m
+      [0mSeleccionar[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</article>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/FlightsView.test.tsx:644:29
+    642|
+    643|         const card = screen.getByRole('article', { name: 'Vuelo SK101-…
+    644|         expect(within(card).getByText('57 cupos disponibles')).toBeInT…
+       |                             ^
+    645|         expect(card).toHaveAttribute('data-highlighted', 'true');
+    646|         expect(screen.getByRole('article', { name: 'Vuelo SK100-1220' …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > flight.availability_changed > hides a flight whose seats fall below the passengers and brings it back (Q16)
+Error: [2mexpect([22m[31melement[39m[2m).not.toBeInTheDocument()[22m
+
+[31mexpected document not to contain element, found <article
+  aria-label="Vuelo SK101-1220"
+  class="flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"
+>
+  <div
+    class="flex flex-1 flex-col gap-2"
+  >
+    <div
+      class="flex items-center gap-3"
+    >
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+          data-testid="departure-time"
+        >
+          11:30
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          BOG
+        </p>
+      </div>
+      <div
+        class="flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"
+      >
+        <span>
+          55 min
+        </span>
+        <span
+          aria-hidden="true"
+          class="my-1 h-px w-full bg-sw-peach"
+        />
+        <span>
+          Directo
+        </span>
+      </div>
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+        >
+          12:25
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          MDE
+        </p>
+      </div>
+    </div>
+    <p
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"
+    >
+      <span
+        class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+      >
+        A tiempo
+      </span>
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        SK101-1220
+      </span>
+      <span>
+        Hora local (Colombia)
+      </span>
+      <span>
+        3 cupos disponibles
+      </span>
+    </p>
+  </div>
+  <div
+    class="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"
+  >
+    <div
+      class="sm:text-right"
+    >
+      <p
+        class="text-xs text-sw-muted"
+      >
+        Tarifa desde
+      </p>
+      <p
+        class="font-heading text-xl font-bold text-sw-red"
+        data-testid="flight-price"
+      >
+        $ 250.000
+      </p>
+    </div>
+    <button
+      class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "
+      type="button"
+    >
+      <img
+        alt=""
+        class="h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"
+        src="/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"
+      />
+      Seleccionar
+    </button>
+  </div>
+</article> instead[39m
+ ❯ src/views/flights/FlightsView.test.tsx:667:81
+    665|
+    666|         sendAvailability('b', 1);
+    667|         expect(screen.queryByRole('article', { name: 'Vuelo SK101-1220…
+       |                                                                                 ^
+    668|         expect(screen.getByRole('article', { name: 'Vuelo SK100-1220' …
+    669|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > flight.availability_changed > shows the empty state when the only flight runs out of seats
+Error: [2mexpect([22m[31melement[39m[2m).not.toBeInTheDocument()[22m
+
+[31mexpected document not to contain element, found <article
+  aria-label="Vuelo SK100-1220"
+  class="flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"
+>
+  <div
+    class="flex flex-1 flex-col gap-2"
+  >
+    <div
+      class="flex items-center gap-3"
+    >
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+          data-testid="departure-time"
+        >
+          06:00
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          BOG
+        </p>
+      </div>
+      <div
+        class="flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"
+      >
+        <span>
+          55 min
+        </span>
+        <span
+          aria-hidden="true"
+          class="my-1 h-px w-full bg-sw-peach"
+        />
+        <span>
+          Directo
+        </span>
+      </div>
+      <div
+        class="w-20 shrink-0 text-center"
+      >
+        <p
+          class="font-heading text-2xl font-bold tabular-nums"
+        >
+          06:55
+        </p>
+        <p
+          class="text-sm font-medium text-sw-muted"
+        >
+          MDE
+        </p>
+      </div>
+    </div>
+    <p
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"
+    >
+      <span
+        class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+      >
+        A tiempo
+      </span>
+      <span
+        class="font-semibold text-sw-charcoal"
+      >
+        SK100-1220
+      </span>
+      <span>
+        Hora local (Colombia)
+      </span>
+      <span>
+        100 cupos disponibles
+      </span>
+    </p>
+  </div>
+  <div
+    class="flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"
+  >
+    <div
+      class="sm:text-right"
+    >
+      <p
+        class="text-xs text-sw-muted"
+      >
+        Tarifa desde
+      </p>
+      <p
+        class="font-heading text-xl font-bold text-sw-red"
+        data-testid="flight-price"
+      >
+        $ 250.000
+      </p>
+    </div>
+    <button
+      class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "
+      type="button"
+    >
+      <img
+        alt=""
+        class="h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"
+        src="/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"
+      />
+      Seleccionar
+    </button>
+  </div>
+</article> instead[39m
+ ❯ src/views/flights/FlightsView.test.tsx:681:51
+    679|         sendAvailability('a', 0);
+    680|
+    681|         expect(screen.queryByRole('article')).not.toBeInTheDocument();
+       |                                                   ^
+    682|         expect(screen.getByText('No encontramos vuelos para esta ruta …
+    683|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯
+
+ FAIL  src/views/flights/FlightsView.test.tsx > FlightsView > realtime > flight.availability_changed > updates a flight in the return section
+TestingLibraryElementError: Unable to find an element with the text: 12 cupos disponibles. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m":r5j:"[39m
+  [33mclass[39m=[32m"flex flex-col gap-3"[39m
+[36m>[39m
+  [36m<header[39m
+    [33mclass[39m=[32m"flex flex-wrap items-baseline justify-between gap-2 border-b border-sw-border pb-2"[39m
+  [36m>[39m
+    [36m<h2[39m
+      [33mclass[39m=[32m"text-xl font-bold text-sw-charcoal"[39m
+      [33mid[39m=[32m":r5j:"[39m
+    [36m>[39m
+      [0mVuelos de vuelta[0m
+    [36m</h2>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"text-sm text-sw-muted"[39m
+    [36m>[39m
+      [0mMDE[0m
+      [0m → [0m
+      [0mBOG[0m
+      [0m · [0m
+      [0mmié, 23 de dic[0m
+    [36m</p>[39m
+  [36m</header>[39m
+  [36m<ul[39m
+    [33mclass[39m=[32m"flex flex-col gap-3"[39m
+  [36m>[39m
+    [36m<li>[39m
+      [36m<article[39m
+        [33maria-label[39m=[32m"Vuelo SK200-1223"[39m
+        [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-3"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+                [33mdata-testid[39m=[32m"departure-time"[39m
+              [36m>[39m
+                [0m03:00[0m
+              [36m</p>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+              [36m>[39m
+                [0mMDE[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+            [36m>[39m
+              [36m<span>[39m
+                [0m55 min[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+              [36m/>[39m
+              [36m<span>[39m
+                [0mDirecto[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+              [36m>[39m
+                [0m03:55[0m
+              [36m</p>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+              [36m>[39m
+                [0mBOG[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"[39m
+            [36m>[39m
+              [0mA tiempo[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+            [36m>[39m
+              [0mSK200-1223[0m
+            [36m</span>[39m
+            [36m<span>[39m
+              [0mHora local (Colombia)[0m
+            [36m</span>[39m
+            [36m<span>[39m
+              [0m100 cupos disponibles[0m
+            [36m</span>[39m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sm:text-right"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+            [36m>[39m
+              [0mTarifa desde[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+              [33mdata-testid[39m=[32m"flight-price"[39m
+            [36m>[39m
+              [0m$ 250.000[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m""[39m
+              [33mclass[39m=[32m"h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"[39m
+              [33msrc[39m=[32m"/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"[39m
+            [36m/>[39m
+            [0mSeleccionar[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</article>[39m
+    [36m</li>[39m
+  [36m</ul>[39m
+[36m</section>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/FlightsView.test.tsx:709:32
+    707|         sendAvailability('r', 12);
+    708|
+    709|         expect(within(inbound).getByText('12 cupos disponibles')).toBe…
+       |                                ^
+    710|       });
+    711|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯
+
+ FAIL  src/views/flights/results.test.ts > applyAvailabilityChange > updates the count in either list and keeps the other list by reference
+TypeError: applyAvailabilityChange is not a function
+ ❯ src/views/flights/results.test.ts:87:22
+     85|
+     86|   it('updates the count in either list and keeps the other list by ref…
+     87|     const outbound = applyAvailabilityChange(results, { flightId: 'a',…
+       |                      ^
+     88|     expect(outbound.outbound[0].availableSeats).toBe(9);
+     89|     expect(outbound.inbound).toBe(results.inbound);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯
+
+ FAIL  src/views/flights/results.test.ts > applyAvailabilityChange > returns the same object for an unknown flight or an unchanged count
+TypeError: applyAvailabilityChange is not a function
+ ❯ src/views/flights/results.test.ts:97:12
+     95|
+     96|   it('returns the same object for an unknown flight or an unchanged co…
+     97|     expect(applyAvailabilityChange(results, { flightId: 'zzz', availab…
+       |            ^
+     98|     expect(applyAvailabilityChange(results, { flightId: 'a', available…
+     99|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯
+
+ FAIL  src/views/flights/results.test.ts > applyAvailabilityChange > does not mutate the input
+TypeError: applyAvailabilityChange is not a function
+ ❯ src/views/flights/results.test.ts:103:5
+    101|   it('does not mutate the input', () => {
+    102|     const snapshot = structuredClone(results);
+    103|     applyAvailabilityChange(results, { flightId: 'a', availableSeats: …
+       |     ^
+    104|     expect(results).toEqual(snapshot);
+    105|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯
+
+ FAIL  src/views/flights/results.test.ts > withRoomFor (Q16) > keeps only the flights with a seat for every passenger, in order
+TypeError: withRoomFor is not a function
+ ❯ src/views/flights/results.test.ts:115:18
+    113|
+    114|   it('keeps only the flights with a seat for every passenger, in order…
+    115|     const next = withRoomFor(results, 2);
+       |                  ^
+    116|     expect(next.outbound.map((x) => x.id)).toEqual(['a', 'b']);
+    117|     expect(next.inbound).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯
+
+ FAIL  src/views/flights/results.test.ts > withRoomFor (Q16) > a flight with no seats left never has room
+TypeError: withRoomFor is not a function
+ ❯ src/views/flights/results.test.ts:121:12
+    119|
+    120|   it('a flight with no seats left never has room', () => {
+    121|     expect(withRoomFor(results, 1).outbound.map((x) => x.id)).toEqual(…
+       |            ^
+    122|   });
+    123| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > joins the room of this flight once connected
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:676:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > a seat locked by another passenger turns locked at once, with a transition
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:683:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > a seat released by another passenger turns available at once, with a transition
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:695:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > the transition fades after about 2 seconds
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:706:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > the echo of an own lock or release changes nothing and has no transition
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:719:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > applying the same event twice is idempotent
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:731:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > an own seat released by the server leaves the selection
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:742:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > never changes a BOOKED seat
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:753:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > ignores events of another flight
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:762:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > after a reconnect, joins again and refreshes the map without the skeleton
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:777:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > a failed refresh after a reconnect keeps the current map
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:798:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > a delay updates the flight status badge and keeps the map usable
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:812:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > cancelled flight > a live cancellation blocks every interaction and offers the way back
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:835:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > cancelled flight > a map that loads already cancelled is blocked the same way
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:57:22
+     55| export function lastSocket(): FakeSocket {
+     56|   const socket = fakeSockets.at(-1);
+     57|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     58|   return socket;
+     59| }
+ ❯ openMap src/views/seats/SeatMapView.test.tsx:644:20
+ ❯ src/views/seats/SeatMapView.test.tsx:851:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯
+
+
+ Test Files  5 failed | 9 passed (14)
+      Tests  24 failed | 167 passed (191)
+   Start at  12:12:27
+   Duration  21.68s (environment 46%, tests 34%, setup 13%, import 4%, transform 2%, worker 1%)
+
+Environment  jsdom was created 14 times · 53.15s total, 46% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

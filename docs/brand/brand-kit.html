@@ -335,6 +335,16 @@
     }
 
     /* Icons */
+    .icon-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (max-width: 720px) {
+      .icon-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     .icon-card {
       text-align: center;
       padding: 1.75rem 1.25rem;
@@ -357,6 +367,17 @@
     .icon-card p {
       font-size: 0.88rem;
       color: var(--sw-text-muted);
+    }
+
+    /* Line icons (SVG, currentColor): painted through a mask in any brand color. */
+    .line-icon {
+      display: inline-block;
+      width: 72px;
+      height: 72px;
+      margin-bottom: 0.85rem;
+      background-color: var(--sw-red);
+      -webkit-mask: var(--icon) center / contain no-repeat;
+      mask: var(--icon) center / contain no-repeat;
     }
 
     /* UI Demo */
@@ -599,7 +620,7 @@
     <!-- 5. Iconografía y Componentes UI -->
     <section>
       <h2 class="section-title">5. Iconografía y Componentes Digitales</h2>
-      <div class="grid-3">
+      <div class="grid-3 icon-grid">
         <div class="card icon-card">
           <img src="./icons/search-flights.png" alt="Busca vuelos" />
           <h3>Busca vuelos</h3>
@@ -614,6 +635,31 @@
           <img src="./icons/travel-calm.png" alt="Viaja tranquilo" />
           <h3>Viaja tranquilo</h3>
           <p>Gestión transparente de itinerarios, equipaje y respaldo en cada reserva.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/seat.svg')" role="img" aria-label="Asiento"></span>
+          <h3>Asiento</h3>
+          <p>Mapa de cabina: identifica los asientos y su clase.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/lock.svg')" role="img" aria-label="Candado"></span>
+          <h3>Candado</h3>
+          <p>Asiento bloqueado temporalmente por otro pasajero.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/passenger.svg')" role="img" aria-label="Pasajero"></span>
+          <h3>Pasajero</h3>
+          <p>Cantidad de pasajeros de la reserva.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/luggage.svg')" role="img" aria-label="Equipaje"></span>
+          <h3>Equipaje</h3>
+          <p>Equipaje de mano incluido en la tarifa.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/swap.svg')" role="img" aria-label="Intercambio"></span>
+          <h3>Intercambio</h3>
+          <p>Invertir origen y destino en la búsqueda.</p>
         </div>
       </div>
 

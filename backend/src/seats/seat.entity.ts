@@ -7,14 +7,15 @@ import {
   Unique,
   VersionColumn,
 } from 'typeorm';
+import { SeatClass, SeatStatus } from '@skysworn/shared';
 import { Flight, numericTransformer } from '../flights/flight.entity';
 
-export const SeatClass = Object.freeze({ ECONOMY: 'ECONOMY', BUSINESS: 'BUSINESS' } as const);
-export type SeatClass = (typeof SeatClass)[keyof typeof SeatClass];
-
-/** Persistent states only: temporary locks live in Redis (spec §3). */
-export const SeatStatus = Object.freeze({ AVAILABLE: 'AVAILABLE', BOOKED: 'BOOKED' } as const);
-export type SeatStatus = (typeof SeatStatus)[keyof typeof SeatStatus];
+/** LOCKED is never persisted: temporary locks live in Redis (spec §2). */
+export type PersistedSeatStatus = Exclude<SeatStatus, typeof SeatStatus.LOCKED>;
+export const PERSISTED_SEAT_STATUSES: readonly PersistedSeatStatus[] = Object.freeze([
+  SeatStatus.AVAILABLE,
+  SeatStatus.BOOKED,
+]);
 
 @Entity({ name: 'seats' })
 @Unique('uq_seats_flight_seat_number', ['flightId', 'seatNumber'])
@@ -58,11 +59,11 @@ export class Seat {
 
   @Column({
     type: 'enum',
-    enum: Object.values(SeatStatus),
+    enum: PERSISTED_SEAT_STATUSES,
     enumName: 'seat_status',
     default: SeatStatus.AVAILABLE,
   })
-  status: SeatStatus;
+  status: PersistedSeatStatus;
 
   /** Optimistic locking for bookings (Objective 3). */
   @VersionColumn()
