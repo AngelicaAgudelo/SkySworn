@@ -1,6 +1,6 @@
 # Plan de implementación: HU3, confirmación y procesamiento de la reserva
 
-> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados y **⏳ pendientes de ejecución**.
+> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13) y S1 a S5 **⏳ pendientes de ejecución**.
 
 ## 0. Contexto
 La HU3 se construye sobre el monorepo de HU1 y HU2:
@@ -137,7 +137,7 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | `curl -s localhost:3000/api/flights/{id}/seats \| jq .extraBaggageFeeCop` | `120000` |
 | Gate común | en verde |
 
-### Checklist de completitud S0 — aprobado (2026-12-13), ✅ ejecutado (2026-12-13, ver `reports/slice-00-report.md`)
+### Checklist de completitud S0 — aprobado (2026-12-13), ✅ ejecutado y cerrado (2026-12-13, ver `reports/slice-00-report.md`; desviaciones D1 a D6 y deuda para S2 aprobadas)
 - [x] Contratos y eventos de HU3 en `shared`, con `seatPrice` compartido
 - [x] Migración `bookings` y `booking_items` con todas las restricciones del spec, `up` y `down` limpios
 - [x] Entidades TypeORM registradas (desviación Q1 documentada)

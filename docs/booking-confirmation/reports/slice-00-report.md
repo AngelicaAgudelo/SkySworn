@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-13 |
-| Rama / commit | `feat/hu3-booking-confirmation` / ver `git log` (commit `feat(s0): …` de este reporte) |
+| Rama / commit | `feat/hu3-booking-confirmation` / `5a0adc7` (código), `8f6bc72` (reporte) |
 | Autoría | AngelicaAgudelo + IA (ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-13 (con las decisiones 1 a 8 de la revisión previa) |
 
@@ -81,13 +81,13 @@ Todo está en `reports/evidence/s0/`:
 |---|---|---|
 | D1. TypeORM en lugar de Prisma (migración SQL explícita y entidades) | Q1: no conviven dos ORMs sobre las mismas tablas | Plan (Q1) |
 | D2. CHECK adicionales: `total = asientos + equipaje`, PNR con el alfabeto `[A-HJ-NP-Z2-9]{6}`, montos ≥ 0; largos `contact_email varchar(254)`, `passenger_full_name varchar(80)` y `passenger_document varchar(20)` (Q8) | Defensa en profundidad con muy poco costo | Revisión previa (decisión 6) |
-| D3. `bookings.flight_id` y `booking_items.seat_id` sin `ON DELETE`: un vuelo o asiento con reservas no se puede borrar | El spec no lo define; borrar en cascada eliminaría reservas pagadas. Lo cubre una prueba | IA (regla de `AGENTS.md`); se somete a revisión |
-| D4. Tipo adicional `BookingFlightSummaryDTO` en `shared` | Le pone nombre a la forma de `flight` en A3, para que el backend y el boleto reutilicen el mismo tipo | IA; se somete a revisión |
-| D5. `EXTRA_BAGGAGE_FEE_COP` vacío → error (no se toma como 0) | Con `@Type(() => Number)`, `''` se convertiría en 0, que es un valor válido, y la tarifa quedaría gratis sin aviso | IA; se somete a revisión |
+| D3. `bookings.flight_id` y `booking_items.seat_id` sin `ON DELETE`: un vuelo o asiento con reservas no se puede borrar | El spec no lo define; borrar en cascada eliminaría reservas pagadas. Lo cubre una prueba | Revisión humana (2026-12-13) |
+| D4. Tipo adicional `BookingFlightSummaryDTO` en `shared` | Le pone nombre a la forma de `flight` en A3, para que el backend y el boleto reutilicen el mismo tipo | Revisión humana (2026-12-13) |
+| D5. `EXTRA_BAGGAGE_FEE_COP` vacío → error (no se toma como 0) | Con `@Type(() => Number)`, `''` se convertiría en 0, que es un valor válido, y la tarifa quedaría gratis sin aviso | Revisión humana (2026-12-13) |
 | D6. Los umbrales de `views/checkout` y `views/booking` no verifican nada hasta que existan esas carpetas | Comportamiento comprobado de Vitest (sección 3) | Revisión previa (decisión 4) |
 
 ### 6.1 Aprobaciones
-Pendiente: revisión humana de D3 a D5.
+Revisión humana realizada (2026-12-13): D3, D4 y D5 aprobadas, junto con la deuda de la sección 7 para S2. D1, D2 y D6 ya estaban aprobadas (plan y revisión previa). **S0 cerrada sin pendientes.**
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
