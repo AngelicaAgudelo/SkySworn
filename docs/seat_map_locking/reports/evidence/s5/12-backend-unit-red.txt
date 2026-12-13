@@ -1,0 +1,24 @@
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts flight-availability
+
+FAIL unit src/flights/flight-availability.listener.spec.ts
+  ● Test suite failed to run
+
+    [96msrc/flights/flight-availability.listener.spec.ts[0m:[93m6[0m:[93m44[0m - [91merror[0m[90m TS2307: [0mCannot find module './flight-availability.listener' or its corresponding type declarations.
+
+    [7m6[0m import { FlightAvailabilityListener } from './flight-availability.listener';
+    [7m [0m [91m                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        4.309 s
+Ran all test suites matching /flight-availability/i.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest.config.ts flight-availability

@@ -1,0 +1,415 @@
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand realtime-seats
+
+FAIL e2e test/realtime-seats.e2e-spec.ts (425.895 s)
+  Realtime seat rooms (e2e, real socket.io clients)
+    flight.join and flight.leave
+      × rejects a non-UUID string with false (20017 ms)
+      × rejects a UUID v1 with false (20016 ms)
+      × rejects a UUID with a trailing character with false (20003 ms)
+      × rejects a number with false (20007 ms)
+      × rejects a missing flightId with false (20014 ms)
+      × rejects no payload with false (20014 ms)
+      × rejects a bare string with false (20007 ms)
+      × a rejected join leaves the socket out of every flight room (20004 ms)
+      × a client stops receiving after flight.leave (20008 ms)
+      × joining another flight leaves the previous one: one flight room per socket (20003 ms)
+      × joining the same flight twice delivers each event once (20013 ms)
+      × a flight room does not take the socket out of flights:feed (20009 ms)
+    seat.locked and seat.released
+      × only members of flight:{id} get seat.locked, with the exact payload (20010 ms)
+      × relocking a seat the session already holds sends nothing new (20004 ms)
+      × a manual release reaches the room as seat.released MANUAL, with the exact payload (20014 ms)
+      × a failed release (403) sends nothing to the room (20009 ms)
+    flight.availability_changed
+      × reaches flights:feed with the recomputed count after a lock and after a release (20039 ms)
+      × matches availableSeats from GET /api/flights for the same flight (20005 ms)
+      × a socket only in the flight room does not get it (20007 ms)
+    flight.status_changed in the flight room
+      × reaches a member of flight:{id} that never subscribed to the feed (20008 ms)
+      × a socket in both rooms gets it once; another flight room gets nothing (20013 ms)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › rejects a non-UUID string with false
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 175 |[39m       [[32m'no payload'[39m[33m,[39m undefined][33m,[39m
+     [90m 176 |[39m       [[32m'a bare string'[39m[33m,[39m [32m'flight'[39m][33m,[39m
+    [31m[1m>[22m[39m[90m 177 |[39m     ])([32m'rejects %s with false'[39m[33m,[39m [36masync[39m (_label[33m,[39m payload) [33m=>[39m {
+     [90m     |[39m       [31m[1m^[22m[39m
+     [90m 178 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m connect()[33m;[39m
+     [90m 179 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 180 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_LEAVE[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m[0m
+
+      at ../node_modules/jest-each/build/bind.js:47:15
+          at Array.forEach (<anonymous>)
+      at test/realtime-seats.e2e-spec.ts:177:7
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › rejects a UUID v1 with false
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 175 |[39m       [[32m'no payload'[39m[33m,[39m undefined][33m,[39m
+     [90m 176 |[39m       [[32m'a bare string'[39m[33m,[39m [32m'flight'[39m][33m,[39m
+    [31m[1m>[22m[39m[90m 177 |[39m     ])([32m'rejects %s with false'[39m[33m,[39m [36masync[39m (_label[33m,[39m payload) [33m=>[39m {
+     [90m     |[39m       [31m[1m^[22m[39m
+     [90m 178 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m connect()[33m;[39m
+     [90m 179 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 180 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_LEAVE[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m[0m
+
+      at ../node_modules/jest-each/build/bind.js:47:15
+          at Array.forEach (<anonymous>)
+      at test/realtime-seats.e2e-spec.ts:177:7
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › rejects a UUID with a trailing character with false
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 175 |[39m       [[32m'no payload'[39m[33m,[39m undefined][33m,[39m
+     [90m 176 |[39m       [[32m'a bare string'[39m[33m,[39m [32m'flight'[39m][33m,[39m
+    [31m[1m>[22m[39m[90m 177 |[39m     ])([32m'rejects %s with false'[39m[33m,[39m [36masync[39m (_label[33m,[39m payload) [33m=>[39m {
+     [90m     |[39m       [31m[1m^[22m[39m
+     [90m 178 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m connect()[33m;[39m
+     [90m 179 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 180 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_LEAVE[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m[0m
+
+      at ../node_modules/jest-each/build/bind.js:47:15
+          at Array.forEach (<anonymous>)
+      at test/realtime-seats.e2e-spec.ts:177:7
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › rejects a number with false
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 175 |[39m       [[32m'no payload'[39m[33m,[39m undefined][33m,[39m
+     [90m 176 |[39m       [[32m'a bare string'[39m[33m,[39m [32m'flight'[39m][33m,[39m
+    [31m[1m>[22m[39m[90m 177 |[39m     ])([32m'rejects %s with false'[39m[33m,[39m [36masync[39m (_label[33m,[39m payload) [33m=>[39m {
+     [90m     |[39m       [31m[1m^[22m[39m
+     [90m 178 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m connect()[33m;[39m
+     [90m 179 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 180 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_LEAVE[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m[0m
+
+      at ../node_modules/jest-each/build/bind.js:47:15
+          at Array.forEach (<anonymous>)
+      at test/realtime-seats.e2e-spec.ts:177:7
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › rejects a missing flightId with false
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 175 |[39m       [[32m'no payload'[39m[33m,[39m undefined][33m,[39m
+     [90m 176 |[39m       [[32m'a bare string'[39m[33m,[39m [32m'flight'[39m][33m,[39m
+    [31m[1m>[22m[39m[90m 177 |[39m     ])([32m'rejects %s with false'[39m[33m,[39m [36masync[39m (_label[33m,[39m payload) [33m=>[39m {
+     [90m     |[39m       [31m[1m^[22m[39m
+     [90m 178 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m connect()[33m;[39m
+     [90m 179 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 180 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_LEAVE[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m[0m
+
+      at ../node_modules/jest-each/build/bind.js:47:15
+          at Array.forEach (<anonymous>)
+      at test/realtime-seats.e2e-spec.ts:177:7
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › rejects no payload with false
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 175 |[39m       [[32m'no payload'[39m[33m,[39m undefined][33m,[39m
+     [90m 176 |[39m       [[32m'a bare string'[39m[33m,[39m [32m'flight'[39m][33m,[39m
+    [31m[1m>[22m[39m[90m 177 |[39m     ])([32m'rejects %s with false'[39m[33m,[39m [36masync[39m (_label[33m,[39m payload) [33m=>[39m {
+     [90m     |[39m       [31m[1m^[22m[39m
+     [90m 178 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m connect()[33m;[39m
+     [90m 179 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 180 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_LEAVE[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m[0m
+
+      at ../node_modules/jest-each/build/bind.js:47:15
+          at Array.forEach (<anonymous>)
+      at test/realtime-seats.e2e-spec.ts:177:7
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › rejects a bare string with false
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 175 |[39m       [[32m'no payload'[39m[33m,[39m undefined][33m,[39m
+     [90m 176 |[39m       [[32m'a bare string'[39m[33m,[39m [32m'flight'[39m][33m,[39m
+    [31m[1m>[22m[39m[90m 177 |[39m     ])([32m'rejects %s with false'[39m[33m,[39m [36masync[39m (_label[33m,[39m payload) [33m=>[39m {
+     [90m     |[39m       [31m[1m^[22m[39m
+     [90m 178 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m connect()[33m;[39m
+     [90m 179 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 180 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_LEAVE[39m[33m,[39m payload))[33m.[39mresolves[33m.[39mtoBe([36mfalse[39m)[33m;[39m[0m
+
+      at ../node_modules/jest-each/build/bind.js:47:15
+          at Array.forEach (<anonymous>)
+      at test/realtime-seats.e2e-spec.ts:177:7
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › a rejected join leaves the socket out of every flight room
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 181 |[39m     })[33m;[39m
+     [90m 182 |[39m
+    [31m[1m>[22m[39m[90m 183 |[39m     it([32m'a rejected join leaves the socket out of every flight room'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 184 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 185 |[39m       [36mconst[39m watcher [33m=[39m [36mawait[39m joined(flight[33m.[39mid)[33m;[39m
+     [90m 186 |[39m       [36mconst[39m rejected [33m=[39m [36mawait[39m connect()[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:183:5
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › a client stops receiving after flight.leave
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 198 |[39m     })[33m;[39m
+     [90m 199 |[39m
+    [31m[1m>[22m[39m[90m 200 |[39m     it([32m'a client stops receiving after flight.leave'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 201 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 202 |[39m       [36mconst[39m watcher [33m=[39m [36mawait[39m joined(flight[33m.[39mid)[33m;[39m
+     [90m 203 |[39m       [36mconst[39m leaver [33m=[39m [36mawait[39m joined(flight[33m.[39mid)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:200:5
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › joining another flight leaves the previous one: one flight room per socket
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 213 |[39m     })[33m;[39m
+     [90m 214 |[39m
+    [31m[1m>[22m[39m[90m 215 |[39m     it([32m'joining another flight leaves the previous one: one flight room per socket'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 216 |[39m       [36mconst[39m first [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 217 |[39m       [36mconst[39m second [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 218 |[39m       [36mconst[39m firstWatcher [33m=[39m [36mawait[39m joined(first[33m.[39mflight[33m.[39mid)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:215:5
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › joining the same flight twice delivers each event once
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 233 |[39m     })[33m;[39m
+     [90m 234 |[39m
+    [31m[1m>[22m[39m[90m 235 |[39m     it([32m'joining the same flight twice delivers each event once'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 236 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 237 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m joined(flight[33m.[39mid)[33m;[39m
+     [90m 238 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m { flightId[33m:[39m flight[33m.[39mid }))[33m.[39mresolves[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:235:5
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.join and flight.leave › a flight room does not take the socket out of flights:feed
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 245 |[39m     })[33m;[39m
+     [90m 246 |[39m
+    [31m[1m>[22m[39m[90m 247 |[39m     it([32m'a flight room does not take the socket out of flights:feed'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 248 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 249 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m feedSubscriber()[33m;[39m
+     [90m 250 |[39m       [36mawait[39m expect(socket[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m { flightId[33m:[39m flight[33m.[39mid }))[33m.[39mresolves[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:247:5
+      at test/realtime-seats.e2e-spec.ts:168:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › seat.locked and seat.released › only members of flight:{id} get seat.locked, with the exact payload
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 258 |[39m
+     [90m 259 |[39m   describe([32m'seat.locked and seat.released'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m 260 |[39m     it([32m'only members of flight:{id} get seat.locked, with the exact payload'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 261 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 262 |[39m       [36mconst[39m other [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 263 |[39m       [36mconst[39m [first[33m,[39m second] [33m=[39m [36mawait[39m [33mPromise[39m[33m.[39mall([joined(flight[33m.[39mid)[33m,[39m joined(flight[33m.[39mid)])[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:260:5
+      at test/realtime-seats.e2e-spec.ts:259:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › seat.locked and seat.released › relocking a seat the session already holds sends nothing new
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 292 |[39m     })[33m;[39m
+     [90m 293 |[39m
+    [31m[1m>[22m[39m[90m 294 |[39m     it([32m'relocking a seat the session already holds sends nothing new'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 295 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 296 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m joined(flight[33m.[39mid)[33m;[39m
+     [90m 297 |[39m       [36mconst[39m sessionId [33m=[39m randomUUID()[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:294:5
+      at test/realtime-seats.e2e-spec.ts:259:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › seat.locked and seat.released › a manual release reaches the room as seat.released MANUAL, with the exact payload
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 306 |[39m     })[33m;[39m
+     [90m 307 |[39m
+    [31m[1m>[22m[39m[90m 308 |[39m     it([32m'a manual release reaches the room as seat.released MANUAL, with the exact payload'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 309 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 310 |[39m       [36mconst[39m sessionId [33m=[39m randomUUID()[33m;[39m
+     [90m 311 |[39m       [36mawait[39m lock(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid[33m,[39m sessionId)[33m.[39mexpect([35m200[39m)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:308:5
+      at test/realtime-seats.e2e-spec.ts:259:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › seat.locked and seat.released › a failed release (403) sends nothing to the room
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 328 |[39m     })[33m;[39m
+     [90m 329 |[39m
+    [31m[1m>[22m[39m[90m 330 |[39m     it([32m'a failed release (403) sends nothing to the room'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 331 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 332 |[39m       [36mawait[39m lock(flight[33m.[39mid[33m,[39m seats[[35m0[39m][33m.[39mid[33m,[39m randomUUID())[33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m 333 |[39m       [36mconst[39m socket [33m=[39m [36mawait[39m joined(flight[33m.[39mid)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:330:5
+      at test/realtime-seats.e2e-spec.ts:259:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.availability_changed › reaches flights:feed with the recomputed count after a lock and after a release
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 342 |[39m
+     [90m 343 |[39m   describe([32m'flight.availability_changed'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m 344 |[39m     it([32m'reaches flights:feed with the recomputed count after a lock and after a release'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 345 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 346 |[39m       [36mconst[39m feed [33m=[39m [36mawait[39m feedSubscriber()[33m;[39m
+     [90m 347 |[39m       [36mconst[39m sessionId [33m=[39m randomUUID()[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:344:5
+      at test/realtime-seats.e2e-spec.ts:343:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.availability_changed › matches availableSeats from GET /api/flights for the same flight
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 370 |[39m     })[33m;[39m
+     [90m 371 |[39m
+    [31m[1m>[22m[39m[90m 372 |[39m     it([32m'matches availableSeats from GET /api/flights for the same flight'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 373 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 374 |[39m       [36mconst[39m feed [33m=[39m [36mawait[39m feedSubscriber()[33m;[39m
+     [90m 375 |[39m       [36mconst[39m availability [33m=[39m nextAvailability(feed[33m,[39m flight[33m.[39mid)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:372:5
+      at test/realtime-seats.e2e-spec.ts:343:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.availability_changed › a socket only in the flight room does not get it
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 387 |[39m     })[33m;[39m
+     [90m 388 |[39m
+    [31m[1m>[22m[39m[90m 389 |[39m     it([32m'a socket only in the flight room does not get it'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 390 |[39m       [36mconst[39m { flight[33m,[39m seats } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 391 |[39m       [36mconst[39m feed [33m=[39m [36mawait[39m feedSubscriber()[33m;[39m
+     [90m 392 |[39m       [36mconst[39m roomOnly [33m=[39m [36mawait[39m joined(flight[33m.[39mid)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:389:5
+      at test/realtime-seats.e2e-spec.ts:343:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.status_changed in the flight room › reaches a member of flight:{id} that never subscribed to the feed
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 410 |[39m         [33m.[39mexpect([35m200[39m)[33m;[39m
+     [90m 411 |[39m
+    [31m[1m>[22m[39m[90m 412 |[39m     it([32m'reaches a member of flight:{id} that never subscribed to the feed'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 413 |[39m       [36mconst[39m { flight } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 414 |[39m       [36mconst[39m member [33m=[39m [36mawait[39m joined(flight[33m.[39mid)[33m;[39m
+     [90m 415 |[39m       [36mconst[39m status [33m=[39m next(member[33m,[39m [33mFLIGHT_STATUS_CHANGED[39m)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:412:5
+      at test/realtime-seats.e2e-spec.ts:404:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+  ● Realtime seat rooms (e2e, real socket.io clients) › flight.status_changed in the flight room › a socket in both rooms gets it once; another flight room gets nothing
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+    [0m [90m 420 |[39m     })[33m;[39m
+     [90m 421 |[39m
+    [31m[1m>[22m[39m[90m 422 |[39m     it([32m'a socket in both rooms gets it once; another flight room gets nothing'[39m[33m,[39m [36masync[39m () [33m=>[39m {
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 423 |[39m       [36mconst[39m { flight } [33m=[39m [36mawait[39m newFlight()[33m;[39m
+     [90m 424 |[39m       [36mconst[39m both [33m=[39m [36mawait[39m feedSubscriber()[33m;[39m
+     [90m 425 |[39m       [36mawait[39m expect(both[33m.[39memitWithAck([33mFLIGHT_JOIN[39m[33m,[39m { flightId[33m:[39m flight[33m.[39mid }))[33m.[39mresolves[33m.[39mtoBe([36mtrue[39m)[33m;[39m[0m
+
+      at test/realtime-seats.e2e-spec.ts:422:5
+      at test/realtime-seats.e2e-spec.ts:404:3
+      at Object.<anonymous> (test/realtime-seats.e2e-spec.ts:45:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       21 failed, 21 total
+Snapshots:   0 total
+Time:        425.98 s
+Ran all test suites matching /realtime-seats/i.
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest-e2e.config.ts --runInBand realtime-seats

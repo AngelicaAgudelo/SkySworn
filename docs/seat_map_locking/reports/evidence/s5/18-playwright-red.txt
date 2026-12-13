@@ -1,0 +1,45 @@
+[WebServer] (node:25556) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chrome] › e2e\seat-lock.spec.ts:27:3 › seat locking › locks 2 of 2 seats, enables "Continuar al pago" and keeps them as mine after F5 (4.0s)
+  ✓  2 [chrome] › e2e\seat-lock.spec.ts:72:3 › seat locking › another tab sees the seat as locked and its click gets the collision toast (2.9s)
+  ✓  3 [chrome] › e2e\seat-lock.spec.ts:100:3 › seat locking › releases one seat with ×, another with a click, then the rest with "Liberar todos" (3.2s)
+  ✘  4 [chrome] › e2e\seat-realtime.spec.ts:48:3 › realtime seat map › locks and releases in tab A show up live in tab B and in the flight list of tab C (30.0s)
+  ✘  5 [chrome] › e2e\seat-realtime.spec.ts:110:3 › realtime seat map › a cancellation while tab B is on the map blocks it live and offers the way back (30.0s)
+
+
+  1) [chrome] › e2e\seat-realtime.spec.ts:48:3 › realtime seat map › locks and releases in tab A show up live in tab B and in the flight list of tab C 
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\seat-realtime-realtime-sea-1f9c3-in-the-flight-list-of-tab-C-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\seat-realtime-realtime-sea-1f9c3-in-the-flight-list-of-tab-C-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\seat-realtime-realtime-sea-1f9c3-in-the-flight-list-of-tab-C-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chrome] › e2e\seat-realtime.spec.ts:110:3 › realtime seat map › a cancellation while tab B is on the map blocks it live and offers the way back 
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\seat-realtime-realtime-sea-80af0-ive-and-offers-the-way-back-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\seat-realtime-realtime-sea-80af0-ive-and-offers-the-way-back-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\seat-realtime-realtime-sea-80af0-ive-and-offers-the-way-back-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chrome] › e2e\seat-realtime.spec.ts:48:3 › realtime seat map › locks and releases in tab A show up live in tab B and in the flight list of tab C 
+    [chrome] › e2e\seat-realtime.spec.ts:110:3 › realtime seat map › a cancellation while tab B is on the map blocks it live and offers the way back 
+  3 passed (1.8m)
+exit=1

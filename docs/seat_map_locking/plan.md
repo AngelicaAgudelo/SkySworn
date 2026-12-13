@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3 y S4 están **✅ completadas** (2026-12-13, `reports/slice-03-report.md`, que incluye C4, y `reports/slice-04-report.md`); S5 a S7 siguen en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3 y S4 están **✅ completadas** (2026-12-13, `reports/slice-03-report.md`, que incluye C4, y `reports/slice-04-report.md`). S5 está **implementada y en revisión** (`reports/slice-05-report.md`); S6 y S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -326,7 +326,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 |---|---|---|
 | T5.1 | Eventos en `shared/src/events.ts`: `flight.join`, `flight.leave`, `seat.locked` (la constante y su payload ya existen desde S3), `seat.released` (`MANUAL`, `EXPIRED`; la constante, `SeatReleaseReason` y su payload ya existen desde S4), `flight.availability_changed`, `flightRoom(id)` y sus payloads | `shared/src/` |
 | T5.2 | Gateway: `flight.join` y `flight.leave` validan UUID v4 y responden con ack; los listeners del bus envían `seat.*` a `flight:{id}` y `availability_changed` a `flights:feed` | `backend/src/realtime/` |
-| T5.3 | `SeatsService` emite `flight.availability_changed` después de cada bloqueo o liberación (A1) | `backend/src/seats/` |
+| T5.3 | `flight.availability_changed` después de cada bloqueo o liberación (A1). **Aprobado en el checklist (D2):** lo emite `FlightAvailabilityListener` del módulo `flights`, que escucha `seat.locked` y `seat.released`, en lugar de `SeatsService` | `backend/src/flights/` |
 | T5.4 | `useSeatMapSocket`: join en cada conexión, leave al desmontar, vuelve a consultar el mapa al reconectar | `frontend/src/hooks/` |
 | T5.5 | Reducer del mapa: aplica `seat.locked` y `seat.released` de forma idempotente; transición con `useHighlight` | `views/seats/` |
 | T5.6 | `flight.status_changed` CANCELLED con el mapa abierto: bloquea toda interacción y muestra un aviso con un botón para volver a la búsqueda | `views/seats/` |
@@ -345,15 +345,15 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | Playwright de 2 contextos | en verde, con capturas de A y B |
 | Manual: detener el backend 5 s y volver a levantarlo | el mapa se reconcilia |
 
-### Checklist de completitud S5 — ⏳ pendiente de aprobación
-- [ ] Salas `flight:{id}` con join y leave validados
-- [ ] `seat.locked`, `seat.released` y `flight.availability_changed` propagados a quien corresponde
-- [ ] Reconciliación al reconectar
-- [ ] Transición visible y aviso de vuelo cancelado
-- [ ] Lista de HU1 actualizada en vivo (regla Q16)
-- [ ] Prueba con 2 contextos en verde, con evidencia
-- [ ] Gate común superado
-- [ ] Reporte S5, commit y push
+### Checklist de completitud S5 — 🔎 implementada, en revisión (2026-12-13, ver `reports/slice-05-report.md`; checklist aprobado con las propuestas D1 a D10)
+- [x] Salas `flight:{id}` con join y leave validados
+- [x] `seat.locked`, `seat.released` y `flight.availability_changed` propagados a quien corresponde
+- [x] Reconciliación al reconectar
+- [x] Transición visible y aviso de vuelo cancelado
+- [x] Lista de HU1 actualizada en vivo (regla Q16)
+- [x] Prueba con 2 contextos en verde, con evidencia
+- [x] Gate común superado
+- [x] Reporte S5, commit y push
 
 ---
 
@@ -435,7 +435,8 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `countActiveLocks` y `getFlightLocks` usan SCAN por vuelo: O(llaves del keyspace), aceptable a escala de demo | Q1 | Baja |
 | El `sessionId` es un secreto portador en `sessionStorage` sin autenticación: si alguien lo roba con XSS, puede liberar los asientos de esa sesión | Q2 | Media (no hay usuarios autenticados en el alcance) |
 | Q16 se desvía del spec: los vuelos sin cupo se ocultan en vez de mostrarse con alerta | Q16 | Baja |
-| No hay control de orden de eventos (heredado de HU1) | HU1 S4 | Baja |
+| No hay control de orden de eventos (heredado de HU1); en S5 también afecta a `flight.availability_changed`, que se calcula de forma asíncrona | HU1 S4 | Baja |
+| Un evento que llega mientras el `GET /seats` inicial está en vuelo se descarta (D9, aprobada como deuda) | S5 | Baja |
 | PATCH del simulador sin autenticación (heredado de HU1) | HU1 Q5 | Alta en producción, aceptable en la demo |
 
 ## 5. Verificación de este entregable (documentación)
