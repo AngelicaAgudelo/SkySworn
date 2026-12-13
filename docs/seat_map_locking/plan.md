@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); S3 a S7 siguen en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); S2 tiene las correcciones C1 a C3 pendientes antes de S3 (sección 6.1 de su reporte); S3 a S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -220,12 +220,12 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `curl -i "…/api/flights?…&passengers=7"` | 400 con `errors[{ field: 'passengers' }]` |
 | Navegador | captura del stepper y de la navegación al mapa |
 
-### Checklist de completitud S2 — ✅ completada (2026-12-13)
+### Checklist de completitud S2 — ✅ completada (2026-12-13), con correcciones C1 a C3 pendientes antes de S3 (ver `reports/slice-02-report.md`, sección 6.1)
 - [x] `passengers` validado de forma estricta (1 a 6) en la API, con 1 por defecto
 - [x] Vuelos sin cupo suficiente excluidos en el backend (desviación Q16 documentada)
 - [x] Stepper integrado en la barra de búsqueda, con ícono y límites
 - [x] Navegación por `flightId` individual desde ONE_WAY y ROUND_TRIP
-- [x] Íconos de pasajero, equipaje y swap en el kit y consumidos por el frontend
+- [x] Íconos de pasajero, equipaje y swap en el kit y consumidos por el frontend (el uso del ícono de equipaje en la UI queda diferido a HU3; ver C1)
 - [x] Playwright del flujo en verde, con captura
 - [x] Gate común superado
 - [x] Reporte S2, commit y push
@@ -416,7 +416,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | Gate común | en verde |
 
 ### Checklist de completitud S7 = DoD del spec — ⏳ pendiente de aprobación
-- [ ] Íconos de equipaje, swap, asiento y candado en `docs/brand/` y consumidos por el frontend
+- [ ] Íconos de equipaje, swap, asiento y candado en `docs/brand/` y consumidos por el frontend (excepción aprobada: el de equipaje existe en `docs/brand/`, pero su uso en la UI queda diferido a HU3)
 - [ ] Selector de pasajeros (1 a 6) con validación de cupo y navegación por `flightId`
 - [ ] Mapa interactivo con la marca, multi-asiento, contador sincronizado y "Continuar" condicionado
 - [ ] Bloqueo atómico, liberación con control de propiedad, worker TTL y WebSocket verificados en dos pestañas
@@ -429,6 +429,7 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 ## 4. Deuda técnica conocida desde el plan
 | Deuda | Origen | Severidad |
 |---|---|---|
+| El ícono de equipaje (`docs/brand/icons/luggage.svg`) existe pero la UI no lo usa: su uso queda diferido a HU3, cuando el equipaje adicional se modele en la reserva y en el cálculo del pago. Es una excepción al DoD del spec ("íconos consumidos por el frontend") | S2, C1 | Baja |
 | `countActiveLocks` y `getFlightLocks` usan SCAN por vuelo: O(llaves del keyspace), aceptable a escala de demo | Q1 | Baja |
 | El `sessionId` es un secreto portador en `sessionStorage` sin autenticación: si alguien lo roba con XSS, puede liberar los asientos de esa sesión | Q2 | Media (no hay usuarios autenticados en el alcance) |
 | Q16 se desvía del spec: los vuelos sin cupo se ocultan en vez de mostrarse con alerta | Q16 | Baja |

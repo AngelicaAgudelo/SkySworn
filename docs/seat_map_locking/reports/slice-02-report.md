@@ -103,7 +103,7 @@ En la revisión se volvieron a correr typecheck, lint y todas las pruebas: share
 
 | # | Corrección | Origen | Criterio de cierre |
 |---|---|---|---|
-| C1 | Quitar la etiqueta "Equipaje de mano" de `FlightCard`: el modelo no tiene datos de equipaje | Desviación 3, rechazada | La tarjeta ya no muestra ese texto y la prueba RTL de `FlightCard` se ajusta. Si el ícono `luggage` queda sin uso en el frontend, se registra cómo cumplir el ítem "íconos consumidos por el frontend" |
+| C1 | Quitar la etiqueta "Equipaje de mano" de `FlightCard`: el modelo no tiene datos de equipaje | Desviación 3, rechazada | La tarjeta ya no muestra ese texto ni el ícono `luggage`, y la prueba RTL de `FlightCard` se ajusta. **Decisión (persona responsable del repositorio, 2026-12-13):** el ícono SVG de equipaje se conserva en `docs/brand/icons/luggage.svg`, y su uso en la UI queda diferido al Objetivo 3 (HU3), donde el equipaje adicional se modelará de forma real en la reserva y en el cálculo del pago |
 | C2 | Repetir la búsqueda automáticamente cuando cambia el selector de pasajeros y ya hay resultados válidos | Hallazgo 1 y desviación 5, rechazada | El selector, la lista filtrada y el "0 de N" del mapa siempre coinciden. Hay pruebas RTL, escritas primero en rojo, del caso "se busca con 4, se sube a 5 y SK013 desaparece" y de la navegación con el N nuevo |
 | C3 | Ajuste visual de la barra de ida y vuelta: el espacio vacío bajo Origen y Destino en la segunda fila, y el selector que se ve desbalanceado, con el ícono separado de los controles | Hallazgo 4 | Capturas antes y después en el navegador real a 1366, 800 y 625 px, sin recortes ni huecos |
 
