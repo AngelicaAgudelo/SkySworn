@@ -1,0 +1,9 @@
+# Chrome purchase on SK083-1218 (1F + 2C, after the 409 on 2C and re-selecting it)
+ pnr_code |   contact_email   | card_brand | card_last4 | total_amount_cop | seat_number | status | version 
+----------+-------------------+------------+------------+------------------+-------------+--------+---------
+ 27XYJY   | maria@example.com | VISA       | 4242       |          1452000 | 1F          | BOOKED |       2
+ 27XYJY   | maria@example.com | VISA       | 4242       |          1452000 | 2C          | BOOKED |       2
+(2 rows)
+
+$ redis-cli --scan --pattern 'lock:flight:882c4c0b-350d-41a9-bd9f-68262860848f:*'
+(end of scan)

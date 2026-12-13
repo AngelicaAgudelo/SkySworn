@@ -1,0 +1,50 @@
+FAIL e2e test/bookings.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/bookings.e2e-spec.ts:18:54 - error TS2307: Cannot find module '../src/bookings/booking.errors' or its corresponding type declarations.
+
+    18 import { PnrCollisionError, SeatNotFoundError } from '../src/bookings/booking.errors';
+                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    test/bookings.e2e-spec.ts:23:8 - error TS2307: Cannot find module '../src/bookings/ports/bookings-repository.port' or its corresponding type declarations.
+
+    23 } from '../src/bookings/ports/bookings-repository.port';
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+FAIL e2e test/seat-lock.adapter.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/seat-lock.adapter.e2e-spec.ts:576:28 - error TS2339: Property 'verifyOwnership' does not exist on type 'RedisSeatLockAdapter'.
+
+    576       expect(await adapter.verifyOwnership(flightId, sessionId, [mine])).toEqual([]);
+                                   ~~~~~~~~~~~~~~~
+    test/seat-lock.adapter.e2e-spec.ts:578:23 - error TS2339: Property 'verifyOwnership' does not exist on type 'RedisSeatLockAdapter'.
+
+    578         await adapter.verifyOwnership(flightId, sessionId, [mine, missing, foreign, corrupt]),
+                              ~~~~~~~~~~~~~~~
+    test/seat-lock.adapter.e2e-spec.ts:587:21 - error TS2339: Property 'releaseBookedLocks' does not exist on type 'RedisSeatLockAdapter'.
+
+    587       await adapter.releaseBookedLocks(flightId, sessionId, [bookedA, bookedB]);
+                            ~~~~~~~~~~~~~~~~~~
+    test/seat-lock.adapter.e2e-spec.ts:605:21 - error TS2339: Property 'releaseBookedLocks' does not exist on type 'RedisSeatLockAdapter'.
+
+    605       await adapter.releaseBookedLocks(flightId, buyer, [seatId]);
+                            ~~~~~~~~~~~~~~~~~~
+    test/seat-lock.adapter.e2e-spec.ts:621:21 - error TS2339: Property 'releaseBookedLocks' does not exist on type 'RedisSeatLockAdapter'.
+
+    621       await adapter.releaseBookedLocks(flightId, sessionId, [seatId]);
+                            ~~~~~~~~~~~~~~~~~~
+    test/seat-lock.adapter.e2e-spec.ts:667:21 - error TS2339: Property 'verifyOwnership' does not exist on type 'RedisSeatLockAdapter'.
+
+    667         unreachable.verifyOwnership(randomUUID(), randomUUID(), [randomUUID()]),
+                            ~~~~~~~~~~~~~~~
+    test/seat-lock.adapter.e2e-spec.ts:670:21 - error TS2339: Property 'releaseBookedLocks' does not exist on type 'RedisSeatLockAdapter'.
+
+    670         unreachable.releaseBookedLocks(randomUUID(), randomUUID(), [randomUUID()]),
+                            ~~~~~~~~~~~~~~~~~~
+
+Test Suites: 2 failed, 2 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        4.896 s, estimated 11 s
+Ran all test suites matching /test\\bookings.e2e-spec.ts|test\\seat-lock.adapter.e2e-spec.ts/i.
+exit 1

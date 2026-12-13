@@ -1,0 +1,19 @@
+ Container skysworn-backend-1 Started 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-backend-1 Healthy 
+ Container skysworn-frontend-1 Starting 
+ Container skysworn-frontend-1 Started 
+ Container skysworn-db-init-1 Waiting 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-frontend-1 Waiting 
+ Container skysworn-postgres-1 Waiting 
+ Container skysworn-redis-1 Waiting 
+ Container skysworn-db-init-1 Exited 
+ Container skysworn-redis-1 Healthy 
+ Container skysworn-frontend-1 Healthy 
+ Container skysworn-postgres-1 Healthy 
+ Container skysworn-backend-1 Healthy 
+skysworn-backend-1	Up 12 seconds (healthy)
+skysworn-frontend-1	Up 1 second
+skysworn-postgres-1	Up About an hour (healthy)
+skysworn-redis-1	Up About an hour (healthy)

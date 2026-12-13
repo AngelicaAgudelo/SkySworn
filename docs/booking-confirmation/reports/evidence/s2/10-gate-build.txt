@@ -1,0 +1,35 @@
+
+> skysworn@0.1.0 build
+> npm run build -w shared && npm run build -w backend && npm run build -w frontend
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/backend@0.1.0 build
+> nest build
+
+
+> @skysworn/frontend@0.1.0 build
+> tsc -p tsconfig.json && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 154 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             0.59 kB │ gzip:   0.37 kB
+dist/assets/logo-horizontal-C2G724Er.png  103.59 kB
+dist/assets/travel-calm-CtSArlqF.png      181.07 kB
+dist/assets/search-flights-DzvoEKpA.png   247.29 kB
+dist/assets/easy-booking-DZ3q87-U.png     256.17 kB
+dist/assets/index-CdOH_yVk.css             21.68 kB │ gzip:   5.26 kB
+dist/assets/index-T5LdWfRv.js             545.85 kB │ gzip: 154.73 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.45s
+exit 0

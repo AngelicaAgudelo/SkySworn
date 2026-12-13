@@ -1,0 +1,96 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/views/booking/BookingConfirmationView.test.tsx (0 test)
+ ❯ src/views/checkout/CheckoutView.test.tsx (0 test)
+ ❯ src/services/bookings.service.test.ts (0 test)
+ ❯ src/App.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx [ src/App.test.tsx ]
+Error: Failed to resolve import "./services/bookings.service" from "src/App.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/App.test.tsx:6:33
+  5  |  import App from "./App";
+  6  |  import * as healthService from "./services/health.service";
+  7  |  import * as bookingsService from "./services/bookings.service";
+     |                                    ^
+  8  |  import * as seatsService from "./services/seats.service";
+  9  |  import { buildSeatMap, FLIGHT_ID } from "./test/seatMap";
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/services/bookings.service.test.ts [ src/services/bookings.service.test.ts ]
+Error: Failed to resolve import "./bookings.service" from "src/services/bookings.service.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/services/bookings.service.test.ts:3:47
+  1  |  import { ApiError } from "./api.client";
+  2  |  import { createBooking, getBookingByPnr } from "./bookings.service";
+     |                                                  ^
+  3  |  const SESSION_ID = "0f8e3b1c-6a2d-4c55-9e7a-2b1f4d6c8a90";
+  4  |  const KEY = "7c4b2a10-3e5f-4d6a-8b9c-0d1e2f3a4b5c";
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/views/booking/BookingConfirmationView.test.tsx [ src/views/booking/BookingConfirmationView.test.tsx ]
+Error: Failed to resolve import "../../services/bookings.service" from "src/views/booking/BookingConfirmationView.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/booking/BookingConfirmationView.test.tsx:12:33
+  10 |  import { SESSION_ID_STORAGE_KEY } from "../../hooks/useSessionId";
+  11 |  import { ApiError } from "../../services/api.client";
+  12 |  import * as bookingsService from "../../services/bookings.service";
+     |                                    ^
+  13 |  import { BookingConfirmationView } from "./BookingConfirmationView";
+  14 |  const SESSION_ID = "0f8e3b1c-6a2d-4c55-9e7a-2b1f4d6c8a90";
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/views/checkout/CheckoutView.test.tsx [ src/views/checkout/CheckoutView.test.tsx ]
+Error: Failed to resolve import "../../services/bookings.service" from "src/views/checkout/CheckoutView.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/checkout/CheckoutView.test.tsx:19:33
+  15 |  import { SESSION_ID_STORAGE_KEY } from "../../hooks/useSessionId";
+  16 |  import { ApiError } from "../../services/api.client";
+  17 |  import * as bookingsService from "../../services/bookings.service";
+     |                                    ^
+  18 |  import { resetServerClock } from "../../services/serverClock";
+  19 |  import * as seatsService from "../../services/seats.service";
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  16 passed (16)
+   Start at  17:01:29
+   Duration  6.62s (environment 73%, setup 25%, worker 1%, transform 1%)
+
+exit 1
