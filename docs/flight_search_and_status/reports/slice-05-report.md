@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-13 |
-| Rama / commit | `feat/hu1-flight-search-realtime` / _pendiente_ |
+| Rama / commit | `feat/hu1-flight-search-realtime` / `77a40aa` |
 | Autoría | AngelicaAgudelo + IA (Claude Code, ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-13 (orden de ejecución de la etapa 5) |
 
