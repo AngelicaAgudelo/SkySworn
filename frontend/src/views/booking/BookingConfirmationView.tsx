@@ -188,7 +188,7 @@ function Ticket({ booking }: { booking: BookingConfirmationDTO }) {
 
         <section
           aria-labelledby={paymentTitleId}
-          className="flex w-full max-w-2xl flex-col gap-3 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card lg:sticky lg:top-6 lg:w-80 lg:gap-4 lg:p-6"
+          className="flex w-full max-w-2xl flex-col gap-3 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6 lg:sticky lg:top-6 lg:w-80 lg:gap-4"
         >
           <h2 id={paymentTitleId} className="font-heading text-lg font-bold text-sw-charcoal">
             Pago

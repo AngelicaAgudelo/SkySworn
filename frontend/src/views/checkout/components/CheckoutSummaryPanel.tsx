@@ -26,7 +26,7 @@ export function CheckoutSummaryPanel({
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col gap-3 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card lg:gap-4 lg:p-6"
+      className="flex flex-col gap-3 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6 lg:gap-4"
     >
       <h2 id={titleId} className="font-heading text-lg font-bold text-sw-charcoal">
         Resumen de compra
