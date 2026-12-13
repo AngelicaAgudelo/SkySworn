@@ -5,12 +5,12 @@ import type Redis from 'ioredis';
 import type { FlightSearchResponseDTO } from '@skysworn/shared';
 import { createApp } from '../src/app.factory';
 import { addDaysUtc, todayUtc } from '../src/common/validation/calendar-date';
-import { seatLockKey } from '../src/seats/seat-lock.keys';
 import {
   deleteFlightsOnRoutes,
   getDataSource,
   getRedis,
   insertFlight,
+  putSeatLock,
 } from './support/flights.fixtures';
 
 /** Routes reserved for this file so it never clashes with other test data. */
@@ -24,6 +24,7 @@ describe('GET /api/flights — ROUND_TRIP search (e2e)', () => {
   const departure = addDaysUtc(todayUtc(), 2);
   const returning = addDaysUtc(departure, 3);
   const ids: Record<string, string> = {};
+  const lockKeys: string[] = [];
 
   beforeAll(async () => {
     app = await createApp({ logger: false });
@@ -84,14 +85,13 @@ describe('GET /api/flights — ROUND_TRIP search (e2e)', () => {
       ids[key] = (await insertFlight(db, { ...f, origin, destination })).id;
     }
 
-    await redis.set(seatLockKey(ids.outEarly, 'seat-a'), 'session-1', 'EX', 60);
-    await redis.set(seatLockKey(ids.backMorning, 'seat-b'), 'session-2', 'EX', 60);
-    await redis.set(seatLockKey(ids.backMorning, 'seat-c'), 'session-3', 'EX', 60);
+    lockKeys.push(await putSeatLock(redis, ids.outEarly));
+    lockKeys.push(await putSeatLock(redis, ids.backMorning));
+    lockKeys.push(await putSeatLock(redis, ids.backMorning));
   });
 
   afterAll(async () => {
-    const keys = await redis.keys('seat-lock:*');
-    if (keys.length > 0) await redis.del(...keys);
+    if (lockKeys.length > 0) await redis.del(...lockKeys);
     await deleteFlightsOnRoutes(db, [ORIGIN, DESTINATION]);
     await app.close();
   });

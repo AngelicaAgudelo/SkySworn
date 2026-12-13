@@ -37,6 +37,36 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   THROTTLE_LIMIT = 100;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  SEARCH_THROTTLE_LIMIT = 60;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1000)
+  SEARCH_THROTTLE_TTL_MS = 60_000;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  STATUS_THROTTLE_LIMIT = 20;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1000)
+  STATUS_THROTTLE_TTL_MS = 60_000;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  SEAT_LOCK_THROTTLE_LIMIT = 120;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1000)
+  SEAT_LOCK_THROTTLE_TTL_MS = 60_000;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

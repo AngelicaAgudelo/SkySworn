@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
+import { SeatLockUnavailableError } from '../../seats/seat-lock.errors';
 import { AllExceptionsFilter } from './all-exceptions.filter';
 
 function createHost() {
@@ -112,5 +113,24 @@ describe('AllExceptionsFilter', () => {
     const { host, json } = createHost();
     filter.catch(new HttpException('SELECT * FROM flights failed', 502), host);
     expect(JSON.stringify(json.mock.calls[0][0])).not.toContain('SELECT');
+  });
+
+  it('answers an unavailable lock store with 503 and a controlled message (A4)', () => {
+    const { host, status, json } = createHost();
+    const cause = Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:6379'), {
+      code: 'ECONNREFUSED',
+    });
+    filter.catch(new SeatLockUnavailableError(cause), host);
+    expect(status).toHaveBeenCalledWith(503);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 503,
+      error: 'Service Unavailable',
+      message: 'Servicio no disponible temporalmente, intenta de nuevo en un momento',
+      errors: [],
+    });
+    expect(Logger.prototype.error).toHaveBeenCalledWith(
+      expect.stringContaining('503'),
+      expect.stringContaining('ECONNREFUSED'),
+    );
   });
 });

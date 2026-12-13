@@ -2,7 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import type Redis from 'ioredis';
 import { REDIS_CLIENT } from '../../common/redis/redis.constants';
 import type { SeatLockPort } from '../ports/seat-lock.port';
-import { seatLockPattern } from '../seat-lock.keys';
+import { SeatLockUnavailableError } from '../seat-lock.errors';
+import { flightLocksPattern } from '../seat-lock.keys';
 
 const SCAN_COUNT = 200;
 
@@ -16,6 +17,20 @@ export class RedisSeatLockAdapter implements SeatLockPort {
 
   async countActiveLocks(flightIds: readonly string[]): Promise<Map<string, number>> {
     const ids = [...new Set(flightIds)];
+    if (ids.length === 0) return new Map();
+    const patterns = new Map(ids.map((id) => [id, flightLocksPattern(id)]));
+
+    try {
+      return await this.scanLockCounts(ids, patterns);
+    } catch (error) {
+      throw new SeatLockUnavailableError(error);
+    }
+  }
+
+  private async scanLockCounts(
+    ids: string[],
+    patterns: Map<string, string>,
+  ): Promise<Map<string, number>> {
     // SCAN may return the same key on more than one page.
     const keys = new Map(ids.map((id) => [id, new Set<string>()]));
     let pending = ids.map((id) => ({ id, cursor: '0' }));
@@ -23,7 +38,7 @@ export class RedisSeatLockAdapter implements SeatLockPort {
     while (pending.length > 0) {
       const pipeline = this.redis.pipeline();
       for (const { id, cursor } of pending) {
-        pipeline.scan(cursor, 'MATCH', seatLockPattern(id), 'COUNT', SCAN_COUNT);
+        pipeline.scan(cursor, 'MATCH', patterns.get(id) as string, 'COUNT', SCAN_COUNT);
       }
       const results = (await pipeline.exec()) ?? [];
 

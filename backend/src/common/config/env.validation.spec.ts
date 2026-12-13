@@ -17,6 +17,48 @@ describe('validateEnv', () => {
     expect(env.THROTTLE_LIMIT).toBe(100);
   });
 
+  it('applies the per-route rate limits decided in Q11', () => {
+    const env = validateEnv({ ...VALID });
+    expect(env.SEARCH_THROTTLE_LIMIT).toBe(60);
+    expect(env.SEARCH_THROTTLE_TTL_MS).toBe(60000);
+    expect(env.STATUS_THROTTLE_LIMIT).toBe(20);
+    expect(env.STATUS_THROTTLE_TTL_MS).toBe(60000);
+    expect(env.SEAT_LOCK_THROTTLE_LIMIT).toBe(120);
+    expect(env.SEAT_LOCK_THROTTLE_TTL_MS).toBe(60000);
+  });
+
+  it('parses the per-route rate limits from strings', () => {
+    const env = validateEnv({
+      ...VALID,
+      SEARCH_THROTTLE_LIMIT: '5',
+      STATUS_THROTTLE_TTL_MS: '2000',
+      SEAT_LOCK_THROTTLE_LIMIT: '1000',
+    });
+    expect(env.SEARCH_THROTTLE_LIMIT).toBe(5);
+    expect(env.STATUS_THROTTLE_TTL_MS).toBe(2000);
+    expect(env.SEAT_LOCK_THROTTLE_LIMIT).toBe(1000);
+  });
+
+  it.each([
+    'SEARCH_THROTTLE_LIMIT',
+    'STATUS_THROTTLE_LIMIT',
+    'SEAT_LOCK_THROTTLE_LIMIT',
+    'SEARCH_THROTTLE_TTL_MS',
+    'STATUS_THROTTLE_TTL_MS',
+    'SEAT_LOCK_THROTTLE_TTL_MS',
+  ])('rejects %s when it is not a positive integer', (key) => {
+    for (const value of ['0', '-1', '1.5', 'abc', '']) {
+      expect(() => validateEnv({ ...VALID, [key]: value })).toThrow(key);
+    }
+  });
+
+  it.each(['SEARCH_THROTTLE_TTL_MS', 'STATUS_THROTTLE_TTL_MS', 'SEAT_LOCK_THROTTLE_TTL_MS'])(
+    'rejects a %s window shorter than one second',
+    (key) => {
+      expect(() => validateEnv({ ...VALID, [key]: '999' })).toThrow(key);
+    },
+  );
+
   it('parses PORT and STATUS_SIMULATOR_ENABLED from strings', () => {
     const env = validateEnv({ ...VALID, PORT: '4000', STATUS_SIMULATOR_ENABLED: 'true' });
     expect(env.PORT).toBe(4000);

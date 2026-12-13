@@ -2,11 +2,12 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { validateEnv } from './common/config/env.validation';
 import { DatabaseModule } from './common/database/database.module';
 import { HealthModule } from './common/health/health.module';
 import { RedisModule } from './common/redis/redis.module';
+import { RouteThrottlerGuard } from './common/security/route-throttle';
 import { FlightsModule } from './flights/flights.module';
 import { RealtimeModule } from './realtime/realtime.module';
 
@@ -39,6 +40,6 @@ import { RealtimeModule } from './realtime/realtime.module';
     FlightsModule,
     RealtimeModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: RouteThrottlerGuard }],
 })
 export class AppModule {}

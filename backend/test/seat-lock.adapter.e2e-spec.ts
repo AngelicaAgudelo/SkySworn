@@ -1,17 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import Redis from 'ioredis';
 import { RedisSeatLockAdapter } from '../src/seats/adapters/redis-seat-lock.adapter';
-import { seatLockKey } from '../src/seats/seat-lock.keys';
+import { SeatLockUnavailableError } from '../src/seats/seat-lock.errors';
+import { putSeatLock } from './support/flights.fixtures';
 
 describe('RedisSeatLockAdapter (integration)', () => {
   let redis: Redis;
   let adapter: RedisSeatLockAdapter;
   const created: string[] = [];
 
-  async function lock(flightId: string, seatId: string, ttlMs = 60_000) {
-    const key = seatLockKey(flightId, seatId);
-    created.push(key);
-    await redis.set(key, 'session', 'PX', ttlMs);
+  async function lock(flightId: string, ttlMs?: number) {
+    created.push(await putSeatLock(redis, flightId, ttlMs));
   }
 
   beforeAll(() => {
@@ -27,11 +26,12 @@ describe('RedisSeatLockAdapter (integration)', () => {
   it('counts locks per flight across several keys and flights', async () => {
     const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
     // More than one SCAN page for flight A.
-    for (let i = 0; i < 250; i += 1) await lock(a, `seat-${i}`);
-    await lock(b, 'seat-1');
-    await lock(b, 'seat-2');
-    await redis.set(`seat-lock-other:${c}:x`, '1', 'EX', 60);
-    created.push(`seat-lock-other:${c}:x`);
+    for (let i = 0; i < 250; i += 1) await lock(a);
+    await lock(b);
+    await lock(b);
+    const lookalike = `lock:flight:${c}-other:seat:${randomUUID()}`;
+    await redis.set(lookalike, '{}', 'EX', 60);
+    created.push(lookalike);
 
     const counts = await adapter.countActiveLocks([a, b, c]);
     expect(counts.get(a)).toBe(250);
@@ -39,17 +39,27 @@ describe('RedisSeatLockAdapter (integration)', () => {
     expect(counts.get(c)).toBe(0);
   });
 
+  it('ignores keys from the retired seat-lock: scheme', async () => {
+    const flight = randomUUID();
+    await lock(flight);
+    const legacy = `seat-lock:${flight}:${randomUUID()}`;
+    await redis.set(legacy, 'session', 'EX', 60);
+    created.push(legacy);
+
+    expect((await adapter.countActiveLocks([flight])).get(flight)).toBe(1);
+  });
+
   it('ignores locks whose TTL expired', async () => {
     const flight = randomUUID();
-    await lock(flight, 'vigente');
-    await lock(flight, 'vencido', 30);
+    await lock(flight);
+    await lock(flight, 30);
     await new Promise((resolve) => setTimeout(resolve, 120));
     expect((await adapter.countActiveLocks([flight])).get(flight)).toBe(1);
   });
 
   it('counts repeated ids once and skips Redis for an empty list', async () => {
     const flight = randomUUID();
-    await lock(flight, 'x');
+    await lock(flight);
     const counts = await adapter.countActiveLocks([flight, flight]);
     expect(counts.size).toBe(1);
     expect(counts.get(flight)).toBe(1);
@@ -58,5 +68,21 @@ describe('RedisSeatLockAdapter (integration)', () => {
     expect((await adapter.countActiveLocks([])).size).toBe(0);
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
+  });
+
+  it('reports an unreachable Redis as SeatLockUnavailableError', async () => {
+    const down = new Redis('redis://127.0.0.1:1', {
+      lazyConnect: true,
+      maxRetriesPerRequest: 0,
+      retryStrategy: () => null,
+    });
+    down.on('error', () => undefined);
+    try {
+      await expect(
+        new RedisSeatLockAdapter(down).countActiveLocks([randomUUID()]),
+      ).rejects.toBeInstanceOf(SeatLockUnavailableError);
+    } finally {
+      down.disconnect();
+    }
   });
 });
