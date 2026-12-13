@@ -16,7 +16,7 @@ export interface FlightStatusChangedPayload {
   updatedAt: string;
 }
 
-/** Emitted internally after a new seat lock; S5 forwards it to the `flight:{flightId}` room. */
+/** Emitted internally after a new seat lock and forwarded to the `flight:{flightId}` room. */
 export const SEAT_LOCKED = 'seat.locked' as const;
 
 export interface SeatLockedPayload {
@@ -28,7 +28,7 @@ export interface SeatLockedPayload {
   lockExpiresAt: string;
 }
 
-/** Emitted internally when a lock ends; S5 forwards it to the `flight:{flightId}` room. */
+/** Emitted internally when a lock ends and forwarded to the `flight:{flightId}` room. */
 export const SEAT_RELEASED = 'seat.released' as const;
 
 export const SeatReleaseReason = Object.freeze({
@@ -41,4 +41,29 @@ export interface SeatReleasedPayload {
   flightId: string;
   seatId: string;
   reason: SeatReleaseReason;
+}
+
+/**
+ * Client → server: join or leave `flightRoom(flightId)`. The server acknowledges with `true`,
+ * or `false` when `flightId` is not a UUID v4. A socket is in at most one flight room.
+ */
+export const FLIGHT_JOIN = 'flight.join' as const;
+export const FLIGHT_LEAVE = 'flight.leave' as const;
+
+export interface FlightRoomRequest {
+  flightId: string;
+}
+
+/** Receives `seat.locked`, `seat.released` and `flight.status_changed` for one flight. */
+export function flightRoom(flightId: string): string {
+  return `flight:${flightId}`;
+}
+
+/** Emitted internally after any lock change and forwarded to FLIGHTS_FEED_ROOM (A1). */
+export const FLIGHT_AVAILABILITY_CHANGED = 'flight.availability_changed' as const;
+
+export interface FlightAvailabilityChangedPayload {
+  flightId: string;
+  /** Total seats minus BOOKED minus active locks. */
+  availableSeats: number;
 }

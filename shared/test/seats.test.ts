@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
+  FLIGHT_AVAILABILITY_CHANGED,
+  FLIGHT_JOIN,
+  FLIGHT_LEAVE,
+  flightRoom,
   FlightStatus,
   hashSessionId,
   SeatClass,
@@ -8,6 +12,8 @@ import {
   SEAT_RELEASED,
   SeatReleaseReason,
   SeatStatus,
+  type FlightAvailabilityChangedPayload,
+  type FlightRoomRequest,
   type FlightSeatMapDTO,
   type LockSeatRequest,
   type ReleaseSeatResponse,
@@ -114,6 +120,28 @@ describe('seat release contracts (HU2 spec §4)', () => {
       flightId: string;
       seatId: string;
       reason: SeatReleaseReason;
+    }>();
+  });
+});
+
+describe('seat map realtime contracts (HU2 spec §4)', () => {
+  it('client → server flight room events', () => {
+    expect(FLIGHT_JOIN).toBe('flight.join');
+    expect(FLIGHT_LEAVE).toBe('flight.leave');
+    expectTypeOf<FlightRoomRequest>().toEqualTypeOf<{ flightId: string }>();
+  });
+
+  it('flightRoom names the per-flight room', () => {
+    expect(flightRoom('3f1c2b9e-8f4a-4c7d-9b2e-1a2b3c4d5e6f')).toBe(
+      'flight:3f1c2b9e-8f4a-4c7d-9b2e-1a2b3c4d5e6f',
+    );
+  });
+
+  it('flight.availability_changed carries the flight and its available seats', () => {
+    expect(FLIGHT_AVAILABILITY_CHANGED).toBe('flight.availability_changed');
+    expectTypeOf<FlightAvailabilityChangedPayload>().toEqualTypeOf<{
+      flightId: string;
+      availableSeats: number;
     }>();
   });
 });
