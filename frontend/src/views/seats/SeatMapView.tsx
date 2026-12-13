@@ -210,10 +210,10 @@ export function SeatMapView() {
 
   const handleSeatReleased = (payload: SeatReleasedPayload) => {
     const map = liveMap(payload.flightId);
-    if (!map || applySeatReleased(map, payload) === map) return;
-    const seat = findSeat(map, payload.seatId);
+    const seat = map && findSeat(map, payload.seatId);
+    if (!map || !seat || applySeatReleased(map, payload) === map) return;
     updateMap((latest) => applySeatReleased(latest, payload));
-    if (seat?.lockedBy !== sessionHash) {
+    if (seat.lockedBy !== sessionHash) {
       highlight(payload.seatId);
       return;
     }
