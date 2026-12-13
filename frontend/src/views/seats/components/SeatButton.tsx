@@ -13,10 +13,12 @@ const INTERACTION: Record<SeatAppearance, string> = {
 export interface SeatButtonProps {
   seat: SeatDTO;
   appearance: SeatAppearance;
+  /** Its lock request is in flight: no second click (spec §5). */
+  pending?: boolean;
   onSelect?: (seat: SeatDTO) => void;
 }
 
-export function SeatButton({ seat, appearance, onSelect }: SeatButtonProps) {
+export function SeatButton({ seat, appearance, pending = false, onSelect }: SeatButtonProps) {
   const label = `Asiento ${seat.seatNumber}, ${SEAT_CLASS_LABELS[seat.seatClass]}, ${APPEARANCE_LABELS[appearance].toLowerCase()}`;
   return (
     <button
@@ -25,9 +27,10 @@ export function SeatButton({ seat, appearance, onSelect }: SeatButtonProps) {
       title={label}
       data-column={seat.columnLetter}
       data-appearance={appearance}
-      disabled={appearance === 'booked' || appearance === 'other'}
+      disabled={pending || appearance === 'booked' || appearance === 'other'}
+      aria-busy={pending || undefined}
       onClick={() => onSelect?.(seat)}
-      className={`${SEAT_SHAPE} ${SEAT_SIZE} transition-[background-color,border-color,transform] duration-300 ${APPEARANCE_STYLES[appearance]} ${INTERACTION[appearance]}`}
+      className={`${SEAT_SHAPE} ${SEAT_SIZE} transition-[background-color,border-color,transform] duration-300 ${APPEARANCE_STYLES[appearance]} ${pending ? 'cursor-wait opacity-60' : INTERACTION[appearance]}`}
     >
       <SeatGlyphContent appearance={appearance} />
     </button>

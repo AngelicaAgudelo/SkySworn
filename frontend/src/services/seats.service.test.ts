@@ -1,4 +1,4 @@
-import { getSeatMap } from './seats.service';
+import { getSeatMap, lockSeat } from './seats.service';
 
 describe('getSeatMap', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -20,5 +20,32 @@ describe('getSeatMap', () => {
     vi.stubGlobal('fetch', fetchMock);
     await getSeatMap('../health');
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3000/api/flights/..%2Fhealth/seats');
+  });
+});
+
+describe('lockSeat', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('sends POST /api/flights/:flightId/seats/:seatId/lock with the session and the cap', async () => {
+    const seat = { id: 's1', status: 'LOCKED' };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => seat });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(lockSeat('f1', 's1', { sessionId: 'abc', maxSeats: 2 })).resolves.toEqual(seat);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://localhost:3000/api/flights/f1/seats/s1/lock');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({ sessionId: 'abc', maxSeats: 2 });
+    expect(init.headers['Content-Type']).toBe('application/json');
+  });
+
+  it('encodes both ids in the path', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    vi.stubGlobal('fetch', fetchMock);
+    await lockSeat('../a', 'b/c', { sessionId: 'abc' });
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'http://localhost:3000/api/flights/..%2Fa/seats/b%2Fc/lock',
+    );
   });
 });

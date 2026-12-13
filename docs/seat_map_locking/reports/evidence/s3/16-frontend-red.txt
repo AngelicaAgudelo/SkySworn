@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/views/seats/SeatMapView.test.tsx (0 test)
+ ❯ src/hooks/useSessionId.test.ts (0 test)
+ ❯ src/services/seats.service.test.ts (4 tests | 2 failed) 30ms
+   ❯ lockSeat (2)
+     × sends POST /api/flights/:flightId/seats/:seatId/lock with the session and the cap 8ms
+     × encodes both ids in the path 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hooks/useSessionId.test.ts [ src/hooks/useSessionId.test.ts ]
+Error: Failed to resolve import "./useSessionId" from "src/hooks/useSessionId.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/hooks/useSessionId.test.ts:3:53
+  1  |  import { renderHook, waitFor } from "@testing-library/react";
+  2  |  import { hashSessionId } from "@skysworn/shared";
+  3  |  import { SESSION_ID_STORAGE_KEY, useSessionId } from "./useSessionId";
+     |                                                        ^
+  4  |  const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  5  |  describe("useSessionId", () => {
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx [ src/views/seats/SeatMapView.test.tsx ]
+Error: Failed to resolve import "../../hooks/useSessionId" from "src/views/seats/SeatMapView.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/seats/SeatMapView.test.tsx:5:39
+  4  |  import { MemoryRouter, Route, Routes } from "react-router-dom";
+  5  |  import { hashSessionId, SeatStatus } from "@skysworn/shared";
+  6  |  import { SESSION_ID_STORAGE_KEY } from "../../hooks/useSessionId";
+     |                                          ^
+  7  |  import { ApiError } from "../../services/api.client";
+  8  |  import * as seatsService from "../../services/seats.service";
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/services/seats.service.test.ts > lockSeat > sends POST /api/flights/:flightId/seats/:seatId/lock with the session and the cap
+TypeError: lockSeat is not a function
+ ❯ src/services/seats.service.test.ts:34:18
+     32|     vi.stubGlobal('fetch', fetchMock);
+     33|
+     34|     await expect(lockSeat('f1', 's1', { sessionId: 'abc', maxSeats: 2 …
+       |                  ^
+     35|
+     36|     const [url, init] = fetchMock.mock.calls[0];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/services/seats.service.test.ts > lockSeat > encodes both ids in the path
+TypeError: lockSeat is not a function
+ ❯ src/services/seats.service.test.ts:46:11
+     44|     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 20…
+     45|     vi.stubGlobal('fetch', fetchMock);
+     46|     await lockSeat('../a', 'b/c', { sessionId: 'abc' });
+       |           ^
+     47|     expect(fetchMock.mock.calls[0][0]).toBe(
+     48|       'http://localhost:3000/api/flights/..%2Fa/seats/b%2Fc/lock',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 2 passed (5)
+      Tests  2 failed | 9 passed (11)
+   Start at  10:37:27
+   Duration  6.78s (environment 64%, setup 26%, tests 7%, transform 1%, import 1%, worker 1%)
+

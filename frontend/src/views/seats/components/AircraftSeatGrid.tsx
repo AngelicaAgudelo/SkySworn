@@ -51,10 +51,17 @@ function sectionTitle(section: Section): string {
 export interface AircraftSeatGridProps {
   seats: SeatDTO[];
   myLockHash?: string;
+  /** Ids of the seats whose lock request is in flight. */
+  pendingSeatIds?: ReadonlySet<string>;
   onSelect?: (seat: SeatDTO) => void;
 }
 
-export function AircraftSeatGrid({ seats, myLockHash, onSelect }: AircraftSeatGridProps) {
+export function AircraftSeatGrid({
+  seats,
+  myLockHash,
+  pendingSeatIds,
+  onSelect,
+}: AircraftSeatGridProps) {
   const idPrefix = useId();
   const renderSeat = (row: Row, column: string) => {
     const seat = row.seats.get(column);
@@ -64,6 +71,7 @@ export function AircraftSeatGrid({ seats, myLockHash, onSelect }: AircraftSeatGr
         key={column}
         seat={seat}
         appearance={seatAppearance(seat, myLockHash)}
+        pending={pendingSeatIds?.has(seat.id)}
         onSelect={onSelect}
       />
     );

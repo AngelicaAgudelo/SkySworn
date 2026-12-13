@@ -1,14 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { DEFAULT_PASSENGERS, parsePassengers, type FlightSeatMapDTO } from '@skysworn/shared';
+import {
+  DEFAULT_PASSENGERS,
+  parsePassengers,
+  type FlightSeatMapDTO,
+  type SeatDTO,
+} from '@skysworn/shared';
 import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
+import { Toast, type ToastMessage } from '../../components/ui/Toast';
+import { useSessionId } from '../../hooks/useSessionId';
 import { ApiError } from '../../services/api.client';
-import { getSeatMap } from '../../services/seats.service';
+import { getSeatMap, lockSeat } from '../../services/seats.service';
 import { formatDepartureDay, formatPrice, formatTime } from '../flights/format';
 import { AircraftSeatGrid } from './components/AircraftSeatGrid';
+import { LockSummaryPanel } from './components/LockSummaryPanel';
 import { SeatLegend } from './components/SeatLegend';
 import { SeatMapSkeleton } from './components/SeatMapSkeleton';
+import { seatAppearance } from './seatAppearance';
 
 type ViewState =
   | { kind: 'loading' }
@@ -48,6 +57,67 @@ export function SeatMapView() {
   const passengers = parsePassengers(searchParams.get('passengers')) ?? DEFAULT_PASSENGERS;
   const [state, setState] = useState<ViewState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const { sessionId, sessionHash } = useSessionId();
+  const [pendingSeatIds, setPendingSeatIds] = useState<ReadonlySet<string>>(new Set());
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const toastIdRef = useRef(0);
+
+  const showToast = (message: string) => {
+    toastIdRef.current += 1;
+    setToast({ id: toastIdRef.current, message });
+  };
+  const dismissToast = useCallback(() => setToast(null), []);
+
+  const mySeats =
+    state.kind === 'success'
+      ? state.map.seats.filter((seat) => seatAppearance(seat, sessionHash) === 'mine')
+      : [];
+
+  const replaceSeat = (updated: SeatDTO) =>
+    setState((current) =>
+      current.kind === 'success'
+        ? {
+            kind: 'success',
+            map: {
+              ...current.map,
+              seats: current.map.seats.map((seat) => (seat.id === updated.id ? updated : seat)),
+            },
+          }
+        : current,
+    );
+
+  const setPending = (seatId: string, pending: boolean) =>
+    setPendingSeatIds((current) => {
+      const next = new Set(current);
+      if (pending) next.add(seatId);
+      else next.delete(seatId);
+      return next;
+    });
+
+  const selectSeat = async (seat: SeatDTO) => {
+    if (pendingSeatIds.has(seat.id) || seatAppearance(seat, sessionHash) !== 'available') return;
+    // The server enforces the cap too; this only avoids a request that can only fail.
+    if (mySeats.length + pendingSeatIds.size >= passengers) {
+      showToast('Ya elegiste todos tus asientos');
+      return;
+    }
+
+    setPending(seat.id, true);
+    try {
+      replaceSeat(await lockSeat(flightId, seat.id, { sessionId, maxSeats: passengers }));
+    } catch (error) {
+      const apiError = toApiError(error);
+      showToast(apiError.message);
+      // A 409 means the map is stale (another holder, a booking or a status change).
+      if (apiError.status === 409) {
+        await getSeatMap(flightId)
+          .then((map) => setState({ kind: 'success', map }))
+          .catch(() => undefined);
+      }
+    } finally {
+      setPending(seat.id, false);
+    }
+  };
 
   useEffect(() => {
     const previous = document.title;
@@ -109,20 +179,32 @@ export function SeatMapView() {
           <header className="flex flex-col gap-2">
             <h1 className="text-2xl font-bold text-sw-red sm:text-3xl">Elige tus asientos</h1>
             <FlightSummary map={state.map} />
-            <p data-testid="selection-progress" className="text-sm text-sw-charcoal">
-              Asientos seleccionados:{' '}
-              <span className="font-heading font-bold tabular-nums">0 de {passengers}</span>
-            </p>
           </header>
-          <section
-            aria-label="Mapa de la cabina"
-            className="flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6"
-          >
-            <SeatLegend />
-            <AircraftSeatGrid seats={state.map.seats} />
-          </section>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+            <section
+              aria-label="Mapa de la cabina"
+              className="flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6"
+            >
+              <SeatLegend />
+              <AircraftSeatGrid
+                seats={state.map.seats}
+                myLockHash={sessionHash}
+                pendingSeatIds={pendingSeatIds}
+                onSelect={(seat) => void selectSeat(seat)}
+              />
+            </section>
+            <div className="w-full max-w-lg lg:sticky lg:top-6 lg:w-80">
+              <LockSummaryPanel
+                seats={mySeats}
+                passengers={passengers}
+                basePrice={state.map.basePrice}
+                onContinue={() => showToast('Pago disponible próximamente')}
+              />
+            </div>
+          </div>
         </>
       )}
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }
