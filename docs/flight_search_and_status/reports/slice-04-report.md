@@ -99,7 +99,7 @@ Los procesos antiguos en 3000/5173 (PIDs 2340 y 6632, anteriores a esta sesión)
 |---|---|---|
 | Sin control de orden de eventos (ya en el plan). `FlightDTO` no trae `updatedAt` para comparar | Baja | Objetivo posterior |
 | Un evento pendiente entre que se detecta la caída y se re-consulta podría aplicarse sobre los datos recién traídos. Es el mismo caso que el anterior | Baja | Objetivo posterior |
-| Un backend apagado de forma ordenada (`app.close()`) podría cerrar los sockets con el motivo `io server disconnect`, y con ese motivo el cliente no reconecta solo. En la prueba (proceso terminado) se reconectó con `transport close`. No se agregó manejo especulativo | Baja | S5 (verificar con `docker compose restart backend`) |
+| ~~Un backend apagado de forma ordenada (`app.close()`) podría cerrar los sockets con el motivo `io server disconnect`, y con ese motivo el cliente no reconecta solo~~ **Descartada (2026-12-13):** con socket.io 4.8.4, al cerrar el servidor con `io.close()` el cliente recibe `transport close` y queda en reconexión automática (`socket.active = true`). Solo un `socket.disconnect()` explícito del servidor produce `io server disconnect`, y el código no lo usa | — | — |
 | La prueba de tiempo real en navegador fue manual; la automatización con 2 contextos de Playwright está planeada en S5 (T5.7) | Media | S5 |
 
 ## 8. Riesgos y siguientes pasos
