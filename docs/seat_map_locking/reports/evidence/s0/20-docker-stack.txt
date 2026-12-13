@@ -1,0 +1,363 @@
+ Image skysworn-backend Building 
+ Image skysworn-backend Building 
+ Image skysworn-frontend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.67kB done
+#1 DONE 0.0s
+
+#2 [backend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 965B 0.0s done
+#2 DONE 0.1s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 890B 0.0s done
+#3 DONE 0.1s
+
+#4 [frontend] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 ...
+
+#5 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#4 [frontend] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 DONE 1.6s
+
+#6 [db-init] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#6 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#6 CACHED
+
+#7 [db-init internal] load metadata for docker.io/library/node:26-alpine
+#7 ...
+
+#8 [auth] library/node:pull token for registry-1.docker.io
+#8 DONE 0.0s
+
+#9 [auth] library/nginx:pull token for registry-1.docker.io
+#9 DONE 0.0s
+
+#7 [db-init internal] load metadata for docker.io/library/node:26-alpine
+#7 DONE 0.6s
+
+#10 [frontend internal] load .dockerignore
+#10 transferring context: 214B done
+#10 DONE 0.0s
+
+#11 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine
+#11 DONE 0.7s
+
+#12 [backend build  1/10] FROM docker.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+#12 resolve docker.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e 0.0s done
+#12 DONE 0.1s
+
+#13 [db-init internal] load build context
+#13 ...
+
+#14 [frontend runtime 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#14 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.1s done
+#14 DONE 0.1s
+
+#13 [db-init internal] load build context
+#13 transferring context: 634.74kB 0.2s done
+#13 transferring context: 634.74kB 0.2s done
+#13 DONE 0.2s
+
+#15 [frontend internal] load build context
+#15 transferring context: 613.31kB 0.2s done
+#15 DONE 0.2s
+
+#16 [db-init build  2/10] WORKDIR /app
+#16 CACHED
+
+#17 [frontend build  3/10] COPY package.json package-lock.json tsconfig.base.json ./
+#17 DONE 0.1s
+
+#18 [db-init build  4/10] COPY shared/package.json shared/
+#18 DONE 0.1s
+
+#19 [db-init build  5/10] COPY backend/package.json backend/
+#19 DONE 0.1s
+
+#20 [db-init build  6/10] COPY frontend/package.json frontend/
+#20 DONE 0.1s
+
+#21 [frontend build  3/12] COPY package.json package-lock.json tsconfig.base.json ./
+#21 CACHED
+
+#22 [frontend build  4/12] COPY shared/package.json shared/
+#22 CACHED
+
+#23 [frontend build  5/12] COPY backend/package.json backend/
+#23 CACHED
+
+#24 [frontend build  6/12] COPY frontend/package.json frontend/
+#24 CACHED
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 ...
+
+#26 [frontend build  7/12] RUN npm ci --workspace shared --workspace frontend --include-workspace-root
+#26 9.831 npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+#26 ...
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 17.61 npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+#25 29.68 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+#25 ...
+
+#26 [frontend build  7/12] RUN npm ci --workspace shared --workspace frontend --include-workspace-root
+#26 36.65 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#26 ...
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 41.94 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#25 42.24 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#25 42.66 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#25 43.02 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#25 ...
+
+#26 [frontend build  7/12] RUN npm ci --workspace shared --workspace frontend --include-workspace-root
+#26 47.31 
+#26 47.31 added 392 packages, and audited 395 packages in 46s
+#26 47.31 
+#26 47.31 85 packages are looking for funding
+#26 47.31   run `npm fund` for details
+#26 47.32 
+#26 47.32 found 0 vulnerabilities
+#26 47.33 npm notice
+#26 47.33 npm notice New major version of npm available! 11.21.3 -> 12.2.3
+#26 47.33 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#26 47.33 npm notice To update run: npm install -g npm@12.2.3
+#26 47.33 npm notice
+#26 DONE 47.9s
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 ...
+
+#27 [frontend build  8/12] COPY shared shared
+#27 DONE 0.4s
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 ...
+
+#28 [frontend build  9/12] COPY frontend frontend
+#28 DONE 0.2s
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 ...
+
+#29 [frontend build 10/12] COPY docs/brand docs/brand
+#29 DONE 0.2s
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 ...
+
+#30 [frontend build 11/12] COPY scripts scripts
+#30 DONE 0.1s
+
+#31 [frontend build 12/12] RUN npm run build -w shared && npm run build -w frontend
+#31 1.290 
+#31 1.290 > @skysworn/shared@0.1.0 build
+#31 1.290 > tsc -p tsconfig.build.json
+#31 1.290 
+#31 4.829 
+#31 4.829 > @skysworn/frontend@0.1.0 build
+#31 4.829 > tsc -p tsconfig.json && vite build
+#31 4.829 
+#31 ...
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 49.08 npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+#25 63.40 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#25 ...
+
+#31 [frontend build 12/12] RUN npm run build -w shared && npm run build -w frontend
+#31 19.29 vite v6.4.6 building for production...
+#31 20.80 transforming...
+#31 25.56 ✓ 106 modules transformed.
+#31 ...
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 75.09 
+#25 75.09 added 813 packages, and audited 816 packages in 1m
+#25 75.10 
+#25 75.10 185 packages are looking for funding
+#25 75.10   run `npm fund` for details
+#25 75.25 
+#25 75.25 22 vulnerabilities (1 low, 21 moderate)
+#25 75.25 
+#25 75.25 To address all issues (including breaking changes), run:
+#25 75.25   npm audit fix --force
+#25 75.25 
+#25 75.25 Run `npm audit` for details.
+#25 75.26 npm notice
+#25 75.26 npm notice New major version of npm available! 11.21.3 -> 12.2.3
+#25 75.26 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#25 75.26 npm notice To update run: npm install -g npm@12.2.3
+#25 75.26 npm notice
+#25 ...
+
+#31 [frontend build 12/12] RUN npm run build -w shared && npm run build -w frontend
+#31 26.44 rendering chunks...
+#31 26.49 computing gzip size...
+#31 26.52 dist/index.html                             0.59 kB │ gzip:  0.36 kB
+#31 26.52 dist/assets/logo-horizontal-C2G724Er.png  103.59 kB
+#31 26.52 dist/assets/travel-calm-CtSArlqF.png      181.07 kB
+#31 26.52 dist/assets/search-flights-DzvoEKpA.png   247.29 kB
+#31 26.52 dist/assets/easy-booking-DZ3q87-U.png     256.17 kB
+#31 26.52 dist/assets/index-DEeqQQnS.css             17.77 kB │ gzip:  4.47 kB
+#31 26.52 dist/assets/index-HjIZk9V7.js             247.63 kB │ gzip: 80.63 kB
+#31 26.52 ✓ built in 7.07s
+#31 DONE 27.2s
+
+#25 [db-init build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#25 DONE 76.1s
+
+#32 [frontend runtime 2/3] COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+#32 CACHED
+
+#33 [backend build  8/10] COPY shared shared
+#33 DONE 0.8s
+
+#34 [frontend runtime 3/3] COPY --from=build /app/frontend/dist /usr/share/nginx/html
+#34 DONE 0.8s
+
+#35 [frontend] exporting to image
+#35 exporting layers
+#35 ...
+
+#36 [db-init build  9/10] COPY backend backend
+#36 DONE 0.2s
+
+#35 [frontend] exporting to image
+#35 exporting layers 0.4s done
+#35 exporting manifest sha256:5273e9e8350606bff618e581eda179e4ecd80e4246b68251a7362767dadc65c7 0.0s done
+#35 exporting config sha256:c747f893453d8be94c9f61f32fdf246b166cd64b4247da1e6d4d43f905a8113e 0.0s done
+#35 exporting attestation manifest sha256:b35cf186781fd3a5549b8c187798857530d63ebbf2365417e44704e60d8acb70
+#35 exporting attestation manifest sha256:b35cf186781fd3a5549b8c187798857530d63ebbf2365417e44704e60d8acb70 0.3s done
+#35 exporting manifest list sha256:de49bcc384f7a9e547d6d03ea482de9a1cece166f3657571f23359977d246fb8
+#35 exporting manifest list sha256:de49bcc384f7a9e547d6d03ea482de9a1cece166f3657571f23359977d246fb8 0.1s done
+#35 naming to docker.io/library/skysworn-frontend:latest
+#35 naming to docker.io/library/skysworn-frontend:latest 0.0s done
+#35 unpacking to docker.io/library/skysworn-frontend:latest 0.1s done
+#35 DONE 1.2s
+
+#37 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#37 ...
+
+#38 [frontend] resolving provenance for metadata file
+#38 DONE 0.0s
+
+#37 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#37 1.612 
+#37 1.612 > @skysworn/shared@0.1.0 build
+#37 1.612 > tsc -p tsconfig.build.json
+#37 1.612 
+#37 4.035 
+#37 4.035 > @skysworn/backend@0.1.0 build
+#37 4.035 > nest build
+#37 4.035 
+#37 61.58 
+#37 61.58 removed 559 packages, and audited 257 packages in 48s
+#37 61.58 
+#37 61.58 78 packages are looking for funding
+#37 61.58   run `npm fund` for details
+#37 61.61 
+#37 61.61 3 moderate severity vulnerabilities
+#37 61.61 
+#37 61.61 To address all issues (including breaking changes), run:
+#37 61.61   npm audit fix --force
+#37 61.61 
+#37 61.61 Run `npm audit` for details.
+#37 DONE 61.7s
+
+#39 [backend runtime 3/9] COPY --from=build /app/package.json ./
+#39 DONE 0.0s
+
+#40 [backend runtime 4/9] COPY --from=build /app/node_modules node_modules
+#40 DONE 4.6s
+
+#41 [backend runtime 5/9] COPY --from=build /app/shared/package.json shared/
+#41 DONE 0.2s
+
+#42 [backend runtime 6/9] COPY --from=build /app/shared/dist shared/dist
+#42 DONE 0.1s
+
+#43 [db-init runtime 7/9] COPY --from=build /app/backend/package.json backend/
+#43 DONE 0.1s
+
+#44 [db-init runtime 8/9] COPY --from=build /app/backend/dist backend/dist
+#44 DONE 0.1s
+
+#45 [backend runtime 9/9] WORKDIR /app/backend
+#45 DONE 0.1s
+
+#46 [backend] exporting to image
+#46 exporting layers
+#46 exporting layers 8.7s done
+#46 exporting manifest sha256:0a55289002e0fdccf10c24058551e7ac34bd75c6c1f52d68abf85ba26ebbf31d 0.0s done
+#46 exporting config sha256:0c86e3806dcc80c00fd676c25e110f958659702124b8d9ae9b263780a47a19bb 0.0s done
+#46 exporting attestation manifest sha256:f649bf9846f773fd527c7fa80432c8861b444f0356ccdfbfa2f3857782c5b875
+#46 exporting attestation manifest sha256:f649bf9846f773fd527c7fa80432c8861b444f0356ccdfbfa2f3857782c5b875 0.0s done
+#46 exporting manifest list sha256:5064aba88fda82114c2244ec77d527bdc3d27e38f2661a64012043991758e473 0.0s done
+#46 naming to docker.io/library/skysworn-backend:latest 0.0s done
+#46 unpacking to docker.io/library/skysworn-backend:latest
+#46 ...
+
+#47 [db-init] exporting to image
+#47 exporting layers 8.7s done
+#47 exporting manifest sha256:7263ecd1b854ec5cbb50acfcaf7e906895e837fd04b3daffdbfc343d64cedbed 0.0s done
+#47 exporting config sha256:9ea76df8773f472b761d3d75430aac04e831e35badc7070fecc7d11bb5bb42ba 0.0s done
+#47 exporting attestation manifest sha256:7f55c1475ceb6c80ee4c918b5f5a1717da9073a7768931f8e1f1e5203d9a5889 0.0s done
+#47 exporting manifest list sha256:c4312e10254d3862e150a7703fdb0d393e763441eb48471cff2755c1ab456e86 0.0s done
+#47 naming to docker.io/library/skysworn-backend:latest done
+#47 unpacking to docker.io/library/skysworn-backend:latest 7.4s done
+#47 DONE 16.5s
+
+#46 [backend] exporting to image
+#46 unpacking to docker.io/library/skysworn-backend:latest 7.4s done
+#46 DONE 16.4s
+
+#48 [backend] resolving provenance for metadata file
+#48 DONE 0.1s
+
+#49 [db-init] resolving provenance for metadata file
+#49 DONE 0.0s
+ Image skysworn-frontend Built 
+ Image skysworn-backend Built 
+ Image skysworn-backend Built 
+ Container skysworn-postgres-1 Running 
+ Container skysworn-redis-1 Running 
+ Container skysworn-db-init-1 Creating 
+ Container skysworn-db-init-1 Created 
+ Container skysworn-backend-1 Creating 
+ Container skysworn-backend-1 Created 
+ Container skysworn-frontend-1 Creating 
+ Container skysworn-frontend-1 Created 
+ Container skysworn-postgres-1 Waiting 
+ Container skysworn-redis-1 Waiting 
+ Container skysworn-postgres-1 Healthy 
+ Container skysworn-redis-1 Healthy 
+ Container skysworn-db-init-1 Starting 
+ Container skysworn-db-init-1 Started 
+ Container skysworn-db-init-1 Waiting 
+ Container skysworn-db-init-1 Exited 
+ Container skysworn-backend-1 Starting 
+ Container skysworn-backend-1 Started 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-backend-1 Healthy 
+ Container skysworn-frontend-1 Starting 
+ Container skysworn-frontend-1 Started 
+ Container skysworn-frontend-1 Waiting 
+ Container skysworn-postgres-1 Waiting 
+ Container skysworn-redis-1 Waiting 
+ Container skysworn-db-init-1 Waiting 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-db-init-1 Exited 
+ Container skysworn-backend-1 Healthy 
+ Container skysworn-redis-1 Healthy 
+ Container skysworn-postgres-1 Healthy 
+ Container skysworn-frontend-1 Healthy 
+backend Up 12 seconds (healthy)
+frontend Up 1 second
+postgres Up 2 hours (healthy)
+redis Up 9 minutes (healthy)

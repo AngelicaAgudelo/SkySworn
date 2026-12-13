@@ -1,0 +1,41 @@
+
+> skysworn@0.1.0 typecheck
+> npm run build -w shared && npm run typecheck --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @skysworn/backend@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @skysworn/frontend@0.1.0 typecheck
+> tsc -p tsconfig.json && tsc -p tsconfig.e2e.json
+
+
+> skysworn@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/frontend
+
+
+ Test Files  18 passed (18)
+      Tests  137 passed (137)
+   Start at  02:32:28
+   Duration  16.65s (environment 59%, tests 18%, setup 17%, import 4%, transform 2%, worker 1%)
+
+Environment  jsdom was created 18 times · 57.99s total, 59% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

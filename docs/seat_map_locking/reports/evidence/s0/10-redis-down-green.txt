@@ -1,0 +1,29 @@
+$ curl -i (Redis up)
+HTTP/1.1 200 OK
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 59
+X-RateLimit-Reset: 60
+
+$ docker compose stop redis
+ Container skysworn-redis-1 Stopping 
+ Container skysworn-redis-1 Stopped 
+$ curl -i (Redis down)
+HTTP/1.1 503 Service Unavailable
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 58
+X-RateLimit-Reset: 59
+Content-Type: application/json; charset=utf-8
+Content-Length: 141
+ETag: W/"8d-esf9d2S+XWbvqc5temRkMnqsuzg"
+Date: Sun, 13 Dec 2026 07:34:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"statusCode":503,"error":"Service Unavailable","message":"Servicio no disponible temporalmente, intenta de nuevo en un momento","errors":[]}
+time_total=0.365168s
+
+$ docker compose start redis
+ Container skysworn-redis-1 Starting 
+ Container skysworn-redis-1 Started 
+$ curl -i (Redis back)
+HTTP/1.1 200 OK

@@ -1,0 +1,52 @@
+
+> @skysworn/backend@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+PASS unit src/common/pipes/uuid.pipe.spec.ts (18.879 s)
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/common/pipes/validation.pipe.spec.ts (20.607 s)
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts (20.975 s)
+PASS unit src/flights/dto/update-flight-status.dto.spec.ts (21.323 s)
+PASS unit src/common/health/health.controller.spec.ts (22.669 s)
+PASS unit src/common/health/health.service.spec.ts (23.026 s)
+PASS unit src/seats/seat-lock.keys.spec.ts
+PASS unit src/common/config/env.validation.spec.ts
+PASS unit src/flights/flights.service.spec.ts (24.301 s)
+PASS unit src/common/filters/all-exceptions.filter.spec.ts
+
+Test Suites: 11 passed, 11 total
+Tests:       122 passed, 122 total
+Snapshots:   0 total
+Time:        26.093 s, estimated 27 s
+Ran all test suites.
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+PASS e2e test/flights-status-throttle.e2e-spec.ts (6.166 s)
+PASS e2e test/flights-throttle.e2e-spec.ts
+PASS e2e test/seed.e2e-spec.ts (10.847 s)
+PASS e2e test/realtime.e2e-spec.ts
+PASS e2e test/flights-round-trip.e2e-spec.ts
+PASS e2e test/flights-status-disabled.e2e-spec.ts
+PASS e2e test/flights-status.e2e-spec.ts
+PASS e2e test/throttler.e2e-spec.ts
+PASS e2e test/app.e2e-spec.ts
+PASS e2e test/flights-search-validation.e2e-spec.ts
+PASS e2e test/migrations.e2e-spec.ts
+PASS e2e test/seat-lock.adapter.e2e-spec.ts
+PASS e2e test/flights-search.e2e-spec.ts
+PASS e2e test/flights-redis-down.e2e-spec.ts
+
+Test Suites: 14 passed, 14 total
+Tests:       85 passed, 85 total
+Snapshots:   0 total
+Time:        48.713 s
+Ran all test suites.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

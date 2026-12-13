@@ -1,0 +1,22 @@
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:3304) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:17608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chrome] › e2e\one-way.spec.ts:10:3 › one-way search › shows skeletons while loading, then the sorted outbound flights (4.8s)
+  ✓  2 [chrome] › e2e\one-way.spec.ts:36:3 › one-way search › swaps origin and destination and searches the reverse route (1.3s)
+  ✓  3 [chrome] › e2e\one-way.spec.ts:49:3 › one-way search › suggests another date or the reverse route when nothing is found (1.4s)
+  ✓  4 [chrome] › e2e\one-way.spec.ts:58:3 › one-way search › has no WCAG 2 A/AA violations on the results page (2.9s)
+  ✓  5 [chrome] › e2e\one-way.spec.ts:68:3 › one-way search › stays usable at 640 px wide, the width of two windows side by side (1.5s)
+  ✓  6 [chrome] › e2e\realtime.spec.ts:26:1 › a status change in one tab updates the other tab live, without reloading (4.1s)
+  ✓  7 [chrome] › e2e\round-trip.spec.ts:9:3 › round-trip search › shows the outbound and inbound flights in separate sections (1.5s)
+  ✓  8 [chrome] › e2e\round-trip.spec.ts:25:3 › round-trip search › blocks return dates before the departure (1.5s)
+  ✓  9 [chrome] › e2e\round-trip.spec.ts:38:3 › round-trip search › going back to one-way hides the return date and searches one leg (1.6s)
+
+  9 passed (58.5s)

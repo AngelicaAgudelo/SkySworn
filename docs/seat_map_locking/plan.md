@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). Todas las etapas están en estado **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0 está **✅ completada** (2026-12-13, `reports/slice-00-report.md`); S1 a S7 siguen en **⏳ pendiente de aprobación**.
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -137,14 +137,14 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | `docker compose stop redis` + `curl -i "localhost:3000/api/flights?…"` | `503` con mensaje controlado |
 | Navegador: `http://localhost:5173/` | HU1 idéntica (captura) |
 
-### Checklist de completitud S0 — ⏳ pendiente de aprobación
-- [ ] `npm audit` sin vulnerabilidades críticas y la suite completa en verde tras las actualizaciones
-- [ ] Router instalado sin regresiones visibles en HU1
-- [ ] Todos los límites por ruta leídos de variables de entorno validadas
-- [ ] Caída de Redis → 503 sin filtrar detalles internos
-- [ ] Llaves con el contrato del spec; `seat-lock:` eliminado; `availableSeats` de HU1 correcto
-- [ ] Gate común superado
-- [ ] Reporte S0, commit y push
+### Checklist de completitud S0 — ✅ completada (2026-12-13)
+- [x] `npm audit` sin vulnerabilidades críticas y la suite completa en verde tras las actualizaciones
+- [x] Router instalado sin regresiones visibles en HU1
+- [x] Todos los límites por ruta leídos de variables de entorno validadas
+- [x] Caída de Redis → 503 sin filtrar detalles internos
+- [x] Llaves con el contrato del spec; `seat-lock:` eliminado; `availableSeats` de HU1 correcto
+- [x] Gate común superado
+- [x] Reporte S0, commit y push
 
 ---
 

@@ -1,0 +1,70 @@
+FAIL e2e test/flights-redis-down.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/support/flights.fixtures.ts:8:10 - error TS2305: Module '"../../src/seats/seat-lock.keys"' has no exported member 'lockKey'.
+
+    8 import { lockKey } from '../../src/seats/seat-lock.keys';
+               ~~~~~~~
+
+FAIL e2e test/flights-search.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/support/flights.fixtures.ts:8:10 - error TS2305: Module '"../../src/seats/seat-lock.keys"' has no exported member 'lockKey'.
+
+    8 import { lockKey } from '../../src/seats/seat-lock.keys';
+               ~~~~~~~
+
+FAIL e2e test/flights-status-throttle.e2e-spec.ts
+  ● PATCH /api/flights/:id/status — rate limit from STATUS_THROTTLE_* (e2e) › the request over the configured limit gets 429 in the error format
+
+    expected 429 "Too Many Requests", got 404 "Not Found"
+
+      33 |       .patch(`/api/flights/${MISSING_V4}/status`)
+      34 |       .send({ status: 'DELAYED' })
+    > 35 |       .expect(429);
+         |        ^
+      36 |     expect(res.body).toMatchObject({ statusCode: 429, error: 'Too Many Requests', errors: [] });
+      37 |     expect(res.headers['retry-after']).toBeDefined();
+      38 |   });
+
+      at Object.<anonymous> (test/flights-status-throttle.e2e-spec.ts:35:8)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+PASS e2e test/flights-search-validation.e2e-spec.ts
+FAIL e2e test/flights-throttle.e2e-spec.ts
+  ● GET /api/flights — rate limit from SEARCH_THROTTLE_* (e2e) › the request over the configured limit gets 429 in the error format
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2"
+    Received: "60"
+
+      31 |     for (let i = 0; i < 2; i += 1) {
+      32 |       const ok = await request(server).get('/api/flights').query(query).expect(200);
+    > 33 |       expect(ok.headers['x-ratelimit-limit']).toBe('2');
+         |                                               ^
+      34 |     }
+      35 |     const res = await request(server).get('/api/flights').query(query).expect(429);
+      36 |     expect(res.body).toMatchObject({ statusCode: 429, error: 'Too Many Requests', errors: [] });
+
+      at Object.<anonymous> (test/flights-throttle.e2e-spec.ts:33:47)
+
+FAIL e2e test/seat-lock.adapter.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/seat-lock.adapter.e2e-spec.ts:4:42 - error TS2307: Cannot find module '../src/seats/seat-lock.errors' or its corresponding type declarations.
+
+    4 import { SeatLockUnavailableError } from '../src/seats/seat-lock.errors';
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Test Suites: 5 failed, 1 passed, 6 total
+Tests:       2 failed, 21 passed, 23 total
+Snapshots:   0 total
+Time:        15.661 s
+Ran all test suites matching /test\\seat-lock.adapter|test\\flights-redis-down|test\\flights-throttle|test\\flights-status-throttle|test\\flights-search/i.
