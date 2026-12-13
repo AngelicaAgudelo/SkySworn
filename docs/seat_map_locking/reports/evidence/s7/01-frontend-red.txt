@@ -1,0 +1,213 @@
+
+> @skysworn/frontend@0.1.0 test
+> vitest run src/views/seats/components/AircraftSeatGrid.test.tsx src/views/seats/SeatMapView.test.tsx
+
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/views/seats/components/AircraftSeatGrid.test.tsx (6 tests | 1 failed) 1070ms
+   ❯ AircraftSeatGrid (6)
+     ✓ renders the 20 numbered rows with 6 seats each 262ms
+     ✓ separates A B C from D E F with an aisle on every row and in the header 45ms
+     ✓ labels the Business rows with their surcharge and the Economy rows apart 196ms
+     ✓ disables BOOKED seats 214ms
+     ✓ shows the lock on a seat LOCKED by another session and disables it 132ms
+     × sets aria-pressed only on interactive seats and distinguishes available hover from blocked peach 215ms
+ ❯ src/views/seats/SeatMapView.test.tsx (59 tests | 3 failed) 9085ms
+   ✓ SeatMapView (12)
+     ✓ shows a loading skeleton, then the flight summary, legend and cabin 460ms
+     ✓ places the legend above the cabin 67ms
+     ✓ explains when the flight does not exist and links back to the search 77ms
+     ✓ shows the API error and retries on demand 123ms
+     ✓ always offers a way back to the search 108ms
+     ✓ shows the selection progress against the passengers in the URL 59ms
+     ✓ falls back to 1 passenger for "" 35ms
+     ✓ falls back to 1 passenger for "?passengers=0" 34ms
+     ✓ falls back to 1 passenger for "?passengers=7" 39ms
+     ✓ falls back to 1 passenger for "?passengers=2.5" 24ms
+     ✓ falls back to 1 passenger for "?passengers=abc" 20ms
+     ✓ names the browser tab after the view and restores it on leave 27ms
+   ✓ SeatMapView — locking seats (9)
+     ✓ locks an available seat with this tab session and the passengers as the cap 408ms
+     ✓ a second click while the request is in flight sends nothing 246ms
+     ✓ lists each seat with its class and price in COP, and the total 36ms
+     ✓ enables "Continuar al pago" only with N of N seats and keeps the locks (Q8) 297ms
+     ✓ with N of N seats an available seat sends no request and says why 132ms
+     ✓ on a 409 collision shows the toast and refreshes the seat as locked by someone else 267ms
+     ✓ on any other 409 shows the server reason 135ms
+     ✓ when the lock store is down the seat stays available and the error is shown 216ms
+     ✓ after a reload (F5) the seats of this tab session still show as mine 117ms
+   ✓ SeatMapView — releasing seats (13)
+     ✓ a click on an own seat releases it with this tab session 320ms
+     ✓ a second click while the release is in flight sends nothing 320ms
+     ✓ the × of a listed seat releases only that seat 184ms
+     ✓ a released seat frees the cap: an available seat can be locked again 245ms
+     ✓ "Liberar todos" releases every own seat in parallel and is disabled meanwhile 245ms
+     ✓ "Liberar todos" with a partial failure keeps the failed seat as mine and says so (Q5) 220ms
+     ✓ names every seat that failed when several do 145ms
+     ✓ when the lock store is down a single release keeps the seat and shows the error 240ms
+     ✓ on a 404 the seat is no longer mine: shows the reason and refreshes the map without skeleton 348ms
+     ✓ on a 403 the seat is no longer mine: shows the reason and refreshes the map without skeleton 309ms
+     ✓ if refreshing the stale map fails, the current map stays on screen 264ms
+     ✓ offers no "Liberar todos" without own seats 32ms
+     ✓ "Continuar al pago" waits while a release is in flight 90ms
+   ✓ SeatMapView — realtime (14)
+     ✓ joins the room of this flight once connected 31ms
+     ✓ a seat locked by another passenger turns locked at once, with a transition 133ms
+     ✓ a seat released by another passenger turns available at once, with a transition 104ms
+     ✓ the transition fades after about 2 seconds 209ms
+     ✓ the echo of an own lock or release changes nothing and has no transition 171ms
+     ✓ applying the same event twice is idempotent 92ms
+     ✓ an own seat released by the server leaves the selection 92ms
+     ✓ never changes a BOOKED seat 97ms
+     ✓ ignores events of another flight 124ms
+     ✓ after a reconnect, joins again and refreshes the map without the skeleton 84ms
+     ✓ a failed refresh after a reconnect keeps the current map 34ms
+     ✓ a delay updates the flight status badge and keeps the map usable 107ms
+     ✓ cancelled flight (2)
+       ✓ a live cancellation blocks every interaction and offers the way back 251ms
+       ✓ a map that loads already cancelled is blocked the same way 250ms
+   ✓ SeatMapView — lock expiry and countdown (S6) (8)
+     ✓ the panel counts down to the nearest expiry among own seats 52ms
+     ✓ shows no countdown without own seats 55ms
+     ✓ the countdown turns red in the last minute 66ms
+     ✓ at 00:00 an own seat leaves the selection, turns available and says so; the server event changes nothing more 274ms
+     ✓ own seats that expire together get one message naming them all 115ms
+     ✓ a seat whose lock by another passenger expired turns available on time, with the transition 247ms
+     ✓ a lock that already expired when the map loads shows as available 133ms
+     ✓ expires on the server clock, not on a local clock 2 minutes behind 289ms
+   ❯ SeatMapView — polish and accessibility (S7) (3)
+     × renders the seat brand icon next to the seat map heading 36ms
+     × keeps the summary panel sticky on narrow screens with a bounded seat list and keyboard scroll margin 45ms
+     × locks and releases a seat via keyboard (Enter and Space) and updates aria-pressed 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — polish and accessibility (S7) > renders the seat brand icon next to the seat map heading
+TestingLibraryElementError: Unable to find an element by: [data-testid="icon-seat"]
+
+Ignored nodes: comments, script, style
+<header
+  class="flex flex-col gap-2"
+>
+  <h1
+    class="text-2xl font-bold text-sw-red sm:text-3xl"
+  >
+    Elige tus asientos
+  </h1>
+  <p
+    class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"
+    data-testid="flight-summary"
+  >
+    <span
+      class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+    >
+      A tiempo
+    </span>
+    <span
+      class="font-semibold text-sw-charcoal"
+    >
+      SK013-1215
+    </span>
+    <span
+      class="font-semibold text-sw-charcoal"
+    >
+      BOG
+       → 
+      MDE
+    </span>
+    <span>
+      mar, 15 de dic
+       · 
+      19:45
+       (hora Colombia)
+    </span>
+    <span>
+      Tarifa base
+       
+      <span
+        class="font-heading font-bold text-sw-red"
+      >
+        $ 276.000
+      </span>
+    </span>
+  </p>
+</header>
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/seats/SeatMapView.test.tsx:1027:27
+    1025|     const heading = await screen.findByRole('heading', { name: 'Elige …
+    1026|     const header = heading.closest('header')!;
+    1027|     expect(within(header).getByTestId('icon-seat')).toBeInTheDocument(…
+       |                           ^
+    1028|   });
+    1029|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — polish and accessibility (S7) > keeps the summary panel sticky on narrow screens with a bounded seat list and keyboard scroll margin
+Error: expect(element).toHaveClass("sticky bottom-0 z-30")
+
+Expected the element to have class:
+  sticky bottom-0 z-30
+Received:
+  w-full max-w-lg lg:sticky lg:top-6 lg:w-80
+ ❯ src/views/seats/SeatMapView.test.tsx:1048:33
+    1046|     renderView('?passengers=2');
+    1047|     const panel = await screen.findByRole('region', { name: 'Tu selecc…
+    1048|     expect(panel.parentElement).toHaveClass('sticky', 'bottom-0', 'z-3…
+       |                                 ^
+    1049|     expect(within(panel).getByRole('list')).toHaveClass('max-h-28', 'o…
+    1050|     expect(screen.getByRole('button', { name: 'Asiento 1B, Business, d…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — polish and accessibility (S7) > locks and releases a seat via keyboard (Enter and Space) and updates aria-pressed
+Error: expect(element).toHaveAttribute("aria-pressed", "false") // element.getAttribute("aria-pressed") === "false"
+
+Expected the element to have attribute:
+  aria-pressed="false"
+Received:
+  null
+ ❯ src/views/seats/SeatMapView.test.tsx:1077:20
+    1075|     renderView('?passengers=2');
+    1076|     const button = await screen.findByRole('button', { name: 'Asiento …
+    1077|     expect(button).toHaveAttribute('aria-pressed', 'false');
+       |                    ^
+    1078|
+    1079|     button.focus();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/views/seats/components/AircraftSeatGrid.test.tsx > AircraftSeatGrid > sets aria-pressed only on interactive seats and distinguishes available hover from blocked peach
+Error: expect(element).toHaveAttribute("aria-pressed", "false") // element.getAttribute("aria-pressed") === "false"
+
+Expected the element to have attribute:
+  aria-pressed="false"
+Received:
+  null
+ ❯ src/views/seats/components/AircraftSeatGrid.test.tsx:78:23
+     76|     const booked = seatButton('5C');
+     77|
+     78|     expect(available).toHaveAttribute('aria-pressed', 'false');
+       |                       ^
+     79|     expect(mine).toHaveAttribute('aria-pressed', 'true');
+     80|     expect(other).not.toHaveAttribute('aria-pressed');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 61 passed (65)
+   Start at  14:21:12
+   Duration  11.67s (tests 70%, environment 18%, setup 6%, import 4%, transform 2%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error workspace @skysworn/frontend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c vitest run src/views/seats/components/AircraftSeatGrid.test.tsx src/views/seats/SeatMapView.test.tsx

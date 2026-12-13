@@ -1,0 +1,420 @@
+=== DOCKER COMPOSE DOWN -V ===
+ Container skysworn-postgres-1 Stopping 
+ Container skysworn-redis-1 Stopping 
+ Container skysworn-postgres-1 Stopped 
+ Container skysworn-postgres-1 Removing 
+ Container skysworn-redis-1 Stopped 
+ Container skysworn-redis-1 Removing 
+ Container skysworn-postgres-1 Removed 
+ Container skysworn-redis-1 Removed 
+ Volume skysworn_postgres-data Removing 
+ Volume skysworn_redis-data Removing 
+ Network skysworn_default Removing 
+ Volume skysworn_postgres-data Removed 
+ Volume skysworn_redis-data Removed 
+ Network skysworn_default Removed 
+=== DOCKER COMPOSE UP --BUILD -D --WAIT ===
+ Image skysworn-backend Building 
+ Image skysworn-backend Building 
+ Image skysworn-frontend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.67kB done
+#1 DONE 0.0s
+
+#2 [backend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 965B 0.0s done
+#2 DONE 0.0s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 890B 0.0s done
+#3 DONE 0.1s
+
+#4 [db-init] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 ...
+
+#5 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#4 [db-init] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 DONE 1.7s
+
+#6 [frontend] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#6 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#6 CACHED
+
+#7 [db-init internal] load metadata for docker.io/library/node:26-alpine
+#7 ...
+
+#8 [auth] library/nginx:pull token for registry-1.docker.io
+#8 DONE 0.0s
+
+#9 [auth] library/node:pull token for registry-1.docker.io
+#9 DONE 0.0s
+
+#10 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine
+#10 DONE 0.6s
+
+#7 [frontend internal] load metadata for docker.io/library/node:26-alpine
+#7 DONE 0.8s
+
+#11 [backend internal] load .dockerignore
+#11 transferring context: 214B 0.0s done
+#11 DONE 0.0s
+
+#12 [db-init internal] load build context
+#12 DONE 0.0s
+
+#13 [frontend build  1/10] FROM docker.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+#13 resolve docker.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+#13 resolve docker.io/library/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e 0.1s done
+#13 DONE 0.1s
+
+#14 [frontend runtime 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#14 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.0s done
+#14 DONE 0.0s
+
+#12 [backend internal] load build context
+#12 transferring context: 246.04kB 0.1s done
+#12 transferring context: 246.04kB 0.1s done
+#12 DONE 0.1s
+
+#15 [frontend internal] load build context
+#15 transferring context: 273.44kB 0.1s done
+#15 DONE 0.1s
+
+#16 [backend build  5/10] COPY backend/package.json backend/
+#16 CACHED
+
+#17 [backend build  6/10] COPY frontend/package.json frontend/
+#17 CACHED
+
+#18 [backend build  3/10] COPY package.json package-lock.json tsconfig.base.json ./
+#18 CACHED
+
+#19 [backend build  4/10] COPY shared/package.json shared/
+#19 CACHED
+
+#20 [backend build  7/10] RUN npm ci --workspace shared --workspace backend --include-workspace-root
+#20 CACHED
+
+#21 [frontend build  2/10] WORKDIR /app
+#21 CACHED
+
+#22 [frontend build  5/12] COPY backend/package.json backend/
+#22 CACHED
+
+#23 [frontend build  4/12] COPY shared/package.json shared/
+#23 CACHED
+
+#24 [frontend build  3/12] COPY package.json package-lock.json tsconfig.base.json ./
+#24 CACHED
+
+#25 [frontend build  6/12] COPY frontend/package.json frontend/
+#25 CACHED
+
+#26 [frontend build  7/12] RUN npm ci --workspace shared --workspace frontend --include-workspace-root
+#26 CACHED
+
+#27 [frontend build  8/12] COPY shared shared
+#27 DONE 0.0s
+
+#28 [db-init build  8/10] COPY shared shared
+#28 DONE 0.1s
+
+#29 [frontend build  9/12] COPY frontend frontend
+#29 DONE 0.1s
+
+#30 [backend build  9/10] COPY backend backend
+#30 DONE 0.1s
+
+#31 [frontend build 10/12] COPY docs/brand docs/brand
+#31 DONE 0.1s
+
+#32 [frontend build 11/12] COPY scripts scripts
+#32 DONE 0.1s
+
+#33 [frontend build 12/12] RUN npm run build -w shared && npm run build -w frontend
+#33 1.257 
+#33 1.257 > @skysworn/shared@0.1.0 build
+#33 1.257 > tsc -p tsconfig.build.json
+#33 1.257 
+#33 4.112 
+#33 4.112 > @skysworn/frontend@0.1.0 build
+#33 4.112 > tsc -p tsconfig.json && vite build
+#33 4.112 
+#33 ...
+
+#34 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#34 1.415 
+#34 1.415 > @skysworn/shared@0.1.0 build
+#34 1.415 > tsc -p tsconfig.build.json
+#34 1.415 
+#34 4.261 
+#34 4.261 > @skysworn/backend@0.1.0 build
+#34 4.261 > nest build
+#34 4.261 
+#34 ...
+
+#33 [frontend build 12/12] RUN npm run build -w shared && npm run build -w frontend
+#33 14.56 vite v6.4.6 building for production...
+#33 15.56 transforming...
+#33 19.25 ✓ 131 modules transformed.
+#33 19.79 rendering chunks...
+#33 19.83 computing gzip size...
+#33 19.87 dist/index.html                             0.59 kB │ gzip:  0.36 kB
+#33 19.87 dist/assets/logo-horizontal-C2G724Er.png  103.59 kB
+#33 19.87 dist/assets/travel-calm-CtSArlqF.png      181.07 kB
+#33 19.87 dist/assets/search-flights-DzvoEKpA.png   247.29 kB
+#33 19.87 dist/assets/easy-booking-DZ3q87-U.png     256.17 kB
+#33 19.87 dist/assets/index-BmJcQRDx.css             21.45 kB │ gzip:  5.20 kB
+#33 19.87 dist/assets/index-DgYwU3oD.js             270.89 kB │ gzip: 87.46 kB
+#33 19.87 ✓ built in 5.14s
+#33 DONE 20.2s
+
+#34 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#34 ...
+
+#35 [frontend runtime 2/3] COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+#35 CACHED
+
+#36 [frontend runtime 3/3] COPY --from=build /app/frontend/dist /usr/share/nginx/html
+#36 DONE 0.1s
+
+#37 [frontend] exporting to image
+#37 exporting layers
+#37 exporting layers 0.3s done
+#37 exporting manifest sha256:aa8b506e236d88136ab45b8bbb54195c425db23c3f66cee9252c7b66c5591e0d 0.0s done
+#37 exporting config sha256:dbfd2d6cdf99bce05df7a7de9e696592e1b8edab38bdad2293cc398a0c6ea0d5 0.0s done
+#37 exporting attestation manifest sha256:198e1039e5f3c7551e74927e1533b4fe319beda72ef6cbcf3e34956fe45daf1c 0.0s done
+#37 exporting manifest list sha256:648d8c2228caa715011589121781c1734ccb02f978bb7e7886bcb8a96dd6e5fd 0.0s done
+#37 naming to docker.io/library/skysworn-frontend:latest done
+#37 unpacking to docker.io/library/skysworn-frontend:latest 0.1s done
+#37 DONE 0.5s
+
+#34 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#34 ...
+
+#38 [frontend] resolving provenance for metadata file
+#38 DONE 0.0s
+
+#34 [db-init build 10/10] RUN npm run build -w shared && npm run build -w backend   && npm prune --omit=dev --workspace shared --workspace backend --include-workspace-root
+#34 68.78 
+#34 68.78 removed 559 packages, and audited 257 packages in 54s
+#34 68.78 
+#34 68.78 78 packages are looking for funding
+#34 68.78   run `npm fund` for details
+#34 68.80 
+#34 68.80 3 moderate severity vulnerabilities
+#34 68.80 
+#34 68.80 To address all issues (including breaking changes), run:
+#34 68.80   npm audit fix --force
+#34 68.80 
+#34 68.80 Run `npm audit` for details.
+#34 DONE 68.9s
+
+#39 [db-init runtime 4/9] COPY --from=build /app/node_modules node_modules
+#39 CACHED
+
+#40 [db-init runtime 3/9] COPY --from=build /app/package.json ./
+#40 CACHED
+
+#41 [db-init runtime 5/9] COPY --from=build /app/shared/package.json shared/
+#41 CACHED
+
+#40 [backend runtime 3/9] COPY --from=build /app/package.json ./
+#40 CACHED
+
+#39 [backend runtime 4/9] COPY --from=build /app/node_modules node_modules
+#39 CACHED
+
+#42 [backend runtime 6/9] COPY --from=build /app/shared/dist shared/dist
+#42 DONE 0.0s
+
+#43 [db-init runtime 7/9] COPY --from=build /app/backend/package.json backend/
+#43 DONE 0.0s
+
+#44 [db-init runtime 8/9] COPY --from=build /app/backend/dist backend/dist
+#44 DONE 0.1s
+
+#45 [db-init runtime 9/9] WORKDIR /app/backend
+#45 DONE 0.0s
+
+#46 [db-init] exporting to image
+#46 exporting layers
+#46 exporting layers 0.3s done
+#46 exporting manifest sha256:07e9b91ba1d216df6381f167dc71822f41ff29c166d685aec72e56346e893d2b 0.0s done
+#46 exporting config sha256:b18f0e681345beaddb4f3d85d583c397d76920afbccce9e8dbe041ce1f916085 0.0s done
+#46 exporting attestation manifest sha256:7be47118a146e26c506b2b9615092f296f9c0ed51d5a601e26329ced77af9b72 0.0s done
+#46 exporting manifest list sha256:770ecfc786e4d2f5ed54e61a9e6b4c373ba1bbed89fafe06c41ac473d6a33af0
+#46 exporting manifest list sha256:770ecfc786e4d2f5ed54e61a9e6b4c373ba1bbed89fafe06c41ac473d6a33af0 0.0s done
+#46 naming to docker.io/library/skysworn-backend:latest done
+#46 unpacking to docker.io/library/skysworn-backend:latest
+#46 unpacking to docker.io/library/skysworn-backend:latest 0.1s done
+#46 DONE 0.6s
+
+#47 [backend] exporting to image
+#47 exporting layers 0.3s done
+#47 exporting manifest sha256:9df8a73b65bc44c17c3e74ce2c7a3e05ae6a12e68b7e5a6f7e7024956f37fe0a 0.0s done
+#47 exporting config sha256:1d6b32ce02259515ef8da3e685dd9f8d201e574a9b4241344c7d9de5c4c89ed8 0.0s done
+#47 exporting attestation manifest sha256:55952c6c8d94fbfb05af60da3a539be763e04b3413d4a69744700ffe23d8cd7f 0.0s done
+#47 exporting manifest list sha256:db136b976173bd7daa2618b68804c0fc1f2a53843bde53e4698d2073bec910b2 0.0s done
+#47 naming to docker.io/library/skysworn-backend:latest done
+#47 unpacking to docker.io/library/skysworn-backend:latest 0.1s done
+#47 DONE 0.5s
+
+#48 [backend] resolving provenance for metadata file
+#48 DONE 0.1s
+
+#49 [db-init] resolving provenance for metadata file
+#49 DONE 0.0s
+ Image skysworn-backend Built 
+ Image skysworn-backend Built 
+ Image skysworn-frontend Built 
+ Volume skysworn_postgres-data Creating 
+ Volume skysworn_redis-data Creating 
+ Network skysworn_default Creating 
+ Volume skysworn_postgres-data Created 
+ Volume skysworn_redis-data Created 
+ Network skysworn_default Created 
+ Container skysworn-postgres-1 Creating 
+ Container skysworn-redis-1 Creating 
+ Container skysworn-redis-1 Created 
+ Container skysworn-postgres-1 Created 
+ Container skysworn-db-init-1 Creating 
+ Container skysworn-db-init-1 Created 
+ Container skysworn-backend-1 Creating 
+ Container skysworn-backend-1 Created 
+ Container skysworn-frontend-1 Creating 
+ Container skysworn-frontend-1 Created 
+ Container skysworn-postgres-1 Starting 
+ Container skysworn-redis-1 Starting 
+ Container skysworn-postgres-1 Started 
+ Container skysworn-postgres-1 Waiting 
+ Container skysworn-redis-1 Started 
+ Container skysworn-redis-1 Waiting 
+ Container skysworn-postgres-1 Healthy 
+ Container skysworn-db-init-1 Starting 
+ Container skysworn-db-init-1 Started 
+ Container skysworn-db-init-1 Waiting 
+ Container skysworn-redis-1 Healthy 
+ Container skysworn-db-init-1 Exited 
+ Container skysworn-backend-1 Starting 
+ Container skysworn-backend-1 Started 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-backend-1 Healthy 
+ Container skysworn-frontend-1 Starting 
+ Container skysworn-frontend-1 Started 
+ Container skysworn-db-init-1 Waiting 
+ Container skysworn-backend-1 Waiting 
+ Container skysworn-frontend-1 Waiting 
+ Container skysworn-postgres-1 Waiting 
+ Container skysworn-redis-1 Waiting 
+ Container skysworn-db-init-1 Exited 
+ Container skysworn-postgres-1 Healthy 
+ Container skysworn-frontend-1 Healthy 
+ Container skysworn-backend-1 Healthy 
+ Container skysworn-redis-1 Healthy 
+=== DOCKER COMPOSE PS ===
+NAME                  IMAGE                COMMAND                  SERVICE    CREATED          STATUS                      PORTS
+skysworn-backend-1    skysworn-backend     "docker-entrypoint.s…"   backend    28 seconds ago   Up 12 seconds (healthy)     127.0.0.1:3000->3000/tcp
+skysworn-db-init-1    skysworn-backend     "docker-entrypoint.s…"   db-init    29 seconds ago   Exited (0) 12 seconds ago   
+skysworn-frontend-1   skysworn-frontend    "/docker-entrypoint.…"   frontend   28 seconds ago   Up 1 second                 127.0.0.1:5173->80/tcp
+skysworn-postgres-1   postgres:16-alpine   "docker-entrypoint.s…"   postgres   29 seconds ago   Up 28 seconds (healthy)     127.0.0.1:5432->5432/tcp
+skysworn-redis-1      redis:7-alpine       "docker-entrypoint.s…"   redis      29 seconds ago   Up 27 seconds (healthy)     127.0.0.1:6379->6379/tcp
+=== DB-INIT LOGS ===
+db-init-1  | 
+db-init-1  | > @skysworn/backend@0.1.0 migration:run:prod
+db-init-1  | > typeorm migration:run -d dist/database/data-source.js
+db-init-1  | 
+db-init-1  | query: SELECT version()
+db-init-1  | query: SELECT * FROM current_schema()
+db-init-1  | query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+db-init-1  | query: SELECT * FROM "information_schema"."tables" WHERE "table_schema" = 'public' AND "table_name" = 'migrations'
+db-init-1  | query: CREATE TABLE "migrations" ("id" SERIAL NOT NULL, "timestamp" bigint NOT NULL, "name" character varying NOT NULL, CONSTRAINT "PK_8c82d7f526340ab734260ea46be" PRIMARY KEY ("id"))
+db-init-1  | query: SELECT * FROM "migrations" "migrations" ORDER BY "id" DESC
+db-init-1  | 0 migrations are already loaded in the database.
+db-init-1  | 2 migrations were found in the source code.
+db-init-1  | 2 migrations are new migrations must be executed.
+db-init-1  | query: START TRANSACTION
+db-init-1  | query: CREATE TYPE "flight_status" AS ENUM ('SCHEDULED', 'DELAYED', 'CANCELLED', 'SOLD_OUT')
+db-init-1  | query: 
+db-init-1  |       CREATE TABLE "flights" (
+db-init-1  |         "id"             uuid          NOT NULL DEFAULT gen_random_uuid(),
+db-init-1  |         "flight_number"  varchar(16)   NOT NULL,
+db-init-1  |         "origin"         char(3)       NOT NULL,
+db-init-1  |         "destination"    char(3)       NOT NULL,
+db-init-1  |         "departure_time" timestamptz   NOT NULL,
+db-init-1  |         "arrival_time"   timestamptz   NOT NULL,
+db-init-1  |         "base_price"     numeric(12,2) NOT NULL,
+db-init-1  |         "status"         "flight_status" NOT NULL DEFAULT 'SCHEDULED',
+db-init-1  |         "created_at"     timestamptz   NOT NULL DEFAULT now(),
+db-init-1  |         "updated_at"     timestamptz   NOT NULL DEFAULT now(),
+db-init-1  |         CONSTRAINT "pk_flights" PRIMARY KEY ("id"),
+db-init-1  |         CONSTRAINT "uq_flights_flight_number" UNIQUE ("flight_number"),
+db-init-1  |         CONSTRAINT "ck_flights_origin_iata" CHECK ("origin" ~ '^[A-Z]{3}$'),
+db-init-1  |         CONSTRAINT "ck_flights_destination_iata" CHECK ("destination" ~ '^[A-Z]{3}$'),
+db-init-1  |         CONSTRAINT "ck_flights_route" CHECK ("origin" <> "destination"),
+db-init-1  |         CONSTRAINT "ck_flights_times" CHECK ("arrival_time" > "departure_time"),
+db-init-1  |         CONSTRAINT "ck_flights_base_price" CHECK ("base_price" > 0)
+db-init-1  |       )
+db-init-1  | query: CREATE INDEX "ix_flights_route_departure" ON "flights" ("origin", "destination", "departure_time")
+db-init-1  | query: INSERT INTO "migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1797033600000,"CreateFlights1797033600000"]
+db-init-1  | Migration CreateFlights1797033600000 has been executed successfully.
+db-init-1  | query: CREATE TYPE "seat_class" AS ENUM ('ECONOMY', 'BUSINESS')
+db-init-1  | query: CREATE TYPE "seat_status" AS ENUM ('AVAILABLE', 'BOOKED')
+db-init-1  | query: 
+db-init-1  |       CREATE TABLE "seats" (
+db-init-1  |         "id"             uuid          NOT NULL DEFAULT gen_random_uuid(),
+db-init-1  |         "flight_id"      uuid          NOT NULL,
+db-init-1  |         "seat_number"    varchar(4)    NOT NULL,
+db-init-1  |         "row_number"     smallint      NOT NULL,
+db-init-1  |         "column_letter"  char(1)       NOT NULL,
+db-init-1  |         "seat_class"     "seat_class"  NOT NULL,
+db-init-1  |         "price_modifier" numeric(5,2)  NOT NULL DEFAULT 1,
+db-init-1  |         "status"         "seat_status" NOT NULL DEFAULT 'AVAILABLE',
+db-init-1  |         "version"        integer       NOT NULL DEFAULT 1,
+db-init-1  |         CONSTRAINT "pk_seats" PRIMARY KEY ("id"),
+db-init-1  |         CONSTRAINT "fk_seats_flight" FOREIGN KEY ("flight_id")
+db-init-1  |           REFERENCES "flights" ("id") ON DELETE CASCADE,
+db-init-1  |         CONSTRAINT "uq_seats_flight_seat_number" UNIQUE ("flight_id", "seat_number"),
+db-init-1  |         CONSTRAINT "ck_seats_row_number" CHECK ("row_number" > 0),
+db-init-1  |         CONSTRAINT "ck_seats_column_letter" CHECK ("column_letter" ~ '^[A-Z]$'),
+db-init-1  |         CONSTRAINT "ck_seats_price_modifier" CHECK ("price_modifier" > 0)
+db-init-1  |       )
+db-init-1  | query: INSERT INTO "migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1797033600001,"CreateSeats1797033600001"]
+db-init-1  | Migration CreateSeats1797033600001 has been executed successfully.
+db-init-1  | query: COMMIT
+db-init-1  | npm notice
+db-init-1  | npm notice New major version of npm available! 11.21.3 -> 12.2.3
+db-init-1  | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+db-init-1  | npm notice To update run: npm install -g npm@12.2.3
+db-init-1  | npm notice
+db-init-1  | 
+db-init-1  | > @skysworn/backend@0.1.0 seed:prod
+db-init-1  | > node dist/database/seed/run-seed.js
+db-init-1  | 
+db-init-1  | Seed (2026-12-13 UTC): +588 flights, +70560 seats, 19342 seats booked. Database total: 588 flights, 70560 seats.
+=== HEALTH + API + WEB SMOKE ===
+HTTP/1.1 200 OK
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 99
+X-RateLimit-Reset: 60
+Content-Type: application/json; charset=utf-8
+Content-Length: 44
+ETag: W/"2c-+JKbSYctwKTH7klbd3mmku/5j18"
+Date: Sun, 13 Dec 2026 19:33:39 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"ok","postgres":"up","redis":"up"}
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Sun, 13 Dec 2026 19:33:39 GMT
+Content-Type: text/html
+Content-Length: 593
+Last-Modified: Sun, 13 Dec 2026 19:32:12 GMT
+Connection: keep-alive
+ETag: "6b1ef2bc-251"
+Accept-Ranges: bytes
+

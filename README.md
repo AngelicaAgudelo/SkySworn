@@ -67,11 +67,20 @@ docker compose up --build -d --wait   # postgres, redis, db-init (migraciones + 
 El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos manuales. Para empezar desde cero: `docker compose down -v`.
 
 ### Demo de tiempo real (dos ventanas)
-1. Abre http://localhost:5173 en dos ventanas lado a lado (la vista es usable desde ~620 px de ancho).
-2. En ambas busca la misma ruta y fecha (p. ej. BOG → MDE, mañana; o **Ida y vuelta** BOG ⇄ CTG).
-3. En una, abre **Simulador de estado**, elige un vuelo y aplica *Retrasado*, *Cancelado* o *Agotado*.
-4. En la otra, sin recargar, la tarjeta cambia su badge y el botón, se resalta 2 s y aparece un aviso.
-5. Opcional: detén la API unos segundos y vuelve a levantarla; la vista re-consulta sola con los mismos filtros.
+
+#### 1. Selección de pasajeros y bloqueo de asientos en vivo (HU2)
+1. Abre http://localhost:5173 en **dos ventanas o pestañas independientes** lado a lado (la vista se adapta desde ~625 px con el panel *"Tu selección"* fijo al pie en pantallas angostas). Cada pestaña mantiene su propio `sessionId` en `sessionStorage`.
+2. En la **pestaña A**, selecciona **2 pasajeros** en el stepper, busca una ruta (p. ej. BOG → MDE para mañana) y pulsa **Seleccionar** en el primer vuelo.
+3. En la **pestaña B**, abre la misma URL del mapa de asientos (o navega desde la búsqueda al mismo vuelo). Opcionalmente, deja una tercera pestaña en la lista de resultados para ver cómo baja el conteo de cupos en vivo.
+4. En la **pestaña A**, haz clic en 2 asientos disponibles: pasan a Coral con verificación, el panel muestra `2 de 2`, el contador regresivo (`MM:SS`, rojo bajo 1 min) y habilita **Continuar al pago**. En la **pestaña B**, ambos asientos pasan al instante a Durazno con candado y transición.
+5. Recarga la **pestaña A** con `F5`: los asientos siguen marcados como tuyos con su tiempo restante real.
+6. Libera 1 asiento con `×` (o haciendo clic sobre él) y luego usa **Liberar todos**: la **pestaña B** los ve disponibles en vivo y puede seleccionarlos de inmediato. Si no los liberas, vencen automáticamente a los 5 minutos vía el *worker* de expiración.
+
+#### 2. Simulador de estado de vuelos (HU1)
+1. En dos ventanas lado a lado, busca la misma ruta y fecha (p. ej. BOG → MDE, mañana; o **Ida y vuelta** BOG ⇄ CTG).
+2. En una, abre **Simulador de estado**, elige un vuelo y aplica *Retrasado*, *Cancelado* o *Agotado*.
+3. En la otra (tanto en la lista como en el mapa del vuelo afectado), el cambio se refleja sin recargar con resaltado y aviso; si el vuelo se cancela, el mapa se bloquea y ofrece volver a la búsqueda.
+4. Opcional: detén la API unos segundos y vuelve a levantarla; las vistas re-consultan y reconcilian solas al reconectar.
 
 ### Calidad y pruebas
 | Comando | Qué hace |
@@ -81,7 +90,7 @@ El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos
 | `npm run db:test:up` | Postgres/Redis de pruebas (puertos 5433/6380, datos en tmpfs) |
 | `npm test` | Pruebas unitarias (shared, backend, frontend) |
 | `npm run test:e2e` | e2e del backend contra Postgres/Redis reales |
-| `npm run test:e2e:web` | Playwright de punta a punta (ONE_WAY, ROUND_TRIP, accesibilidad, 625 px y tiempo real con 2 navegadores). Requiere `npm run db:test:up` y Chrome instalado (o `PW_BROWSER=bundled` tras `npx playwright install chromium`); levanta su propia API (:3100) y web (:5180) |
+| `npm run test:e2e:web` | Playwright de punta a punta (30 pruebas en `chrome` y `chrome-short-ttl`: HU1 ONE_WAY/ROUND_TRIP/tiempo real + HU2 pasajeros, mapa de cabina, bloqueo multi-asiento, colisión 409, liberación, tiempo real en 2–3 pestañas, expiración TTL corta, responsive 625/640 px, teclado y `axe` WCAG 2 A/AA). Requiere `npm run db:test:up` y Chrome instalado (o `PW_BROWSER=bundled` tras `npx playwright install chromium`); levanta sus propias APIs (`:3100`/`:3101`) y webs (`:5180`/`:5181`) |
 | `npm run test:cov` | Todas las pruebas con cobertura (gate ≥ 80 % líneas) |
 | `npm run build` | Build de shared, backend y frontend |
 | `npm run check:hex` | Falla si hay colores hex quemados en componentes/vistas |
@@ -100,7 +109,8 @@ SkySworn/
 │   ├── architecture.md
 │   ├── ia.md
 │   ├── brand/         # kit de marca (consumido directamente por Vite)
-│   └── flight_search_and_status/   # spec, plan y reportes de la HU1
+│   ├── flight_search_and_status/   # spec, plan y reportes de la HU1
+│   └── seat_map_locking/           # spec, plan y reportes de la HU2
 ├── docker-compose.yml
 └── docker-compose.test.yml
 ```

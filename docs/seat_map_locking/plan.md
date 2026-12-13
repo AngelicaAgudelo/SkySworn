@@ -1,6 +1,6 @@
 # Plan de implementación: HU2, selección de pasajeros y bloqueo temporal de asientos
 
-> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0, S1 y S2 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md`, `reports/slice-01-report.md` y `reports/slice-02-report.md`); las correcciones C1 a C3 de S2 quedaron cerradas el 2026-12-13 (sección 6.1 de su reporte). S3, S4, S5 y S6 están **✅ completadas** (2026-12-13, `reports/slice-03-report.md`, que incluye C4, `reports/slice-04-report.md`, `reports/slice-05-report.md` y `reports/slice-06-report.md`); S7 sigue en **⏳ pendiente de aprobación**.
+> Fuente: `docs/seat_map_locking/spec.md` (no se modifica). S0 a S7 están **✅ completadas** (2026-12-13, `reports/slice-00-report.md` a `reports/slice-07-report.md`; correcciones C1 a C3 de S2 en la sección 6.1 de su reporte y C4 en S3). HU2 lista para revisión final y apertura manual del PR (Q15).
 
 ## 0. Contexto
 La HU2 se construye sobre el monorepo de HU1:
@@ -416,21 +416,20 @@ S2 y S3 podrían avanzar en paralelo una vez cerrada S1, pero S3 usa `passengers
 | Docker desde cero | stack sano y demo funcional |
 | Gate común | en verde |
 
-### Checklist de completitud S7 = DoD del spec — ⏳ pendiente de aprobación
-- [ ] Íconos de equipaje, swap, asiento y candado en `docs/brand/` y consumidos por el frontend (excepción aprobada: el de equipaje existe en `docs/brand/`, pero su uso en la UI queda diferido a HU3)
-- [ ] Selector de pasajeros (1 a 6) con validación de cupo y navegación por `flightId`
-- [ ] Mapa interactivo con la marca, multi-asiento, contador sincronizado y "Continuar" condicionado
-- [ ] Bloqueo atómico, liberación con control de propiedad, worker TTL y WebSocket verificados en dos pestañas
-- [ ] Pruebas unitarias, de concurrencia y e2e en verde; commits y comentarios en inglés
-- [ ] Documentación final y reporte S7 con la matriz del DoD
-- [ ] Commit y push (el PR lo abre la persona responsable del repositorio)
+### Checklist de completitud S7 = DoD del spec — ✅ completada (2026-12-13, ver `reports/slice-07-report.md`; checklist aprobado con D1 a D8; pendiente de revisión final y PR manual)
+- [x] Íconos de equipaje, swap, asiento y candado en `docs/brand/` y consumidos por el frontend (excepción aprobada: el de equipaje existe en `docs/brand/`, pero su uso en la UI queda diferido a HU3; `seat.svg` renderizado junto al título de `SeatMapView`)
+- [x] Selector de pasajeros (1 a 6) con validación de cupo y navegación por `flightId`
+- [x] Mapa interactivo con la marca, multi-asiento, panel inferior `sticky` en `< lg`, *hover* diferenciado con `sw-peach-soft`, contador sincronizado y "Continuar" condicionado
+- [x] Bloqueo atómico, liberación con control de propiedad, worker TTL y WebSocket verificados en dos pestañas (Playwright integral + Chrome real contra stack Docker desde cero)
+- [x] Pruebas unitarias, de concurrencia, e2e y accesibilidad (`axe` WCAG 2 A/AA con asientos propios en 1280/640 px) en verde; commits y comentarios en inglés
+- [x] Documentación final (`architecture.md`, `README.md`, `ia.md`, `plan.md`) y reporte S7 con la matriz del DoD
+- [x] Commit y push en `feat/hu2-seat-map-locking` (el PR lo abre manualmente la persona responsable del repositorio)
 
 ---
 
 ## 4. Deuda técnica conocida desde el plan
 | Deuda | Origen | Severidad |
 |---|---|---|
-| En pantallas angostas el panel "Tu selección" queda debajo de las 20 filas del mapa; "Continuar al pago" exige mucho desplazamiento (va en T7.1) | S3 | Media (UX) |
 | El ícono de equipaje (`docs/brand/icons/luggage.svg`) existe pero la UI no lo usa: su uso queda diferido a HU3, cuando el equipaje adicional se modele en la reserva y en el cálculo del pago. Es una excepción al DoD del spec ("íconos consumidos por el frontend") | S2, C1 | Baja |
 | `countActiveLocks` y `getFlightLocks` usan SCAN por vuelo: O(llaves del keyspace), aceptable a escala de demo | Q1 | Baja |
 | El `sessionId` es un secreto portador en `sessionStorage` sin autenticación: si alguien lo roba con XSS, puede liberar los asientos de esa sesión | Q2 | Media (no hay usuarios autenticados en el alcance) |

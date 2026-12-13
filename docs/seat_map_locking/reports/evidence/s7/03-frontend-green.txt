@@ -1,0 +1,151 @@
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ✓ src/views/flights/components/FlightCard.test.tsx (10 tests) 1514ms
+   ✓ FlightCard (10)
+     ✓ shows times, duration, flight number, route, seats and price 719ms
+ ✓ src/App.test.tsx (5 tests) 1694ms
+   ✓ App (5)
+     ✓ shows the brand header and the backend OK status 788ms
+     ✓ renders the seat map view at /flights/:flightId/seats 545ms
+ ✓ src/views/flights/components/StatusSimulator.test.tsx (5 tests) 2160ms
+   ✓ StatusSimulator (5)
+     ✓ is collapsed until opened 632ms
+     ✓ applies the chosen status and reports the updated flight 561ms
+     ✓ shows the API error and does not report an update 478ms
+ ✓ src/views/seats/components/AircraftSeatGrid.test.tsx (6 tests) 2990ms
+   ✓ AircraftSeatGrid (6)
+     ✓ renders the 20 numbered rows with 6 seats each 746ms
+     ✓ labels the Business rows with their surcharge and the Economy rows apart 862ms
+     ✓ disables BOOKED seats 424ms
+     ✓ shows the lock on a seat LOCKED by another session and disables it 344ms
+     ✓ sets aria-pressed only on interactive seats and distinguishes available hover from blocked peach 455ms
+ ✓ src/views/flights/components/SearchBar.test.tsx (22 tests) 5953ms
+   ✓ SearchBar (ONE_WAY) (9)
+     ✓ lists airports as "IATA — Ciudad" 792ms
+     ✓ keeps the button disabled until the data is valid 401ms
+   ✓ SearchBar (ROUND_TRIP) (7)
+     ✓ requires the return date before enabling the search 351ms
+     ✓ shows an inline error when the departure ends up after the return 348ms
+     ✓ switching back to ONE_WAY clears the return value and its error 551ms
+     ✓ calls onSearch with the ROUND_TRIP query on submit 431ms
+   ✓ SearchBar swap (2)
+     ✓ swaps origin and destination in one click and searches the reverse route 441ms
+   ✓ SearchBar passengers stepper (3)
+     ✓ goes up to 6 and stops there 509ms
+     ✓ searches with the chosen count 372ms
+ ✓ src/components/ui/ui.test.tsx (3 tests) 267ms
+ ✓ src/components/layout/Header.test.tsx (4 tests) 231ms
+ ✓ src/components/ui/SegmentedControl.test.tsx (4 tests) 599ms
+ ✓ src/views/seats/components/SeatLegend.test.tsx (2 tests) 308ms
+ ✓ src/views/seats/components/LockCountdown.test.tsx (8 tests) 424ms
+ ✓ src/components/ui/Toast.test.tsx (2 tests) 132ms
+ ✓ src/hooks/useSessionId.test.ts (4 tests) 152ms
+ ✓ src/components/ui/StatusBadge.test.tsx (4 tests) 123ms
+ ✓ src/hooks/useSeatMapSocket.test.ts (6 tests) 115ms
+ ✓ src/views/flights/FlightsView.test.tsx (36 tests) 16233ms
+   ✓ FlightsView (36)
+     ✓ prompts for a search before the first one 332ms
+     ✓ searches and renders the cards in the received order under the route heading 961ms
+     ✓ shows a friendly empty state that suggests another date or the reverse route 338ms
+     ✓ shows the loading state while waiting 344ms
+     ✓ shows the API error with the per-field detail 313ms
+     ✓ ONE_WAY renders only the outbound section 428ms
+     ✓ ROUND_TRIP (2)
+       ✓ renders two sections with their route headings and cards 655ms
+       ✓ shows the empty message per section 587ms
+     ✓ "Seleccionar" (3)
+       ✓ sends passengers in the search 469ms
+       ✓ opens the seat map of the outbound flight with passengers 507ms
+       ✓ opens the seat map of the inbound flight with passengers 482ms
+     ✓ passengers stepper after a search (7)
+       ✓ re-runs the search with the new count: raising 4 to 5 drops the 4-seat flight 999ms
+       ✓ "Seleccionar" then opens the seat map with the new count 856ms
+       ✓ lowering the count brings the 4-seat flight back 827ms
+       ✓ re-runs a search that is still loading so a stale count never lands 409ms
+       ✓ does not search when the stepper changes before the first search 374ms
+       ✓ does not search after a failed search 331ms
+       ✓ does not search with an invalid form and drops the results that no longer match the count 799ms
+     ✓ status simulator (3)
+       ✓ updates the card in place with the PATCH response 711ms
+     ✓ realtime (15)
+       ✓ updates the card in place, highlights it and announces the change 376ms
+       ✓ updates a flight in the return section 472ms
+       ✓ keeps the search filters untouched 357ms
+       ✓ ignores events for flights that are not on screen 318ms
+       ✓ the highlight fades after about 2 seconds 301ms
+       ✓ re-queries with the current filters after a reconnect and keeps results on screen 305ms
+       ✓ a failed refresh keeps the current results 444ms
+       ✓ retries a search that failed while the server was down 436ms
+       ✓ flight.availability_changed (5)
+         ✓ updates the seat count in place and highlights the card, without a toast 445ms
+         ✓ hides a flight whose seats fall below the passengers and brings it back (Q16) 417ms
+         ✓ shows the empty state when the only flight runs out of seats 332ms
+         ✓ updates a flight in the return section 387ms
+ ✓ src/hooks/useFlightSocket.test.ts (6 tests) 89ms
+ ✓ src/views/flights/results.test.ts (15 tests) 41ms
+ ✓ src/services/api.client.test.ts (9 tests) 70ms
+ ✓ src/services/flights.service.test.ts (4 tests) 44ms
+ ✓ src/services/serverClock.test.ts (10 tests) 35ms
+ ✓ src/views/flights/searchForm.test.ts (16 tests) 27ms
+ ✓ src/services/seats.service.test.ts (6 tests) 25ms
+ ✓ src/views/flights/flightStatus.test.ts (14 tests) 17ms
+ ✓ src/views/flights/format.test.ts (8 tests) 14ms
+ ✓ src/utils/dates.test.ts (2 tests) 12ms
+ ✓ src/views/seats/SeatMapView.test.tsx (59 tests) 25635ms
+   ✓ SeatMapView (12)
+     ✓ shows a loading skeleton, then the flight summary, legend and cabin 1331ms
+   ✓ SeatMapView — locking seats (9)
+     ✓ locks an available seat with this tab session and the passengers as the cap 1697ms
+     ✓ a second click while the request is in flight sends nothing 703ms
+     ✓ enables "Continuar al pago" only with N of N seats and keeps the locks (Q8) 763ms
+     ✓ with N of N seats an available seat sends no request and says why 622ms
+     ✓ on a 409 collision shows the toast and refreshes the seat as locked by someone else 1052ms
+     ✓ on any other 409 shows the server reason 358ms
+     ✓ when the lock store is down the seat stays available and the error is shown 643ms
+     ✓ after a reload (F5) the seats of this tab session still show as mine 438ms
+   ✓ SeatMapView — releasing seats (13)
+     ✓ a click on an own seat releases it with this tab session 1080ms
+     ✓ a second click while the release is in flight sends nothing 761ms
+     ✓ the × of a listed seat releases only that seat 453ms
+     ✓ a released seat frees the cap: an available seat can be locked again 557ms
+     ✓ "Liberar todos" releases every own seat in parallel and is disabled meanwhile 505ms
+     ✓ "Liberar todos" with a partial failure keeps the failed seat as mine and says so (Q5) 671ms
+     ✓ when the lock store is down a single release keeps the seat and shows the error 780ms
+     ✓ on a 404 the seat is no longer mine: shows the reason and refreshes the map without skeleton 1438ms
+     ✓ on a 403 the seat is no longer mine: shows the reason and refreshes the map without skeleton 962ms
+     ✓ if refreshing the stale map fails, the current map stays on screen 1025ms
+   ✓ SeatMapView — realtime (14)
+     ✓ a seat locked by another passenger turns locked at once, with a transition 437ms
+     ✓ a seat released by another passenger turns available at once, with a transition 310ms
+     ✓ the transition fades after about 2 seconds 713ms
+     ✓ the echo of an own lock or release changes nothing and has no transition 605ms
+     ✓ applying the same event twice is idempotent 345ms
+     ✓ an own seat released by the server leaves the selection 324ms
+     ✓ never changes a BOOKED seat 307ms
+     ✓ ignores events of another flight 453ms
+     ✓ after a reconnect, joins again and refreshes the map without the skeleton 329ms
+     ✓ a delay updates the flight status badge and keeps the map usable 352ms
+     ✓ cancelled flight (2)
+       ✓ a live cancellation blocks every interaction and offers the way back 676ms
+       ✓ a map that loads already cancelled is blocked the same way 427ms
+   ✓ SeatMapView — lock expiry and countdown (S6) (8)
+     ✓ at 00:00 an own seat leaves the selection, turns available and says so; the server event changes nothing more 498ms
+     ✓ own seats that expire together get one message naming them all 356ms
+     ✓ a seat whose lock by another passenger expired turns available on time, with the transition 368ms
+   ✓ SeatMapView — polish and accessibility (S7) (3)
+     ✓ locks and releases a seat via keyboard (Enter and Space) and updates aria-pressed 422ms
+
+ Test Files  26 passed (26)
+      Tests  270 passed (270)
+   Start at  14:26:25
+   Duration  30.89s (environment 49%, tests 33%, setup 14%, import 3%, worker 1%, transform 1%)
+
+Environment  jsdom was created 26 times · 87.85s total, 49% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

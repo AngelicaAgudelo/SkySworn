@@ -1,6 +1,6 @@
 # Arquitectura — SkySworn
 
-> HU1 completa (S0 a S5) y HU2 en curso (`docs/seat_map_locking/`, desde S0). Cada sección indica el slice en que se introdujo; las etapas de la HU2 se marcan "HU2 S<N>".
+> HU1 completa (S0 a S5) y HU2 completa (`docs/seat_map_locking/`, S0 a S7). Cada sección indica el slice en que se introdujo; las etapas de la HU2 se marcan "HU2 S<N>".
 
 ## 1. Visión general
 
@@ -15,6 +15,7 @@ flowchart LR
     SEC["common: config, pipes, filtro, CORS, throttler, body 10kb"]
     H["common/health"]
     F["flights (S1 en adelante)"]
+    S["seats + worker TTL (HU2 S0–S7)"]
     RT["realtime (S4, HU2 S5)"]
   end
   SH[("shared: tipos y eventos")]
@@ -24,12 +25,17 @@ flowchart LR
   FE -->|"REST /api"| SEC
   SEC --> H
   SEC --> F
+  SEC --> S
   F -.->|"flight.status_changed, flight.availability_changed (EventEmitter2)"| RT
+  S -.->|"seat.locked, seat.released (EventEmitter2)"| RT
+  S -.->|"seat.locked, seat.released"| F
   RT -.->|"Socket.io"| FE
   H --> PG
   H --> RD
   F --> PG
   F -->|"SeatLockPort"| RD
+  S --> PG
+  S -->|"SeatLockPort (Lua + TTL)"| RD
   SH --- FE
   SH --- SEC
 ```
@@ -38,7 +44,7 @@ flowchart LR
 
 | Workspace | Paquete | Rol |
 |---|---|---|
-| `shared/` | `@skysworn/shared` | Contratos congelados del spec §5 (`TripType`, `FlightStatus`, `FlightDTO`, `FlightSearchResponseDTO`, `UpdateFlightStatusRequest`, `FLIGHT_STATUS_CHANGED`, `FLIGHTS_FEED_ROOM`, `FlightStatusChangedPayload`) y extras: `FLIGHTS_SUBSCRIBE` / `FLIGHTS_UNSUBSCRIBE` (A8), `AIRPORTS` (Q8), `ApiErrorResponse` (A2), `HealthResponse`. |
+| `shared/` | `@skysworn/shared` | Contratos congelados de HU1 (`TripType`, `FlightStatus`, `FlightDTO`, `FlightSearchResponseDTO`, `UpdateFlightStatusRequest`, `FLIGHT_STATUS_CHANGED`, `FLIGHTS_FEED_ROOM`, `FlightStatusChangedPayload`, `FLIGHTS_SUBSCRIBE` / `FLIGHTS_UNSUBSCRIBE`, `AIRPORTS`, `ApiErrorResponse`, `HealthResponse`) y HU2 (`SeatClass`, `SeatStatus`, `SeatDTO`, `FlightSeatMapDTO`, `LockSeatRequest`, `ReleaseSeatResponse`, `SeatReleaseReason`, `hashSessionId`, `parsePassengers`, `FLIGHT_JOIN`, `FLIGHT_LEAVE`, `SEAT_LOCKED`, `SEAT_RELEASED`, `FLIGHT_AVAILABILITY_CHANGED`, `flightRoom`). |
 | `backend/` | `@skysworn/backend` | API NestJS bajo el prefijo `/api`. |
 | `frontend/` | `@skysworn/frontend` | SPA React. |
 
@@ -99,9 +105,9 @@ flowchart LR
 | `services/` | `api.client.ts` (base URL por `VITE_API_URL`, lanza `ApiError` con `errors[]`; desde HU2 S6 registra el header `Date` de cada respuesta en `serverClock.ts`), `serverClock.ts` (HU2 S6: estima `serverNow()` intersectando los intervalos de desfase entre el header `Date` y el RTT de cada respuesta, reiniciando si el reloj local salta), `health.service.ts`, `flights.service.ts` (`searchFlights`, `updateFlightStatus`), `seats.service.ts` (`getSeatMap`, HU2 S1; `lockSeat`, HU2 S3; `releaseSeat`, HU2 S4, con el `sessionId` en el header `x-session-id`). Desde HU2 S4, `apiRequest` acepta `DELETE` y headers adicionales. |
 | `hooks/` | `useFlightSocket` (una conexión por vista montada contra el origen de `VITE_API_URL`; se suscribe a `flights:feed` en cada `connect`; `onReconnect` solo tras una desconexión; handlers por ref, sin reconectar al re-renderizar; desconecta al desmontar; HU2 S5: también `onAvailabilityChanged`), `useSeatMapSocket` (HU2 S5: una conexión por mapa; `flight.join` en cada `connect`, `flight.leave` y desconexión al desmontar; si cambia el vuelo, abre un socket nuevo; `onSeatLocked`, `onSeatReleased`, `onStatusChanged` y `onReconnect`), `useHighlight` (ids resaltados durante un tiempo; repetir reinicia el plazo). La URL del socket y la regla "volver a entrar en cada `connect`, avisar solo después de una caída" viven en `services/socket.ts` (`SOCKET_URL`, `rejoinOnConnect`). |
 | `config.ts` | `isStatusSimulatorEnabled()`: lee `STATUS_SIMULATOR_ENABLED`, la misma variable del backend (Vite usa el `.env` raíz con `envDir` y la expone con `envPrefix`). |
-| `components/ui/` | `Button` (CTA coral con texto blanco en tamaño "texto grande" WCAG —19 px bold— porque blanco sobre coral da 3,2:1; el hover eleva el botón en vez de pasar a naranja, que daba 2,6:1; ícono opcional del kit en blanco; deshabilitado en marfil con texto atenuado), `Skeleton` (bloque decorativo `aria-hidden` con pulso solo si el usuario no pide menos movimiento), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`), `SegmentedControl` (`role="radiogroup"` con tabindex itinerante y flechas), `StatusBadge` (A tiempo / Retrasado durazno / Cancelado rojo / Agotado contorno rojo), `Toast` (región `aria-live="polite"` siempre montada, se cierra a los 4 s). |
+| `components/ui/` | `Button` (CTA coral con texto blanco en tamaño "texto grande" WCAG —19 px bold— porque blanco sobre coral da 3,2:1; el hover eleva el botón en vez de pasar a naranja, que daba 2,6:1; ícono opcional del kit en blanco; deshabilitado en marfil con texto atenuado), `Skeleton` (bloque decorativo `aria-hidden` con pulso solo si el usuario no pide menos movimiento), `Input` y `Select` con label y error inline accesible (`aria-invalid`, `aria-describedby`), `SegmentedControl` (`role="radiogroup"` con tabindex itinerante y flechas), `StatusBadge` (A tiempo / Retrasado durazno / Cancelado rojo / Agotado contorno rojo), `Toast` (región `aria-live="polite"` siempre montada, se cierra a los 4 s; `placement="above-sticky"` la eleva arriba en `< lg` para no tapar el panel inferior del mapa, HU2 S7). |
 | `views/flights/` | `FlightsView` (estados idle / cargando / error / resultados; mientras carga ya muestra las secciones de la búsqueda con tarjetas skeleton y un `role="status"` solo para lectores de pantalla; cancela la búsqueda anterior con `AbortController`; ícono `search-flights` junto al título del bloque de búsqueda), `components/SearchBar` (tipo de viaje "Solo ida" / "Ida y vuelta", selects `IATA — Ciudad`, fecha de ida con `min` = hoy UTC, fecha de regreso con `min` = fecha de ida, validación inline, botón con el ícono `swap` que invierte origen y destino y revalida ambos campos; en pantallas angostas origen ⇄ destino comparten fila; HU2 S2: en escritorio, solo ida ocupa una fila e ida y vuelta dos en 4 columnas, con pasajeros bajo la ruta y el botón bajo las fechas; todos los controles miden 46 px con `FIELD_HEIGHT_CLASS`; cada cambio del stepper llama a `onPassengersChange` con la consulta del formulario, o `null` si es inválido), `components/PassengerStepper` (HU2 S2: ícono `passenger` junto a `−` / N / `+` de 1 a 6 con los botones deshabilitados en los extremos y el conteo en una región `aria-live`), `components/FlightResultsSection` (sección con encabezado de ruta; `flights = null` → 3 `FlightCardSkeleton` con la misma caja que la tarjeta real; lista vacía → `EmptyResults` con el ícono `travel-calm` y una sugerencia: otra fecha o invertir la ruta), `components/FlightCard` (badge del estado efectivo; CTA "Seleccionar" con el ícono `easy-booking`; botón deshabilitado con el motivo y sin conteo de cupos si no se puede seleccionar), `components/StatusSimulator` (panel `<details>` plegable: vuelo cargado + estado → PATCH → reemplaza la tarjeta con la respuesta), `flightStatus.ts` (`effectiveStatus`, `canSelectFlight`: Q4); desde HU2 S2, "Seleccionar" navega a `/flights/:id/seats?passengers=N` con el N de la búsqueda en pantalla, que siempre coincide con el stepper: si hay una búsqueda en pantalla (cargando o con resultados), cambiar el stepper la repite con skeletons, o descarta los resultados si el formulario quedó inválido, `results.ts` (`replaceFlight`, `findFlight`, `applyStatusChange` y, desde HU2 S5, `applyAvailabilityChange`: inmutables; devuelven la misma referencia si no hay cambio; `withRoomFor` aplica Q16 al pintar, así que un vuelo oculto por una caída de cupo vuelve a aparecer cuando se liberan asientos), `searchForm.ts` (validación pura, `withTripType`, que limpia el regreso al pasar a solo ida, y `withPassengers`, que acota a 1–6) y `format.ts` (COP, hora de Colombia, duración). |
-| `views/seats/` (HU2 S1) | `SeatMapView` (cargando con skeleton y `role="status"`; 404 → "Vuelo no encontrado"; otro error → alerta con "Reintentar"; éxito → resumen del vuelo, "Asientos seleccionados: 0 de N" y tarjeta de cabina con la leyenda arriba; HU2 S2: N sale de `?passengers` con `parsePassengers` y vale 1 si falta o es inválido, A8; el título de la pestaña es "SkySworn — Asientos"), `components/AircraftSeatGrid` (filas numeradas `A B C` · pasillo · `D E F` en una grilla CSS; filas consecutivas de una misma clase forman una sección con su título: "Business · recargo 80 %" / "Economy"), `components/SeatButton` (`aria-label` "Asiento 3A, Business, disponible"; deshabilitado si está ocupado o bloqueado por otro), `components/SeatLegend` y `SeatGlyph` (muestra no interactiva, misma apariencia que el botón), `components/seatStyles.ts` y `seatAppearance.ts` (`available` / `mine` / `other` / `booked`; sin el hash de la sesión, todo bloqueo es de otro). HU2 S3: un clic en un asiento disponible llama a `lockSeat` con el `sessionId` de la pestaña y `maxSeats` = N; mientras la petición está en vuelo el asiento queda deshabilitado (`aria-busy`). Un 409 muestra el motivo del servidor en un toast y vuelve a pedir el mapa sin skeleton; otro error solo muestra el toast. Con N de N (contando las peticiones en vuelo) no se envía nada. `components/LockSummaryPanel` (región "Tu selección": "Asientos seleccionados: N de M", `2A — Business` con su precio en COP redondeado por asiento, total y "Continuar al pago", habilitado solo con N de N, que muestra el toast Q8). HU2 S4: un clic sobre un asiento propio, el botón `×` de cada fila del panel ("Liberar asiento 2A") y "Liberar todos" (debajo de la lista) llaman a `releaseSeat`; "Liberar todos" envía un DELETE por asiento en paralelo con `Promise.allSettled` (Q5). Las peticiones en vuelo se guardan por asiento como `lock` o `release` (solo las de bloqueo cuentan para N de N); mientras tanto el asiento y su `×` quedan deshabilitados (`aria-busy`), y "Liberar todos" y "Continuar al pago" esperan. Un 403 o 404 significa que el bloqueo ya no es de la pestaña: se recarga el mapa sin skeleton. Al liberar un solo asiento, cualquier error muestra el motivo del servidor; en "Liberar todos", el toast nombra solo los asientos que siguen siendo propios ("No pudimos liberar los asientos 1A y 2B"). HU2 S5: `seatEvents.ts` (`applySeatLocked`, `applySeatReleased`: idempotentes, devuelven el mismo mapa si no hay cambio y nunca tocan un BOOKED); los cambios de otra sesión marcan el asiento con `data-highlighted` (anillo naranja 2 s mientras cambia el color); `flight.status_changed` actualiza el badge, y con `CANCELLED` (en vivo o al cargar) la cabina se atenúa, los asientos y el panel quedan deshabilitados y aparece el aviso con el enlace "Volver a la búsqueda"; después de reconectar se vuelve a pedir el mapa sin skeleton (sección 10.1). HU2 S6: `components/LockCountdown` muestra `MM:SS` del `lockExpiresAt` propio más próximo según `serverNow()`, pasa a `text-sw-red` (`data-urgent`) por debajo de 60 s, nunca baja de `00:00` y se actualiza exactamente al cambio de segundo; `SeatMapView` vence localmente cualquier bloqueo cuyo `lockExpiresAt ≤ serverNow()` (Q10), con toast para los propios (*"Se venció el tiempo de reserva del asiento …"*) y transición para los ajenos, reconciliando de forma idempotente cuando llega `seat.released` `EXPIRED`. |
+| `views/seats/` (HU2 S1–S7) | `SeatMapView` (cargando con skeleton y `role="status"`; 404 → "Vuelo no encontrado"; otro error → alerta con "Reintentar"; éxito → encabezado con ícono `seat` de la marca junto a "Elige tus asientos", resumen del vuelo y tarjeta de cabina con la leyenda arriba; HU2 S2: N sale de `?passengers` con `parsePassengers` y vale 1 si falta o es inválido, A8; título "SkySworn — Asientos"), `components/AircraftSeatGrid` (filas numeradas `A B C` · pasillo · `D E F` en una grilla CSS; filas consecutivas de una misma clase forman una sección con su título: "Business · recargo 80 %" / "Economy"), `components/SeatButton` (`aria-label` "Asiento 3A, Business, disponible"; `aria-pressed` en asientos interactivos `available`/`mine`; deshabilitado si está ocupado o bloqueado por otro; *hover* de libre en `sw-peach-soft` + borde coral y elevación de 1 px para distinguirlo del relleno Durazno sólido de "bloqueado por otro"; `scroll-mb-64` en `< lg` para no ocultar el foco tras el panel inferior, HU2 S7), `components/SeatLegend` y `SeatGlyph`, `components/seatStyles.ts` y `seatAppearance.ts`. HU2 S3: clic en libre → `lockSeat` (`sessionId` + `maxSeats=N`, `aria-busy` en vuelo, 409 → toast + recarga sin skeleton). `components/LockSummaryPanel` (región única "Tu selección": en `< lg` queda fija al pie con `sticky bottom-0 z-30` y lista acotada `max-h-28 overflow-y-auto`, y en `lg+` es barra lateral `sticky top-6`; muestra "N de M", `2A — Business` con precio en COP redondeado, `×` por fila, "Liberar todos" en paralelo con `Promise.allSettled`, total y "Continuar al pago" habilitado solo con N de N, HU2 S3/S4/S7). HU2 S5: `seatEvents.ts` (reducers idempotentes, `data-highlighted` 2 s para cambios de otros, aviso y bloqueo total ante `CANCELLED`, recarga al reconectar). HU2 S6: `components/LockCountdown` (`MM:SS` contra `serverNow()`, rojo `< 60 s`, piso `00:00`) y vencimiento local con reconciliación idempotente ante `seat.released` `EXPIRED`. |
 | `hooks/useSessionId.ts` (HU2 S3) | UUID v4 por pestaña en `sessionStorage` (`skysworn.sessionId`; un valor que no es UUID v4 se reemplaza) y su `hashSessionId`. El `sessionId` solo viaja en el body del POST y en el header `x-session-id` del DELETE (HU2 S4). |
 | `components/ui/BrandIcon.tsx` (HU2 S1) | Pinta los SVG lineales del kit (`seat`, `lock`; desde HU2 S2 también `passenger` y `swap`) con `currentColor` mediante `mask`, sin copiar los archivos ni insertar HTML. |
 | `utils/` | `dates.ts` (`todayUtc`, `isCalendarDate`). |
@@ -110,9 +116,9 @@ flowchart LR
 - **SPA en Docker:** nginx responde `index.html` para cualquier ruta (`try_files`), así las rutas del router sobreviven a F5.
 - **Sin hexadecimales quemados:** `npm run check:hex -w frontend` revisa `src/components` y `src/views`.
 - **XSS:** ESLint prohíbe `dangerouslySetInnerHTML` (`no-restricted-syntax`).
-- **Íconos del kit:** `search-flights` (búsqueda), `easy-booking` (CTA de tarjeta) y `travel-calm` (estado vacío), importados desde `@brand/icons`; desde HU2 S1, `lock.svg` en los asientos bloqueados por otro pasajero, y desde HU2 S2, `passenger.svg` (selector) y `swap.svg` (invertir ruta), todos vía `BrandIcon`; `luggage.svg` está en el kit, pero su uso en la UI se difiere a HU3.
-- **Gris de asiento ocupado:** el kit no trae un gris neutro; `sw-neutral` en `tailwind.config.ts` es `color-mix` del token de texto atenuado con blanco, sin hexadecimales.
-- **Accesibilidad:** labels en todos los controles, anillo de foco naranja en inputs y selects, contraste verificado con axe-core (WCAG 2 A/AA) en la prueba de Playwright.
+- **Íconos del kit:** `search-flights` (búsqueda), `easy-booking` (CTA de tarjeta) y `travel-calm` (estado vacío), importados desde `@brand/icons`; desde HU2 S1, `lock.svg` en los asientos bloqueados por otro pasajero; desde HU2 S2, `passenger.svg` (selector) y `swap.svg` (invertir ruta); y desde HU2 S7, `seat.svg` junto al título de `SeatMapView`, todos vía `BrandIcon`; `luggage.svg` está en el kit, pero su uso en la UI se difiere a HU3.
+- **Tokens derivados sin hexadecimales:** en `tailwind.config.ts`, `sw-neutral` (`color-mix` de `--sw-text-muted` con `--sw-white`, HU2 S1) pinta asientos ocupados y `sw-peach-soft` (`color-mix` de `--sw-peach` al 28 % con `--sw-ivory`, HU2 S7) diferencia el *hover* de un asiento disponible del relleno Durazno sólido de "bloqueado por otro".
+- **Accesibilidad:** labels y `aria-pressed` en controles interactivos, anillo de foco naranja visible (`:focus-visible`), `scroll-mb-64` en asientos para no quedar tapados tras el panel inferior en pantallas angostas, y contraste/estructura verificados con `axe-core` (WCAG 2 A/AA) en búsqueda, mapa solo lectura y mapa con asientos propios en `1280 px` y `640 px`.
 
 ## 5. Infraestructura
 
@@ -229,8 +235,8 @@ sequenceDiagram
   Note over E: RealtimeGateway lo reenvía por Socket.io (sección 10)
 ```
 
-- La UI trata `availableSeats = 0` como agotado y la cancelación siempre gana (`effectiveStatus`); solo SCHEDULED y DELAYED con cupos permiten seleccionar.
-- "Seleccionar" muestra el toast "Selección de asientos disponible próximamente" (A7) hasta el Objetivo 2.
+- La UI trata `availableSeats = 0` como agotado y la cancelación siempre gana (`effectiveStatus`); solo SCHEDULED y DELAYED con cupos suficientes para `passengers` permiten seleccionar.
+- "Seleccionar" navega a `/flights/:flightId/seats?passengers=N` (HU2 S2); en `SeatMapView`, "Continuar al pago" (habilitado con N de N asientos) muestra el toast "Pago disponible próximamente" (Q8) hasta el Objetivo 3.
 
 ## 10. Tiempo real (S4)
 
@@ -282,13 +288,13 @@ sequenceDiagram
 - **Cancelación:** `flight.status_changed` llega también a la sala del vuelo, así que el mapa no necesita suscribirse a todo el feed.
 - **Lista:** el cupo se actualiza en el lugar con resaltado y sin toast; Q16 se aplica al pintar.
 
-## 11. Pruebas y controles estáticos (S5)
+## 11. Pruebas y controles estáticos (HU1 S5, HU2 S0–S7)
 
 | Nivel | Herramienta | Qué cubre |
 |---|---|---|
-| Unitarias | Jest (backend), Vitest + RTL (frontend, shared) | DTOs, validadores, servicios, mapper, reducers puros, hooks y componentes |
-| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`) | API completa, migraciones, seed, adaptador Redis, gateway con 2 clientes reales |
-| End-to-end | Playwright (`frontend/e2e/`) | Flujos ONE_WAY y ROUND_TRIP, skeleton, vacío, swap, 625 px sin desbordes, axe WCAG 2 A/AA y tiempo real con **2 contextos de navegador** (DELAYED → CANCELLED → SOLD_OUT sin recarga) |
+| Unitarias | Jest (backend: 208), Vitest + RTL (frontend: 271, shared: 78) | DTOs, validadores, servicios, mappers, worker de expiración, reloj de servidor, reducers puros, hooks y componentes |
+| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`, 197 pruebas) | API completa, migraciones, seed determinista, scripts Lua de adquisición/liberación/expiración en concurrencia (10 sesiones simultáneas, carreras `DELETE ∥ POST`), rate limits, CORS y gateway con clientes reales |
+| End-to-end | Playwright (`frontend/e2e/`, 30 pruebas en `chrome` y `chrome-short-ttl`) | HU1 (ONE_WAY, ROUND_TRIP, skeleton, vacío, swap, 625 px, tiempo real 2 contextos) y HU2 (pasajeros 1–6, mapa de cabina, bloqueo multi-asiento + F5 + colisión 409, liberación `×`/clic/"Liberar todos", tiempo real en 3 contextos y cancelación en vivo, panel inferior `sticky` en 625/640 px, *hover* diferenciado, teclado + `axe` WCAG 2 A/AA con asientos propios en 1280/640 px, y flujo integral de 2 pestañas con expiración TTL corta) |
 
 ```mermaid
 flowchart LR
@@ -298,7 +304,7 @@ flowchart LR
   API --> RD[("redis-test :6380")]
 ```
 
-- Puertos, base y carpeta de compilación propios: la suite corre aunque `npm run dev` esté activo y nunca toca la base de desarrollo. Desde HU2 S6, el proyecto `chrome-short-ttl` levanta además un API propio en `:3101` contra Redis DB `/1` (`SEAT_LOCK_TTL_SECONDS=6`, barrido cada 200 ms) y su propio Vite en `:5181`, solo para `seat-expiry.spec.ts`.
+- Puertos, base y carpeta de compilación propios: la suite corre aunque `npm run dev` o Docker estén activos y nunca toca la base de desarrollo. Desde HU2 S6, el proyecto `chrome-short-ttl` levanta además un API propio en `:3101` contra Redis DB `/1` (`SEAT_LOCK_TTL_SECONDS=6`, barrido cada 200 ms) y su propio Vite en `:5181`, para `seat-expiry.spec.ts` y `hu2-full-flow.spec.ts`.
 - Usa el Chrome instalado (`channel: 'chrome'`); con `PW_BROWSER=bundled` usa el Chromium de `npx playwright install chromium`.
 
 **Controles estáticos (ESLint, `npm run lint`):** en `frontend/` se prohíbe `dangerouslySetInnerHTML`; en `backend/` se prohíbe pasar a `query`, `where`, `select`, `orderBy`, `from`, joins y similares un template literal con interpolaciones o una concatenación con `+` (SQL armado con valores). `npm run check:hex` bloquea colores hexadecimales en componentes y vistas.
