@@ -32,6 +32,16 @@ describe('SearchFlightsQueryDto', () => {
     await expect(transform({ ...valid, departureDate: todayUtc() })).resolves.toBeDefined();
   });
 
+  it('defaults passengers to 1', async () => {
+    expect((await transform(valid)).passengers).toBe(1);
+  });
+
+  it.each([1, 3, 6])('accepts passengers=%i as an integer', async (passengers) => {
+    expect((await transform({ ...valid, passengers: String(passengers) })).passengers).toBe(
+      passengers,
+    );
+  });
+
   it('trims and uppercases origin/destination', async () => {
     const dto = await transform({ ...valid, origin: ' bog ', destination: 'mde' });
     expect(dto.origin).toBe('BOG');
@@ -59,6 +69,16 @@ describe('SearchFlightsQueryDto', () => {
     ['returnDate in ONE_WAY', { returnDate: addDaysUtc(tomorrow, 2) }, 'returnDate'],
     ['empty returnDate in ONE_WAY', { returnDate: '' }, 'returnDate'],
     ['extra parameter', { foo: '1' }, 'foo'],
+    ['passengers=0', { passengers: '0' }, 'passengers'],
+    ['passengers=7', { passengers: '7' }, 'passengers'],
+    ['passengers=1.5', { passengers: '1.5' }, 'passengers'],
+    ['passengers=abc', { passengers: 'abc' }, 'passengers'],
+    ['passengers=1e0', { passengers: '1e0' }, 'passengers'],
+    ['passengers=-1', { passengers: '-1' }, 'passengers'],
+    ['passengers=" 2"', { passengers: ' 2' }, 'passengers'],
+    ['passengers=02', { passengers: '02' }, 'passengers'],
+    ['empty passengers', { passengers: '' }, 'passengers'],
+    ['repeated passengers (array)', { passengers: ['2', '3'] }, 'passengers'],
   ])('rejects %s → error on %s', async (_label, override, field) => {
     expect(await fieldsWithError({ ...valid, ...override })).toContain(field);
   });

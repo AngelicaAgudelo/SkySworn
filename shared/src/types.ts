@@ -51,6 +51,8 @@ export interface FlightSearchQuery {
   destination: string;
   departureDate: string;
   returnDate?: string;
+  /** 1 to 6; the API uses 1 when absent and drops flights with fewer available seats (Q16). */
+  passengers?: number;
 }
 
 export interface ApiFieldError {

@@ -1,10 +1,12 @@
 import searchFlightsIcon from '@brand/icons/search-flights.png';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type {
-  FlightDTO,
-  FlightSearchQuery,
-  FlightSearchResponseDTO,
-  FlightStatusChangedPayload,
+import { useNavigate } from 'react-router-dom';
+import {
+  DEFAULT_PASSENGERS,
+  type FlightDTO,
+  type FlightSearchQuery,
+  type FlightSearchResponseDTO,
+  type FlightStatusChangedPayload,
 } from '@skysworn/shared';
 import { STATUS_LABELS } from '../../components/ui/statusLabels';
 import { Toast, type ToastMessage } from '../../components/ui/Toast';
@@ -38,6 +40,7 @@ export function FlightsView() {
   const stateRef = useRef(state);
   const toastIdRef = useRef(0);
   const { highlightedIds, highlight } = useHighlight(HIGHLIGHT_MS);
+  const navigate = useNavigate();
 
   useEffect(() => () => controllerRef.current?.abort(), []);
   useEffect(() => {
@@ -50,8 +53,13 @@ export function FlightsView() {
   };
   const dismissToast = useCallback(() => setToast(null), []);
 
-  // Seat selection arrives with Objective 2 (A7).
-  const handleSelect = () => showToast('Selección de asientos disponible próximamente');
+  // The count comes from the search on screen: the stepper may have changed since.
+  const handleSelect = (flight: FlightDTO) => {
+    const current = stateRef.current;
+    if (current.kind !== 'success') return;
+    const passengers = current.query.passengers ?? DEFAULT_PASSENGERS;
+    navigate(`/flights/${encodeURIComponent(flight.id)}/seats?passengers=${passengers}`);
+  };
 
   const handleFlightUpdated = (flight: FlightDTO) =>
     setState((current) =>

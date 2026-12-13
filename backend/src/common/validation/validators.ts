@@ -4,6 +4,7 @@ import {
   type ValidationOptions,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { MAX_PASSENGERS, MIN_PASSENGERS, parsePassengers } from '@skysworn/shared';
 import { isCalendarDate, todayUtc } from './calendar-date';
 
 export function IsCalendarDate(options?: ValidationOptions): PropertyDecorator {
@@ -86,3 +87,26 @@ export function IsAbsentUnless<T extends object>(
 /** Only strings are normalized; arrays and other types are rejected by the validators. */
 export const NormalizeIata = (): PropertyDecorator =>
   Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value));
+
+/** Query values arrive as strings; anything `parsePassengers` rejects is kept for the validator. */
+export const ParsePassengers = (): PropertyDecorator =>
+  Transform(({ value }) => parsePassengers(value) ?? value);
+
+export function IsPassengerCount(options?: ValidationOptions): PropertyDecorator {
+  return (target, propertyName) =>
+    registerDecorator({
+      name: 'isPassengerCount',
+      target: target.constructor,
+      propertyName: propertyName as string,
+      options: {
+        message: `Debe ser un número entero entre ${MIN_PASSENGERS} y ${MAX_PASSENGERS}`,
+        ...options,
+      },
+      validator: {
+        validate: (value: unknown) =>
+          Number.isInteger(value) &&
+          (value as number) >= MIN_PASSENGERS &&
+          (value as number) <= MAX_PASSENGERS,
+      },
+    });
+}

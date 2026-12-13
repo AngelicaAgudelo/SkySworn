@@ -14,6 +14,7 @@ const valid: SearchFormValues = {
   destination: 'MDE',
   departureDate: '2026-12-20',
   returnDate: '',
+  passengers: 1,
 };
 const roundTrip: SearchFormValues = { ...valid, tripType: 'ROUND_TRIP', returnDate: '2026-12-23' };
 
@@ -63,7 +64,12 @@ describe('validateSearchForm', () => {
       origin: 'BOG',
       destination: 'MDE',
       departureDate: '2026-12-20',
+      passengers: 1,
     });
+  });
+
+  it('toSearchQuery carries the passengers count', () => {
+    expect(toSearchQuery({ ...valid, passengers: 4 })).toMatchObject({ passengers: 4 });
   });
 });
 
@@ -102,6 +108,7 @@ describe('validateSearchForm (ROUND_TRIP)', () => {
       destination: 'MDE',
       departureDate: '2026-12-20',
       returnDate: '2026-12-23',
+      passengers: 1,
     });
   });
 });

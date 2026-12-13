@@ -335,6 +335,16 @@
     }
 
     /* Icons */
+    .icon-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (max-width: 720px) {
+      .icon-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     .icon-card {
       text-align: center;
       padding: 1.75rem 1.25rem;
@@ -610,7 +620,7 @@
     <!-- 5. Iconografía y Componentes UI -->
     <section>
       <h2 class="section-title">5. Iconografía y Componentes Digitales</h2>
-      <div class="grid-3">
+      <div class="grid-3 icon-grid">
         <div class="card icon-card">
           <img src="./icons/search-flights.png" alt="Busca vuelos" />
           <h3>Busca vuelos</h3>
@@ -635,6 +645,21 @@
           <span class="line-icon" style="--icon:url('./icons/lock.svg')" role="img" aria-label="Candado"></span>
           <h3>Candado</h3>
           <p>Asiento bloqueado temporalmente por otro pasajero.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/passenger.svg')" role="img" aria-label="Pasajero"></span>
+          <h3>Pasajero</h3>
+          <p>Cantidad de pasajeros de la reserva.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/luggage.svg')" role="img" aria-label="Equipaje"></span>
+          <h3>Equipaje</h3>
+          <p>Equipaje de mano incluido en la tarifa.</p>
+        </div>
+        <div class="card icon-card">
+          <span class="line-icon" style="--icon:url('./icons/swap.svg')" role="img" aria-label="Intercambio"></span>
+          <h3>Intercambio</h3>
+          <p>Invertir origen y destino en la búsqueda.</p>
         </div>
       </div>
 

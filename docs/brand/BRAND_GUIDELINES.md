@@ -105,6 +105,9 @@ Tipografías oficiales disponibles en **Google Fonts**:
 
 - [`icons/seat.svg`](./icons/seat.svg) — **Asiento** (mapa de cabina)
 - [`icons/lock.svg`](./icons/lock.svg) — **Candado** (asiento bloqueado por otro pasajero)
+- [`icons/passenger.svg`](./icons/passenger.svg) — **Pasajero** (selector de cantidad de pasajeros)
+- [`icons/luggage.svg`](./icons/luggage.svg) — **Equipaje** (equipaje de mano en la tarjeta de vuelo)
+- [`icons/swap.svg`](./icons/swap.svg) — **Intercambio** (invertir origen y destino)
 
 ### Fotografía
 Fotografía luminosa de cielos cálidos y atardeceres sobre las nubes desde la ventana o el ala de un avión:

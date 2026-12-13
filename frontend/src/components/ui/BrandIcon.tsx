@@ -1,7 +1,16 @@
 import lockIcon from '@brand/icons/lock.svg';
+import luggageIcon from '@brand/icons/luggage.svg';
+import passengerIcon from '@brand/icons/passenger.svg';
 import seatIcon from '@brand/icons/seat.svg';
+import swapIcon from '@brand/icons/swap.svg';
 
-const ICONS = { lock: lockIcon, seat: seatIcon } as const;
+const ICONS = {
+  lock: lockIcon,
+  luggage: luggageIcon,
+  passenger: passengerIcon,
+  seat: seatIcon,
+  swap: swapIcon,
+} as const;
 
 export type BrandIconName = keyof typeof ICONS;
 

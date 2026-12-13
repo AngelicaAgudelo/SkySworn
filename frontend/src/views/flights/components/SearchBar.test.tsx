@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SearchBar } from './SearchBar';
 
@@ -82,6 +82,7 @@ describe('SearchBar (ONE_WAY)', () => {
       origin: 'BOG',
       destination: 'CTG',
       departureDate: '2026-12-20',
+      passengers: 1,
     });
   });
 
@@ -180,6 +181,7 @@ describe('SearchBar (ROUND_TRIP)', () => {
       destination: 'CTG',
       departureDate: '2026-12-20',
       returnDate: '2026-12-23',
+      passengers: 1,
     });
   });
 });
@@ -212,5 +214,52 @@ describe('SearchBar swap', () => {
     expect(screen.getByText('Selecciona el origen')).toBeInTheDocument();
     expect(origin).toHaveAttribute('aria-invalid', 'true');
     expect(submit).toBeDisabled();
+  });
+});
+
+describe('SearchBar passengers stepper', () => {
+  const add = () => screen.getByRole('button', { name: 'Agregar un pasajero' });
+  const remove = () => screen.getByRole('button', { name: 'Quitar un pasajero' });
+  const count = () => screen.getByRole('group', { name: 'Pasajeros' });
+
+  it('starts at 1 with the passenger icon and cannot go below 1', async () => {
+    const { user } = setup();
+    expect(screen.getByTestId('passenger-count')).toHaveTextContent(/^1 pasajero$/);
+    expect(within(count()).getByTestId('icon-passenger')).toBeInTheDocument();
+    expect(remove()).toBeDisabled();
+    await user.click(remove());
+    expect(screen.getByTestId('passenger-count')).toHaveTextContent(/^1 pasajero$/);
+  });
+
+  it('goes up to 6 and stops there', async () => {
+    const { user } = setup();
+    for (let i = 0; i < 7; i += 1) {
+      if (!add().hasAttribute('disabled')) await user.click(add());
+    }
+    expect(screen.getByTestId('passenger-count')).toHaveTextContent(/^6 pasajeros$/);
+    expect(add()).toBeDisabled();
+    expect(remove()).toBeEnabled();
+    await user.click(remove());
+    expect(screen.getByTestId('passenger-count')).toHaveTextContent(/^5 pasajeros$/);
+  });
+
+  it('searches with the chosen count', async () => {
+    const { user, origin, destination, date, submit, onSearch } = setup();
+    await user.selectOptions(origin, 'BOG');
+    await user.selectOptions(destination, 'CTG');
+    fireEvent.change(date, { target: { value: '2026-12-20' } });
+    await user.click(add());
+    await user.click(add());
+    await user.click(submit);
+    expect(onSearch).toHaveBeenCalledWith(expect.objectContaining({ passengers: 3 }));
+  });
+});
+
+describe('SearchBar icons', () => {
+  it('the swap button uses the brand swap icon', () => {
+    setup();
+    const swap = screen.getByRole('button', { name: 'Invertir origen y destino' });
+    expect(within(swap).getByTestId('icon-swap')).toBeInTheDocument();
+    expect(swap).not.toHaveTextContent('⇄');
   });
 });

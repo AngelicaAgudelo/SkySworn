@@ -1,12 +1,14 @@
 import { IsDefined, IsIn, IsString, Matches, ValidateIf } from 'class-validator';
-import { TripType, type FlightSearchQuery } from '@skysworn/shared';
+import { DEFAULT_PASSENGERS, TripType, type FlightSearchQuery } from '@skysworn/shared';
 import {
   IsAbsentUnless,
   IsCalendarDate,
   IsDifferentFrom,
   IsNotBeforeDate,
   IsNotBeforeTodayUtc,
+  IsPassengerCount,
   NormalizeIata,
+  ParsePassengers,
 } from '../../common/validation/validators';
 
 const IATA = /^[A-Z]{3}$/;
@@ -50,4 +52,8 @@ export class SearchFlightsQueryDto implements FlightSearchQuery {
     message: 'La fecha de regreso no puede ser anterior a la fecha de ida',
   })
   returnDate?: string;
+
+  @ParsePassengers()
+  @IsPassengerCount()
+  passengers: number = DEFAULT_PASSENGERS;
 }

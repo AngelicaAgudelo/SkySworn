@@ -26,7 +26,10 @@ docs/brand/
 │   ├── easy-booking.png             # Ícono: Reserva fácil
 │   ├── travel-calm.png              # Ícono: Viaja tranquilo
 │   ├── seat.svg                     # Ícono lineal (currentColor): Asiento
-│   └── lock.svg                     # Ícono lineal (currentColor): Candado / asiento bloqueado
+│   ├── lock.svg                     # Ícono lineal (currentColor): Candado / asiento bloqueado
+│   ├── passenger.svg                # Ícono lineal (currentColor): Pasajero
+│   ├── luggage.svg                  # Ícono lineal (currentColor): Equipaje
+│   └── swap.svg                     # Ícono lineal (currentColor): Intercambio / invertir ruta
 ├── photography/
 │   └── hero-sunset-wing.jpg         # Fotografía hero oficial (atardecer sobre nubes)
 └── reference/

@@ -6,9 +6,9 @@ import * as seatsService from '../../services/seats.service';
 import { BOOKED, buildSeatMap, FLIGHT_ID } from '../../test/seatMap';
 import { SeatMapView } from './SeatMapView';
 
-function renderView() {
+function renderView(search = '') {
   return render(
-    <MemoryRouter initialEntries={[`/flights/${FLIGHT_ID}/seats`]}>
+    <MemoryRouter initialEntries={[`/flights/${FLIGHT_ID}/seats${search}`]}>
       <Routes>
         <Route path="/" element={<p>Búsqueda</p>} />
         <Route path="/flights/:flightId/seats" element={<SeatMapView />} />
@@ -94,5 +94,34 @@ describe('SeatMapView', () => {
     await screen.findByRole('heading', { name: 'Elige tus asientos' });
     await userEvent.click(screen.getByRole('link', { name: 'Volver a la búsqueda' }));
     expect(screen.getByText('Búsqueda')).toBeInTheDocument();
+  });
+
+  it('shows the selection progress against the passengers in the URL', async () => {
+    vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(buildSeatMap());
+    renderView('?passengers=3');
+    expect(await screen.findByTestId('selection-progress')).toHaveTextContent(
+      'Asientos seleccionados: 0 de 3',
+    );
+  });
+
+  it.each(['', '?passengers=0', '?passengers=7', '?passengers=2.5', '?passengers=abc'])(
+    'falls back to 1 passenger for %j',
+    async (search) => {
+      vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(buildSeatMap());
+      renderView(search);
+      expect(await screen.findByTestId('selection-progress')).toHaveTextContent(
+        'Asientos seleccionados: 0 de 1',
+      );
+    },
+  );
+
+  it('names the browser tab after the view and restores it on leave', async () => {
+    document.title = 'SkySworn — Vuelos';
+    vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(buildSeatMap());
+    const { unmount } = renderView();
+    await screen.findByRole('heading', { name: 'Elige tus asientos' });
+    expect(document.title).toBe('SkySworn — Asientos');
+    unmount();
+    expect(document.title).toBe('SkySworn — Vuelos');
   });
 });

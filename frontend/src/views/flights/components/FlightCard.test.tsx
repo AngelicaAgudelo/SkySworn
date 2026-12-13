@@ -28,6 +28,8 @@ describe('FlightCard', () => {
     expect(q.getByText('MDE')).toBeInTheDocument();
     expect(q.getByText('115 cupos disponibles')).toBeInTheDocument();
     expect(q.getByText(/hora local/i)).toBeInTheDocument();
+    expect(q.getByText('Equipaje de mano')).toBeInTheDocument();
+    expect(q.getByTestId('icon-luggage')).toBeInTheDocument();
     expect(q.getByTestId('flight-price').textContent?.replace(/\s/g, ' ')).toBe('$ 250.000');
     expect(q.getByRole('button', { name: 'Seleccionar' })).toBeEnabled();
   });

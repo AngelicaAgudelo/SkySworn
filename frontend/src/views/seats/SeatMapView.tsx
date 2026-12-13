@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import type { FlightSeatMapDTO } from '@skysworn/shared';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { DEFAULT_PASSENGERS, parsePassengers, type FlightSeatMapDTO } from '@skysworn/shared';
 import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { ApiError } from '../../services/api.client';
@@ -43,8 +43,19 @@ function FlightSummary({ map }: { map: FlightSeatMapDTO }) {
 
 export function SeatMapView() {
   const { flightId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  // A8: an out-of-range or malformed count falls back to 1 instead of failing.
+  const passengers = parsePassengers(searchParams.get('passengers')) ?? DEFAULT_PASSENGERS;
   const [state, setState] = useState<ViewState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const previous = document.title;
+    document.title = 'SkySworn — Asientos';
+    return () => {
+      document.title = previous;
+    };
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -98,6 +109,10 @@ export function SeatMapView() {
           <header className="flex flex-col gap-2">
             <h1 className="text-2xl font-bold text-sw-red sm:text-3xl">Elige tus asientos</h1>
             <FlightSummary map={state.map} />
+            <p data-testid="selection-progress" className="text-sm text-sw-charcoal">
+              Asientos seleccionados:{' '}
+              <span className="font-heading font-bold tabular-nums">0 de {passengers}</span>
+            </p>
           </header>
           <section
             aria-label="Mapa de la cabina"
