@@ -4,6 +4,7 @@ import {
   DEFAULT_PASSENGERS,
   FlightStatus,
   parsePassengers,
+  SeatReleaseReason,
   SeatStatus,
   type FlightSeatMapDTO,
   type FlightStatusChangedPayload,
@@ -210,9 +211,14 @@ export function SeatMapView() {
   const handleSeatReleased = (payload: SeatReleasedPayload) => {
     const map = liveMap(payload.flightId);
     if (!map || applySeatReleased(map, payload) === map) return;
-    const holder = findSeat(map, payload.seatId)?.lockedBy;
+    const seat = findSeat(map, payload.seatId);
     updateMap((latest) => applySeatReleased(latest, payload));
-    if (holder !== sessionHash) highlight(payload.seatId);
+    if (seat?.lockedBy !== sessionHash) {
+      highlight(payload.seatId);
+      return;
+    }
+    // The worker can beat the local 00:00 timer: the person must hear about it either way.
+    if (payload.reason === SeatReleaseReason.EXPIRED) showToast(expiryMessage([seat.seatNumber]));
   };
 
   const handleStatusChanged = ({ flightId: changed, status }: FlightStatusChangedPayload) => {
@@ -222,7 +228,7 @@ export function SeatMapView() {
 
   /**
    * Q10: a lock ends when its expiry passes on the server clock, without waiting for the
-   * worker; its `seat.released` (EXPIRED) arrives later and changes nothing.
+   * worker. Whichever of this timer and `seat.released` (EXPIRED) comes second changes nothing.
    */
   const expireLocks = () => {
     const current = stateRef.current;

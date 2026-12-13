@@ -980,6 +980,23 @@ describe('SeatMapView — lock expiry and countdown (S6)', () => {
     expect(seatButton('1A')).not.toHaveAttribute('data-highlighted');
   });
 
+  it('an own seat released as EXPIRED by the server before the local 00:00 still says so, once', async () => {
+    await openMap('?passengers=2', { '1A': mineFor(5000), '10C': mineFor(240_000) });
+
+    tick(4000);
+    sendReleased('1A');
+
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
+    expect(seatButton('1A')).not.toHaveAttribute('data-highlighted');
+    expect(screen.getByTestId('toast-region')).toHaveTextContent(
+      'Se venció el tiempo de reserva del asiento 1A',
+    );
+
+    tick(1100);
+
+    expect(screen.getAllByText('Se venció el tiempo de reserva del asiento 1A')).toHaveLength(1);
+  });
+
   it('own seats that expire together get one message naming them all', async () => {
     await openMap('?passengers=2', { '1A': mineFor(3000), '1B': mineFor(3000) });
 

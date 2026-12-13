@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import {
   FLIGHT_JOIN,
@@ -23,7 +23,8 @@ export interface SeatMapSocketHandlers {
 /** One connection per seat map, in the room of `flightId` on every connect. */
 export function useSeatMapSocket(flightId: string, handlers: SeatMapSocketHandlers): void {
   const handlersRef = useRef(handlers);
-  useEffect(() => {
+  // Layout effect: an event that lands right after a commit must see that commit's handlers.
+  useLayoutEffect(() => {
     handlersRef.current = handlers;
   });
 
