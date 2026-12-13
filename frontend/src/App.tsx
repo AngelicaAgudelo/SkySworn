@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Route, Routes } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { getHealth } from './services/health.service';
 import { FlightsView } from './views/flights/FlightsView';
+import { NotFoundView } from './views/not-found/NotFoundView';
 
 type ApiState = 'checking' | 'up' | 'down';
 
@@ -32,7 +34,10 @@ export default function App() {
 
   return (
     <MainLayout>
-      <FlightsView />
+      <Routes>
+        <Route path="/" element={<FlightsView />} />
+        <Route path="*" element={<NotFoundView />} />
+      </Routes>
       <p className="mt-8 inline-flex items-center gap-2 text-xs text-sw-muted">
         <span aria-hidden="true" className={`h-2 w-2 rounded-full ${DOT[apiState]}`} />
         {LABELS[apiState]}

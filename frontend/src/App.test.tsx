@@ -1,38 +1,59 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import * as healthService from './services/health.service';
 import { ApiError } from './services/api.client';
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+function mockHealthy() {
+  vi.spyOn(healthService, 'getHealth').mockResolvedValue({
+    status: 'ok',
+    postgres: 'up',
+    redis: 'up',
+  });
+}
 
 describe('App', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('shows the brand header and the backend OK status', async () => {
-    vi.spyOn(healthService, 'getHealth').mockResolvedValue({
-      status: 'ok',
-      postgres: 'up',
-      redis: 'up',
-    });
-    render(<App />);
+    mockHealthy();
+    renderAt('/');
     expect(screen.getByRole('img', { name: 'SkySworn' })).toBeInTheDocument();
     expect(await screen.findByText('Servicio disponible')).toBeInTheDocument();
   });
 
-  it('shows the flight search view', async () => {
-    vi.spyOn(healthService, 'getHealth').mockResolvedValue({
-      status: 'ok',
-      postgres: 'up',
-      redis: 'up',
-    });
-    render(<App />);
+  it('renders the flight search view at /', async () => {
+    mockHealthy();
+    renderAt('/');
     expect(screen.getByRole('button', { name: 'Buscar vuelos' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Página no encontrada' })).not.toBeInTheDocument();
     expect(await screen.findByText('Servicio disponible')).toBeInTheDocument();
+  });
+
+  it('renders the not found view on an unknown route and links back to the search', async () => {
+    mockHealthy();
+    renderAt('/does-not-exist');
+    expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Buscar vuelos' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Volver a la búsqueda' }));
+    expect(screen.getByRole('button', { name: 'Buscar vuelos' })).toBeInTheDocument();
   });
 
   it('reports when the backend is unavailable', async () => {
     vi.spyOn(healthService, 'getHealth').mockRejectedValue(
       new ApiError(0, 'No se pudo conectar con el servidor', []),
     );
-    render(<App />);
+    renderAt('/');
     expect(await screen.findByText('Servicio no disponible')).toBeInTheDocument();
   });
 });
