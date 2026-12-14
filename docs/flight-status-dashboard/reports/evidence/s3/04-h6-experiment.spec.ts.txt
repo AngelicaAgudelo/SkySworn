@@ -1,0 +1,55 @@
+// TEMPORARY experiment for H6 (S3): not committed.
+import { expect, test, type Page } from '@playwright/test';
+import type { FlightSearchResponseDTO } from '@skysworn/shared';
+import { E2E_EXPIRY_API_URL } from './support/env';
+import { dayFromToday, waitForSocketEvent } from './support/flights';
+
+const ROUTE = { origin: 'MDE', destination: 'CTG', departureDate: dayFromToday(9) };
+
+function watch(page: Page, seen: { ws: boolean; polling: boolean }) {
+  page.on('websocket', (socket) => {
+    socket.on('framereceived', ({ payload }) => {
+      if (String(payload).includes('"EXPIRED"')) seen.ws = true;
+    });
+  });
+  page.on('response', async (res) => {
+    if (!res.url().includes('/socket.io/') || res.request().method() !== 'GET') return;
+    const body = await res.text().catch(() => '');
+    if (body.includes('"EXPIRED"')) seen.polling = true;
+  });
+}
+
+for (const blockWebSocket of [false, true]) {
+  test(`EXPIRED reaches tab B (WebSocket ${blockWebSocket ? 'blocked' : 'allowed'})`, async ({
+    browser,
+    request,
+  }) => {
+    const res = await request.get(`${E2E_EXPIRY_API_URL}/flights`, {
+      params: { tripType: 'ONE_WAY', ...ROUTE },
+    });
+    const flightId = ((await res.json()) as FlightSearchResponseDTO).outbound[0].id;
+    const tabA = await (await browser.newContext()).newPage();
+    const tabB = await (await browser.newContext()).newPage();
+    if (blockWebSocket) await tabB.routeWebSocket(/socket\.io/, (ws) => ws.close());
+    const seen = { ws: false, polling: false };
+    watch(tabB, seen);
+
+    for (const tab of [tabA, tabB]) {
+      const joined = waitForSocketEvent(tab, 'flight.join');
+      await tab.goto(`/flights/${flightId}/seats?passengers=1`);
+      await joined;
+    }
+    const available = tabA.getByRole('button', { name: /, disponible$/ }).first();
+    const seat = ((await available.getAttribute('aria-label')) as string).replace(
+      /, disponible$/,
+      '',
+    );
+    await available.click();
+    await expect(tabB.getByRole('button', { name: `${seat}, bloqueado por otro pasajero` })).toBeVisible();
+    await expect(tabB.getByRole('button', { name: `${seat}, disponible` })).toBeEnabled({
+      timeout: 12_000,
+    });
+    await expect.poll(() => seen.ws || seen.polling, { timeout: 10_000 }).toBe(true);
+    console.log(`H6 blockWebSocket=${blockWebSocket} seen=${JSON.stringify(seen)}`);
+  });
+}
