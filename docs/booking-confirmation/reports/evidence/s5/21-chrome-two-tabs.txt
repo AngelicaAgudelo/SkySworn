@@ -1,0 +1,20 @@
+Chrome real on http://localhost:5173 (stack from scratch). Tab A: search BOG -> CTG 2026-12-15, 2 passengers -> SK031-1215 -> locks 1A, 1B (tab B shows them 'bloqueado por otro pasajero' live) -> checkout -> 'Faltan 9 datos' reveals 9 errors and focuses 1A 'Nombre completo' -> 2 + 1 bags -> 'Falta 1 dato' with the CVV at 2 digits -> pays -> /bookings/X5JV73, total $ 1.389.600 (1.029.600 seats + 360.000 bags) -> F5 keeps the ticket. Tab B, never reloaded: 'Asiento 1A, Business, ocupado' (disabled) and 'Asiento 1B, Business, ocupado' (disabled). Console: no messages in either tab after F5.
+
+$ psql bookings
+ pnr_code |  status   | seats_subtotal_cop | baggage_total_cop | total_amount_cop | card_brand | card_last4 
+----------+-----------+--------------------+-------------------+------------------+------------+------------
+ X5JV73   | CONFIRMED |            1029600 |            360000 |          1389600 | VISA       | 4242
+(1 row)
+
+ seat_number | status | version | passenger_full_name | extra_baggage_count | baggage_fee_cop 
+-------------+--------+---------+---------------------+---------------------+-----------------
+ 1A          | BOOKED |       2 | Ana Pérez           |                   2 |          240000
+ 1B          | BOOKED |       2 | Luis Gómez          |                   1 |          120000
+(2 rows)
+
+$ psql: any column holding the full card number or CVV?
+0
+$ redis-cli --scan lock keys of the flight
+0
+$ backend logs: card number, CVV or documents
+0
