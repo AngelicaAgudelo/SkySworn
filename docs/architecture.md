@@ -14,7 +14,7 @@ flowchart LR
   subgraph API["backend: NestJS"]
     SEC["common: config, pipes, filtro, CORS, throttler, body 10kb"]
     H["common/health"]
-    F["flights: búsqueda, estado y métricas (S1 en adelante, HU4 S1)"]
+    F["flights: búsqueda, estado, métricas"]
     S["seats + worker TTL (HU2 S0–S7)"]
     B["bookings (HU3 S0–S4)"]
     RT["realtime (S4, HU2 S5)"]
