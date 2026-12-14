@@ -1,0 +1,58 @@
+# S4 live verification on the dev Docker stack (2026-12-14T01:54:23Z)
+$ docker compose ps
+skysworn-backend-1 Up 31 seconds (healthy)
+skysworn-frontend-1 Up 20 seconds
+skysworn-postgres-1 Up 5 hours (healthy)
+skysworn-redis-1 Up 50 minutes (healthy)
+
+$ node live-sold-out.mjs 2026-12-21
+2026-12-14T01:54:24.941Z almost-full flight SK013-1221 6ddeba45-feed-4d79-9723-f2895f58be66 status SCHEDULED available 4
+2026-12-14T01:54:25.004Z free seats 1C, 13F, 14B, 19D
+2026-12-14T01:54:25.036Z [flight room] seat.locked {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","seatId":"198d8bc3-49ca-45c5-8e78-3e2c2f130cea","lockedBy":"a03f3e29fe6551802f369e7ea51723d278b19a876ab0da77cd348034981c284e","lockExpiresAt":"2026-12-14T01:59:25.029Z"}
+2026-12-14T01:54:25.037Z lock 1C 200
+2026-12-14T01:54:25.041Z [flights:feed] flight.availability_changed {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","availableSeats":3}
+2026-12-14T01:54:25.052Z [flight room] seat.locked {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","seatId":"4b8d0738-611e-4d20-8d51-d2dddc50ee0d","lockedBy":"a03f3e29fe6551802f369e7ea51723d278b19a876ab0da77cd348034981c284e","lockExpiresAt":"2026-12-14T01:59:25.048Z"}
+2026-12-14T01:54:25.054Z lock 13F 200
+2026-12-14T01:54:25.056Z [flights:feed] flight.availability_changed {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","availableSeats":2}
+2026-12-14T01:54:25.070Z [flight room] seat.locked {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","seatId":"71311819-81c7-4ef2-8102-31c347b59e9e","lockedBy":"a03f3e29fe6551802f369e7ea51723d278b19a876ab0da77cd348034981c284e","lockExpiresAt":"2026-12-14T01:59:25.068Z"}
+2026-12-14T01:54:25.071Z lock 14B 200
+2026-12-14T01:54:25.073Z [flights:feed] flight.availability_changed {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","availableSeats":1}
+2026-12-14T01:54:25.079Z [flight room] seat.locked {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","seatId":"c2cce5cc-079a-4822-b90b-dcf157f4b149","lockedBy":"a03f3e29fe6551802f369e7ea51723d278b19a876ab0da77cd348034981c284e","lockExpiresAt":"2026-12-14T01:59:25.077Z"}
+2026-12-14T01:54:25.080Z lock 19D 200
+2026-12-14T01:54:25.081Z [flights:feed] flight.availability_changed {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","availableSeats":0}
+2026-12-14T01:54:25.708Z [flight room] seat.booked {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","seatIds":["198d8bc3-49ca-45c5-8e78-3e2c2f130cea","4b8d0738-611e-4d20-8d51-d2dddc50ee0d","71311819-81c7-4ef2-8102-31c347b59e9e","c2cce5cc-079a-4822-b90b-dcf157f4b149"]}
+2026-12-14T01:54:25.710Z [flights:feed] flight.status_changed {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","status":"SOLD_OUT","updatedAt":"2026-12-14T01:54:25.635Z"}
+2026-12-14T01:54:25.712Z POST /api/bookings #1 → 201
+2026-12-14T01:54:25.713Z [flight room] flight.status_changed {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","status":"SOLD_OUT","updatedAt":"2026-12-14T01:54:25.635Z"}
+2026-12-14T01:54:25.716Z [flights:feed] flight.availability_changed {"flightId":"6ddeba45-feed-4d79-9723-f2895f58be66","availableSeats":0}
+2026-12-14T01:54:26.740Z POST /api/bookings #2 (same key) → 200 7H2L88
+2026-12-14T01:54:27.764Z seat map status after purchase SOLD_OUT
+FLIGHT_ID=6ddeba45-feed-4d79-9723-f2895f58be66
+
+$ psql: flight status and seats
+ flight_number |  status  |          updated_at           
+---------------+----------+-------------------------------
+ SK013-1221    | SOLD_OUT | 2026-12-14 01:54:25.635799+00
+(1 row)
+
+ status | count 
+--------+-------
+ BOOKED |   120
+(1 row)
+
+ pnr_code | bookings 
+----------+----------
+ 7H2L88   |        1
+(1 row)
+
+$ redis-cli --scan --pattern 'lock:flight:6ddeba45-feed-4d79-9723-f2895f58be66:*'
+(no keys)
+$ docker compose logs backend | grep -cE '4242424242424242|CC90000'
+0
+
+$ node live-cancel.mjs 2026-12-22  (real Chrome on http://localhost:5173)
+2026-12-14T01:55:09.047Z flight SK071-1222 ba037ade-816e-4ec4-a5c1-6bdadf20050c SCHEDULED
+2026-12-14T01:55:12.362Z PATCH status CANCELLED → 200
+2026-12-14T01:55:12.377Z alert: Este vuelo fue cancelado. Ya no es posible completar la compra.Volver a la búsqueda
+2026-12-14T01:55:12.381Z alert link: /
+2026-12-14T01:55:12.386Z "Confirmar y pagar" disabled: true

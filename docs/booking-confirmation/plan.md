@@ -1,6 +1,6 @@
 # Plan de implementación: HU3, confirmación y procesamiento de la reserva
 
-> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13), **S3 cerrada** (2026-12-13) y S4 a S5 **⏳ pendientes de ejecución**.
+> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13), **S3 cerrada** (2026-12-13), **S4 ejecutada** (2026-12-13, pendiente de revisión humana) y S5 **⏳ pendiente de ejecución**.
 
 ## 0. Contexto
 La HU3 se construye sobre el monorepo de HU1 y HU2:
@@ -311,15 +311,15 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | Compra de los 4 asientos libres del vuelo casi lleno (A10) | SOLD_OUT en la BD y en la lista de vuelos, en vivo |
 | Manual: PATCH del simulador a CANCELLED con el checkout abierto | pago deshabilitado y aviso con enlace |
 
-### Checklist de completitud S4 — aprobado (2026-12-13), ⏳ pendiente de ejecución
-- [ ] `seat.booked` llega solo a la sala del vuelo, con los `seatIds` comprados
-- [ ] `flight.availability_changed` se recalcula con cada compra
-- [ ] SOLD_OUT automático cuando todos los asientos quedan BOOKED (Q3), en la BD y en vivo
-- [ ] SeatMapView aplica BOOKED de forma idempotente, con transición
-- [ ] El checkout reacciona en vivo a la expiración y a la cancelación
-- [ ] Prueba de 2 contextos en verde, con evidencia
-- [ ] Gate común superado
-- [ ] Reporte S4, commit y push
+### Checklist de completitud S4 — aprobado (2026-12-13, con K1 a K7), ✅ ejecutado (2026-12-13, ver `reports/slice-04-report.md`; pendiente de revisión humana)
+- [x] `seat.booked` llega solo a la sala del vuelo, con los `seatIds` comprados
+- [x] `flight.availability_changed` se recalcula con cada compra
+- [x] SOLD_OUT automático cuando todos los asientos quedan BOOKED (Q3), en la BD y en vivo
+- [x] SeatMapView aplica BOOKED de forma idempotente, con transición
+- [x] El checkout reacciona en vivo a la expiración y a la cancelación
+- [x] Prueba de 2 contextos en verde, con evidencia
+- [x] Gate común superado
+- [x] Reporte S4, commit y push
 
 ---
 
