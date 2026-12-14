@@ -4,6 +4,7 @@ import { MainLayout } from './components/layout/MainLayout';
 import { getHealth } from './services/health.service';
 import { BookingConfirmationView } from './views/booking/BookingConfirmationView';
 import { CheckoutView } from './views/checkout/CheckoutView';
+import { FlightDashboardView } from './views/dashboard/FlightDashboardView';
 import { FlightsView } from './views/flights/FlightsView';
 import { NotFoundView } from './views/not-found/NotFoundView';
 import { SeatMapView } from './views/seats/SeatMapView';
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="/" element={<FlightsView />} />
         <Route path="/flights/:flightId/seats" element={<SeatMapView />} />
         <Route path="/flights/:flightId/checkout" element={<CheckoutView />} />
+        <Route path="/flights/:flightId/dashboard" element={<FlightDashboardView />} />
         <Route path="/bookings/:pnrCode" element={<BookingConfirmationView />} />
         <Route path="*" element={<NotFoundView />} />
       </Routes>
