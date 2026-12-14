@@ -20,7 +20,12 @@ export interface SeatMapSocketHandlers {
   onSeatBooked: (payload: SeatBookedPayload) => void;
   onStatusChanged: (payload: FlightStatusChangedPayload) => void;
   /** Called on every connect that follows a lost connection: events may have been missed. */
-  onReconnect: () => void;
+  onReconnect?: () => void;
+  /**
+   * `true` once the server acknowledges the room join, so every later event reaches this client;
+   * `false` when the connection drops (Q13).
+   */
+  onConnectionChange?: (connected: boolean) => void;
 }
 
 /** One connection per seat map, in the room of `flightId` on every connect. */
@@ -33,11 +38,16 @@ export function useSeatMapSocket(flightId: string, handlers: SeatMapSocketHandle
 
   useEffect(() => {
     const socket = io(SOCKET_URL);
+    let closed = false;
     rejoinOnConnect(
       socket,
-      () => socket.emit(FLIGHT_JOIN, { flightId }),
-      () => handlersRef.current.onReconnect(),
+      () =>
+        socket.emit(FLIGHT_JOIN, { flightId }, () => {
+          if (!closed) handlersRef.current.onConnectionChange?.(true);
+        }),
+      () => handlersRef.current.onReconnect?.(),
     );
+    socket.on('disconnect', () => handlersRef.current.onConnectionChange?.(false));
     socket.on(SEAT_LOCKED, (payload: SeatLockedPayload) =>
       handlersRef.current.onSeatLocked(payload),
     );
@@ -52,6 +62,7 @@ export function useSeatMapSocket(flightId: string, handlers: SeatMapSocketHandle
     );
 
     return () => {
+      closed = true;
       socket.emit(FLIGHT_LEAVE, { flightId });
       socket.off();
       socket.disconnect();

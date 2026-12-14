@@ -1,0 +1,1256 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/views/dashboard/dashboardEvents.test.ts (0 test)
+ ❯ src/hooks/useSeatMapSocket.test.ts (10 tests | 4 failed) 54ms
+   ❯ useSeatMapSocket (10)
+     × reports the connection once the server acknowledges the join, and its loss on disconnect 8ms
+     × still reports the connection when the server rejects the join 4ms
+     × reports nothing once unmounted, even for a late acknowledgement 2ms
+     × works without the optional connection and reconnect handlers 2ms
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > heads the page with the flight number, route, local schedule and status
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > names the browser tab and restores the previous title on leave
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows the counts and the es-CO percentages in the KPI cards
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > separates each percentage from its sign with a thin no-break space
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > draws the global bar booked → locked → available with the seat map tokens and a full label
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows a legend in the same order and with the same tokens as the bars
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > breaks the occupancy down by cabin with its own counts and bar
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > draws no segment for a state with no seats
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows zeros and empty bars for a flight without seats
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > links to the seat map for one passenger and back to the flights
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > a SOLD_OUT flight shows its banner with a way back to the search
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > a CANCELLED flight shows its banner with a way back to the search
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > a SCHEDULED flight shows no banner
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > a DELAYED flight shows no banner
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > answers a 404 with "Vuelo no encontrado" and a way back, without retrying
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > answers a 400 with "Vuelo no encontrado" and a way back, without retrying
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows the 503 error and retries on demand until it loads
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows the 0 error and retries on demand until it loads
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > derives the KPIs from the seats and starts with an empty feed, live
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > shows a lock at once: one more locked, one less available, and a feed entry with the time
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > frees a seat released MANUAL
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > frees a seat released EXPIRED
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > books seats from available and locked and updates the occupancy rate
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > applies a repeated event once and never revives a booked seat
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > ignores events of another flight and of unknown seats (A9)
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > moves the badge and shows the banner live on SOLD_OUT
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > moves the badge and shows the banner live on CANCELLED
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > logs a DELAYED flight in the feed without a banner
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > keeps the 20 newest feed entries, newest first
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > says "Reconectando…" while the connection is lost
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > re-reads the photo after a reconnect without inventing feed entries
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > applies the events that arrive during the resync over the new photo (Q5)
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > keeps the data when the resync fails and offers to retry (Q12)
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > frees a lock on its own when it runs out, and ignores the later EXPIRED (Q4, A8)
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+stderr | src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > briefly highlights the KPI cards that change, only with motion allowed to animate
+Warning: An update to FlightDashboardView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at FlightDashboardView (C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.tsx:22:64)
+    at RenderedRoute (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:6358:26)
+    at Routes (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7244:3)
+    at Router (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7183:13)
+    at MemoryRouter (file:///C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/node_modules/react-router/dist/development/chunk-Z7SQORRT.mjs:7093:3)
+
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx (38 tests | 38 failed) 243ms
+   ❯ FlightDashboardView (19)
+     × shows a loading skeleton while the metrics arrive, then the dashboard 35ms
+     × heads the page with the flight number, route, local schedule and status 12ms
+     × names the browser tab and restores the previous title on leave 6ms
+     × shows the counts and the es-CO percentages in the KPI cards 8ms
+     × separates each percentage from its sign with a thin no-break space 10ms
+     × draws the global bar booked → locked → available with the seat map tokens and a full label 10ms
+     × shows a legend in the same order and with the same tokens as the bars 6ms
+     × breaks the occupancy down by cabin with its own counts and bar 7ms
+     × draws no segment for a state with no seats 9ms
+     × shows zeros and empty bars for a flight without seats 8ms
+     × links to the seat map for one passenger and back to the flights 9ms
+     × a SOLD_OUT flight shows its banner with a way back to the search 8ms
+     × a CANCELLED flight shows its banner with a way back to the search 7ms
+     × a SCHEDULED flight shows no banner 6ms
+     × a DELAYED flight shows no banner 5ms
+     × answers a 404 with "Vuelo no encontrado" and a way back, without retrying 4ms
+     × answers a 400 with "Vuelo no encontrado" and a way back, without retrying 4ms
+     × shows the 503 error and retries on demand until it loads 8ms
+     × shows the 0 error and retries on demand until it loads 5ms
+   ❯ FlightDashboardView in real time (19)
+     × waits for the server to confirm the room join before asking for the metrics (D1) 4ms
+     × derives the KPIs from the seats and starts with an empty feed, live 5ms
+     × shows a lock at once: one more locked, one less available, and a feed entry with the time 4ms
+     × frees a seat released MANUAL 3ms
+     × frees a seat released EXPIRED 4ms
+     × books seats from available and locked and updates the occupancy rate 8ms
+     × applies a repeated event once and never revives a booked seat 4ms
+     × ignores events of another flight and of unknown seats (A9) 4ms
+     × moves the badge and shows the banner live on SOLD_OUT 3ms
+     × moves the badge and shows the banner live on CANCELLED 4ms
+     × logs a DELAYED flight in the feed without a banner 3ms
+     × keeps the 20 newest feed entries, newest first 3ms
+     × applies the events that arrive while the first photo is on its way (Q5) 3ms
+     × says "Reconectando…" while the connection is lost 3ms
+     × re-reads the photo after a reconnect without inventing feed entries 3ms
+     × applies the events that arrive during the resync over the new photo (Q5) 4ms
+     × keeps the data when the resync fails and offers to retry (Q12) 3ms
+     × frees a lock on its own when it runs out, and ignores the later EXPIRED (Q4, A8) 3ms
+     × briefly highlights the KPI cards that change, only with motion allowed to animate 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/dashboard/dashboardEvents.test.ts [ src/views/dashboard/dashboardEvents.test.ts ]
+Error: Failed to resolve import "./dashboardEvents" from "src/views/dashboard/dashboardEvents.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/dashboardEvents.test.ts:23:7
+  16 |    pushFeed,
+  17 |    snapshotFromMetrics
+  18 |  } from "./dashboardEvents";
+     |          ^
+  19 |  const FLIGHT = "11111111-1111-4111-8111-111111111111";
+  20 |  const OTHER_FLIGHT = "22222222-2222-4222-8222-222222222222";
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/37]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 42 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hooks/useSeatMapSocket.test.ts > useSeatMapSocket > reports the connection once the server acknowledges the join, and its loss on disconnect
+Error: No acknowledgement pending for flight.join
+ ❯ FakeSocket.serverAck src/test/fakeSocket.ts:49:42
+     47|   serverAck(event: string, ...args: unknown[]): void {
+     48|     const ack = this.emitted.findLast(([name]) => name === event)?.at(…
+     49|     if (typeof ack !== 'function') throw new Error(`No acknowledgement…
+       |                                          ^
+     50|     (ack as Listener)(...args);
+     51|   }
+ ❯ src/hooks/useSeatMapSocket.test.ts:93:22
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ src/hooks/useSeatMapSocket.test.ts:93:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/37]⎯
+
+ FAIL  src/hooks/useSeatMapSocket.test.ts > useSeatMapSocket > still reports the connection when the server rejects the join
+Error: No acknowledgement pending for flight.join
+ ❯ FakeSocket.serverAck src/test/fakeSocket.ts:49:42
+     47|   serverAck(event: string, ...args: unknown[]): void {
+     48|     const ack = this.emitted.findLast(([name]) => name === event)?.at(…
+     49|     if (typeof ack !== 'function') throw new Error(`No acknowledgement…
+       |                                          ^
+     50|     (ack as Listener)(...args);
+     51|   }
+ ❯ src/hooks/useSeatMapSocket.test.ts:108:22
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ src/hooks/useSeatMapSocket.test.ts:108:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/37]⎯
+
+ FAIL  src/hooks/useSeatMapSocket.test.ts > useSeatMapSocket > reports nothing once unmounted, even for a late acknowledgement
+Error: No acknowledgement pending for flight.join
+ ❯ FakeSocket.serverAck src/test/fakeSocket.ts:49:42
+     47|   serverAck(event: string, ...args: unknown[]): void {
+     48|     const ack = this.emitted.findLast(([name]) => name === event)?.at(…
+     49|     if (typeof ack !== 'function') throw new Error(`No acknowledgement…
+       |                                          ^
+     50|     (ack as Listener)(...args);
+     51|   }
+ ❯ src/hooks/useSeatMapSocket.test.ts:117:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/37]⎯
+
+ FAIL  src/hooks/useSeatMapSocket.test.ts > useSeatMapSocket > works without the optional connection and reconnect handlers
+Error: No acknowledgement pending for flight.join
+ ❯ FakeSocket.serverAck src/test/fakeSocket.ts:49:42
+     47|   serverAck(event: string, ...args: unknown[]): void {
+     48|     const ack = this.emitted.findLast(([name]) => name === event)?.at(…
+     49|     if (typeof ack !== 'function') throw new Error(`No acknowledgement…
+       |                                          ^
+     50|     (ack as Listener)(...args);
+     51|   }
+ ❯ src/hooks/useSeatMapSocket.test.ts:125:22
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ src/hooks/useSeatMapSocket.test.ts:125:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows a loading skeleton while the metrics arrive, then the dashboard
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:137:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > heads the page with the flight number, route, local schedule and status
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:150:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > names the browser tab and restores the previous title on leave
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:161:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows the counts and the es-CO percentages in the KPI cards
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:169:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > separates each percentage from its sign with a thin no-break space
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:184:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > draws the global bar booked → locked → available with the seat map tokens and a full label
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:189:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows a legend in the same order and with the same tokens as the bars
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:204:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > breaks the occupancy down by cabin with its own counts and bar
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:215:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > draws no segment for a state with no seats
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:241:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows zeros and empty bars for a flight without seats
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:256:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > links to the seat map for one passenger and back to the flights
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:266:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > a SOLD_OUT flight shows its banner with a way back to the search
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > a CANCELLED flight shows its banner with a way back to the search
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:279:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > a SCHEDULED flight shows no banner
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > a DELAYED flight shows no banner
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showDashboard src/views/dashboard/FlightDashboardView.test.tsx:125:3
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:292:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > answers a 404 with "Vuelo no encontrado" and a way back, without retrying
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > answers a 400 with "Vuelo no encontrado" and a way back, without retrying
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:305:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows the 503 error and retries on demand until it loads
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows the 0 error and retries on demand until it loads
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:324:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > waits for the server to confirm the room join before asking for the metrics (D1)
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:400:15
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ act ../node_modules/react/cjs/react.development.js:2512:16
+ ❯ ../node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:400:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > derives the KPIs from the seats and starts with an empty feed, live
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:410:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > shows a lock at once: one more locked, one less available, and a feed entry with the time
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:419:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > frees a seat released MANUAL
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > frees a seat released EXPIRED
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:436:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > books seats from available and locked and updates the occupancy rate
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:443:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > applies a repeated event once and never revives a booked seat
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:451:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > ignores events of another flight and of unknown seats (A9)
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:463:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > moves the badge and shows the banner live on SOLD_OUT
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > moves the badge and shows the banner live on CANCELLED
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:474:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > logs a DELAYED flight in the feed without a banner
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:486:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > keeps the 20 newest feed entries, newest first
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:500:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > applies the events that arrive while the first photo is on its way (Q5)
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:514:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > says "Reconectando…" while the connection is lost
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:530:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > re-reads the photo after a reconnect without inventing feed entries
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:536:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > applies the events that arrive during the resync over the new photo (Q5)
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:558:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > keeps the data when the resync fails and offers to retry (Q12)
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:572:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > frees a lock on its own when it runs out, and ignores the later EXPIRED (Q4, A8)
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:601:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/37]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > briefly highlights the KPI cards that change, only with motion allowed to animate
+Error: No socket was opened
+ ❯ lastSocket src/test/fakeSocket.ts:64:22
+     62| export function lastSocket(): FakeSocket {
+     63|   const socket = fakeSockets.at(-1);
+     64|   if (!socket) throw new Error('No socket was opened');
+       |                      ^
+     65|   return socket;
+     66| }
+ ❯ joinRoom src/views/dashboard/FlightDashboardView.test.tsx:90:40
+ ❯ renderView src/views/dashboard/FlightDashboardView.test.tsx:106:13
+ ❯ showLive src/views/dashboard/FlightDashboardView.test.tsx:379:5
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:620:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/37]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  42 failed | 14 passed (56)
+   Start at  01:34:58
+   Duration  3.63s (environment 66%, setup 22%, transform 5%, import 4%, tests 3%, worker 1%)
+

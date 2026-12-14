@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { FLIGHT_JOIN } from '@skysworn/shared';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
@@ -6,6 +7,7 @@ import * as healthService from './services/health.service';
 import * as bookingsService from './services/bookings.service';
 import * as flightsService from './services/flights.service';
 import * as seatsService from './services/seats.service';
+import { lastSocket } from './test/fakeSocket';
 import { buildSeatMap, FLIGHT_ID } from './test/seatMap';
 import { ApiError } from './services/api.client';
 
@@ -76,6 +78,10 @@ describe('App', () => {
       new ApiError(404, 'Vuelo no encontrado'),
     );
     renderAt(`/flights/${FLIGHT_ID}/dashboard`);
+    act(() => {
+      lastSocket().serverSend('connect');
+      lastSocket().serverAck(FLIGHT_JOIN, true);
+    });
     expect(await screen.findByRole('heading', { name: 'Vuelo no encontrado' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver a vuelos' })).toBeInTheDocument();
   });

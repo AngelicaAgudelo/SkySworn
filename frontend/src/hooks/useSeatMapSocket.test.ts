@@ -41,8 +41,7 @@ function handlers(): SeatMapSocketHandlers {
   };
 }
 
-function setup(flightId = FLIGHT_A) {
-  const initial = handlers();
+function setup(flightId = FLIGHT_A, initial: SeatMapSocketHandlers = handlers()) {
   const hook = renderHook(
     ({ id, h }: { id: string; h: SeatMapSocketHandlers }) => useSeatMapSocket(id, h),
     { initialProps: { id: flightId, h: initial } },
@@ -83,6 +82,50 @@ describe('useSeatMapSocket', () => {
 
     act(() => socket.serverSend('connect'));
     expect(h.onReconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the connection once the server acknowledges the join, and its loss on disconnect', () => {
+    const onConnectionChange = vi.fn();
+    const { socket } = setup(FLIGHT_A, { ...handlers(), onConnectionChange });
+
+    act(() => socket.serverSend('connect'));
+    expect(onConnectionChange).not.toHaveBeenCalled();
+    act(() => socket.serverAck(FLIGHT_JOIN, true));
+    expect(onConnectionChange).toHaveBeenLastCalledWith(true);
+
+    act(() => socket.serverSend('disconnect', 'transport close'));
+    expect(onConnectionChange).toHaveBeenLastCalledWith(false);
+
+    act(() => socket.serverSend('connect'));
+    act(() => socket.serverAck(FLIGHT_JOIN, true));
+    expect(onConnectionChange.mock.calls).toEqual([[true], [false], [true]]);
+  });
+
+  it('still reports the connection when the server rejects the join', () => {
+    const onConnectionChange = vi.fn();
+    const { socket } = setup(FLIGHT_A, { ...handlers(), onConnectionChange });
+    act(() => socket.serverSend('connect'));
+    act(() => socket.serverAck(FLIGHT_JOIN, false));
+    expect(onConnectionChange).toHaveBeenCalledWith(true);
+  });
+
+  it('reports nothing once unmounted, even for a late acknowledgement', () => {
+    const onConnectionChange = vi.fn();
+    const { hook, socket } = setup(FLIGHT_A, { ...handlers(), onConnectionChange });
+    act(() => socket.serverSend('connect'));
+    hook.unmount();
+    socket.serverAck(FLIGHT_JOIN, true);
+    expect(onConnectionChange).not.toHaveBeenCalled();
+  });
+
+  it('works without the optional connection and reconnect handlers', () => {
+    const { onReconnect: _unused, ...required } = handlers();
+    const { socket } = setup(FLIGHT_A, required);
+    act(() => socket.serverSend('connect'));
+    act(() => socket.serverAck(FLIGHT_JOIN, true));
+    act(() => socket.serverSend('disconnect', 'transport close'));
+    act(() => socket.serverSend('connect'));
+    expect(sent(socket, FLIGHT_JOIN)).toHaveLength(2);
   });
 
   it('forwards seat and status events to the latest handlers without reconnecting', () => {

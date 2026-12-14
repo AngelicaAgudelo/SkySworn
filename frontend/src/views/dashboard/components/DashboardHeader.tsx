@@ -5,8 +5,15 @@ import { buttonClassName } from '../../../components/ui/buttonStyles';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { seatMapPath } from '../../../routes';
 import { formatDepartureDay, formatTime } from '../../flights/format';
+import { ConnectionIndicator, type ConnectionState } from './ConnectionIndicator';
 
-export function DashboardHeader({ flight }: { flight: OccupancyFlightDTO }) {
+export function DashboardHeader({
+  flight,
+  connection,
+}: {
+  flight: OccupancyFlightDTO;
+  connection: ConnectionState;
+}) {
   return (
     <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="flex flex-col gap-2">
@@ -29,15 +36,15 @@ export function DashboardHeader({ flight }: { flight: OccupancyFlightDTO }) {
           </span>
         </p>
       </div>
-      <Link
-        to={seatMapPath(flight.id, 1)}
-        className={buttonClassName(
-          'secondary',
-          'shrink-0 self-start whitespace-nowrap md:self-auto',
-        )}
-      >
-        Ver mapa de asientos
-      </Link>
+      <div className="flex shrink-0 items-center gap-4">
+        <ConnectionIndicator state={connection} />
+        <Link
+          to={seatMapPath(flight.id, 1)}
+          className={buttonClassName('secondary', 'whitespace-nowrap')}
+        >
+          Ver mapa de asientos
+        </Link>
+      </div>
     </header>
   );
 }

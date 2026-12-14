@@ -231,7 +231,7 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 - `docker compose restart backend` → "Reconectando…" → "En vivo", con números iguales a `curl`.
 - `seat-expiry.spec.ts` en verde en N corridas repetidas, con la salida guardada.
 
-### Checklist de completitud S3
+### Checklist de completitud S3 — aprobado (2026-12-14, con A6–A9 y las decisiones D1 a D8)
 - [ ] Reducers puros, idempotentes y con el invariante, probados.
 - [ ] Buffer inicial y de resincronización (Q5), vencimiento local (Q4) y feed de 20 sin ruido (Q6).
 - [ ] Indicador de conexión con `onConnectionChange` (Q13) y aviso de 503 en la resincronización (Q12).
