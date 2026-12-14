@@ -92,11 +92,11 @@ Todo en `docs/booking-confirmation/reports/evidence/s4/`:
 | K4. `seat.booked` sobre un asiento propio usa el texto "Ya no tienes reservado…" (D7) | Sin texto nuevo; es la misma pérdida con el mismo enlace | Checklist (2026-12-13) |
 | K6. El Playwright de SOLD_OUT usa el vuelo casi lleno del día +11, y la compra en vivo usa BOG → CTG del día +12 | Ninguna otra spec usa esos días, así que la BD compartida de e2e no afecta a las demás | Checklist (2026-12-13) |
 | K7. Orden: commit → limpieza → `seat.booked` → `flight.status_changed`; `availability_changed` llega al final | Los asientos se ven ocupados antes del aviso de agotado; el cupo depende de una consulta asíncrona | Checklist (2026-12-13) |
-| K8 (nueva). En la lista, el SOLD_OUT se ve como toast "Vuelo X ahora está Agotado" y no como insignia en la tarjeta | Q16 de HU2 oculta la tarjeta cuando sus últimos asientos quedan bloqueados, antes de la compra; no se cambió ese comportamiento aprobado. La insignia "Agotado" sí aparece en el mapa de asientos | Pendiente de revisión humana |
-| Refactor de pruebas: `lockSeats`, `cardTitle` y la compra completa pasan a `frontend/e2e/support/booking.ts`, y `booking.spec.ts` los usa | Evita duplicar el flujo de compra en dos specs | Pendiente de revisión humana |
+| K8 (nueva). En la lista, el SOLD_OUT se ve como toast "Vuelo X ahora está Agotado" y no como insignia en la tarjeta | Q16 de HU2 oculta la tarjeta cuando sus últimos asientos quedan bloqueados, antes de la compra; no se cambió ese comportamiento aprobado. La insignia "Agotado" sí aparece en el mapa de asientos | Revisión humana (2026-12-13) |
+| Refactor de pruebas: `lockSeats`, `cardTitle` y la compra completa pasan a `frontend/e2e/support/booking.ts`, y `booking.spec.ts` los usa | Evita duplicar el flujo de compra en dos specs | Revisión humana (2026-12-13) |
 
 ### 6.1 Aprobaciones
-Checklist de S4 y K1 a K7 aprobados (2026-12-13). K8 y el refactor de los helpers de Playwright quedan para la revisión de este reporte.
+Checklist de S4 y K1 a K7 aprobados (2026-12-13). Revisión humana realizada (2026-12-13): K8, el refactor de los helpers de Playwright y la deuda de la sección 7 aprobados; los dos ajustes de UX (aviso de vuelo agotado en el mapa y posición del toast en la lista) pasan a S5. **S4 cerrada sin pendientes.**
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |

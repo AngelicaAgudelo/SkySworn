@@ -1,6 +1,6 @@
 # Plan de implementación: HU3, confirmación y procesamiento de la reserva
 
-> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13), **S3 cerrada** (2026-12-13), **S4 ejecutada** (2026-12-13, pendiente de revisión humana) y S5 **⏳ pendiente de ejecución**.
+> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13), **S3 cerrada** (2026-12-13), **S4 cerrada** (2026-12-13) y S5 **⏳ pendiente de ejecución**.
 
 ## 0. Contexto
 La HU3 se construye sobre el monorepo de HU1 y HU2:
@@ -311,7 +311,7 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | Compra de los 4 asientos libres del vuelo casi lleno (A10) | SOLD_OUT en la BD y en la lista de vuelos, en vivo |
 | Manual: PATCH del simulador a CANCELLED con el checkout abierto | pago deshabilitado y aviso con enlace |
 
-### Checklist de completitud S4 — aprobado (2026-12-13, con K1 a K7), ✅ ejecutado (2026-12-13, ver `reports/slice-04-report.md`; pendiente de revisión humana)
+### Checklist de completitud S4 — aprobado (2026-12-13, con K1 a K7), ✅ ejecutado y cerrado (2026-12-13, ver `reports/slice-04-report.md`; K8, el refactor de los helpers de Playwright y la deuda aprobados, con los dos ajustes de UX llevados a S5)
 - [x] `seat.booked` llega solo a la sala del vuelo, con los `seatIds` comprados
 - [x] `flight.availability_changed` se recalcula con cada compra
 - [x] SOLD_OUT automático cuando todos los asientos quedan BOOKED (Q3), en la BD y en vivo
@@ -367,6 +367,9 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | La misma `idempotency-key` con un body distinto devuelve la reserva existente, sin detectar el cambio | Q2 | Baja |
 | En pantallas angostas, el contador y el resumen de compra no quedan a la vista al bajar por el formulario del checkout (T5.1) | S1 | Media |
 | "Confirmar y pagar" deshabilitado no dice qué falta; los errores aparecen al salir de cada campo | S1 | Baja (S5) |
+| El mapa de un vuelo agotado solo muestra la insignia "Agotado", sin un aviso como el de cancelación | S4 | Baja (S5) |
+| El toast de la lista de vuelos aparece sobre la última tarjeta, a media altura en pantallas de 900 px | S4 (HU1) | Baja (S5) |
+| Si falla la limpieza post-commit en Redis, el cupo publicado queda por debajo del real hasta el TTL (K5) | S4 | Baja |
 | Heredadas de HU2: SCAN por vuelo, sin control de orden de los eventos, PATCH del simulador sin autenticación | HU2 §4 | Baja / Alta en producción |
 
 ## 5. Verificación de este entregable (documentación)
