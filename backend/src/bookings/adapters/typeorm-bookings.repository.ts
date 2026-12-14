@@ -33,6 +33,13 @@ const PNR_UNIQUE_CONSTRAINT = 'uq_bookings_pnr_code';
 const IDEMPOTENCY_UNIQUE_CONSTRAINT = 'uq_bookings_idempotency_key';
 const SEAT_UNIQUE_CONSTRAINT = 'uq_booking_items_seat_id';
 
+/** Q3: only when no seat of the flight is left out of BOOKED; temporary locks do not count. */
+const SELL_OUT_SQL = `
+  UPDATE flights SET status = $2, updated_at = now()
+  WHERE id = $1
+    AND NOT EXISTS (SELECT 1 FROM seats WHERE flight_id = $1 AND status <> $3)
+  RETURNING updated_at AS "updatedAt"`;
+
 const byCabinOrder = (a: Seat, b: Seat) =>
   a.rowNumber - b.rowNumber || a.columnLetter.localeCompare(b.columnLetter);
 
@@ -141,7 +148,7 @@ export class TypeormBookingsRepository implements BookingsRepositoryPort {
       const existing = await this.findStoredByIdempotencyKey(manager, booking.idempotencyKey);
       if (existing) {
         if (existing.sessionHash !== booking.sessionHash) throw new IdempotencyKeyConflictError();
-        return { booking: existing.booking, created: false };
+        return { booking: existing.booking, created: false, soldOutAt: null };
       }
 
       if (!isBookableFlightStatus(flight.status)) throw new FlightNotBookableError();
@@ -160,12 +167,24 @@ export class TypeormBookingsRepository implements BookingsRepositoryPort {
         .set({ status: SeatStatus.BOOKED, version: () => 'version + 1' })
         .where('id IN (:...seatIds)', { seatIds })
         .execute();
+      const soldOutAt = await this.sellOutIfFull(manager, booking.flightId);
 
       const confirmation = (await this.findConfirmation(manager, {
         id: bookingId,
       })) as BookingConfirmationDTO;
-      return { booking: confirmation, created: true };
+      return { booking: confirmation, created: true, soldOutAt };
     });
+  }
+
+  /** Runs inside the purchase transaction, with the flight row already locked. */
+  private async sellOutIfFull(manager: EntityManager, flightId: string): Promise<string | null> {
+    // A raw UPDATE … RETURNING resolves to [rows, affectedCount] on PostgreSQL.
+    const [rows] = (await manager.query(SELL_OUT_SQL, [
+      flightId,
+      FlightStatus.SOLD_OUT,
+      SeatStatus.BOOKED,
+    ])) as [Array<{ updatedAt: Date }>, number];
+    return rows.length > 0 ? rows[0].updatedAt.toISOString() : null;
   }
 
   findByPnr(pnrCode: string, sessionHash: string): Promise<BookingConfirmationDTO | null> {

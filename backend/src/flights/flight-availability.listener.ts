@@ -2,9 +2,11 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import {
   FLIGHT_AVAILABILITY_CHANGED,
+  SEAT_BOOKED,
   SEAT_LOCKED,
   SEAT_RELEASED,
   type FlightAvailabilityChangedPayload,
+  type SeatBookedPayload,
   type SeatLockedPayload,
   type SeatReleasedPayload,
 } from '@skysworn/shared';
@@ -13,8 +15,8 @@ import { availableSeats } from './flights.mapper';
 import { FlightsRepository } from './flights.repository';
 
 /**
- * Turns every lock change, whoever caused it (a request or the expiration worker), into the
- * flight's new seat count for the flights feed (A1).
+ * Turns every lock change, whoever caused it (a request or the expiration worker), and every
+ * purchase into the flight's new seat count for the flights feed (A1).
  */
 @Injectable()
 export class FlightAvailabilityListener {
@@ -33,6 +35,11 @@ export class FlightAvailabilityListener {
 
   @OnEvent(SEAT_RELEASED)
   onSeatReleased({ flightId }: SeatReleasedPayload): Promise<void> {
+    return this.publish(flightId);
+  }
+
+  @OnEvent(SEAT_BOOKED)
+  onSeatBooked({ flightId }: SeatBookedPayload): Promise<void> {
     return this.publish(flightId);
   }
 

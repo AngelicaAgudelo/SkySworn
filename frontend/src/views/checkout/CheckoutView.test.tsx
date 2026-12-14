@@ -6,6 +6,7 @@ import {
   FLIGHT_STATUS_CHANGED,
   FlightStatus,
   hashSessionId,
+  SEAT_BOOKED,
   SEAT_LOCKED,
   SEAT_RELEASED,
   SeatReleaseReason,
@@ -419,6 +420,29 @@ describe('CheckoutView — losing the locks', () => {
     await expectLockedOut('Ya no tienes reservados los asientos 1A y 10C');
   });
 
+  it('a seat.booked of an own seat (bought in another tab) locks the payment out (S4)', async () => {
+    const { socket } = await openCheckout();
+
+    act(() => socket.serverSend(SEAT_BOOKED, { flightId: FLIGHT_ID, seatIds: [seatId('10C')] }));
+
+    await expectLockedOut('Ya no tienes reservado el asiento 10C');
+  });
+
+  it('a seat.booked of other seats or another flight changes nothing (S4)', async () => {
+    const { socket } = await openCheckout();
+
+    act(() => {
+      socket.serverSend(SEAT_BOOKED, { flightId: FLIGHT_ID, seatIds: [seatId('5D')] });
+      socket.serverSend(SEAT_BOOKED, {
+        flightId: '33333333-3333-4333-8333-333333333333',
+        seatIds: [seatId('1A')],
+      });
+    });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(payButton()).toBeInTheDocument();
+  });
+
   it('ignores events about other seats or other flights', async () => {
     const { socket } = await openCheckout();
     const elsewhere = '33333333-3333-4333-8333-333333333333';
@@ -576,6 +600,27 @@ describe('CheckoutView — purchase (S2)', () => {
       sessionId: SESSION_ID,
       idempotencyKey: expect.stringMatching(UUID_V4),
     });
+
+    await act(async () => resolve({ pnrCode: 'ABC234' } as BookingConfirmationDTO));
+
+    expect(await screen.findByText('Boleto /bookings/ABC234')).toBeInTheDocument();
+  });
+
+  it('the seat.booked of its own purchase, arriving before the answer, is not a loss (K2)', async () => {
+    const { socket } = await openFilled();
+    let resolve!: (value: BookingConfirmationDTO) => void;
+    vi.spyOn(bookingsService, 'createBooking').mockReturnValue(new Promise((r) => (resolve = r)));
+
+    await userEvent.click(payButton());
+    act(() =>
+      socket.serverSend(SEAT_BOOKED, {
+        flightId: FLIGHT_ID,
+        seatIds: [seatId('1A'), seatId('10C')],
+      }),
+    );
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(payButton()).toHaveAttribute('aria-busy', 'true');
 
     await act(async () => resolve({ pnrCode: 'ABC234' } as BookingConfirmationDTO));
 

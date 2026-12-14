@@ -1,10 +1,15 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
+  FLIGHT_STATUS_CHANGED,
   FlightStatus,
   hashSessionId,
+  SEAT_BOOKED,
   seatPrice,
   type BookingConfirmationDTO,
+  type FlightStatusChangedPayload,
+  type SeatBookedPayload,
 } from '@skysworn/shared';
 import type { EnvironmentVariables } from '../common/config/env.validation';
 import { SEAT_LOCK_PORT, type SeatLockPort } from '../seats/ports/seat-lock.port';
@@ -30,7 +35,7 @@ import {
 /** Spec §3: a PNR that collides is drawn again, up to 5 times in all. */
 export const PNR_MAX_ATTEMPTS = 5;
 
-export type CreateBookingResult = ConfirmBookingResult;
+export type CreateBookingResult = Pick<ConfirmBookingResult, 'booking' | 'created'>;
 
 @Injectable()
 export class BookingsService {
@@ -40,11 +45,13 @@ export class BookingsService {
     @Inject(BOOKINGS_REPOSITORY) private readonly repository: BookingsRepositoryPort,
     @Inject(SEAT_LOCK_PORT) private readonly seatLocks: SeatLockPort,
     private readonly config: ConfigService<EnvironmentVariables, true>,
+    private readonly events: EventEmitter2,
   ) {}
 
   /**
    * Q2 steps 1 to 4: idempotency lookup → flight & seats exist and flight is bookable →
-   * the session holds every Redis lock → one transaction → locks released only when created.
+   * the session holds every Redis lock → one transaction → locks released and events emitted
+   * only when created.
    */
   async create(
     request: CreateBookingDto,
@@ -107,10 +114,11 @@ export class BookingsService {
       items,
     });
 
-    if (result.created) {
-      await this.releaseLocksAfterCommit(flightId, sessionId, seatIds, result.booking.pnrCode);
-    }
-    return result;
+    if (!result.created) return { booking: result.booking, created: false };
+
+    await this.releaseLocksAfterCommit(flightId, sessionId, seatIds, result.booking.pnrCode);
+    this.announce(flightId, seatIds, result.soldOutAt);
+    return { booking: result.booking, created: true };
   }
 
   /** The same 404 for an unknown PNR and for one of another session (spec §6). */
@@ -120,10 +128,26 @@ export class BookingsService {
     return booking;
   }
 
+  /**
+   * A5 and K7: after the cleanup, whether it worked or not, the seats turn BOOKED for every
+   * client first; a sold-out flight is announced after them.
+   */
+  private announce(flightId: string, seatIds: string[], soldOutAt: string | null): void {
+    const booked: SeatBookedPayload = { flightId, seatIds };
+    this.events.emit(SEAT_BOOKED, booked);
+    if (!soldOutAt) return;
+    const soldOut: FlightStatusChangedPayload = {
+      flightId,
+      status: FlightStatus.SOLD_OUT,
+      updatedAt: soldOutAt,
+    };
+    this.events.emit(FLIGHT_STATUS_CHANGED, soldOut);
+  }
+
   /** X4: a collision aborts the whole transaction, so each attempt runs it again. */
   private async confirmWithUniquePnr(
     booking: Omit<NewBooking, 'pnrCode'>,
-  ): Promise<CreateBookingResult> {
+  ): Promise<ConfirmBookingResult> {
     for (let attempt = 1; attempt <= PNR_MAX_ATTEMPTS; attempt += 1) {
       try {
         return await this.repository.confirm({ ...booking, pnrCode: generatePnr() });
@@ -134,7 +158,7 @@ export class BookingsService {
             if (existing.sessionHash !== booking.sessionHash) {
               throw new IdempotencyKeyConflictError();
             }
-            return { booking: existing.booking, created: false };
+            return { booking: existing.booking, created: false, soldOutAt: null };
           }
           throw error;
         }

@@ -8,6 +8,7 @@ import {
   SeatStatus,
   type FlightSeatMapDTO,
   type FlightStatusChangedPayload,
+  type SeatBookedPayload,
   type SeatDTO,
   type SeatLockedPayload,
   type SeatReleasedPayload,
@@ -30,7 +31,7 @@ import { SeatLegend } from './components/SeatLegend';
 import { SeatMapSkeleton } from './components/SeatMapSkeleton';
 import { expiryMessage, formatSeatList } from './lockMessages';
 import { seatAppearance } from './seatAppearance';
-import { applySeatLocked, applySeatReleased, findSeat } from './seatEvents';
+import { applySeatBooked, applySeatLocked, applySeatReleased, findSeat } from './seatEvents';
 
 type ViewState =
   | { kind: 'loading' }
@@ -221,6 +222,19 @@ export function SeatMapView() {
     if (payload.reason === SeatReleaseReason.EXPIRED) showToast(expiryMessage([seat.seatNumber]));
   };
 
+  /** Every purchased seat gets the transition, own ones too: they were bought somewhere else. */
+  const handleSeatBooked = (payload: SeatBookedPayload) => {
+    const map = liveMap(payload.flightId);
+    if (!map) return;
+    const changed = payload.seatIds.filter((id) => {
+      const seat = findSeat(map, id);
+      return seat !== undefined && seat.status !== SeatStatus.BOOKED;
+    });
+    if (changed.length === 0) return;
+    updateMap((latest) => applySeatBooked(latest, payload));
+    changed.forEach((id) => highlight(id));
+  };
+
   const handleStatusChanged = ({ flightId: changed, status }: FlightStatusChangedPayload) => {
     if (!liveMap(changed)) return;
     updateMap((latest) => ({ ...latest, status }));
@@ -259,6 +273,7 @@ export function SeatMapView() {
   useSeatMapSocket(flightId, {
     onSeatLocked: handleSeatLocked,
     onSeatReleased: handleSeatReleased,
+    onSeatBooked: handleSeatBooked,
     onStatusChanged: handleStatusChanged,
     onReconnect: handleReconnect,
   });

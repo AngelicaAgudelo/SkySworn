@@ -17,10 +17,12 @@ import {
   FLIGHTS_FEED_ROOM,
   FLIGHTS_SUBSCRIBE,
   FLIGHTS_UNSUBSCRIBE,
+  SEAT_BOOKED,
   SEAT_LOCKED,
   SEAT_RELEASED,
   type FlightAvailabilityChangedPayload,
   type FlightStatusChangedPayload,
+  type SeatBookedPayload,
   type SeatLockedPayload,
   type SeatReleasedPayload,
 } from '@skysworn/shared';
@@ -95,6 +97,12 @@ export class RealtimeGateway {
   broadcastSeatReleased(payload: SeatReleasedPayload): void {
     const { flightId, seatId, reason } = payload;
     this.server.to(flightRoom(flightId)).emit(SEAT_RELEASED, { flightId, seatId, reason });
+  }
+
+  @OnEvent(SEAT_BOOKED)
+  broadcastSeatBooked(payload: SeatBookedPayload): void {
+    const { flightId, seatIds } = payload;
+    this.server.to(flightRoom(flightId)).emit(SEAT_BOOKED, { flightId, seatIds });
   }
 
   @OnEvent(FLIGHT_AVAILABILITY_CHANGED)

@@ -1,0 +1,106 @@
+FAIL e2e test/bookings-realtime.e2e-spec.ts (65.367 s)
+  Booking real-time events (e2e, real socket.io clients)
+    seat.booked
+      × reaches only the members of flight:{id}, with every purchased seat (20010 ms)
+      × is not sent again by an idempotent replay (139 ms)
+      √ is not sent when the purchase is rejected (409, lock of another session) (41 ms)
+    flight.availability_changed
+      × reaches flights:feed with the seats left after the purchase (20008 ms)
+    automatic SOLD_OUT (Q3)
+      × buying the last seats sells the flight out in PostgreSQL and in both rooms (20012 ms)
+      × a sold-out flight is listed as SOLD_OUT by the API (105 ms)
+      √ with seats still free, the flight keeps its status and no status change is sent (65 ms)
+      √ seats held by another session do not count as sold: the flight is not SOLD_OUT (84 ms)
+      √ an idempotent replay of the sold-out purchase answers 200 and sends nothing (76 ms)
+
+  ● Booking real-time events (e2e, real socket.io clients) › seat.booked › reaches only the members of flight:{id}, with every purchased seat
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      205 |
+      206 |   describe('seat.booked', () => {
+    > 207 |     it('reaches only the members of flight:{id}, with every purchased seat', async () => {
+          |     ^
+      208 |       const { flight, free } = await newFlight(6, 0);
+      209 |       const other = await newFlight(6, 0);
+      210 |       const sessionId = randomUUID();
+
+      at test/bookings-realtime.e2e-spec.ts:207:5
+      at test/bookings-realtime.e2e-spec.ts:206:3
+      at Object.<anonymous> (test/bookings-realtime.e2e-spec.ts:39:1)
+
+  ● Booking real-time events (e2e, real socket.io clients) › seat.booked › is not sent again by an idempotent replay
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      246 |       await drain(member);
+      247 |
+    > 248 |       expect(received.filter(([event]) => event === SEAT_BOOKED)).toHaveLength(1);
+          |                                                                   ^
+      249 |     });
+      250 |
+      251 |     it('is not sent when the purchase is rejected (409, lock of another session)', async () => {
+
+      at Object.<anonymous> (test/bookings-realtime.e2e-spec.ts:248:67)
+
+  ● Booking real-time events (e2e, real socket.io clients) › flight.availability_changed › reaches flights:feed with the seats left after the purchase
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      263 |
+      264 |   describe('flight.availability_changed', () => {
+    > 265 |     it('reaches flights:feed with the seats left after the purchase', async () => {
+          |     ^
+      266 |       // 10 seats, 2 BOOKED; 2 bought now and 1 held by another session → 10 − 4 − 1 = 5.
+      267 |       const { flight, free } = await newFlight(10, 2);
+      268 |       const buyer = randomUUID();
+
+      at test/bookings-realtime.e2e-spec.ts:265:5
+      at test/bookings-realtime.e2e-spec.ts:264:3
+      at Object.<anonymous> (test/bookings-realtime.e2e-spec.ts:39:1)
+
+  ● Booking real-time events (e2e, real socket.io clients) › automatic SOLD_OUT (Q3) › buying the last seats sells the flight out in PostgreSQL and in both rooms
+
+    thrown: "Exceeded timeout of 20000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      279 |
+      280 |   describe('automatic SOLD_OUT (Q3)', () => {
+    > 281 |     it('buying the last seats sells the flight out in PostgreSQL and in both rooms', async () => {
+          |     ^
+      282 |       const { flight, free } = await newFlight(4, 2);
+      283 |       const sessionId = randomUUID();
+      284 |       const seatIds = free.map((seat) => seat.id);
+
+      at test/bookings-realtime.e2e-spec.ts:281:5
+      at test/bookings-realtime.e2e-spec.ts:280:3
+      at Object.<anonymous> (test/bookings-realtime.e2e-spec.ts:39:1)
+
+  ● Booking real-time events (e2e, real socket.io clients) › automatic SOLD_OUT (Q3) › a sold-out flight is listed as SOLD_OUT by the API
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "SOLD_OUT"
+    Received: "SCHEDULED"
+
+      318 |
+      319 |       const seatMap = await request(url).get(`/api/flights/${flight.id}/seats`).expect(200);
+    > 320 |       expect(seatMap.body.status).toBe(FlightStatus.SOLD_OUT);
+          |                                   ^
+      321 |     });
+      322 |
+      323 |     it('with seats still free, the flight keeps its status and no status change is sent', async () => {
+
+      at Object.<anonymous> (test/bookings-realtime.e2e-spec.ts:320:35)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 4 passed, 9 total
+Snapshots:   0 total
+Time:        65.454 s
+Ran all test suites matching /test\\bookings-realtime.e2e-spec.ts/i.

@@ -13,6 +13,7 @@ import {
   type FlightStatusChangedPayload,
   type PaymentInput,
   type SeatDTO,
+  type SeatBookedPayload,
   type SeatLockedPayload,
   type SeatReleasedPayload,
 } from '@skysworn/shared';
@@ -173,6 +174,18 @@ export function CheckoutView() {
     if (lockedBy !== state.sessionHash) markLost([seatId], 'gone');
   };
 
+  /**
+   * K2: while this tab's own purchase is in flight (or done), its seats arrive here as
+   * `seat.booked` before the answer does; that is not a loss.
+   */
+  const handleSeatBooked = ({ flightId: changed, seatIds }: SeatBookedPayload) => {
+    if (submittingRef.current) return;
+    markLost(
+      seatIds.filter((seatId) => isHeld(changed, seatId)),
+      'gone',
+    );
+  };
+
   const handleStatusChanged = ({ flightId: changed, status }: FlightStatusChangedPayload) => {
     if (changed !== flightId) return;
     setState((current) =>
@@ -202,6 +215,7 @@ export function CheckoutView() {
   useSeatMapSocket(flightId, {
     onSeatLocked: handleSeatLocked,
     onSeatReleased: handleSeatReleased,
+    onSeatBooked: handleSeatBooked,
     onStatusChanged: handleStatusChanged,
     onReconnect: handleReconnect,
   });

@@ -23,6 +23,8 @@ export interface StoredBooking {
 export interface ConfirmBookingResult {
   booking: BookingConfirmationDTO;
   created: boolean;
+  /** ISO 8601 `updated_at` of the flight when this purchase sold it out (Q3), else `null`. */
+  soldOutAt: string | null;
 }
 
 export interface NewBookingItem {

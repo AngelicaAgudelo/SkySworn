@@ -1,53 +1,15 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import type { FlightSearchResponseDTO } from '@skysworn/shared';
-import { E2E_API_URL } from './support/env';
-import { dayFromToday } from './support/flights';
+import { expect, test } from '@playwright/test';
+import { cardTitle, flightsOn, lockSeats } from './support/booking';
 
 /** BOG → CLO on a day no other spec uses: a purchase books its seats for the rest of the run (X8). */
 const BOOKING_DAY = 13;
-
-async function flightIdForDay(request: APIRequestContext, days: number): Promise<string> {
-  const res = await request.get(`${E2E_API_URL}/flights`, {
-    params: {
-      tripType: 'ONE_WAY',
-      origin: 'BOG',
-      destination: 'CLO',
-      departureDate: dayFromToday(days),
-    },
-  });
-  expect(res.ok()).toBe(true);
-  const { outbound } = (await res.json()) as FlightSearchResponseDTO;
-  expect(outbound.length).toBeGreaterThan(0);
-  return outbound[0].id;
-}
-
-/** Locks the first `count` available seats and returns their labels, e.g. `Asiento 1A, Business`. */
-async function lockSeats(page: Page, count: number): Promise<string[]> {
-  const available = page.getByRole('button', { name: /, disponible$/ });
-  await expect(available.first()).toBeVisible();
-  const names = (
-    await available.evaluateAll((buttons) =>
-      buttons.map((b) => b.getAttribute('aria-label') as string),
-    )
-  )
-    .slice(0, count)
-    .map((name) => name.replace(/, disponible$/, ''));
-  for (const name of names) {
-    await page.getByRole('button', { name: `${name}, disponible` }).click();
-    await expect(page.getByRole('button', { name: `${name}, seleccionado por ti` })).toBeVisible();
-  }
-  return names;
-}
-
-/** `Asiento 3A, Business` → `3A — Business`, the title of its checkout card. */
-const cardTitle = (name: string) => name.replace(/^Asiento (\w+), (\w+)$/, '$1 — $2');
 
 test.describe('purchase and digital ticket (HU3 S2)', () => {
   test('locks → checkout with 1 bag → pays with 4242… → ticket with PNR → F5 keeps it → seats BOOKED', async ({
     page,
     request,
   }) => {
-    const flightId = await flightIdForDay(request, BOOKING_DAY);
+    const [{ id: flightId }] = await flightsOn(request, 'BOG', 'CLO', BOOKING_DAY);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`/flights/${flightId}/seats?passengers=2`);
     const seats = await lockSeats(page, 2);
