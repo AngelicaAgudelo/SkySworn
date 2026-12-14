@@ -1,6 +1,6 @@
 # Plan de implementación: HU4, dashboard de estado del vuelo
 
-> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa. **S1 cerrada** (2026-12-13, ver `reports/slice-01-report.md`). **S2 cerrada** (2026-12-14, ver `reports/slice-02-report.md`). **S3 cerrada** (2026-12-14, ver `reports/slice-03-report.md`). **S4 ejecutada** (2026-12-14, ver `reports/slice-04-report.md`; pendiente de revisión humana).
+> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa. **S1 cerrada** (2026-12-13, ver `reports/slice-01-report.md`). **S2 cerrada** (2026-12-14, ver `reports/slice-02-report.md`). **S3 cerrada** (2026-12-14, ver `reports/slice-03-report.md`). **S4 cerrada** (2026-12-14, ver `reports/slice-04-report.md`). **HU4 cerrada** (2026-12-14): DoD del spec completo; el PR lo abre la persona responsable.
 
 ## 0. Contexto
 La HU4 se construye sobre el monorepo de HU1 a HU3: NestJS + TypeORM + ioredis, React + Vite + Tailwind y `@skysworn/shared`. No hay tablas nuevas ni protocolos WebSocket nuevos. Se divide en **4 etapas verticales y lineales**, cada una demostrable de punta a punta. El método es **TDD** (rojo → verde → refactor) más **Verification-First**: ninguna etapa empieza sin su checklist aprobado ni se cierra sin evidencia.
@@ -261,7 +261,7 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 - La suite completa del gate, más `npm run test:e2e:web -- --workers=1` con `axe`.
 - Cobertura por carpeta.
 
-### Checklist de completitud S4 = DoD del spec — aprobado (2026-12-14, con X1 a X12, `useServiceHealth` para el pie y la barra global en su propia fila), ✅ ejecutado (2026-12-14, ver `reports/slice-04-report.md`; D-S4-1 a D-S4-5 pendientes de revisión)
+### Checklist de completitud S4 = DoD del spec — aprobado (2026-12-14, con X1 a X12, `useServiceHealth` para el pie y la barra global en su propia fila), ✅ ejecutado y cerrado (2026-12-14, ver `reports/slice-04-report.md`; D-S4-1 a D-S4-5 y la prueba de `health.service` aprobadas)
 - [x] `/metrics` con 200, 400, 404 y 503, y el invariante siempre.
 - [x] Sincronización en vivo de los 4 eventos (manual y expirado) en dos pestañas reales.
 - [x] Docker desde cero, consola limpia y `check:hex` = 0.

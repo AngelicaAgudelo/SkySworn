@@ -105,15 +105,15 @@ Todo en `docs/flight-status-dashboard/reports/evidence/s4/`:
 | X3. axe en 5 estados (no solo el normal) | El spec pide 0 violaciones en `FlightDashboardView`; los estados con aviso, banner o error tienen su propio marcado | Checklist S4 (2026-12-14) |
 | X9. La demo agrega el vencimiento por tiempo y el agotado | El DoD pide los 4 eventos "manual y expirado" en dos pestañas reales | Checklist S4 |
 | Opción 1. "Demanda activa" va en la fila de la barra global, no en la tarjeta de ocupación | La barra pinta ocupados + bloqueados, que es justamente la demanda; así las 4 tarjetas KPI tienen el mismo alto | Checklist S4 |
-| D-S4-1 (nueva). La fila de demanda muestra el total de asientos ("120 asientos") | Es el denominador de la barra y no aparecía en ningún otro lugar del resumen global; replica el encabezado de las tarjetas por cabina | Pendiente de revisión |
-| D-S4-2 (nueva). Cada tarjeta se resalta solo con su propio valor (`occupancy` y `demand` por separado) | Con la demanda en su propia fila, un bloqueo que no cambia la ocupación confirmada ya no debe resaltar esa tarjeta | Pendiente de revisión |
-| D-S4-3 (nueva). "Sin sincronizar" se provoca cortando el socket desde Playwright (`routeWebSocket` + `route`), no con `context.setOffline` | `setOffline` no cierra un WebSocket abierto en Chromium (se midió: el indicador siguió "En vivo" 15 s); detener el backend o Redis de pruebas afectaría a otras specs | Pendiente de revisión |
-| D-S4-4 (nueva). El criterio de "`spec.md` sin cambios" es `git diff HEAD` más su historial (un solo commit, `3bc6db3`) | `spec.md` se creó en esta rama: contra `main` siempre aparece como archivo nuevo | Pendiente de revisión |
-| D-S4-5 (nueva). Las capturas a 640 px salen de Chrome real vía Playwright, no de la ventana de la demo | `resize_window` no tuvo efecto en esta sesión de Chrome (`innerWidth` siguió en 1821, igual que en S3) | Pendiente de revisión |
+| D-S4-1 (nueva). La fila de demanda muestra el total de asientos ("120 asientos") | Es el denominador de la barra y no aparecía en ningún otro lugar del resumen global; replica el encabezado de las tarjetas por cabina | Revisión humana (2026-12-14) |
+| D-S4-2 (nueva). Cada tarjeta se resalta solo con su propio valor (`occupancy` y `demand` por separado) | Con la demanda en su propia fila, un bloqueo que no cambia la ocupación confirmada ya no debe resaltar esa tarjeta | Revisión humana (2026-12-14) |
+| D-S4-3 (nueva). "Sin sincronizar" se provoca cortando el socket desde Playwright (`routeWebSocket` + `route`), no con `context.setOffline` | `setOffline` no cierra un WebSocket abierto en Chromium (se midió: el indicador siguió "En vivo" 15 s); detener el backend o Redis de pruebas afectaría a otras specs | Revisión humana (2026-12-14) |
+| D-S4-4 (nueva). El criterio de "`spec.md` sin cambios" es `git diff HEAD` más su historial (un solo commit, `3bc6db3`) | `spec.md` se creó en esta rama: contra `main` siempre aparece como archivo nuevo | Revisión humana (2026-12-14) |
+| D-S4-5 (nueva). Las capturas a 640 px salen de Chrome real vía Playwright, no de la ventana de la demo | `resize_window` no tuvo efecto en esta sesión de Chrome (`innerWidth` siguió en 1821, igual que en S3) | Revisión humana (2026-12-14) |
 
 ### 6.1 Aprobaciones
 - 2026-12-14: checklist de S4, X1 a X12, la opción a) para el pie y la opción 1 para los KPI aprobados antes de empezar.
-- Pendiente: revisión humana de D-S4-1 a D-S4-5.
+- 2026-12-14: revisión humana realizada. D-S4-1 a D-S4-5 aprobadas, junto con la prueba agregada a `services/health.service.ts` después del gate (`f9a1fcf`). **S4 cerrada sin pendientes y, con ella, la HU4.**
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
@@ -125,5 +125,5 @@ Todo en `docs/flight-status-dashboard/reports/evidence/s4/`:
 Las dos deudas bajas de S2 quedan cerradas en S4.
 
 ## 8. Riesgos y siguientes pasos
-- La HU4 queda lista para el PR, que abre manualmente la persona responsable (Q10).
+- **HU4 cerrada** (2026-12-14): S1 a S4 cerradas y el DoD del spec completo. El PR lo abre manualmente la persona responsable (Q10).
 - Los datos de la demo quedan en la BD de desarrollo: SK012-1215 con 4A comprado y SK013-1215 agotado. Con `docker compose down -v` se vuelve al seed.
