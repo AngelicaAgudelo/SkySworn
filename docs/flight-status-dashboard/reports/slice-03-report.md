@@ -81,13 +81,14 @@ Todo en `docs/flight-status-dashboard/reports/evidence/s3/`:
 |---|---|---|
 | D1. El GET (inicial y de resincronización) se dispara con el *ack* del `flight.join`, no con `onReconnect` | `onReconnect` llega antes de entrar a la sala, así que un evento en ese hueco se perdía. Con el *ack*, todo evento posterior a la foto llega al cliente | Checklist S3 (2026-12-14) |
 | D3. `serverTime` no recalibra el reloj | `api.client` ya calibra `serverClock` con el header `Date` de cada respuesta, incluido `/metrics` | Checklist S3 |
-| D-S3-1 (nueva). D4 sin helper SQL: el SOLD_OUT usa el vuelo casi lleno del seed (BOG → MDE 19:45, 4 libres, K6), en el día 13, que ninguna otra spec usa | Es el mismo escenario sin escribir en la BD por fuera del dominio; la pestaña A compra los 4 por la UI y el backend real emite `seat.booked` y SOLD_OUT | Pendiente de revisión |
-| D-S3-2 (nueva). `feedEntryFor(event)` del plan se reemplaza por los `messages` que devuelve cada reducer | El texto depende de lo que **cambió** (p. ej., solo los asientos que no estaban BOOKED), y eso lo sabe el reducer; así la entrada nunca contradice el estado | Pendiente de revisión |
-| D-S3-3 (nueva). `onReconnect` de `useSeatMapSocket` pasa a ser opcional | El dashboard no lo usa (D1); un handler vacío obligatorio sería ruido. Los demás consumidores no cambian | Pendiente de revisión |
-| D-S3-4 (nueva). Se corrigió el script raíz `test:e2e:web`, fuera del alcance de S3 | Los flags de Playwright nunca llegaban (el `--workers=1` del gate tampoco; no tenía efecto porque la config ya fija `workers: 1`). Apareció al reproducir `seat-expiry` con `--repeat-each` | Pendiente de revisión |
+| D-S3-1 (nueva). D4 sin helper SQL: el SOLD_OUT usa el vuelo casi lleno del seed (BOG → MDE 19:45, 4 libres, K6), en el día 13, que ninguna otra spec usa | Es el mismo escenario sin escribir en la BD por fuera del dominio; la pestaña A compra los 4 por la UI y el backend real emite `seat.booked` y SOLD_OUT | Revisión humana (2026-12-14) |
+| D-S3-2 (nueva). `feedEntryFor(event)` del plan se reemplaza por los `messages` que devuelve cada reducer | El texto depende de lo que **cambió** (p. ej., solo los asientos que no estaban BOOKED), y eso lo sabe el reducer; así la entrada nunca contradice el estado | Revisión humana (2026-12-14) |
+| D-S3-3 (nueva). `onReconnect` de `useSeatMapSocket` pasa a ser opcional | El dashboard no lo usa (D1); un handler vacío obligatorio sería ruido. Los demás consumidores no cambian | Revisión humana (2026-12-14) |
+| D-S3-4 (nueva). Se corrigió el script raíz `test:e2e:web`, fuera del alcance de S3 | Los flags de Playwright nunca llegaban (el `--workers=1` del gate tampoco; no tenía efecto porque la config ya fija `workers: 1`). Apareció al reproducir `seat-expiry` con `--repeat-each` | Revisión humana (2026-12-14) |
 
 ### 6.1 Aprobaciones
 - 2026-12-14: checklist de S3, A6–A9 y D1 a D8 aprobados antes de empezar.
+- 2026-12-14: revisión humana realizada. D-S3-1 a D-S3-4 aprobadas y la investigación de `seat-expiry` cerrada: H6 corregida, H1 registrada como hipótesis residual por si la falla reaparece. **S3 cerrada sin pendientes.**
 
 ## 7. Deuda técnica
 **`seat-expiry.spec.ts` (Q9), qué se probó y qué no:**
@@ -104,7 +105,7 @@ H6 es un defecto real y determinista de la prueba, y explica el síntoma de HU3:
 
 | Deuda | Severidad | Slice u objetivo sugerido |
 |---|---|---|
-| `seat-expiry`: si vuelve a fallar, H1 queda como hipótesis abierta (ver arriba) | Baja | Siguiente HU, solo con evidencia nueva |
+| `seat-expiry`: si vuelve a fallar, H1 queda como hipótesis residual (ver arriba) | Baja (aprobada; investigación cerrada) | Siguiente HU, solo con evidencia nueva |
 | El espacio vacío bajo los números de las tarjetas KPI de conteo (deuda de S2) sigue igual, ahora más visible con el anillo de resaltado | Baja (ya aprobada) | S4 |
 | Indicador global del pie (`/health` solo al montar), deuda de S2 | Baja (ya aprobada) | S4 |
 

@@ -1,6 +1,6 @@
 # Plan de implementación: HU4, dashboard de estado del vuelo
 
-> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa. **S1 cerrada** (2026-12-13, ver `reports/slice-01-report.md`). **S2 cerrada** (2026-12-14, ver `reports/slice-02-report.md`). **S3 ejecutada** (2026-12-14, ver `reports/slice-03-report.md`), pendiente de revisión.
+> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa. **S1 cerrada** (2026-12-13, ver `reports/slice-01-report.md`). **S2 cerrada** (2026-12-14, ver `reports/slice-02-report.md`). **S3 cerrada** (2026-12-14, ver `reports/slice-03-report.md`).
 
 ## 0. Contexto
 La HU4 se construye sobre el monorepo de HU1 a HU3: NestJS + TypeORM + ioredis, React + Vite + Tailwind y `@skysworn/shared`. No hay tablas nuevas ni protocolos WebSocket nuevos. Se divide en **4 etapas verticales y lineales**, cada una demostrable de punta a punta. El método es **TDD** (rojo → verde → refactor) más **Verification-First**: ninguna etapa empieza sin su checklist aprobado ni se cierra sin evidencia.
@@ -231,7 +231,7 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 - `docker compose restart backend` → "Reconectando…" → "En vivo", con números iguales a `curl`.
 - `seat-expiry.spec.ts` en verde en N corridas repetidas, con la salida guardada.
 
-### Checklist de completitud S3 — aprobado (2026-12-14, con A6–A9 y las decisiones D1 a D8), ✅ ejecutado (2026-12-14, ver `reports/slice-03-report.md`; D-S3-1 a D-S3-4 pendientes de revisión)
+### Checklist de completitud S3 — aprobado (2026-12-14, con A6–A9 y las decisiones D1 a D8), ✅ ejecutado y cerrado (2026-12-14, ver `reports/slice-03-report.md`; D-S3-1 a D-S3-4 y el cierre de la investigación de `seat-expiry` aprobados)
 - [x] Reducers puros, idempotentes y con el invariante, probados.
 - [x] Buffer inicial y de resincronización (Q5), vencimiento local (Q4) y feed de 20 sin ruido (Q6).
 - [x] Indicador de conexión con `onConnectionChange` (Q13) y aviso de 503 en la resincronización (Q12).
@@ -276,7 +276,7 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 | `SeatMapView` descarta los eventos que llegan antes de su GET inicial (Q5) | Baja | Siguiente HU |
 | `useSeatMapSocket` lo usa también el dashboard; el nombre ya no describe todo su uso | Baja | Renombrar a `useFlightRoomSocket` si aparece un tercer consumidor |
 | El feed es solo en memoria; se pierde con F5 (alcance del spec) | Aceptada | — |
-| `seat-expiry.spec.ts` intermitente (heredada de HU3) | Media | S3: el helper que solo leía WebSocket (H6) está corregido y cubierto; H1 queda abierta solo si la falla reaparece (ver `slice-03-report.md` §7) |
+| `seat-expiry.spec.ts` intermitente (heredada de HU3) | Media | S3: el helper que solo leía WebSocket (H6) está corregido y cubierto; H1 queda registrada como hipótesis residual por si la falla reaparece (ver `slice-03-report.md` §7). Cerrada en S3 |
 | `findFlightSeatInventory` lee el vuelo y los asientos en 2 lecturas sin transacción; un cambio de estado entre ambas solo desfasa el `status` de esa foto | Baja (aprobada en S1) | Aceptada: el dashboard lo corrige con `flight.status_changed` |
 | El indicador global del pie (`App.tsx`) consulta `/health` solo al montar la app y sigue en "Servicio no disponible" cuando Redis ya volvió (visto en S2; existía antes) | Baja (aprobada en S2) | S4 |
 | Espacio vacío bajo el número de las tarjetas KPI de conteo a 1280 px, cuando la tarjeta de ocupación con su barra es más alta | Baja (aprobada en S2) | S4 |
