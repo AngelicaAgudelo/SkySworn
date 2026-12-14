@@ -1,0 +1,73 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend -- --workers=1
+
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test --workers=1
+
+[WebServer] (node:25912) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 58 tests using 1 worker
+
+  ✓   1 [chrome] › e2e\axe-helper.spec.ts:6:1 › the axe audit waits for running transitions instead of measuring mid-fade (3.6s)
+  ✓   2 [chrome] › e2e\booking-realtime.spec.ts:26:3 › real-time purchase (HU3 S4 and the spec §9 two-tab scenario of S5) › tab A searches, locks 2 seats, adds bags, pays and keeps the PNR after F5; tab B sees both seats BOOKED live (5.1s)
+  ✓   3 [chrome] › e2e\booking-realtime.spec.ts:93:3 › real-time purchase (HU3 S4 and the spec §9 two-tab scenario of S5) › buying the last 4 seats sells the flight out: the list and the seat map learn it live (5.9s)
+  ✓   4 [chrome] › e2e\booking.spec.ts:8:3 › purchase and digital ticket (HU3 S2) › locks → checkout with 1 bag → pays with 4242… → ticket with PNR → F5 keeps it → seats BOOKED (4.0s)
+  ✓   5 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (8.5s)
+  ✓   6 [chrome] › e2e\checkout-polish.spec.ts:106:3 › checkout and ticket polish (HU3 S5) › at 1280 × 900 the status toast of the flight list covers no flight card (1.9s)
+  ✓   7 [chrome] › e2e\checkout.spec.ts:32:3 › checkout (HU3 S1) › locks 2 of 2 → "Continuar al pago" → 2 passenger cards, baggage and a live total that survive F5 (2.8s)
+  ✓   8 [chrome] › e2e\checkout.spec.ts:84:3 › checkout (HU3 S1) › a tab without locks on the flight gets the empty state and goes back to the map (1.5s)
+  ✓   9 [chrome] › e2e\dashboard-a11y.spec.ts:80:5 › occupancy dashboard accessibility at 1280 px › live with feed entries: no axe violations and a visible focus on every stop (2.6s)
+  ✓  10 [chrome] › e2e\dashboard-a11y.spec.ts:102:5 › occupancy dashboard accessibility at 1280 px › SOLD_OUT with its banner: no axe violations (2.2s)
+  ✓  11 [chrome] › e2e\dashboard-a11y.spec.ts:117:5 › occupancy dashboard accessibility at 1280 px › 503 on the first load: no axe violations and a visible focus on "Reintentar" (2.4s)
+  ✓  12 [chrome] › e2e\dashboard-a11y.spec.ts:131:5 › occupancy dashboard accessibility at 1280 px › unknown flight: no axe violations (1.9s)
+  ✓  13 [chrome] › e2e\dashboard-a11y.spec.ts:138:5 › occupancy dashboard accessibility at 1280 px › "Sin sincronizar" after a failed resync: no axe violations (3.8s)
+  ✓  14 [chrome] › e2e\dashboard-a11y.spec.ts:80:5 › occupancy dashboard accessibility at 640 px › live with feed entries: no axe violations and a visible focus on every stop (2.8s)
+  ✓  15 [chrome] › e2e\dashboard-a11y.spec.ts:102:5 › occupancy dashboard accessibility at 640 px › SOLD_OUT with its banner: no axe violations (2.4s)
+  ✓  16 [chrome] › e2e\dashboard-a11y.spec.ts:117:5 › occupancy dashboard accessibility at 640 px › 503 on the first load: no axe violations and a visible focus on "Reintentar" (1.9s)
+  ✓  17 [chrome] › e2e\dashboard-a11y.spec.ts:131:5 › occupancy dashboard accessibility at 640 px › unknown flight: no axe violations (2.3s)
+  ✓  18 [chrome] › e2e\dashboard-a11y.spec.ts:138:5 › occupancy dashboard accessibility at 640 px › "Sin sincronizar" after a failed resync: no axe violations (3.3s)
+  ✓  19 [chrome] › e2e\dashboard-realtime.spec.ts:71:3 › occupancy dashboard in real time (spec §9, Q17) › tab B follows tab A locking 2 seats, releasing 1 and buying the other, without reloading (5.0s)
+  ✓  20 [chrome] › e2e\dashboard-realtime.spec.ts:127:3 › occupancy dashboard in real time (spec §9, Q17) › tab B shows the flight sold out live when tab A buys its last seats (4.9s)
+  ✓  21 [chrome] › e2e\dashboard.spec.ts:34:3 › occupancy dashboard (static) › is reached from the search and the seat map and shows the API numbers (2.5s)
+  ✓  22 [chrome] › e2e\dashboard.spec.ts:82:3 › occupancy dashboard (static) › fits 640 px in one column with the header actions on a single line (1.6s)
+  ✓  23 [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1280 px (1.1s)
+  ✓  24 [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1024 px (1.0s)
+  ✓  25 [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 768 px (1.1s)
+  ✓  26 [chrome] › e2e\dashboard.spec.ts:136:3 › occupancy dashboard (static) › answers an unknown flight and a malformed id with "Vuelo no encontrado" (1.5s)
+  ✓  27 [chrome] › e2e\one-way.spec.ts:10:3 › one-way search › shows skeletons while loading, then the sorted outbound flights (2.3s)
+  ✓  28 [chrome] › e2e\one-way.spec.ts:36:3 › one-way search › swaps origin and destination and searches the reverse route (1.3s)
+  ✓  29 [chrome] › e2e\one-way.spec.ts:49:3 › one-way search › suggests another date or the reverse route when nothing is found (1.2s)
+  ✓  30 [chrome] › e2e\one-way.spec.ts:58:3 › one-way search › has no WCAG 2 A/AA violations on the results page (2.7s)
+  ✓  31 [chrome] › e2e\one-way.spec.ts:65:3 › one-way search › stays usable at 640 px wide, the width of two windows side by side (1.7s)
+  ✓  32 [chrome] › e2e\passengers.spec.ts:18:3 › passengers › the stepper stays between 1 and 6 (1.5s)
+  ✓  33 [chrome] › e2e\passengers.spec.ts:28:3 › passengers › raising the stepper after a search re-runs it: the almost full flight leaves and the seat map opens for the new count (2.1s)
+  ✓  34 [chrome] › e2e\passengers.spec.ts:60:3 › passengers › "Seleccionar" opens the seat map of that flight with the passengers (1.7s)
+  ✓  35 [chrome] › e2e\passengers.spec.ts:76:3 › passengers › "Seleccionar" on a return flight opens its own seat map (1.6s)
+  ✓  36 [chrome] › e2e\passengers.spec.ts:94:3 › passengers › a malformed passengers count in the URL falls back to 1 (2.1s)
+  ✓  37 [chrome] › e2e\passengers.spec.ts:108:3 › passengers › the stepper controls sit centered in their box at 625, 800 and 1366 px (2.3s)
+  ✓  38 [chrome] › e2e\passengers.spec.ts:136:3 › passengers › the search bar has no WCAG 2 A/AA violations and fits 625, 800 and 1280 px (2.8s)
+  ✓  39 [chrome] › e2e\realtime.spec.ts:26:1 › a status change in one tab updates the other tab live, without reloading (3.7s)
+  ✓  40 [chrome] › e2e\round-trip.spec.ts:9:3 › round-trip search › shows the outbound and inbound flights in separate sections (2.0s)
+  ✓  41 [chrome] › e2e\round-trip.spec.ts:25:3 › round-trip search › blocks return dates before the departure (1.5s)
+  ✓  42 [chrome] › e2e\round-trip.spec.ts:38:3 › round-trip search › going back to one-way hides the return date and searches one leg (1.9s)
+  ✓  43 [chrome] › e2e\seat-lock.spec.ts:27:3 › seat locking › locks 2 of 2 seats, enables "Continuar al pago" and keeps them as mine after F5 (2.4s)
+  ✓  44 [chrome] › e2e\seat-lock.spec.ts:72:3 › seat locking › another tab sees the seat as locked and its click gets the collision toast (2.7s)
+  ✓  45 [chrome] › e2e\seat-lock.spec.ts:100:3 › seat locking › releases one seat with ×, another with a click, then the rest with "Liberar todos" (3.7s)
+  ✓  46 [chrome] › e2e\seat-map.spec.ts:30:3 › seat map (read only) › shows the legend, the cabin with its aisle and the seeded BOOKED seats (1.4s)
+  ✓  47 [chrome] › e2e\seat-map.spec.ts:60:3 › seat map (read only) › has no WCAG 2 A/AA violations (2.5s)
+  ✓  48 [chrome] › e2e\seat-map.spec.ts:65:3 › seat map (read only) › fits 625 px wide, the width of two windows side by side (1.4s)
+  ✓  49 [chrome] › e2e\seat-map.spec.ts:75:3 › seat map (read only) › answers an unknown flight with a way back to the search (1.5s)
+  ✓  50 [chrome] › e2e\seat-polish.spec.ts:37:3 › seat map polish and accessibility (S7) › keeps "Tu selección" accessible without scrolling at 625 px and 640 px and renders the seat icon (1.8s)
+  ✓  51 [chrome] › e2e\seat-polish.spec.ts:81:3 › seat map polish and accessibility (S7) › differentiates available seat hover from blocked-by-other peach fill (3.2s)
+  ✓  52 [chrome] › e2e\seat-polish.spec.ts:127:3 › seat map polish and accessibility (S7) › passes keyboard navigation, visible focus and axe WCAG 2 A/AA with own seats at 1280 px and 640 px (7.3s)
+  ✓  53 [chrome] › e2e\seat-realtime.spec.ts:38:3 › realtime seat map › locks and releases in tab A show up live in tab B and in the flight list of tab C (4.9s)
+  ✓  54 [chrome] › e2e\seat-realtime.spec.ts:100:3 › realtime seat map › a cancellation while tab B is on the map blocks it live and offers the way back (2.0s)
+  ✓  55 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over the WebSocket (2.7s)
+  ✓  56 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over long-polling (3.0s)
+  ✓  57 [chrome-short-ttl] › e2e\hu2-full-flow.spec.ts:27:1 › full HU2 flow in two side-by-side tabs: passengers -> map -> multi-lock -> live sync -> manual release -> TTL expiry (10.7s)
+  ✓  58 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:39:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (8.6s)
+
+  58 passed (3.7m)

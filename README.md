@@ -84,7 +84,16 @@ El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos
 5. La pestaña A muestra el boleto con el **PNR** y "Copiar código". Con `F5` el boleto se vuelve a cargar igual. En la pestaña B, sin recargar, los 2 asientos pasan a ocupados (gris, con transición).
 6. Opcional: compra los 4 asientos libres del vuelo casi lleno (BOG → MDE de las 14:45, hora de Colombia) con 4 pasajeros. El vuelo pasa solo a **Agotado**: la lista lo anuncia con un aviso y su mapa muestra "Este vuelo está agotado".
 
-#### 3. Simulador de estado de vuelos (HU1)
+#### 3. Dashboard de ocupación en vivo (HU4)
+1. En la **pestaña B**, busca un vuelo (p. ej. BOG → MDE para mañana) y pulsa **Ver ocupación** en su tarjeta, o **Ver ocupación en vivo** desde su mapa de asientos. El dashboard (`/flights/:flightId/dashboard`) muestra "En vivo", las tarjetas Disponibles, Bloqueados, Ocupados y Ocupación confirmada, la demanda activa con la barra global, el desglose Business/Economy y la actividad reciente. Los números son los de `GET /api/flights/:flightId/metrics`.
+2. En la **pestaña A**, abre el mapa del mismo vuelo con **2 pasajeros** y bloquea 2 asientos: en la pestaña B, sin recargar, Bloqueados sube 2 y Disponibles baja 2; las tarjetas que cambian se resaltan y el feed dice "Asiento 4A bloqueado".
+3. Libera 1 asiento en la pestaña A: la pestaña B vuelve 1 a Disponibles ("liberado manualmente").
+4. Compra el otro asiento (con 1 pasajero, tarjeta `4242 4242 4242 4242`): en la pestaña B sube Ocupados, cambia el % de ocupación y aparece "Asiento 4A confirmado".
+5. Deja un bloqueo sin comprar: a los 5 minutos la pestaña B lo libera sola ("liberado por tiempo expirado"), a la hora del servidor.
+6. Opcional: abre el dashboard del vuelo casi lleno (BOG → MDE de las 14:45, hora de Colombia) y compra sus 4 asientos libres desde la pestaña A: la pestaña B llega a 100,0 %, el estado cambia a **Agotado** y aparece "Este vuelo está agotado".
+7. Opcional: con `docker compose stop redis` el pie pasa a "Servicio no disponible" en menos de 15 s; con `docker compose start redis` vuelve a "Servicio disponible", sin recargar.
+
+#### 4. Simulador de estado de vuelos (HU1)
 1. En dos ventanas lado a lado, busca la misma ruta y fecha (p. ej. BOG → MDE, mañana; o **Ida y vuelta** BOG ⇄ CTG).
 2. En una, abre **Simulador de estado**, elige un vuelo y aplica *Retrasado*, *Cancelado* o *Agotado*.
 3. En la otra (tanto en la lista como en el mapa del vuelo afectado), el cambio se refleja sin recargar con resaltado y aviso; si el vuelo se cancela, el mapa se bloquea y ofrece volver a la búsqueda.
@@ -98,7 +107,7 @@ El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos
 | `npm run db:test:up` | Postgres/Redis de pruebas (puertos 5433/6380, datos en tmpfs) |
 | `npm test` | Pruebas unitarias (shared, backend, frontend) |
 | `npm run test:e2e` | e2e del backend contra Postgres/Redis reales |
-| `npm run test:e2e:web` | Playwright de punta a punta (37 pruebas en `chrome` y `chrome-short-ttl`: HU1 ONE_WAY/ROUND_TRIP/tiempo real + HU2 pasajeros, mapa de cabina, bloqueo multi-asiento, colisión 409, liberación, tiempo real en 2–3 pestañas, expiración TTL corta, responsive 625/640 px, teclado y `axe` WCAG 2 A/AA + HU3 checkout, compra en dos pestañas con PNR y F5, SOLD_OUT y `axe` en el checkout y el boleto). Requiere `npm run db:test:up` y Chrome instalado (o `PW_BROWSER=bundled` tras `npx playwright install chromium`); levanta sus propias APIs (`:3100`/`:3101`, con su salida en `frontend/e2e-logs/`) y webs (`:5180`/`:5181`). Corre con `-- --workers=1` |
+| `npm run test:e2e:web` | Playwright de punta a punta (58 pruebas en `chrome` y `chrome-short-ttl`: HU1 ONE_WAY/ROUND_TRIP/tiempo real + HU2 pasajeros, mapa de cabina, bloqueo multi-asiento, colisión 409, liberación, tiempo real en 2–3 pestañas, expiración TTL corta, responsive 625/640 px, teclado y `axe` WCAG 2 A/AA + HU3 checkout, compra en dos pestañas con PNR y F5, SOLD_OUT y `axe` en el checkout y el boleto + HU4 dashboard de ocupación: navegación y números de `GET /metrics`, layout a 640–1280 px, tiempo real en dos pestañas con SOLD_OUT en vivo, y `axe` WCAG 2 A/AA a 1280/640 px en 5 estados con foco visible por teclado). Requiere `npm run db:test:up` y Chrome instalado (o `PW_BROWSER=bundled` tras `npx playwright install chromium`); levanta sus propias APIs (`:3100`/`:3101`, con su salida en `frontend/e2e-logs/`) y webs (`:5180`/`:5181`). Corre con `-- --workers=1` |
 | `npm run test:cov` | Todas las pruebas con cobertura (gate ≥ 80 % líneas) |
 | `npm run build` | Build de shared, backend y frontend |
 | `npm run check:hex` | Falla si hay colores hex quemados en componentes/vistas |

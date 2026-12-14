@@ -1,0 +1,29 @@
+$ npm run check:hex
+> node ../scripts/check-hex.mjs src/components src/views
+
+check:hex — 0 matches in: src/components, src/views
+
+$ grep -rn dangerouslySetInnerHTML frontend/src backend/src shared/src | wc -l
+0
+
+$ SQL built from interpolated strings: query/where/andWhere/orWhere/having/orderBy/select/createQueryBuilder calls whose template literal contains ${ (backend/src, no specs)
+matches: 0
+
+$ template literals containing SQL keywords and ${ anywhere in backend/src (multi-line review)
+matches: 0
+
+$ every ${ in the backend files that build SQL (query( / createQueryBuilder), multi-line included
+files: backend/src/bookings/adapters/typeorm-bookings.repository.ts backend/src/common/health/health.service.ts backend/src/database/migrations/1797033600000-CreateFlights.ts backend/src/database/migrations/1797033600001-CreateSeats.ts backend/src/database/migrations/1797033600002-CreateBookings.ts backend/src/database/seed/run-seed.ts backend/src/database/seed/seed.ts backend/src/flights/flights.repository.ts 
+backend/src/database/seed/run-seed.ts:14:      `Seed (${today} UTC): +${result.flightsInserted} flights, +${result.seatsInserted} seats, ${result.seatsBooked} seats booked. ` +
+backend/src/database/seed/run-seed.ts:15:        `Database total: ${flights} flights, ${seats} seats.`,
+backend/src/database/seed/seed.ts:64:        const departureTime = new Date(`${day}T${slot.time}:00Z`);
+backend/src/database/seed/seed.ts:68:          flightNumber: `SK${String(routeIndex + 1).padStart(2, '0')}${slotNumber}-${day.slice(5, 7)}${day.slice(8, 10)}`,
+backend/src/database/seed/seed.ts:105:  const seats = Array.from({ length: ROWS }, (_, r) => COLUMNS.map((c) => `${r + 1}${c}`)).flat();
+backend/src/database/seed/seed.ts:107:    .map((seat) => ({ seat, rank: scatterHash(`${flight.flightNumber}:${seat}`) }))
+-> only log messages, Date values and flight/seat labels; none is SQL text (all SQL uses $n / :named parameters).
+
+$ git log --format='%h %ad %s' --date=short -- docs/flight-status-dashboard/spec.md
+3bc6db3 2026-12-13 docs(hu4): implementation plan, dependency map, checklists and report template
+
+$ git diff --stat HEAD -- docs/flight-status-dashboard/spec.md
+(empty: spec.md is byte-identical to 3bc6db3, the commit that added it on this branch; it does not exist on main)

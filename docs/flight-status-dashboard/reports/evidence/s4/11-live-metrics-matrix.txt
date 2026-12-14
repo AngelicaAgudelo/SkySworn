@@ -1,0 +1,45 @@
+flight: BOG -> MDE 2026-12-15 15:30Z, id 3fff988d-503f-40a7-81db-c6af1725d5ea
+
+$ curl -s -w '%{http_code}' http://localhost:3000/api/flights/3fff988d-503f-40a7-81db-c6af1725d5ea/metrics
+HTTP 200
+SK012-1215 SCHEDULED | summary total=120 available=84 locked=0 booked=36 -> invariant OK occupancyRate=30 activeDemandRate=30
+   BUSINESS total=18 available=12 locked=0 booked=6 -> invariant OK
+   ECONOMY total=102 available=72 locked=0 booked=30 -> invariant OK
+   PII keys in body: none
+
+$ lock 2 available seats (POST .../lock, one session)
+  1A: HTTP 200
+  1B: HTTP 200
+HTTP 200
+SK012-1215 SCHEDULED | summary total=120 available=82 locked=2 booked=36 -> invariant OK occupancyRate=30 activeDemandRate=31.7
+   BUSINESS total=18 available=10 locked=2 booked=6 -> invariant OK
+   ECONOMY total=102 available=72 locked=0 booked=30 -> invariant OK
+   PII keys in body: none
+
+$ curl http://localhost:3000/api/flights/not-a-uuid/metrics
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"flightId","message":"Debe ser un UUID v4"}]}
+HTTP 400
+
+$ curl http://localhost:3000/api/flights/<uuid v1>/metrics
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"flightId","message":"Debe ser un UUID v4"}]}
+HTTP 400
+
+$ curl http://localhost:3000/api/flights/<unknown uuid v4>/metrics
+{"statusCode":404,"error":"Not Found","message":"Vuelo no encontrado","errors":[]}
+HTTP 404
+
+$ docker compose stop redis
+ Container skysworn-redis-1 Stopping 
+ Container skysworn-redis-1 Stopped 
+$ curl http://localhost:3000/api/flights/3fff988d-503f-40a7-81db-c6af1725d5ea/metrics
+{"statusCode":503,"error":"Service Unavailable","message":"Servicio no disponible temporalmente, intenta de nuevo en un momento","errors":[]}
+HTTP 503
+$ docker compose start redis
+ Container skysworn-redis-1 Starting 
+ Container skysworn-redis-1 Started 
+$ curl http://localhost:3000/api/flights/3fff988d-503f-40a7-81db-c6af1725d5ea/metrics
+HTTP 200
+SK012-1215 SCHEDULED | summary total=120 available=82 locked=2 booked=36 -> invariant OK occupancyRate=30 activeDemandRate=31.7
+   BUSINESS total=18 available=10 locked=2 booked=6 -> invariant OK
+   ECONOMY total=102 available=72 locked=0 booked=30 -> invariant OK
+   PII keys in body: none

@@ -1,0 +1,20 @@
+Chrome (real, two tabs) against Docker rebuilt from scratch (commit 66e3b51), 2026-12-14. Times are Colombia (UTC-5).
+
+Flight SK012-1215 (BOG -> MDE, 15 Dec 10:30), id 3fff988d-503f-40a7-81db-c6af1725d5ea
+- Before the tabs: 1A and 1B locked with curl at ~07:37 (11-live-metrics-matrix.txt). Tab B opens the dashboard: 82 / 2 / 36, 31,7 % = curl.
+- 07:37:49-50  Tab A (seat map, 2 passengers) locks 4A and 4B -> B: 80 / 4 / 36, demand 33,3 %, cards highlighted (20-chrome-b-after-lock-2.jpg).
+- 07:38:04     Tab A releases 4B -> B: 81 / 3, "Asiento 4B liberado manualmente".
+- 07:38:49     Tab A buys 4A (1 passenger, test card), PNR 7NYNGX -> B: 81 / 2 / 37, 30,8 %, "Asiento 4A confirmado" (21-...).
+- 07:41:53     1A and 1B reach the real 300 s TTL -> B: 83 / 0 / 37, two "liberado por tiempo expirado" entries; the worker's EXPIRED added none (22-chrome-b-lock-expiry.jpg).
+- 07:42:07     docker compose stop redis -> footer "Servicio no disponible" within 18 s, no reload (23-...).
+- 07:42:35     docker compose start redis -> footer "Servicio disponible" within 18 s, no reload (24-...).
+
+Flight SK013-1215 (BOG -> MDE, 15 Dec 14:45, almost full: 4 free), id 91ce9e90-f694-4ea8-b482-60e8e5d6e835
+- 07:43:19-22  Tab A (4 passengers) locks 5B, 8D, 9A, 13A -> B: 0 / 4 / 116, demand 100,0 %.
+- 07:44        Tab A buys the 4 seats, PNR X7SYWV -> B without reloading: badge "Agotado", banner "Este vuelo está agotado",
+               0 / 0 / 120, 100,0 %; feed "Asientos 5B, 8D, 9A, 13A confirmados" then "Vuelo marcado como Agotado" (25-...).
+
+Console: no errors or exceptions on tab B through every step. Indicator "En vivo" throughout.
+Window resize to 640 px did not apply in this Chrome session (innerWidth stayed 1821, as in S3); 640 px is covered with
+real Chrome through Playwright: 05-after-dashboard-640px.png, dashboard.spec.ts (640 px) and dashboard-a11y.spec.ts (axe at 640 px).
+The demo data stays in the development DB: SK012-1215 with 4A booked and SK013-1215 sold out.

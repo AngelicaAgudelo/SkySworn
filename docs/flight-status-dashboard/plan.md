@@ -1,6 +1,6 @@
 # Plan de implementación: HU4, dashboard de estado del vuelo
 
-> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa. **S1 cerrada** (2026-12-13, ver `reports/slice-01-report.md`). **S2 cerrada** (2026-12-14, ver `reports/slice-02-report.md`). **S3 cerrada** (2026-12-14, ver `reports/slice-03-report.md`).
+> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa. **S1 cerrada** (2026-12-13, ver `reports/slice-01-report.md`). **S2 cerrada** (2026-12-14, ver `reports/slice-02-report.md`). **S3 cerrada** (2026-12-14, ver `reports/slice-03-report.md`). **S4 ejecutada** (2026-12-14, ver `reports/slice-04-report.md`; pendiente de revisión humana).
 
 ## 0. Contexto
 La HU4 se construye sobre el monorepo de HU1 a HU3: NestJS + TypeORM + ioredis, React + Vite + Tailwind y `@skysworn/shared`. No hay tablas nuevas ni protocolos WebSocket nuevos. Se divide en **4 etapas verticales y lineales**, cada una demostrable de punta a punta. El método es **TDD** (rojo → verde → refactor) más **Verification-First**: ninguna etapa empieza sin su checklist aprobado ni se cierra sin evidencia.
@@ -261,14 +261,14 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 - La suite completa del gate, más `npm run test:e2e:web -- --workers=1` con `axe`.
 - Cobertura por carpeta.
 
-### Checklist de completitud S4 = DoD del spec
-- [ ] `/metrics` con 200, 400, 404 y 503, y el invariante siempre.
-- [ ] Sincronización en vivo de los 4 eventos (manual y expirado) en dos pestañas reales.
-- [ ] Docker desde cero, consola limpia y `check:hex` = 0.
-- [ ] Cobertura ≥ 80 % en `shared`, `backend/src/flights` y `frontend/src/views/dashboard`.
-- [ ] `typecheck`, `lint`, `format:check`, `build`, `test:cov`, `test:e2e`, `test:e2e:web -- --workers=1` y `axe` (0 violaciones a 1280 y 640) en verde.
-- [ ] Commits y comentarios en inglés; docs actualizados.
-- [ ] Reporte `slice-04-report.md` con la matriz DoD, commit y push. El PR lo abre la persona responsable.
+### Checklist de completitud S4 = DoD del spec — aprobado (2026-12-14, con X1 a X12, `useServiceHealth` para el pie y la barra global en su propia fila), ✅ ejecutado (2026-12-14, ver `reports/slice-04-report.md`; D-S4-1 a D-S4-5 pendientes de revisión)
+- [x] `/metrics` con 200, 400, 404 y 503, y el invariante siempre.
+- [x] Sincronización en vivo de los 4 eventos (manual y expirado) en dos pestañas reales.
+- [x] Docker desde cero, consola limpia y `check:hex` = 0.
+- [x] Cobertura ≥ 80 % en `shared`, `backend/src/flights`, `backend/src/seats`, `backend/src/realtime` y `frontend/src/views/dashboard` (X1).
+- [x] `typecheck`, `lint`, `format:check`, `build`, `test:cov`, `test:e2e`, `test:e2e:web -- --workers=1` y `axe` (0 violaciones a 1280 y 640) en verde.
+- [x] Commits y comentarios en inglés; docs actualizados.
+- [x] Reporte `slice-04-report.md` con la matriz DoD, commit y push. El PR lo abre la persona responsable.
 
 ## 4. Deuda técnica conocida desde el plan
 | Deuda | Severidad | Destino |
@@ -278,5 +278,5 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 | El feed es solo en memoria; se pierde con F5 (alcance del spec) | Aceptada | — |
 | `seat-expiry.spec.ts` intermitente (heredada de HU3) | Media | S3: el helper que solo leía WebSocket (H6) está corregido y cubierto; H1 queda registrada como hipótesis residual por si la falla reaparece (ver `slice-03-report.md` §7). Cerrada en S3 |
 | `findFlightSeatInventory` lee el vuelo y los asientos en 2 lecturas sin transacción; un cambio de estado entre ambas solo desfasa el `status` de esa foto | Baja (aprobada en S1) | Aceptada: el dashboard lo corrige con `flight.status_changed` |
-| El indicador global del pie (`App.tsx`) consulta `/health` solo al montar la app y sigue en "Servicio no disponible" cuando Redis ya volvió (visto en S2; existía antes) | Baja (aprobada en S2) | S4 |
-| Espacio vacío bajo el número de las tarjetas KPI de conteo a 1280 px, cuando la tarjeta de ocupación con su barra es más alta | Baja (aprobada en S2) | S4 |
+| El indicador global del pie (`App.tsx`) consulta `/health` solo al montar la app y sigue en "Servicio no disponible" cuando Redis ya volvió (visto en S2; existía antes) | Baja (aprobada en S2) | S4: cerrada con `useServiceHealth` (sondeo de 15 s con la pestaña visible, y al volver a ella o con `online`) |
+| Espacio vacío bajo el número de las tarjetas KPI de conteo a 1280 px, cuando la tarjeta de ocupación con su barra es más alta | Baja (aprobada en S2) | S4: cerrada; la barra global y la demanda activa van en su propia fila y las 4 tarjetas tienen el mismo alto |
