@@ -1,6 +1,6 @@
 # Plan de implementación: HU4, dashboard de estado del vuelo
 
-> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa.
+> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa. **S1 cerrada** (2026-12-13, ver `reports/slice-01-report.md`).
 
 ## 0. Contexto
 La HU4 se construye sobre el monorepo de HU1 a HU3: NestJS + TypeORM + ioredis, React + Vite + Tailwind y `@skysworn/shared`. No hay tablas nuevas ni protocolos WebSocket nuevos. Se divide en **4 etapas verticales y lineales**, cada una demostrable de punta a punta. El método es **TDD** (rojo → verde → refactor) más **Verification-First**: ninguna etapa empieza sin su checklist aprobado ni se cierra sin evidencia.
@@ -134,14 +134,14 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 - Detener Redis (`docker compose stop redis`) → 503. Reiniciarlo → 200.
 - Contrastar con `psql` (`count(*) group by seat_class, status`) y `redis-cli` (las llaves `lock:flight:{id}:seat:*`).
 
-### Checklist de completitud S1
-- [ ] Contratos en `shared`, con `seatClass` (Q3) y `lockExpiresAt` (Q4).
-- [ ] `computeOccupancyMetrics` con redondeo, vuelo vacío e invariante probados.
-- [ ] Clasificación de Q11 probada en unit y en e2e (bloqueo huérfano).
-- [ ] 200, 400, 404 y 503 verificados en e2e y con `curl` contra Docker.
-- [ ] Sin PII en la respuesta (aserción e2e).
-- [ ] Gate común en verde, con evidencia del rojo en `evidence/s1/`.
-- [ ] Reporte `slice-01-report.md`, commit y push.
+### Checklist de completitud S1 — aprobado (2026-12-13, con las resoluciones 1 a 10), ✅ ejecutado y cerrado (2026-12-13, ver `reports/slice-01-report.md`; D-S1-1 a D-S1-3 y la deuda baja de las dos lecturas aprobadas)
+- [x] Contratos en `shared`, con `seatClass` (Q3) y `lockExpiresAt` (Q4).
+- [x] `computeOccupancyMetrics` con redondeo, vuelo vacío e invariante probados.
+- [x] Clasificación de Q11 probada en unit y en e2e (bloqueo huérfano).
+- [x] 200, 400, 404 y 503 verificados en e2e y con `curl` contra Docker.
+- [x] Sin PII en la respuesta (aserción e2e).
+- [x] Gate común en verde, con evidencia del rojo en `evidence/s1/`.
+- [x] Reporte `slice-01-report.md`, commit y push.
 
 ---
 
@@ -277,3 +277,4 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 | `useSeatMapSocket` lo usa también el dashboard; el nombre ya no describe todo su uso | Baja | Renombrar a `useFlightRoomSocket` si aparece un tercer consumidor |
 | El feed es solo en memoria; se pierde con F5 (alcance del spec) | Aceptada | — |
 | `seat-expiry.spec.ts` intermitente (heredada de HU3) | Media | Se cierra en S3 (Q9) |
+| `findFlightSeatInventory` lee el vuelo y los asientos en 2 lecturas sin transacción; un cambio de estado entre ambas solo desfasa el `status` de esa foto | Baja (aprobada en S1) | Aceptada: el dashboard lo corrige con `flight.status_changed` |

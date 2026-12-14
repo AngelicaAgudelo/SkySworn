@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-13 |
-| Rama / commit | `feat/hu4-flight-status-dashboard` / `f3fbdb9` (código), commit de docs posterior |
+| Rama / commit | `feat/hu4-flight-status-dashboard` / `f3fbdb9` (código y pruebas), `ffac5a0` (reporte y evidencia) y commit de cierre de la revisión |
 | Autoría | AngelicaAgudelo + IA (ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-13 |
 
@@ -61,15 +61,19 @@ Todo en `docs/flight-status-dashboard/reports/evidence/s1/`:
 |---|---|---|
 | D-Q3: `seats[].seatClass` en lugar de `cabinClass` | Es el nombre que ya usan `SeatDTO`, la entidad y el enum `SeatClass`; `byCabin` se conserva | Plan Q3 (2026-12-13) |
 | Q4: `seats[].lockExpiresAt: string \| null` (aditivo) | El dashboard vence los bloqueos en el cliente como `SeatMapView`; `null` y no opcional, igual que `SeatDTO` | Plan Q4 + resolución 1 (2026-12-13) |
-| `OccupancySummaryDTO` y `OccupancyFlightDTO` como tipos nombrados | El spec describe `summary` y `flight` en línea; nombrarlos permite reutilizarlos en el frontend | Plan S1 tarea 1 |
+| `OccupancySummaryDTO` como tipo nombrado | El spec describe `summary` en línea; el plan (S1, tarea 1) ya lo nombraba | Plan S1 tarea 1 |
+| D-S1-1 (nueva). `OccupancyFlightDTO` como tipo nombrado para `flight` | El plan no lo nombraba; así el frontend lo reutiliza en S2 sin redeclararlo | Revisión humana (2026-12-13) |
+| D-S1-2 (nueva). `putSeatLock(redis, flightId, { ttlMs, seatId, sessionId })` con objeto de opciones | Agrega `seatId` y `sessionId` opcionales (resolución 4) sin parámetros posicionales opcionales; se adaptaron las 2 llamadas que pasaban `ttlMs` | Revisión humana (2026-12-13) |
+| D-S1-3 (nueva). El primer rojo de la e2e se volvió a generar | El primer intento incluía un error del propio helper de supertest (`async` resolvía la petición antes de `.expect`); se corrigió el helper antes de guardar la evidencia `03` y `04` | Revisión humana (2026-12-13) |
 
 ### 6.1 Aprobaciones
 - 2026-12-13: checklist de S1, A1–A5 y resoluciones 1 a 10 aprobados antes de empezar.
+- 2026-12-13: revisión humana realizada. D-S1-1 a D-S1-3 y la deuda baja de las dos lecturas (sección 7) aprobadas. **S1 cerrada sin pendientes.**
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
 |---|---|---|
-| `findFlightSeatInventory` hace 2 lecturas (vuelo y asientos) sin transacción; un cambio de estado del vuelo entre ambas solo afecta el `status` de esa foto, y el dashboard lo corrige con `flight.status_changed` | Baja | Aceptada |
+| `findFlightSeatInventory` hace 2 lecturas (vuelo y asientos) sin transacción; un cambio de estado del vuelo entre ambas solo afecta el `status` de esa foto, y el dashboard lo corrige con `flight.status_changed` | Baja (aprobada) | Aceptada |
 
 ## 8. Riesgos y siguientes pasos
 - S2 consume `FlightOccupancyMetricsDTO` y `computeOccupancyMetrics` tal cual; el umbral `src/views/dashboard/**: 80` entra en S2 (Q18).
