@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   cardNumberDigits,
@@ -36,6 +36,7 @@ import {
   isCheckoutComplete,
   type PassengerDraft,
 } from './checkoutForm';
+import { clearIdempotencyKey, readOrCreateIdempotencyKey } from './idempotencyKey';
 import { type FieldErrors, passengerFieldErrors, paymentFieldErrors } from './serverErrors';
 import { CheckoutSkeleton } from './components/CheckoutSkeleton';
 import { CheckoutSummaryPanel } from './components/CheckoutSummaryPanel';
@@ -92,13 +93,18 @@ export function CheckoutView() {
   const [drafts, setDrafts] = useState<ReadonlyMap<string, PassengerDraft>>(new Map());
   const [contactEmail, setContactEmail] = useState('');
   const [payment, setPayment] = useState<PaymentInput>(EMPTY_PAYMENT);
-  // S2: one key per visit, reused by every retry (Q11; S3 keeps it across F5).
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  // Q11: persisted per flight in sessionStorage across F5, cleared after a confirmed purchase.
+  const [idempotencyKey, setIdempotencyKey] = useState(() => readOrCreateIdempotencyKey(flightId));
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [submitError, setSubmitError] = useState<string>();
   const [serverErrors, setServerErrors] = useState<FieldErrors>(new Map());
   const navigate = useNavigate();
   const held = state.kind === 'ready' ? state.held : NO_SEATS;
+
+  useEffect(() => {
+    setIdempotencyKey(readOrCreateIdempotencyKey(flightId));
+  }, [flightId]);
 
   /** Server errors describe what was sent: any edit makes them stale. */
   const edited = () => {
@@ -107,6 +113,8 @@ export function CheckoutView() {
   };
 
   const pay = async () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     const request: CreateBookingRequest = {
       flightId,
       contactEmail,
@@ -120,6 +128,7 @@ export function CheckoutView() {
     edited();
     try {
       const booking = await createBooking(request, { sessionId, idempotencyKey });
+      clearIdempotencyKey(flightId);
       navigate(bookingPath(booking.pnrCode));
     } catch (error) {
       const apiError = toApiError(error);
@@ -136,6 +145,7 @@ export function CheckoutView() {
       } else {
         setSubmitError(apiError.message);
       }
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };

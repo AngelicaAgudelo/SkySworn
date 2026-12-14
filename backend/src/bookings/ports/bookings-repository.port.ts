@@ -1,4 +1,4 @@
-import type { BookingConfirmationDTO, CardBrand, SeatClass } from '@skysworn/shared';
+import type { BookingConfirmationDTO, CardBrand, FlightStatus, SeatClass } from '@skysworn/shared';
 
 export const BOOKINGS_REPOSITORY = Symbol('BOOKINGS_REPOSITORY');
 
@@ -10,9 +10,19 @@ export interface BookableSeat {
 }
 
 export interface BookableFlightSeats {
-  flight: { id: string; basePrice: number };
+  flight: { id: string; basePrice: number; status: FlightStatus };
   /** The requested seats that belong to the flight, in cabin order. */
   seats: BookableSeat[];
+}
+
+export interface StoredBooking {
+  booking: BookingConfirmationDTO;
+  sessionHash: string;
+}
+
+export interface ConfirmBookingResult {
+  booking: BookingConfirmationDTO;
+  created: boolean;
 }
 
 export interface NewBookingItem {
@@ -40,6 +50,8 @@ export interface NewBooking {
 }
 
 export interface BookingsRepositoryPort {
+  findByIdempotencyKey(idempotencyKey: string): Promise<StoredBooking | null>;
+
   /** Read without locks, before Redis (X1); `null` when the flight does not exist. */
   findBookableSeats(
     flightId: string,
@@ -47,11 +59,10 @@ export interface BookingsRepositoryPort {
   ): Promise<BookableFlightSeats | null>;
 
   /**
-   * One transaction (spec §3): the seats are locked with `SELECT … FOR UPDATE` ordered by id,
-   * then the booking, its items and the BOOKED seats are written. Rejects with
-   * SeatNotFoundError, SeatsAlreadyBookedError or PnrCollisionError, all with nothing written.
+   * One transaction (spec §3): locks the flight and seats with `SELECT … FOR UPDATE` in fixed
+   * order, re-checks idempotency, validates flight status and seats, and writes the booking.
    */
-  confirm(booking: NewBooking): Promise<BookingConfirmationDTO>;
+  confirm(booking: NewBooking): Promise<ConfirmBookingResult>;
 
   /** `null` when no booking has both the PNR and the session hash. */
   findByPnr(pnrCode: string, sessionHash: string): Promise<BookingConfirmationDTO | null>;

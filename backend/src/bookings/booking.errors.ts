@@ -43,3 +43,23 @@ export class PnrExhaustedError extends InternalServerErrorException {
     super(`No unique PNR after ${attempts} attempts`);
   }
 }
+
+export class IdempotencyKeyConflictError extends ConflictException {
+  constructor() {
+    super('La clave de idempotencia ya fue utilizada por otra sesión');
+  }
+}
+
+export class FlightNotBookableError extends ConflictException {
+  constructor() {
+    super('El vuelo no admite reservas');
+  }
+}
+
+/** Another concurrent transaction committed the same idempotency key; caller re-reads it. */
+export class IdempotencyKeyCollisionError extends Error {
+  constructor() {
+    super('Idempotency key collision');
+    this.name = 'IdempotencyKeyCollisionError';
+  }
+}

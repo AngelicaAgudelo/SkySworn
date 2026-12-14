@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import {
@@ -656,5 +656,61 @@ describe('CheckoutView — purchase (S2)', () => {
     expect(createBooking.mock.calls[1][1].idempotencyKey).toBe(
       createBooking.mock.calls[0][1].idempotencyKey,
     );
+  });
+});
+
+describe('CheckoutView — idempotency & double-click (S3)', () => {
+  const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const storageKey = `skysworn.bookingIdempotencyKey.${FLIGHT_ID}`;
+
+  async function openFilled() {
+    await openCheckout();
+    await fillPassenger('1A — Business', 'Ana Pérez', '1032456789');
+    await fillPassenger('10C — Economy', 'Luis Gómez', 'ab12345');
+    await fillPayment();
+  }
+
+  it('persists the idempotency key per flight in sessionStorage across a remount (F5, Q11)', async () => {
+    await openCheckout();
+    const saved = sessionStorage.getItem(storageKey);
+    expect(saved).toMatch(UUID_V4);
+    cleanup();
+
+    await openCheckout();
+    expect(sessionStorage.getItem(storageKey)).toBe(saved);
+  });
+
+  it('clears the stored key after success so a later checkout gets a fresh key', async () => {
+    await openFilled();
+    const keyUsed = sessionStorage.getItem(storageKey);
+    vi.spyOn(bookingsService, 'createBooking').mockResolvedValueOnce({
+      pnrCode: 'ABC234',
+    } as BookingConfirmationDTO);
+
+    await userEvent.click(payButton());
+
+    expect(await screen.findByText('Boleto /bookings/ABC234')).toBeInTheDocument();
+    expect(sessionStorage.getItem(storageKey)).toBeNull();
+
+    await openCheckout();
+    const nextKey = sessionStorage.getItem(storageKey);
+    expect(nextKey).toMatch(UUID_V4);
+    expect(nextKey).not.toBe(keyUsed);
+  });
+
+  it('sends only one request on a synchronous double-click', async () => {
+    await openFilled();
+    let resolve!: (value: BookingConfirmationDTO) => void;
+    const createBooking = vi
+      .spyOn(bookingsService, 'createBooking')
+      .mockReturnValue(new Promise((r) => (resolve = r)));
+
+    const button = payButton();
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    expect(createBooking).toHaveBeenCalledTimes(1);
+    await act(async () => resolve({ pnrCode: 'ABC234' } as BookingConfirmationDTO));
+    expect(await screen.findByText('Boleto /bookings/ABC234')).toBeInTheDocument();
   });
 });

@@ -1,9 +1,17 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { hashSessionId, seatPrice, type BookingConfirmationDTO } from '@skysworn/shared';
+import {
+  FlightStatus,
+  hashSessionId,
+  seatPrice,
+  type BookingConfirmationDTO,
+} from '@skysworn/shared';
 import type { EnvironmentVariables } from '../common/config/env.validation';
 import { SEAT_LOCK_PORT, type SeatLockPort } from '../seats/ports/seat-lock.port';
 import {
+  FlightNotBookableError,
+  IdempotencyKeyCollisionError,
+  IdempotencyKeyConflictError,
   PnrCollisionError,
   PnrExhaustedError,
   SeatNotFoundError,
@@ -15,11 +23,14 @@ import { generatePnr } from './pnr.generator';
 import {
   BOOKINGS_REPOSITORY,
   type BookingsRepositoryPort,
+  type ConfirmBookingResult,
   type NewBooking,
 } from './ports/bookings-repository.port';
 
 /** Spec §3: a PNR that collides is drawn again, up to 5 times in all. */
 export const PNR_MAX_ATTEMPTS = 5;
+
+export type CreateBookingResult = ConfirmBookingResult;
 
 @Injectable()
 export class BookingsService {
@@ -32,20 +43,33 @@ export class BookingsService {
   ) {}
 
   /**
-   * Q2 steps 2 to 4 (idempotency is S3): seats exist (X1) → the session holds every lock →
-   * one transaction → the locks are released after the commit.
+   * Q2 steps 1 to 4: idempotency lookup → flight & seats exist and flight is bookable →
+   * the session holds every Redis lock → one transaction → locks released only when created.
    */
   async create(
     request: CreateBookingDto,
     sessionId: string,
     idempotencyKey: string,
-  ): Promise<BookingConfirmationDTO> {
+  ): Promise<CreateBookingResult> {
+    const sessionHash = await hashSessionId(sessionId);
+    const existing = await this.repository.findByIdempotencyKey(idempotencyKey);
+    if (existing) {
+      if (existing.sessionHash !== sessionHash) throw new IdempotencyKeyConflictError();
+      return { booking: existing.booking, created: false };
+    }
+
     const { flightId, passengers } = request;
     const seatIds = passengers.map((passenger) => passenger.seatId);
 
     const found = await this.repository.findBookableSeats(flightId, seatIds);
     if (!found) throw new NotFoundException('Vuelo no encontrado');
     if (found.seats.length !== seatIds.length) throw new SeatNotFoundError();
+    if (
+      found.flight.status === FlightStatus.CANCELLED ||
+      found.flight.status === FlightStatus.SOLD_OUT
+    ) {
+      throw new FlightNotBookableError();
+    }
 
     const lost = new Set(await this.seatLocks.verifyOwnership(flightId, sessionId, seatIds));
     if (lost.size > 0) {
@@ -71,10 +95,10 @@ export class BookingsService {
     const seatsSubtotalCop = items.reduce((sum, item) => sum + item.seatPriceCop, 0);
     const baggageTotalCop = items.reduce((sum, item) => sum + item.baggageFeeCop, 0);
 
-    const booking = await this.confirmWithUniquePnr({
+    const result = await this.confirmWithUniquePnr({
       flightId,
       idempotencyKey,
-      sessionHash: await hashSessionId(sessionId),
+      sessionHash,
       contactEmail: request.contactEmail,
       seatsSubtotalCop,
       baggageTotalCop,
@@ -83,8 +107,10 @@ export class BookingsService {
       items,
     });
 
-    await this.releaseLocksAfterCommit(flightId, sessionId, seatIds, booking.pnrCode);
-    return booking;
+    if (result.created) {
+      await this.releaseLocksAfterCommit(flightId, sessionId, seatIds, result.booking.pnrCode);
+    }
+    return result;
   }
 
   /** The same 404 for an unknown PNR and for one of another session (spec §6). */
@@ -97,11 +123,21 @@ export class BookingsService {
   /** X4: a collision aborts the whole transaction, so each attempt runs it again. */
   private async confirmWithUniquePnr(
     booking: Omit<NewBooking, 'pnrCode'>,
-  ): Promise<BookingConfirmationDTO> {
+  ): Promise<CreateBookingResult> {
     for (let attempt = 1; attempt <= PNR_MAX_ATTEMPTS; attempt += 1) {
       try {
         return await this.repository.confirm({ ...booking, pnrCode: generatePnr() });
       } catch (error) {
+        if (error instanceof IdempotencyKeyCollisionError) {
+          const existing = await this.repository.findByIdempotencyKey(booking.idempotencyKey);
+          if (existing) {
+            if (existing.sessionHash !== booking.sessionHash) {
+              throw new IdempotencyKeyConflictError();
+            }
+            return { booking: existing.booking, created: false };
+          }
+          throw error;
+        }
         if (!(error instanceof PnrCollisionError)) throw error;
       }
     }

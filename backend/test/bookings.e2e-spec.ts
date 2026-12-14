@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { Logger } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { DataSource } from 'typeorm';
@@ -6,6 +7,7 @@ import type Redis from 'ioredis';
 import {
   BookingStatus,
   CardBrand,
+  FlightStatus,
   hashSessionId,
   SeatClass,
   SeatStatus,
@@ -22,7 +24,9 @@ import {
   type NewBooking,
 } from '../src/bookings/ports/bookings-repository.port';
 import { addDaysUtc, todayUtc } from '../src/common/validation/calendar-date';
-import type { Flight } from '../src/flights/flight.entity';
+import { Flight } from '../src/flights/flight.entity';
+import { SEAT_LOCK_PORT, type SeatLockPort } from '../src/seats/ports/seat-lock.port';
+import { SeatLockUnavailableError } from '../src/seats/seat-lock.errors';
 import {
   EXPIRATIONS_KEY,
   expirationMember,
@@ -605,7 +609,7 @@ describe('/api/bookings (e2e)', () => {
     it('reports a PNR collision and rolls the whole transaction back (X4)', async () => {
       const { flight, seats } = await newFlight();
       const first = await repository.confirm(newBooking(flight.id, [seats[0].id], 'XCL234'));
-      expect(first.pnrCode).toBe('XCL234');
+      expect(first.booking.pnrCode).toBe('XCL234');
 
       await expect(
         repository.confirm(newBooking(flight.id, [seats[1].id], 'XCL234')),
@@ -621,6 +625,200 @@ describe('/api/bookings (e2e)', () => {
         [seats[1].id],
       );
       expect(count).toBe(0);
+    });
+  });
+
+  describe('idempotency, concurrency, flight status and resilience (S3)', () => {
+    it('returns 200 with the same booking on sequential retry, even with a different body (Q2)', async () => {
+      const { flight, seats } = await newFlight();
+      const sessionId = randomUUID();
+      const key = randomUUID();
+      await lock(flight.id, seats[0].id, sessionId);
+
+      const first = await book(body(flight.id, [seats[0].id]), {
+        'x-session-id': sessionId,
+        'idempotency-key': key,
+      }).expect(201);
+
+      const replay = await book(body(flight.id, [seats[0].id], [2]), {
+        'x-session-id': sessionId,
+        'idempotency-key': key,
+      }).expect(200);
+
+      expect(replay.body).toEqual(first.body);
+      expect(await bookingCount(flight.id)).toBe(1);
+    });
+
+    it('2 simultaneous POSTs with the same idempotency-key create 1 booking and 1 PNR (201 + 200)', async () => {
+      const { flight, seats } = await newFlight();
+      const sessionId = randomUUID();
+      const key = randomUUID();
+      await lock(flight.id, seats[0].id, sessionId);
+      await lock(flight.id, seats[1].id, sessionId);
+      const payload = body(flight.id, [seats[0].id, seats[1].id], [1, 0]);
+
+      const [a, b] = await Promise.all([
+        book(payload, { 'x-session-id': sessionId, 'idempotency-key': key }),
+        book(payload, { 'x-session-id': sessionId, 'idempotency-key': key }),
+      ]);
+
+      expect([a.status, b.status].sort((x, y) => x - y)).toEqual([200, 201]);
+      expect(a.body.id).toBe(b.body.id);
+      expect(a.body.pnrCode).toBe(b.body.pnrCode);
+      expect(await bookingCount(flight.id)).toBe(1);
+    });
+
+    it('2 simultaneous POSTs with the same idempotency-key on different flights resolve via UNIQUE(idempotency_key)', async () => {
+      const firstFlight = await newFlight();
+      const secondFlight = await newFlight();
+      const sessionId = randomUUID();
+      const key = randomUUID();
+      await lock(firstFlight.flight.id, firstFlight.seats[0].id, sessionId);
+      await lock(secondFlight.flight.id, secondFlight.seats[0].id, sessionId);
+
+      const [a, b] = await Promise.all([
+        book(body(firstFlight.flight.id, [firstFlight.seats[0].id]), {
+          'x-session-id': sessionId,
+          'idempotency-key': key,
+        }),
+        book(body(secondFlight.flight.id, [secondFlight.seats[0].id]), {
+          'x-session-id': sessionId,
+          'idempotency-key': key,
+        }),
+      ]);
+
+      expect([a.status, b.status].sort((x, y) => x - y)).toEqual([200, 201]);
+      expect(a.body.pnrCode).toBe(b.body.pnrCode);
+      const [{ count }] = await db.query(
+        `SELECT count(*)::int AS count FROM bookings WHERE idempotency_key = $1`,
+        [key],
+      );
+      expect(count).toBe(1);
+    });
+
+    it('answers 409 when the same idempotency-key is reused by another session', async () => {
+      const { flight, seats } = await newFlight();
+      const owner = randomUUID();
+      const intruder = randomUUID();
+      const key = randomUUID();
+      await lock(flight.id, seats[0].id, owner);
+      await book(body(flight.id, [seats[0].id]), {
+        'x-session-id': owner,
+        'idempotency-key': key,
+      }).expect(201);
+
+      const res = await book(body(flight.id, [seats[0].id]), {
+        'x-session-id': intruder,
+        'idempotency-key': key,
+      }).expect(409);
+
+      expect((res.body as ApiErrorResponse).statusCode).toBe(409);
+      expect(await bookingCount(flight.id)).toBe(1);
+    });
+
+    it('maps UNIQUE(seat_id) collision to 409 Conflict without leaving orphan rows', async () => {
+      const { flight, seats } = await newFlight();
+      const sessionId = randomUUID();
+      await lock(flight.id, seats[0].id, sessionId);
+
+      // Simulate a race where booking_items already has the seat while seats.status is still AVAILABLE.
+      const [{ id: existingBookingId }] = await db.query(
+        `INSERT INTO bookings (pnr_code, flight_id, idempotency_key, session_hash, contact_email,
+          seats_subtotal_cop, baggage_total_cop, total_amount_cop, card_brand, card_last4)
+         VALUES ('RCE234', $1, $2, $3, 'race@example.com', 360000, 0, 360000, 'VISA', '4242')
+         RETURNING id`,
+        [flight.id, randomUUID(), 'b'.repeat(64)],
+      );
+      await db.query(
+        `INSERT INTO booking_items (booking_id, seat_id, passenger_full_name, passenger_document,
+          seat_price_cop, extra_baggage_count, baggage_fee_cop)
+         VALUES ($1, $2, 'Race Winner', 'CC99999', 360000, 0, 0)`,
+        [existingBookingId, seats[0].id],
+      );
+
+      const res = await book(body(flight.id, [seats[0].id]), {
+        'x-session-id': sessionId,
+        'idempotency-key': randomUUID(),
+      }).expect(409);
+
+      expect((res.body as ApiErrorResponse).errors).toEqual([
+        { field: 'seatIds', message: seats[0].seatNumber },
+      ]);
+      expect(await bookingCount(flight.id)).toBe(1);
+    });
+
+    it('under two sessions racing past Redis verification, exactly 1 books and the other gets 409', async () => {
+      const { flight, seats } = await newFlight();
+      const sessionA = randomUUID();
+      const sessionB = randomUUID();
+      await lock(flight.id, seats[0].id, sessionA);
+      const seatLocks = app.get<SeatLockPort>(SEAT_LOCK_PORT);
+      const verifySpy = jest.spyOn(seatLocks, 'verifyOwnership').mockResolvedValue([]);
+
+      try {
+        const [a, b] = await Promise.all([
+          book(body(flight.id, [seats[0].id]), {
+            'x-session-id': sessionA,
+            'idempotency-key': randomUUID(),
+          }),
+          book(body(flight.id, [seats[0].id]), {
+            'x-session-id': sessionB,
+            'idempotency-key': randomUUID(),
+          }),
+        ]);
+        expect([a.status, b.status].sort((x, y) => x - y)).toEqual([201, 409]);
+        expect(await bookingCount(flight.id)).toBe(1);
+      } finally {
+        verifySpy.mockRestore();
+      }
+    });
+
+    it.each([FlightStatus.CANCELLED, FlightStatus.SOLD_OUT])(
+      'answers 409 without mutating the DB when the flight is %s',
+      async (status) => {
+        const { flight, seats } = await newFlight();
+        const sessionId = randomUUID();
+        await lock(flight.id, seats[0].id, sessionId);
+        await db.getRepository(Flight).update(flight.id, { status });
+
+        await book(body(flight.id, [seats[0].id]), {
+          'x-session-id': sessionId,
+          'idempotency-key': randomUUID(),
+        }).expect(409);
+
+        expect(await bookingCount(flight.id)).toBe(0);
+        expect((await seatRows([seats[0].id]))[0].status).toBe(SeatStatus.AVAILABLE);
+      },
+    );
+
+    it('keeps the booking (201) and logs a warn without secrets when post-commit Redis cleanup fails', async () => {
+      const { flight, seats } = await newFlight();
+      const sessionId = randomUUID();
+      await lock(flight.id, seats[0].id, sessionId);
+      const seatLocks = app.get<SeatLockPort>(SEAT_LOCK_PORT);
+      const releaseSpy = jest
+        .spyOn(seatLocks, 'releaseBookedLocks')
+        .mockRejectedValueOnce(new SeatLockUnavailableError(new Error('connect ECONNREFUSED')));
+      const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+      try {
+        const res = await book(body(flight.id, [seats[0].id]), {
+          'x-session-id': sessionId,
+          'idempotency-key': randomUUID(),
+        }).expect(201);
+
+        expect(res.body.status).toBe(BookingStatus.CONFIRMED);
+        expect((await seatRows([seats[0].id]))[0].status).toBe(SeatStatus.BOOKED);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        const logged = JSON.stringify(warnSpy.mock.calls);
+        expect(logged).not.toContain(sessionId);
+        expect(logged).not.toContain(CARD_NUMBER);
+        expect(logged).not.toContain(CVV);
+        expect(logged).not.toContain(DOCUMENT);
+      } finally {
+        releaseSpy.mockRestore();
+        warnSpy.mockRestore();
+      }
     });
   });
 });

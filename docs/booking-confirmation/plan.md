@@ -1,6 +1,6 @@
 # Plan de implementación: HU3, confirmación y procesamiento de la reserva
 
-> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13) y S3 a S5 **⏳ pendientes de ejecución**.
+> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13), **S3 cerrada** (2026-12-13) y S4 a S5 **⏳ pendientes de ejecución**.
 
 ## 0. Contexto
 La HU3 se construye sobre el monorepo de HU1 y HU2:
@@ -270,16 +270,16 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | `docker compose stop redis` + `curl` POST | `503` con mensaje controlado |
 | `docker compose logs backend \| grep -E '4242424242424242\|<cvv>\|<sessionId>'` | sin coincidencias |
 
-### Checklist de completitud S3 — aprobado (2026-12-13), ⏳ pendiente de ejecución
-- [ ] Idempotencia: 2 POST simultáneos → 1 reserva y 1 PNR; otra sesión → 409
-- [ ] Sin doble venta bajo concurrencia (`FOR UPDATE` + `UNIQUE(seat_id)`)
-- [ ] Vuelo CANCELLED o SOLD_OUT → 409
-- [ ] Redis caído → 503 *fail-closed*; fallo de la limpieza post-commit → `warn` y compra confirmada
-- [ ] Throttle `booking` configurable → 429
-- [ ] Logs y errores sin datos sensibles (A7)
-- [ ] Clave de idempotencia por visita en el frontend (Q11)
-- [ ] Gate común superado
-- [ ] Reporte S3, commit y push
+### Checklist de completitud S3 — aprobado (2026-12-13), ✅ ejecutado y cerrado (2026-12-13, ver `reports/slice-03-report.md`)
+- [x] Idempotencia: 2 POST simultáneos → 1 reserva y 1 PNR; otra sesión → 409
+- [x] Sin doble venta bajo concurrencia (`FOR UPDATE` + `UNIQUE(seat_id)`)
+- [x] Vuelo CANCELLED o SOLD_OUT → 409
+- [x] Redis caído → 503 *fail-closed*; fallo de la limpieza post-commit → `warn` y compra confirmada
+- [x] Throttle `booking` configurable → 429
+- [x] Logs y errores sin datos sensibles (A7)
+- [x] Clave de idempotencia por visita en el frontend (Q11)
+- [x] Gate común superado
+- [x] Reporte S3, commit y push
 
 ---
 

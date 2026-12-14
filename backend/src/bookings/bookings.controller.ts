@@ -1,7 +1,9 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Param, Post, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import type { BookingConfirmationDTO } from '@skysworn/shared';
 import { RequestHeader } from '../common/http/request-header.decorator';
 import { parseUuidV4 } from '../common/pipes/uuid.pipe';
+import { RouteThrottle } from '../common/security/route-throttle';
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { parsePnrCode } from './dto/pnr-code.pipe';
@@ -11,13 +13,16 @@ export class BookingsController {
   constructor(private readonly bookings: BookingsService) {}
 
   @Post()
-  @HttpCode(HttpStatus.CREATED)
-  create(
+  @RouteThrottle('booking')
+  async create(
     @RequestHeader('x-session-id', parseUuidV4('x-session-id')) sessionId: string,
     @RequestHeader('idempotency-key', parseUuidV4('idempotency-key')) idempotencyKey: string,
     @Body() body: CreateBookingDto,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<BookingConfirmationDTO> {
-    return this.bookings.create(body, sessionId, idempotencyKey);
+    const { booking, created } = await this.bookings.create(body, sessionId, idempotencyKey);
+    response.status(created ? HttpStatus.CREATED : HttpStatus.OK);
+    return booking;
   }
 
   @Get(':pnrCode')

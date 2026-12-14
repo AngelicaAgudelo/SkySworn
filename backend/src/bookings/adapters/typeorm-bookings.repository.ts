@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import {
   In,
@@ -7,26 +7,42 @@ import {
   type EntityManager,
   type FindOptionsWhere,
 } from 'typeorm';
-import { SeatStatus, type BookingConfirmationDTO } from '@skysworn/shared';
+import { FlightStatus, SeatStatus, type BookingConfirmationDTO } from '@skysworn/shared';
 import { Flight } from '../../flights/flight.entity';
 import { Seat } from '../../seats/seat.entity';
-import { PnrCollisionError, SeatNotFoundError, SeatsAlreadyBookedError } from '../booking.errors';
+import {
+  FlightNotBookableError,
+  IdempotencyKeyCollisionError,
+  IdempotencyKeyConflictError,
+  PnrCollisionError,
+  SeatNotFoundError,
+  SeatsAlreadyBookedError,
+} from '../booking.errors';
 import { Booking } from '../booking.entity';
 import { BookingItem } from '../booking-item.entity';
 import type {
   BookableFlightSeats,
   BookingsRepositoryPort,
+  ConfirmBookingResult,
   NewBooking,
+  NewBookingItem,
+  StoredBooking,
 } from '../ports/bookings-repository.port';
 
 const PNR_UNIQUE_CONSTRAINT = 'uq_bookings_pnr_code';
+const IDEMPOTENCY_UNIQUE_CONSTRAINT = 'uq_bookings_idempotency_key';
+const SEAT_UNIQUE_CONSTRAINT = 'uq_booking_items_seat_id';
 
 const byCabinOrder = (a: Seat, b: Seat) =>
   a.rowNumber - b.rowNumber || a.columnLetter.localeCompare(b.columnLetter);
 
-function isPnrCollision(error: unknown): boolean {
-  if (!(error instanceof QueryFailedError)) return false;
-  return (error.driverError as { constraint?: string }).constraint === PNR_UNIQUE_CONSTRAINT;
+function pgDriverError(error: unknown): { constraint?: string; detail?: string } | undefined {
+  if (!(error instanceof QueryFailedError)) return undefined;
+  return error.driverError as { constraint?: string; detail?: string } | undefined;
+}
+
+function isBookableFlightStatus(status: FlightStatus): boolean {
+  return status !== FlightStatus.CANCELLED && status !== FlightStatus.SOLD_OUT;
 }
 
 function toConfirmationDTO(booking: Booking): BookingConfirmationDTO {
@@ -71,6 +87,10 @@ function toConfirmationDTO(booking: Booking): BookingConfirmationDTO {
 export class TypeormBookingsRepository implements BookingsRepositoryPort {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
+  findByIdempotencyKey(idempotencyKey: string): Promise<StoredBooking | null> {
+    return this.findStoredByIdempotencyKey(this.dataSource.manager, idempotencyKey);
+  }
+
   async findBookableSeats(
     flightId: string,
     seatIds: readonly string[],
@@ -82,7 +102,7 @@ export class TypeormBookingsRepository implements BookingsRepositoryPort {
       order: { rowNumber: 'ASC', columnLetter: 'ASC' },
     });
     return {
-      flight: { id: flight.id, basePrice: flight.basePrice },
+      flight: { id: flight.id, basePrice: flight.basePrice, status: flight.status },
       seats: seats.map(({ id, seatNumber, seatClass, priceModifier }) => ({
         id,
         seatNumber,
@@ -92,11 +112,20 @@ export class TypeormBookingsRepository implements BookingsRepositoryPort {
     };
   }
 
-  confirm(booking: NewBooking): Promise<BookingConfirmationDTO> {
+  confirm(booking: NewBooking): Promise<ConfirmBookingResult> {
     const { items, ...header } = booking;
     const seatIds = items.map((item) => item.seatId);
 
     return this.dataSource.transaction(async (manager) => {
+      // Always lock flight before seats to keep a single lock order and prevent deadlocks.
+      const flight = await manager
+        .getRepository(Flight)
+        .createQueryBuilder('flight')
+        .setLock('pessimistic_write')
+        .where('flight.id = :flightId', { flightId: booking.flightId })
+        .getOne();
+      if (!flight) throw new NotFoundException('Vuelo no encontrado');
+
       // Ordered by id so two purchases never wait on each other in opposite order (spec §3).
       const seats = await manager
         .getRepository(Seat)
@@ -109,16 +138,21 @@ export class TypeormBookingsRepository implements BookingsRepositoryPort {
       // X6: a seat of another flight is missing here, as if it did not exist.
       if (seats.length !== new Set(seatIds).size) throw new SeatNotFoundError();
 
+      const existing = await this.findStoredByIdempotencyKey(manager, booking.idempotencyKey);
+      if (existing) {
+        if (existing.sessionHash !== booking.sessionHash) throw new IdempotencyKeyConflictError();
+        return { booking: existing.booking, created: false };
+      }
+
+      if (!isBookableFlightStatus(flight.status)) throw new FlightNotBookableError();
+
       const booked = seats.filter((seat) => seat.status === SeatStatus.BOOKED).sort(byCabinOrder);
       if (booked.length > 0) {
         throw new SeatsAlreadyBookedError(booked.map((seat) => seat.seatNumber));
       }
 
       const bookingId = await this.insertBooking(manager, header);
-      await manager.insert(
-        BookingItem,
-        items.map((item) => ({ ...item, bookingId })),
-      );
+      await this.insertItems(manager, bookingId, items, seats);
       // X9: an update query does not bump @VersionColumn by itself.
       await manager
         .createQueryBuilder()
@@ -127,12 +161,28 @@ export class TypeormBookingsRepository implements BookingsRepositoryPort {
         .where('id IN (:...seatIds)', { seatIds })
         .execute();
 
-      return this.findConfirmation(manager, { id: bookingId }) as Promise<BookingConfirmationDTO>;
+      const confirmation = (await this.findConfirmation(manager, {
+        id: bookingId,
+      })) as BookingConfirmationDTO;
+      return { booking: confirmation, created: true };
     });
   }
 
   findByPnr(pnrCode: string, sessionHash: string): Promise<BookingConfirmationDTO | null> {
     return this.findConfirmation(this.dataSource.manager, { pnrCode, sessionHash });
+  }
+
+  private async findStoredByIdempotencyKey(
+    manager: EntityManager,
+    idempotencyKey: string,
+  ): Promise<StoredBooking | null> {
+    const booking = await manager.getRepository(Booking).findOne({
+      where: { idempotencyKey },
+      relations: { flight: true, items: { seat: true } },
+    });
+    return booking
+      ? { booking: toConfirmationDTO(booking), sessionHash: booking.sessionHash }
+      : null;
   }
 
   private async insertBooking(
@@ -143,8 +193,31 @@ export class TypeormBookingsRepository implements BookingsRepositoryPort {
       const result = await manager.insert(Booking, header);
       return (result.identifiers[0] as { id: string }).id;
     } catch (error) {
-      if (isPnrCollision(error)) throw new PnrCollisionError();
+      const constraint = pgDriverError(error)?.constraint;
+      if (constraint === PNR_UNIQUE_CONSTRAINT) throw new PnrCollisionError();
+      if (constraint === IDEMPOTENCY_UNIQUE_CONSTRAINT) throw new IdempotencyKeyCollisionError();
       throw error;
+    }
+  }
+
+  private async insertItems(
+    manager: EntityManager,
+    bookingId: string,
+    items: readonly NewBookingItem[],
+    seats: readonly Seat[],
+  ): Promise<void> {
+    try {
+      await manager.insert(
+        BookingItem,
+        items.map((item) => ({ ...item, bookingId })),
+      );
+    } catch (error) {
+      const pg = pgDriverError(error);
+      if (pg?.constraint !== SEAT_UNIQUE_CONSTRAINT) throw error;
+      const ordered = [...seats].sort(byCabinOrder);
+      const matched = ordered.filter((seat) => pg.detail?.includes(seat.id));
+      const conflicting = matched.length > 0 ? matched : ordered;
+      throw new SeatsAlreadyBookedError(conflicting.map((seat) => seat.seatNumber));
     }
   }
 

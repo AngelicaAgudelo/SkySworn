@@ -3,6 +3,7 @@ import type { ConfigService } from '@nestjs/config';
 import {
   BookingStatus,
   CardBrand,
+  FlightStatus,
   hashSessionId,
   SeatClass,
   type BookingConfirmationDTO,
@@ -10,7 +11,14 @@ import {
 import type { EnvironmentVariables } from '../common/config/env.validation';
 import type { SeatLockPort } from '../seats/ports/seat-lock.port';
 import { SeatLockUnavailableError } from '../seats/seat-lock.errors';
-import { PnrCollisionError, SeatNotFoundError, SeatsNotHeldError } from './booking.errors';
+import {
+  FlightNotBookableError,
+  IdempotencyKeyCollisionError,
+  IdempotencyKeyConflictError,
+  PnrCollisionError,
+  SeatNotFoundError,
+  SeatsNotHeldError,
+} from './booking.errors';
 import { BookingsService, PNR_MAX_ATTEMPTS } from './bookings.service';
 import type { CreateBookingDto } from './dto/create-booking.dto';
 import type {
@@ -27,7 +35,7 @@ const SEAT_4C = '22222222-2222-4222-8222-000000000002';
 const FEE = 120_000;
 
 const bookable: BookableFlightSeats = {
-  flight: { id: FLIGHT_ID, basePrice: 319_000 },
+  flight: { id: FLIGHT_ID, basePrice: 319_000, status: FlightStatus.SCHEDULED },
   // Cabin order, as the repository returns them.
   seats: [
     { id: SEAT_1A, seatNumber: '1A', seatClass: SeatClass.BUSINESS, priceModifier: 1.8 },
@@ -79,8 +87,11 @@ function confirmation(booking: NewBooking): BookingConfirmationDTO {
 
 function setup() {
   const repository: jest.Mocked<BookingsRepositoryPort> = {
+    findByIdempotencyKey: jest.fn().mockResolvedValue(null),
     findBookableSeats: jest.fn().mockResolvedValue(bookable),
-    confirm: jest.fn((booking: NewBooking) => Promise.resolve(confirmation(booking))),
+    confirm: jest.fn((booking: NewBooking) =>
+      Promise.resolve({ booking: confirmation(booking), created: true }),
+    ),
     findByPnr: jest.fn(),
   };
   const seatLocks = {
@@ -150,7 +161,7 @@ describe('BookingsService.create', () => {
   it('rounds each seat to whole pesos before adding them up', async () => {
     const { service, repository } = setup();
     repository.findBookableSeats.mockResolvedValue({
-      flight: { id: FLIGHT_ID, basePrice: 100_001 },
+      flight: { id: FLIGHT_ID, basePrice: 100_001, status: FlightStatus.SCHEDULED },
       seats: [
         { id: SEAT_1A, seatNumber: '1A', seatClass: SeatClass.ECONOMY, priceModifier: 1.15 },
         { id: SEAT_4C, seatNumber: '4C', seatClass: SeatClass.ECONOMY, priceModifier: 1.15 },
@@ -168,7 +179,8 @@ describe('BookingsService.create', () => {
 
     const result = await service.create(request(), SESSION_ID, IDEMPOTENCY_KEY);
 
-    expect(result.pnrCode).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+    expect(result.created).toBe(true);
+    expect(result.booking.pnrCode).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
     expect(seatLocks.verifyOwnership).toHaveBeenCalledWith(FLIGHT_ID, SESSION_ID, [
       SEAT_4C,
       SEAT_1A,
@@ -230,7 +242,9 @@ describe('BookingsService.create', () => {
     const result = await service.create(request(), SESSION_ID, IDEMPOTENCY_KEY);
 
     expect(repository.confirm).toHaveBeenCalledTimes(PNR_MAX_ATTEMPTS);
-    expect(result.pnrCode).toBe(repository.confirm.mock.calls[PNR_MAX_ATTEMPTS - 1][0].pnrCode);
+    expect(result.booking.pnrCode).toBe(
+      repository.confirm.mock.calls[PNR_MAX_ATTEMPTS - 1][0].pnrCode,
+    );
   });
 
   it(`gives up with a controlled error after ${PNR_MAX_ATTEMPTS} collisions`, async () => {
@@ -262,12 +276,147 @@ describe('BookingsService.create', () => {
 
     const result = await service.create(request(), SESSION_ID, IDEMPOTENCY_KEY);
 
-    expect(result.status).toBe(BookingStatus.CONFIRMED);
+    expect(result.booking.status).toBe(BookingStatus.CONFIRMED);
     expect(warn).toHaveBeenCalledTimes(1);
     const logged = JSON.stringify(warn.mock.calls);
     expect(logged).not.toContain(SESSION_ID);
     expect(logged).not.toContain('4242');
     expect(logged).not.toContain('CC12345');
+  });
+
+  it('returns the existing booking without touching Redis on an idempotent replay (Q2 step 1)', async () => {
+    const { service, repository, seatLocks } = setup();
+    const existing = confirmation({
+      pnrCode: 'ABC234',
+      flightId: FLIGHT_ID,
+      idempotencyKey: IDEMPOTENCY_KEY,
+      sessionHash: await hashSessionId(SESSION_ID),
+      contactEmail: 'ana@example.com',
+      seatsSubtotalCop: 941_050,
+      baggageTotalCop: 360_000,
+      totalAmountCop: 1_301_050,
+      cardBrand: CardBrand.VISA,
+      cardLast4: '4242',
+      items: [],
+    });
+    repository.findByIdempotencyKey.mockResolvedValue({
+      booking: existing,
+      sessionHash: await hashSessionId(SESSION_ID),
+    });
+
+    const result = await service.create(request(), SESSION_ID, IDEMPOTENCY_KEY);
+
+    expect(result).toEqual({ booking: existing, created: false });
+    expect(repository.findBookableSeats).not.toHaveBeenCalled();
+    expect(seatLocks.verifyOwnership).not.toHaveBeenCalled();
+    expect(repository.confirm).not.toHaveBeenCalled();
+    expect(seatLocks.releaseBookedLocks).not.toHaveBeenCalled();
+  });
+
+  it('answers 409 when the idempotency key belongs to another session', async () => {
+    const { service, repository, seatLocks } = setup();
+    const existing = confirmation({
+      pnrCode: 'ABC234',
+      flightId: FLIGHT_ID,
+      idempotencyKey: IDEMPOTENCY_KEY,
+      sessionHash: await hashSessionId('99999999-9999-4999-8999-999999999999'),
+      contactEmail: 'ana@example.com',
+      seatsSubtotalCop: 941_050,
+      baggageTotalCop: 360_000,
+      totalAmountCop: 1_301_050,
+      cardBrand: CardBrand.VISA,
+      cardLast4: '4242',
+      items: [],
+    });
+    repository.findByIdempotencyKey.mockResolvedValue({
+      booking: existing,
+      sessionHash: await hashSessionId('99999999-9999-4999-8999-999999999999'),
+    });
+
+    await expect(service.create(request(), SESSION_ID, IDEMPOTENCY_KEY)).rejects.toThrow(
+      IdempotencyKeyConflictError,
+    );
+    expect(seatLocks.verifyOwnership).not.toHaveBeenCalled();
+    expect(repository.confirm).not.toHaveBeenCalled();
+  });
+
+  it('skips Redis lock cleanup when the transaction returns an existing idempotent booking', async () => {
+    const { service, repository, seatLocks } = setup();
+    const existing = confirmation({
+      pnrCode: 'ABC234',
+      flightId: FLIGHT_ID,
+      idempotencyKey: IDEMPOTENCY_KEY,
+      sessionHash: await hashSessionId(SESSION_ID),
+      contactEmail: 'ana@example.com',
+      seatsSubtotalCop: 941_050,
+      baggageTotalCop: 360_000,
+      totalAmountCop: 1_301_050,
+      cardBrand: CardBrand.VISA,
+      cardLast4: '4242',
+      items: [],
+    });
+    repository.confirm.mockResolvedValue({ booking: existing, created: false });
+
+    const result = await service.create(request(), SESSION_ID, IDEMPOTENCY_KEY);
+
+    expect(result).toEqual({ booking: existing, created: false });
+    expect(seatLocks.releaseBookedLocks).not.toHaveBeenCalled();
+  });
+
+  it('re-reads the booking when confirm hits an idempotency key unique violation (Q2)', async () => {
+    const { service, repository, seatLocks } = setup();
+    const sessionHash = await hashSessionId(SESSION_ID);
+    const existing = confirmation({
+      pnrCode: 'ABC234',
+      flightId: FLIGHT_ID,
+      idempotencyKey: IDEMPOTENCY_KEY,
+      sessionHash,
+      contactEmail: 'ana@example.com',
+      seatsSubtotalCop: 941_050,
+      baggageTotalCop: 360_000,
+      totalAmountCop: 1_301_050,
+      cardBrand: CardBrand.VISA,
+      cardLast4: '4242',
+      items: [],
+    });
+    repository.confirm.mockRejectedValueOnce(new IdempotencyKeyCollisionError());
+    repository.findByIdempotencyKey
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ booking: existing, sessionHash });
+
+    const result = await service.create(request(), SESSION_ID, IDEMPOTENCY_KEY);
+
+    expect(result).toEqual({ booking: existing, created: false });
+    expect(seatLocks.releaseBookedLocks).not.toHaveBeenCalled();
+  });
+
+  it.each([FlightStatus.CANCELLED, FlightStatus.SOLD_OUT])(
+    'answers 409 before Redis when the flight is %s',
+    async (status) => {
+      const { service, repository, seatLocks } = setup();
+      repository.findBookableSeats.mockResolvedValue({
+        ...bookable,
+        flight: { ...bookable.flight, status },
+      });
+
+      await expect(service.create(request(), SESSION_ID, IDEMPOTENCY_KEY)).rejects.toThrow(
+        FlightNotBookableError,
+      );
+      expect(seatLocks.verifyOwnership).not.toHaveBeenCalled();
+      expect(repository.confirm).not.toHaveBeenCalled();
+    },
+  );
+
+  it('propagates 503 SeatLockUnavailableError when Redis fails before the transaction', async () => {
+    const { service, repository, seatLocks } = setup();
+    seatLocks.verifyOwnership.mockRejectedValue(
+      new SeatLockUnavailableError(new Error('connect ECONNREFUSED')),
+    );
+
+    await expect(service.create(request(), SESSION_ID, IDEMPOTENCY_KEY)).rejects.toThrow(
+      SeatLockUnavailableError,
+    );
+    expect(repository.confirm).not.toHaveBeenCalled();
   });
 });
 

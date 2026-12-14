@@ -1,0 +1,100 @@
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts src/bookings/bookings.service.spec.ts
+
+FAIL unit src/bookings/bookings.service.spec.ts
+  ● Test suite failed to run
+
+    src/bookings/bookings.service.spec.ts:15:3 - error TS2305: Module '"./booking.errors"' has no exported member 'FlightNotBookableError'.
+
+    15   FlightNotBookableError,
+         ~~~~~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:16:3 - error TS2305: Module '"./booking.errors"' has no exported member 'IdempotencyKeyCollisionError'.
+
+    16   IdempotencyKeyCollisionError,
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:17:3 - error TS2305: Module '"./booking.errors"' has no exported member 'IdempotencyKeyConflictError'.
+
+    17   IdempotencyKeyConflictError,
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:38:48 - error TS2353: Object literal may only specify known properties, and 'status' does not exist in type '{ id: string; basePrice: number; }'.
+
+    38   flight: { id: FLIGHT_ID, basePrice: 319_000, status: FlightStatus.SCHEDULED },
+                                                      ~~~~~~
+
+      src/bookings/ports/bookings-repository.port.ts:13:3
+        13   flight: { id: string; basePrice: number };
+             ~~~~~~
+        The expected type comes from property 'flight' which is declared here on type 'BookableFlightSeats'
+    src/bookings/bookings.service.spec.ts:92:5 - error TS2322: Type 'Mock<Promise<{ booking: BookingConfirmationDTO; created: boolean; }>, [booking: NewBooking], unknown>' is not assignable to type 'MockInstance<Promise<BookingConfirmationDTO>, [booking: NewBooking], unknown> & ((booking: NewBooking) => Promise<BookingConfirmationDTO>)'.
+      Type 'Mock<Promise<{ booking: BookingConfirmationDTO; created: boolean; }>, [booking: NewBooking], unknown>' is not assignable to type 'MockInstance<Promise<BookingConfirmationDTO>, [booking: NewBooking], unknown>'.
+        Types of property 'mock' are incompatible.
+          Type 'MockContext<Promise<{ booking: BookingConfirmationDTO; created: boolean; }>, [booking: NewBooking], unknown>' is not assignable to type 'MockContext<Promise<BookingConfirmationDTO>, [booking: NewBooking], unknown>'.
+            Type 'Promise<{ booking: BookingConfirmationDTO; created: boolean; }>' is not assignable to type 'Promise<BookingConfirmationDTO>'.
+              Type '{ booking: BookingConfirmationDTO; created: boolean; }' is missing the following properties from type 'BookingConfirmationDTO': id, pnrCode, status, flight, and 7 more.
+
+    92     confirm: jest.fn((booking: NewBooking) =>
+           ~~~~~~~
+
+      src/bookings/ports/bookings-repository.port.ts:54:3
+        54   confirm(booking: NewBooking): Promise<BookingConfirmationDTO>;
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        The expected type comes from property 'confirm' which is declared here on type 'Mocked<BookingsRepositoryPort>'
+    src/bookings/bookings.service.spec.ts:164:52 - error TS2353: Object literal may only specify known properties, and 'status' does not exist in type '{ id: string; basePrice: number; }'.
+
+    164       flight: { id: FLIGHT_ID, basePrice: 100_001, status: FlightStatus.SCHEDULED },
+                                                           ~~~~~~
+    src/bookings/bookings.service.spec.ts:182:19 - error TS2551: Property 'created' does not exist on type 'BookingConfirmationDTO'. Did you mean 'createdAt'?
+
+    182     expect(result.created).toBe(true);
+                          ~~~~~~~
+
+      ../shared/dist/types.d.ts:206:5
+        206     createdAt: string;
+                ~~~~~~~~~
+        'createdAt' is declared here.
+    src/bookings/bookings.service.spec.ts:183:19 - error TS2339: Property 'booking' does not exist on type 'BookingConfirmationDTO'.
+
+    183     expect(result.booking.pnrCode).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+                          ~~~~~~~
+    src/bookings/bookings.service.spec.ts:245:19 - error TS2339: Property 'booking' does not exist on type 'BookingConfirmationDTO'.
+
+    245     expect(result.booking.pnrCode).toBe(
+                          ~~~~~~~
+    src/bookings/bookings.service.spec.ts:279:19 - error TS2339: Property 'booking' does not exist on type 'BookingConfirmationDTO'.
+
+    279     expect(result.booking.status).toBe(BookingStatus.CONFIRMED);
+                          ~~~~~~~
+    src/bookings/bookings.service.spec.ts:302:16 - error TS2339: Property 'findByIdempotencyKey' does not exist on type 'Mocked<BookingsRepositoryPort>'.
+
+    302     repository.findByIdempotencyKey.mockResolvedValue({
+                       ~~~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:331:16 - error TS2339: Property 'findByIdempotencyKey' does not exist on type 'Mocked<BookingsRepositoryPort>'.
+
+    331     repository.findByIdempotencyKey.mockResolvedValue({
+                       ~~~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:358:44 - error TS2353: Object literal may only specify known properties, and 'booking' does not exist in type 'BookingConfirmationDTO | Promise<BookingConfirmationDTO>'.
+
+    358     repository.confirm.mockResolvedValue({ booking: existing, created: false });
+                                                   ~~~~~~~
+    src/bookings/bookings.service.spec.ts:383:16 - error TS2339: Property 'findByIdempotencyKey' does not exist on type 'Mocked<BookingsRepositoryPort>'.
+
+    383     repository.findByIdempotencyKey
+                       ~~~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:399:39 - error TS2353: Object literal may only specify known properties, and 'status' does not exist in type '{ id: string; basePrice: number; }'.
+
+    399         flight: { ...bookable.flight, status },
+                                              ~~~~~~
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        5.205 s
+Ran all test suites matching /src\\bookings\\bookings.service.spec.ts/i.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest.config.ts src/bookings/bookings.service.spec.ts
