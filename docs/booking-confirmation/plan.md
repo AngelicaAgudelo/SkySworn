@@ -1,6 +1,6 @@
 # Plan de implementación: HU3, confirmación y procesamiento de la reserva
 
-> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13), **S3 cerrada** (2026-12-13), **S4 cerrada** (2026-12-13) y **S5 ejecutada** (2026-12-13, ver `reports/slice-05-report.md`; pendiente de revisión humana).
+> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13), **S3 cerrada** (2026-12-13), **S4 cerrada** (2026-12-13) y **S5 cerrada** (2026-12-13, ver `reports/slice-05-report.md`). **HU3 cerrada** (2026-12-13); el PR lo abre manualmente la persona responsable del repositorio.
 
 ## 0. Contexto
 La HU3 se construye sobre el monorepo de HU1 y HU2:
@@ -347,7 +347,7 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | Docker desde cero | stack sano, migraciones aplicadas y demo funcional |
 | Gate común | en verde |
 
-### Checklist de completitud S5 = DoD del spec — aprobado (2026-12-13, con P1 a P7 y las cuatro propuestas de UX), ✅ ejecutado (2026-12-13, ver `reports/slice-05-report.md`; pendiente de revisión humana)
+### Checklist de completitud S5 = DoD del spec — aprobado (2026-12-13, con P1 a P7 y las cuatro propuestas de UX), ✅ ejecutado y cerrado (2026-12-13, ver `reports/slice-05-report.md`; D-S5-1 a D-S5-5 y la deuda media de `seat-expiry` aprobadas)
 - [x] Migraciones de `bookings` y `booking_items` aplicadas limpiamente desde `docker compose down -v && docker compose up --build -d --wait`
 - [x] `POST /api/bookings` y `GET /api/bookings/:pnrCode` verificados con todos sus códigos HTTP, la idempotencia, el control de propiedad y el cálculo de precios en el servidor
 - [x] `<BrandIcon name="luggage"/>` integrado en el checkout y el boleto; `npm run check:hex` = 0
@@ -370,6 +370,7 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | ~~El mapa de un vuelo agotado solo muestra la insignia "Agotado", sin un aviso como el de cancelación~~ Cerrada en S5 | S4 | Baja (S5) |
 | ~~El toast de la lista de vuelos aparece sobre la última tarjeta, a media altura en pantallas de 900 px~~ Cerrada en S5: el toast va en la franja del encabezado | S4 (HU1) | Baja (S5) |
 | Si falla la limpieza post-commit en Redis, el cupo publicado queda por debajo del real hasta el TTL (K5) | S4 | Baja |
+| `seat-expiry.spec.ts` intermitente (1 de 4 corridas completas): el API de TTL corto no emitió `seat.released` EXPIRED; el log queda en `frontend/e2e-logs/expiry-api.log` | S5 | Media (aprobada) |
 | Heredadas de HU2: SCAN por vuelo, sin control de orden de los eventos, PATCH del simulador sin autenticación | HU2 §4 | Baja / Alta en producción |
 
 ## 5. Verificación de este entregable (documentación)

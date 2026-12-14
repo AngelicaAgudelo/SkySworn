@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-13 |
-| Rama / commit | `feat/hu3-booking-confirmation` / `a8cd0a3` (UX y pruebas), `7424ebd` (evidencia), commit de cierre (helpers de e2e, reporte y documentación) |
+| Rama / commit | `feat/hu3-booking-confirmation` / `a8cd0a3` (UX y pruebas), `7424ebd` (evidencia), `6b582bb` (helpers de e2e, reporte y documentación) y commit de cierre de la revisión |
 | Autoría | AngelicaAgudelo + IA (ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-13 (con P1 a P7 y las cuatro propuestas de UX) |
 
@@ -98,22 +98,22 @@ Todo en `docs/booking-confirmation/reports/evidence/s5/`:
 |---|---|---|
 | P2. axe solo en Playwright, no en RTL (el spec §9 dice "RTL + axe") | jsdom no calcula el layout ni el contraste, y el spec pide medir a 1280 y 640 px | Checklist (2026-12-13) |
 | P3. La prueba de 2 pestañas de S4 se convierte en la del spec §9 en vez de duplicarla | Un solo flujo de compra en vivo que cubre búsqueda, maletas y F5 | Checklist (2026-12-13) |
-| D-S5-1 (nueva). El contador pasa del encabezado (spec §5: "Encabezado con resumen del vuelo y `LockCountdown`") al panel de resumen, en todos los anchos | Fijo al pie en `< lg` y lateral fijo en `lg+`, queda siempre a la vista. Así hay un solo `timer` para los lectores de pantalla y no un segundo contador duplicado | Pendiente de revisión humana |
-| D-S5-2 (nueva). En `< lg` el panel fijo incluye también el desglose (compacto), no solo contador, total y botón como se propuso | Una sola región y un solo botón "Confirmar y pagar" en el árbol de accesibilidad; dos copias del botón (barra y panel) duplicaban controles para lectores de pantalla y pruebas. Mide unos 240 px a 640 × 900 | Pendiente de revisión humana |
-| D-S5-3 (nueva). `useStickyBottomClearance` también en `SeatMapView` | Mismo defecto (foco tapado por el panel fijo) reproducido en la cabina; una sola regla para los dos paneles | Pendiente de revisión humana |
-| D-S5-4 (nueva). El Playwright del §9 no tuvo rojo propio | Verifica comportamiento entregado en S1 a S4; el rojo de S5 está en las pruebas de la UX nueva | Pendiente de revisión humana |
-| D-S5-5 (nueva). La salida de las APIs de Playwright va a `frontend/e2e-logs/*.log` (ignorado por git) en vez de descartarse | Sin ese archivo no se pudo diagnosticar el rojo de `seat-expiry` (sección 7) | Pendiente de revisión humana |
+| D-S5-1 (nueva). El contador pasa del encabezado (spec §5: "Encabezado con resumen del vuelo y `LockCountdown`") al panel de resumen, en todos los anchos | Fijo al pie en `< lg` y lateral fijo en `lg+`, queda siempre a la vista. Así hay un solo `timer` para los lectores de pantalla y no un segundo contador duplicado | Revisión humana (2026-12-13) |
+| D-S5-2 (nueva). En `< lg` el panel fijo incluye también el desglose (compacto), no solo contador, total y botón como se propuso | Una sola región y un solo botón "Confirmar y pagar" en el árbol de accesibilidad; dos copias del botón (barra y panel) duplicaban controles para lectores de pantalla y pruebas. Mide unos 240 px a 640 × 900 | Revisión humana (2026-12-13) |
+| D-S5-3 (nueva). `useStickyBottomClearance` también en `SeatMapView` | Mismo defecto (foco tapado por el panel fijo) reproducido en la cabina; una sola regla para los dos paneles | Revisión humana (2026-12-13) |
+| D-S5-4 (nueva). El Playwright del §9 no tuvo rojo propio | Verifica comportamiento entregado en S1 a S4; el rojo de S5 está en las pruebas de la UX nueva | Revisión humana (2026-12-13) |
+| D-S5-5 (nueva). La salida de las APIs de Playwright va a `frontend/e2e-logs/*.log` (ignorado por git) en vez de descartarse | Sin ese archivo no se pudo diagnosticar el rojo de `seat-expiry` (sección 7) | Revisión humana (2026-12-13) |
 
 ### 6.1 Aprobaciones
-Checklist de S5, P1 a P7 y las cuatro propuestas de UX aprobados (2026-12-13). D-S5-1 a D-S5-5 quedan para la revisión humana.
+Checklist de S5, P1 a P7 y las cuatro propuestas de UX aprobados (2026-12-13). Revisión humana realizada (2026-12-13): D-S5-1 a D-S5-5 aprobadas, junto con la deuda media de `seat-expiry.spec.ts` (sección 7). **S5 cerrada sin pendientes; HU3 cerrada.**
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
 |---|---|---|
-| `seat-expiry.spec.ts` falló 1 vez en 4 corridas completas de Playwright: el API de TTL corto no emitió `seat.released` EXPIRED en 23 s (el trace muestra los dos sockets conectados y solo pings). En otras 15 corridas (12 aislada y 3 completas) pasó. Como el stdout del API se descartaba, no quedó evidencia de la causa; desde S5 se guarda en `frontend/e2e-logs/expiry-api.log` | Media (prueba intermitente) | Siguiente HU: con el log a mano, revisar si el barrido del worker quedó detenido (`running` sin resolver) |
+| `seat-expiry.spec.ts` falló 1 vez en 4 corridas completas de Playwright: el API de TTL corto no emitió `seat.released` EXPIRED en 23 s (el trace muestra los dos sockets conectados y solo pings). En otras 15 corridas (12 aislada y 3 completas) pasó. Como el stdout del API se descartaba, no quedó evidencia de la causa; desde S5 se guarda en `frontend/e2e-logs/expiry-api.log` | Media (prueba intermitente), aprobada (2026-12-13) | Siguiente HU: con el log a mano, revisar si el barrido del worker quedó detenido (`running` sin resolver) |
 | `checkout-polish.spec.ts` (toast) tuvo un timeout porque medía el toast después de una captura y el toast vive 4 s | — | Corregida en S5: una sola lectura síncrona antes de la captura (10 de 10 repetida; mutación con el toast abajo → rojo) |
 | Heredadas: ventana de Q6, misma `idempotency-key` con otro body (Q2), K5, SCAN por vuelo, PATCH del simulador sin autenticación | Baja / Alta en producción | — |
 
 ## 8. Riesgos y siguientes pasos
 - La HU3 queda completa. El PR lo abre manualmente la persona responsable del repositorio (Q10).
-- Revisar D-S5-1 a D-S5-5 y la prueba intermitente de `seat-expiry`.
+- D-S5-1 a D-S5-5 y la deuda de `seat-expiry` aprobadas (2026-12-13). Siguiente: el PR manual y, en la próxima HU, la causa de la prueba intermitente con `frontend/e2e-logs/expiry-api.log`.
