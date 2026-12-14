@@ -1,0 +1,256 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend -- --workers=1 --project=chrome dashboard-a11y.spec.ts dashboard.spec.ts
+
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test --workers=1 --project=chrome dashboard-a11y.spec.ts dashboard.spec.ts
+
+[WebServer] (node:23464) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 16 tests using 1 worker
+
+  ✘   1 [chrome] › e2e\dashboard-a11y.spec.ts:50:5 › occupancy dashboard accessibility at 1280 px › live with feed entries: no axe violations and a visible focus on every stop (3.2s)
+  ✓   2 [chrome] › e2e\dashboard-a11y.spec.ts:71:5 › occupancy dashboard accessibility at 1280 px › SOLD_OUT with its banner: no axe violations (3.3s)
+  ✓   3 [chrome] › e2e\dashboard-a11y.spec.ts:84:5 › occupancy dashboard accessibility at 1280 px › 503 on the first load: no axe violations and a visible focus on "Reintentar" (2.4s)
+  ✓   4 [chrome] › e2e\dashboard-a11y.spec.ts:98:5 › occupancy dashboard accessibility at 1280 px › unknown flight: no axe violations (2.5s)
+  ✘   5 [chrome] › e2e\dashboard-a11y.spec.ts:105:5 › occupancy dashboard accessibility at 1280 px › "Sin sincronizar" after a failed resync: no axe violations (16.4s)
+  ✘   6 [chrome] › e2e\dashboard-a11y.spec.ts:50:5 › occupancy dashboard accessibility at 640 px › live with feed entries: no axe violations and a visible focus on every stop (1.6s)
+  ✓   7 [chrome] › e2e\dashboard-a11y.spec.ts:71:5 › occupancy dashboard accessibility at 640 px › SOLD_OUT with its banner: no axe violations (3.1s)
+  ✓   8 [chrome] › e2e\dashboard-a11y.spec.ts:84:5 › occupancy dashboard accessibility at 640 px › 503 on the first load: no axe violations and a visible focus on "Reintentar" (2.3s)
+  ✓   9 [chrome] › e2e\dashboard-a11y.spec.ts:98:5 › occupancy dashboard accessibility at 640 px › unknown flight: no axe violations (2.0s)
+  ✘  10 [chrome] › e2e\dashboard-a11y.spec.ts:105:5 › occupancy dashboard accessibility at 640 px › "Sin sincronizar" after a failed resync: no axe violations (16.0s)
+  ✓  11 [chrome] › e2e\dashboard.spec.ts:34:3 › occupancy dashboard (static) › is reached from the search and the seat map and shows the API numbers (2.3s)
+  ✓  12 [chrome] › e2e\dashboard.spec.ts:82:3 › occupancy dashboard (static) › fits 640 px in one column with the header actions on a single line (1.2s)
+  ✘  13 [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1280 px (6.6s)
+  ✘  14 [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1024 px (2.0s)
+  ✘  15 [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 768 px (2.4s)
+  ✓  16 [chrome] › e2e\dashboard.spec.ts:135:3 › occupancy dashboard (static) › answers an unknown flight and a malformed id with "Vuelo no encontrado" (3.0s)
+
+
+  1) [chrome] › e2e\dashboard-a11y.spec.ts:50:5 › occupancy dashboard accessibility at 1280 px › live with feed entries: no axe violations and a visible focus on every stop 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      60 |
+      61 |       await openLive(page, flightId);
+    > 62 |       expect((await request.post(lockUrl, { headers })).ok()).toBe(true);
+         |                                                               ^
+      63 |       expect((await request.delete(lockUrl, { headers })).ok()).toBe(true);
+      64 |       const feed = page.getByRole('list', { name: 'Actividad reciente' });
+      65 |       await expect(feed.getByRole('listitem')).toHaveCount(2);
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard-a11y.spec.ts:62:63
+
+    Error Context: test-results\dashboard-a11y-occupancy-d-fa3d3-visible-focus-on-every-stop-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-a11y-occupancy-d-fa3d3-visible-focus-on-every-stop-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-a11y-occupancy-d-fa3d3-visible-focus-on-every-stop-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chrome] › e2e\dashboard-a11y.spec.ts:105:5 › occupancy dashboard accessibility at 1280 px › "Sin sincronizar" after a failed resync: no axe violations 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByTestId('connection-indicator')
+    Expected: "Reconectando…"
+    Received: "En vivo"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" getByTestId('connection-indicator') with timeout 15000ms
+      - waiting for getByTestId('connection-indicator')
+        33 × locator resolved to <span data-state="live" data-testid="connection-indicator" class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-sw-charcoal">…</span>
+           - unexpected value "En vivo"
+
+
+      113 |       await failMetrics(page);
+      114 |       await context.setOffline(true);
+    > 115 |       await expect(indicator(page)).toHaveText('Reconectando…', { timeout: 15_000 });
+          |                                     ^
+      116 |       await context.setOffline(false);
+      117 |       await expect(indicator(page)).toHaveText('Sin sincronizar', { timeout: 15_000 });
+      118 |       await expect(page.getByText('No se pudo sincronizar con el servidor')).toBeVisible();
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard-a11y.spec.ts:115:37
+
+    Error Context: test-results\dashboard-a11y-occupancy-d-0583a-ed-resync-no-axe-violations-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-a11y-occupancy-d-0583a-ed-resync-no-axe-violations-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-a11y-occupancy-d-0583a-ed-resync-no-axe-violations-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chrome] › e2e\dashboard-a11y.spec.ts:50:5 › occupancy dashboard accessibility at 640 px › live with feed entries: no axe violations and a visible focus on every stop 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      60 |
+      61 |       await openLive(page, flightId);
+    > 62 |       expect((await request.post(lockUrl, { headers })).ok()).toBe(true);
+         |                                                               ^
+      63 |       expect((await request.delete(lockUrl, { headers })).ok()).toBe(true);
+      64 |       const feed = page.getByRole('list', { name: 'Actividad reciente' });
+      65 |       await expect(feed.getByRole('listitem')).toHaveCount(2);
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard-a11y.spec.ts:62:63
+
+    Error Context: test-results\dashboard-a11y-occupancy-d-1de33-visible-focus-on-every-stop-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-a11y-occupancy-d-1de33-visible-focus-on-every-stop-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-a11y-occupancy-d-1de33-visible-focus-on-every-stop-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chrome] › e2e\dashboard-a11y.spec.ts:105:5 › occupancy dashboard accessibility at 640 px › "Sin sincronizar" after a failed resync: no axe violations 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByTestId('connection-indicator')
+    Expected: "Reconectando…"
+    Received: "En vivo"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" getByTestId('connection-indicator') with timeout 15000ms
+      - waiting for getByTestId('connection-indicator')
+        33 × locator resolved to <span data-state="live" data-testid="connection-indicator" class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-sw-charcoal">…</span>
+           - unexpected value "En vivo"
+
+
+      113 |       await failMetrics(page);
+      114 |       await context.setOffline(true);
+    > 115 |       await expect(indicator(page)).toHaveText('Reconectando…', { timeout: 15_000 });
+          |                                     ^
+      116 |       await context.setOffline(false);
+      117 |       await expect(indicator(page)).toHaveText('Sin sincronizar', { timeout: 15_000 });
+      118 |       await expect(page.getByText('No se pudo sincronizar con el servidor')).toBeVisible();
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard-a11y.spec.ts:115:37
+
+    Error Context: test-results\dashboard-a11y-occupancy-d-4b6d6-ed-resync-no-axe-violations-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-a11y-occupancy-d-4b6d6-ed-resync-no-axe-violations-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-a11y-occupancy-d-4b6d6-ed-resync-no-axe-violations-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1280 px 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('kpi-occupancy').getByRole('img')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('kpi-occupancy').getByRole('img') with timeout 5000ms
+      - waiting for getByTestId('kpi-occupancy').getByRole('img')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      122 |
+      123 |       const bar = page.getByRole('img', { name: /^Ocupación total: / });
+    > 124 |       await expect(page.getByTestId('kpi-occupancy').getByRole('img')).toHaveCount(0);
+          |                                                                        ^
+      125 |       const barBox = (await bar.boundingBox())!;
+      126 |       const left = Math.min(...cards.map((c) => c.x));
+      127 |       const right = Math.max(...cards.map((c) => c.x + c.width));
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard.spec.ts:124:72
+
+    Error Context: test-results\dashboard-occupancy-dashbo-09f0f-r-on-its-own-row-at-1280-px-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-occupancy-dashbo-09f0f-r-on-its-own-row-at-1280-px-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-occupancy-dashbo-09f0f-r-on-its-own-row-at-1280-px-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1024 px 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    48
+
+      119 |         ),
+      120 |       );
+    > 121 |       for (const card of cards) expect(Math.abs(card.height - cards[0].height)).toBeLessThanOrEqual(1);
+          |                                                                                 ^
+      122 |
+      123 |       const bar = page.getByRole('img', { name: /^Ocupación total: / });
+      124 |       await expect(page.getByTestId('kpi-occupancy').getByRole('img')).toHaveCount(0);
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard.spec.ts:121:81
+
+    Error Context: test-results\dashboard-occupancy-dashbo-d378b-r-on-its-own-row-at-1024-px-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-occupancy-dashbo-d378b-r-on-its-own-row-at-1024-px-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-occupancy-dashbo-d378b-r-on-its-own-row-at-1024-px-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 768 px 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    48
+
+      119 |         ),
+      120 |       );
+    > 121 |       for (const card of cards) expect(Math.abs(card.height - cards[0].height)).toBeLessThanOrEqual(1);
+          |                                                                                 ^
+      122 |
+      123 |       const bar = page.getByRole('img', { name: /^Ocupación total: / });
+      124 |       await expect(page.getByTestId('kpi-occupancy').getByRole('img')).toHaveCount(0);
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard.spec.ts:121:81
+
+    Error Context: test-results\dashboard-occupancy-dashbo-e30cd-ar-on-its-own-row-at-768-px-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-occupancy-dashbo-e30cd-ar-on-its-own-row-at-768-px-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-occupancy-dashbo-e30cd-ar-on-its-own-row-at-768-px-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7 failed
+    [chrome] › e2e\dashboard-a11y.spec.ts:50:5 › occupancy dashboard accessibility at 1280 px › live with feed entries: no axe violations and a visible focus on every stop 
+    [chrome] › e2e\dashboard-a11y.spec.ts:105:5 › occupancy dashboard accessibility at 1280 px › "Sin sincronizar" after a failed resync: no axe violations 
+    [chrome] › e2e\dashboard-a11y.spec.ts:50:5 › occupancy dashboard accessibility at 640 px › live with feed entries: no axe violations and a visible focus on every stop 
+    [chrome] › e2e\dashboard-a11y.spec.ts:105:5 › occupancy dashboard accessibility at 640 px › "Sin sincronizar" after a failed resync: no axe violations 
+    [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1280 px 
+    [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1024 px 
+    [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 768 px 
+  9 passed (2.0m)
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error workspace @skysworn/frontend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c playwright test --workers=1 --project=chrome dashboard-a11y.spec.ts dashboard.spec.ts

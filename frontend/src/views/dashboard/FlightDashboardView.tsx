@@ -25,7 +25,8 @@ const KPI_VALUES: Record<KpiCard, (s: OccupancySummaryDTO) => string> = {
   available: (s) => `${s.available}`,
   locked: (s) => `${s.locked}`,
   booked: (s) => `${s.booked}`,
-  occupancy: (s) => `${s.occupancyRate}/${s.activeDemandRate}`,
+  occupancy: (s) => `${s.occupancyRate}`,
+  demand: (s) => `${s.activeDemandRate}`,
 };
 
 /** A malformed id names no flight either (R6). */

@@ -1,0 +1,555 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/hooks/useServiceHealth.test.ts (0 test)
+ ❯ src/App.test.tsx (0 test)
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx (39 tests | 4 failed) 2364ms
+   ❯ FlightDashboardView (20)
+     × shows the counts and the es-CO percentages in the KPI cards 35ms
+     × puts the global bar with the active demand in its own row, outside the KPI cards 39ms
+   ❯ FlightDashboardView in real time (19)
+     × shows a lock at once: one more locked, one less available, and a feed entry with the time 49ms
+     × briefly highlights the KPI cards that change, only with motion allowed to animate 51ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx [ src/App.test.tsx ]
+Error: Failed to resolve import "./hooks/useServiceHealth" from "src/App.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/App.test.tsx:6:31
+  5  |  import { MemoryRouter } from "react-router-dom";
+  6  |  import App from "./App";
+  7  |  import { HEALTH_POLL_MS } from "./hooks/useServiceHealth";
+     |                                  ^
+  8  |  import * as healthService from "./services/health.service";
+  9  |  import * as bookingsService from "./services/bookings.service";
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/hooks/useServiceHealth.test.ts [ src/hooks/useServiceHealth.test.ts ]
+Error: Failed to resolve import "./useServiceHealth" from "src/hooks/useServiceHealth.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/hooks/useServiceHealth.test.ts:5:49
+  2  |  import { ApiError } from "../services/api.client";
+  3  |  import * as healthService from "../services/health.service";
+  4  |  import { HEALTH_POLL_MS, useServiceHealth } from "./useServiceHealth";
+     |                                                    ^
+  5  |  const OK = { status: "ok", postgres: "up", redis: "up" };
+  6  |  const DOWN = new ApiError(503, "Servicio no disponible temporalmente", []);
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > shows the counts and the es-CO percentages in the KPI cards
+AssertionError: expected 'Ocupación confirmada21,7 %Demanda act…' not to contain 'Demanda activa'
+
+Expected: "Demanda activa"
+Received: "Ocupación confirmada21,7 %Demanda activa 24,2 %"
+
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:179:38
+    177|     expect(kpi('kpi-occupancy')).toContain('Ocupación confirmada');
+    178|     expect(kpi('kpi-occupancy')).toContain('21,7 %');
+    179|     expect(kpi('kpi-occupancy')).not.toContain('Demanda activa');
+       |                                      ^
+    180|     expect(kpi('kpi-demand')).toContain('Demanda activa');
+    181|     expect(kpi('kpi-demand')).toContain('24,2 %');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView > puts the global bar with the active demand in its own row, outside the KPI cards
+TestingLibraryElementError: Unable to find an element by: [data-testid="kpi-demand"]
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <a
+        class="self-start text-sm rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"
+        data-discover="true"
+        href="/"
+      >
+        Volver a vuelos
+      </a>
+      <header
+        class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+      >
+        <div
+          class="flex flex-col gap-2"
+        >
+          <div
+            class="flex items-center gap-2.5"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block shrink-0 bg-current h-7 w-7 text-sw-red"
+              data-testid="icon-seat"
+              style="mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M7%2013V6a3%203%200%200%201%203-3h4a3%203%200%200%201%203%203v7'/%3e%3cpath%20d='M4%2011v4a3%203%200%200%200%203%203h10a3%203%200%200%200%203-3v-4'/%3e%3cpath%20d='M7%2013h10'/%3e%3cpath%20d='M8%2018v3M16%2018v3'/%3e%3c/svg%3e\") center / contain no-repeat;"
+            />
+            <h1
+              class="text-2xl font-bold text-sw-red sm:text-3xl"
+            >
+              Ocupación del vuelo
+            </h1>
+          </div>
+          <p
+            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"
+            data-testid="dashboard-flight-summary"
+          >
+            <span
+              class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+            >
+              A tiempo
+            </span>
+            <span
+              class="font-semibold text-sw-charcoal"
+            >
+              SK013-1215
+            </span>
+            <span
+              class="font-semibold text-sw-charcoal"
+            >
+              BOG
+               → 
+              MDE
+            </span>
+            <span
+              class="tabular-nums"
+            >
+              mar, 15 de dic
+               · 
+              19:45
+              –
+              20:50
+               (hora Colombia)
+            </span>
+          </p>
+        </div>
+        <div
+          class="flex shrink-0 items-center gap-4"
+        >
+          <span
+            class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-sw-charcoal"
+            data-state="live"
+            data-testid="connection-indicator"
+          >
+            <span
+              aria-hidden="true"
+              class="h-2 w-2 rounded-full bg-sw-orange"
+            />
+            En vivo
+          </span>
+          <a
+            class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-sw-border bg-sw-white font-semibold text-sw-charcoal hover:border-sw-peach hover:bg-sw-ivory disabled:opacity-50 whitespace-nowrap"
+            data-discover="true"
+            href="/flights/11111111-1111-4111-8111-111111111111/seats?passengers=1"
+          >
+            Ver mapa de asientos
+          </a>
+        </div>
+      </header>
+      <div
+        class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
+      >
+        <div
+          class="flex flex-col gap-2 rounded-sw-md border bg-sw-white p-4 shadow-sw-card motion-safe:transition-[border-color,box-shadow] motion-safe:duration-500 border-sw-border ring-0"
+          data-testid="kpi-available"
+        >
+          <p
+            class="inline-flex items-center gap-2 text-sm font-semibold text-sw-muted"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block h-3 w-3 shrink-0 rounded-sw-sm border border-sw-muted bg-sw-ivory text-sw-charcoal"
+            />
+            Disponibles
+          </p>
+          <p
+            class="flex items-baseline gap-2"
+          >
+            <span
+              class="font-heading text-3xl font-bold tabular-nums text-sw-charcoal"
+              data-testid="kpi-count"
+            >
+              91
+            </span>
+            <span
+              class="text-sm font-semibold tabular-nums text-sw-muted"
+            >
+              75,8 %
+            </span>
+          </p>
+        </div>
+        <div
+          class="flex flex-col gap-2 rounded-sw-md border bg-sw-white p-4 shadow-sw-card motion-safe:transition-[border-color,box-shadow] motion-safe:duration-500 border-sw-border ring-0"
+          data-testid="kpi-locked"
+        >
+          <p
+            class="inline-flex items-center gap-2 text-sm font-semibold text-sw-muted"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block h-3 w-3 shrink-0 rounded-sw-sm border border-sw-peach bg-sw-peach text-sw-charcoal"
+            />
+            Bloqueados
+          </p>
+          <p
+            class="flex items-baseline gap-2"
+          >
+            <span
+              class="font-heading text-3xl font-bold tabular-nums text-sw-charcoal"
+              [...
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:187:19
+    185|     await showDashboard();
+    186|     const bar = screen.getByRole('img', { name: /^Ocupación total: / }…
+    187|     expect(screen.getByTestId('kpi-demand')).toContainElement(bar);
+       |                   ^
+    188|     for (const id of ['kpi-available', 'kpi-locked', 'kpi-booked', 'kp…
+    189|       expect(screen.getByTestId(id)).not.toContainElement(bar);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > shows a lock at once: one more locked, one less available, and a feed entry with the time
+TestingLibraryElementError: Unable to find an element by: [data-testid="kpi-demand"]
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <a
+        class="self-start text-sm rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"
+        data-discover="true"
+        href="/"
+      >
+        Volver a vuelos
+      </a>
+      <header
+        class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+      >
+        <div
+          class="flex flex-col gap-2"
+        >
+          <div
+            class="flex items-center gap-2.5"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block shrink-0 bg-current h-7 w-7 text-sw-red"
+              data-testid="icon-seat"
+              style="mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M7%2013V6a3%203%200%200%201%203-3h4a3%203%200%200%201%203%203v7'/%3e%3cpath%20d='M4%2011v4a3%203%200%200%200%203%203h10a3%203%200%200%200%203-3v-4'/%3e%3cpath%20d='M7%2013h10'/%3e%3cpath%20d='M8%2018v3M16%2018v3'/%3e%3c/svg%3e\") center / contain no-repeat;"
+            />
+            <h1
+              class="text-2xl font-bold text-sw-red sm:text-3xl"
+            >
+              Ocupación del vuelo
+            </h1>
+          </div>
+          <p
+            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"
+            data-testid="dashboard-flight-summary"
+          >
+            <span
+              class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+            >
+              A tiempo
+            </span>
+            <span
+              class="font-semibold text-sw-charcoal"
+            >
+              SK013-1215
+            </span>
+            <span
+              class="font-semibold text-sw-charcoal"
+            >
+              BOG
+               → 
+              MDE
+            </span>
+            <span
+              class="tabular-nums"
+            >
+              mar, 15 de dic
+               · 
+              19:45
+              –
+              20:50
+               (hora Colombia)
+            </span>
+          </p>
+        </div>
+        <div
+          class="flex shrink-0 items-center gap-4"
+        >
+          <span
+            class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-sw-charcoal"
+            data-state="live"
+            data-testid="connection-indicator"
+          >
+            <span
+              aria-hidden="true"
+              class="h-2 w-2 rounded-full bg-sw-orange"
+            />
+            En vivo
+          </span>
+          <a
+            class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-sw-border bg-sw-white font-semibold text-sw-charcoal hover:border-sw-peach hover:bg-sw-ivory disabled:opacity-50 whitespace-nowrap"
+            data-discover="true"
+            href="/flights/11111111-1111-4111-8111-111111111111/seats?passengers=1"
+          >
+            Ver mapa de asientos
+          </a>
+        </div>
+      </header>
+      <div
+        class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
+      >
+        <div
+          class="flex flex-col gap-2 rounded-sw-md border bg-sw-white p-4 shadow-sw-card motion-safe:transition-[border-color,box-shadow] motion-safe:duration-500 border-sw-orange ring-2 ring-sw-orange"
+          data-highlighted="true"
+          data-testid="kpi-available"
+        >
+          <p
+            class="inline-flex items-center gap-2 text-sm font-semibold text-sw-muted"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block h-3 w-3 shrink-0 rounded-sw-sm border border-sw-muted bg-sw-ivory text-sw-charcoal"
+            />
+            Disponibles
+          </p>
+          <p
+            class="flex items-baseline gap-2"
+          >
+            <span
+              class="font-heading text-3xl font-bold tabular-nums text-sw-charcoal"
+              data-testid="kpi-count"
+            >
+              1
+            </span>
+            <span
+              class="text-sm font-semibold tabular-nums text-sw-muted"
+            >
+              25,0 %
+            </span>
+          </p>
+        </div>
+        <div
+          class="flex flex-col gap-2 rounded-sw-md border bg-sw-white p-4 shadow-sw-card motion-safe:transition-[border-color,box-shadow] motion-safe:duration-500 border-sw-orange ring-2 ring-sw-orange"
+          data-highlighted="true"
+          data-testid="kpi-locked"
+        >
+          <p
+            class="inline-flex items-center gap-2 text-sm font-semibold text-sw-muted"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block h-3 w-3 shrink-0 rounded-sw-sm border border-sw-peach bg-sw-peach text-sw-charcoal"
+            />
+            Bloqueados
+          </p>
+          <p
+            class="flex items-baseline gap-2"
+          >
+           ...
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ kpi src/views/dashboard/FlightDashboardView.test.tsx:111:46
+    109|
+    110| const normalize = (s: string | null) => (s ?? '').replace(/\s/g, ' ');
+    111| const kpi = (id: string) => normalize(screen.getByTestId(id).textConte…
+       |                                              ^
+    112| const kpiCount = (id: string) =>
+    113|   within(screen.getByTestId(id)).getByTestId('kpi-count').textContent;
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:433:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx > FlightDashboardView in real time > briefly highlights the KPI cards that change, only with motion allowed to animate
+TestingLibraryElementError: Unable to find an element by: [data-testid="kpi-demand"]
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <a
+        class="self-start text-sm rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"
+        data-discover="true"
+        href="/"
+      >
+        Volver a vuelos
+      </a>
+      <header
+        class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+      >
+        <div
+          class="flex flex-col gap-2"
+        >
+          <div
+            class="flex items-center gap-2.5"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block shrink-0 bg-current h-7 w-7 text-sw-red"
+              data-testid="icon-seat"
+              style="mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M7%2013V6a3%203%200%200%201%203-3h4a3%203%200%200%201%203%203v7'/%3e%3cpath%20d='M4%2011v4a3%203%200%200%200%203%203h10a3%203%200%200%200%203-3v-4'/%3e%3cpath%20d='M7%2013h10'/%3e%3cpath%20d='M8%2018v3M16%2018v3'/%3e%3c/svg%3e\") center / contain no-repeat;"
+            />
+            <h1
+              class="text-2xl font-bold text-sw-red sm:text-3xl"
+            >
+              Ocupación del vuelo
+            </h1>
+          </div>
+          <p
+            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"
+            data-testid="dashboard-flight-summary"
+          >
+            <span
+              class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+            >
+              A tiempo
+            </span>
+            <span
+              class="font-semibold text-sw-charcoal"
+            >
+              SK013-1215
+            </span>
+            <span
+              class="font-semibold text-sw-charcoal"
+            >
+              BOG
+               → 
+              MDE
+            </span>
+            <span
+              class="tabular-nums"
+            >
+              mar, 15 de dic
+               · 
+              19:45
+              –
+              20:50
+               (hora Colombia)
+            </span>
+          </p>
+        </div>
+        <div
+          class="flex shrink-0 items-center gap-4"
+        >
+          <span
+            class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-sw-charcoal"
+            data-state="live"
+            data-testid="connection-indicator"
+          >
+            <span
+              aria-hidden="true"
+              class="h-2 w-2 rounded-full bg-sw-orange"
+            />
+            En vivo
+          </span>
+          <a
+            class="group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-sw-border bg-sw-white font-semibold text-sw-charcoal hover:border-sw-peach hover:bg-sw-ivory disabled:opacity-50 whitespace-nowrap"
+            data-discover="true"
+            href="/flights/11111111-1111-4111-8111-111111111111/seats?passengers=1"
+          >
+            Ver mapa de asientos
+          </a>
+        </div>
+      </header>
+      <div
+        class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"
+      >
+        <div
+          class="flex flex-col gap-2 rounded-sw-md border bg-sw-white p-4 shadow-sw-card motion-safe:transition-[border-color,box-shadow] motion-safe:duration-500 border-sw-orange ring-2 ring-sw-orange"
+          data-highlighted="true"
+          data-testid="kpi-available"
+        >
+          <p
+            class="inline-flex items-center gap-2 text-sm font-semibold text-sw-muted"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block h-3 w-3 shrink-0 rounded-sw-sm border border-sw-muted bg-sw-ivory text-sw-charcoal"
+            />
+            Disponibles
+          </p>
+          <p
+            class="flex items-baseline gap-2"
+          >
+            <span
+              class="font-heading text-3xl font-bold tabular-nums text-sw-charcoal"
+              data-testid="kpi-count"
+            >
+              1
+            </span>
+            <span
+              class="text-sm font-semibold tabular-nums text-sw-muted"
+            >
+              25,0 %
+            </span>
+          </p>
+        </div>
+        <div
+          class="flex flex-col gap-2 rounded-sw-md border bg-sw-white p-4 shadow-sw-card motion-safe:transition-[border-color,box-shadow] motion-safe:duration-500 border-sw-orange ring-2 ring-sw-orange"
+          data-highlighted="true"
+          data-testid="kpi-locked"
+        >
+          <p
+            class="inline-flex items-center gap-2 text-sm font-semibold text-sw-muted"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-block h-3 w-3 shrink-0 rounded-sw-sm border border-sw-peach bg-sw-peach text-sw-charcoal"
+            />
+            Bloqueados
+          </p>
+          <p
+            class="flex items-baseline gap-2"
+          >
+           ...
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx:636:21
+    634|
+    635|     for (const id of ['kpi-available', 'kpi-locked', 'kpi-demand']) {
+    636|       expect(screen.getByTestId(id)).toHaveAttribute('data-highlighted…
+       |                     ^
+    637|     }
+    638|     for (const id of ['kpi-booked', 'kpi-occupancy']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 35 passed (39)
+   Start at  07:22:53
+   Duration  5.80s (environment 54%, tests 22%, setup 17%, import 4%, transform 3%, worker 1%)
+

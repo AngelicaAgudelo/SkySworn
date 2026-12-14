@@ -176,8 +176,18 @@ describe('FlightDashboardView', () => {
     expect(kpiCount('kpi-booked')).toBe('26');
     expect(kpi('kpi-occupancy')).toContain('Ocupación confirmada');
     expect(kpi('kpi-occupancy')).toContain('21,7 %');
-    expect(kpi('kpi-occupancy')).toContain('Demanda activa');
-    expect(kpi('kpi-occupancy')).toContain('24,2 %');
+    expect(kpi('kpi-occupancy')).not.toContain('Demanda activa');
+    expect(kpi('kpi-demand')).toContain('Demanda activa');
+    expect(kpi('kpi-demand')).toContain('24,2 %');
+  });
+
+  it('puts the global bar with the active demand in its own row, outside the KPI cards', async () => {
+    await showDashboard();
+    const bar = screen.getByRole('img', { name: /^Ocupación total: / });
+    expect(screen.getByTestId('kpi-demand')).toContainElement(bar);
+    for (const id of ['kpi-available', 'kpi-locked', 'kpi-booked', 'kpi-occupancy']) {
+      expect(screen.getByTestId(id)).not.toContainElement(bar);
+    }
   });
 
   it('separates each percentage from its sign with a thin no-break space', async () => {
@@ -420,7 +430,7 @@ describe('FlightDashboardView in real time', () => {
     send(SEAT_LOCKED, lockEvent('s-1a'));
 
     expect(counts()).toEqual({ available: '1', locked: '2', booked: '1' });
-    expect(kpi('kpi-occupancy')).toContain('75,0 %');
+    expect(kpi('kpi-demand')).toContain('75,0 %');
     expect(feedTexts()).toEqual(['Asiento 1A bloqueado']);
     expect(within(feed()).getByRole('listitem').textContent).toMatch(/\d{2}:\d{2}:\d{2}/);
     expect(
@@ -622,10 +632,12 @@ describe('FlightDashboardView in real time', () => {
 
     send(SEAT_LOCKED, lockEvent('s-1a'));
 
-    for (const id of ['kpi-available', 'kpi-locked', 'kpi-occupancy']) {
+    for (const id of ['kpi-available', 'kpi-locked', 'kpi-demand']) {
       expect(screen.getByTestId(id)).toHaveAttribute('data-highlighted', 'true');
     }
-    expect(screen.getByTestId('kpi-booked')).not.toHaveAttribute('data-highlighted');
+    for (const id of ['kpi-booked', 'kpi-occupancy']) {
+      expect(screen.getByTestId(id)).not.toHaveAttribute('data-highlighted');
+    }
     expect(screen.getByTestId('kpi-locked').className).toMatch(/motion-safe:transition/);
     expect(screen.getByTestId('kpi-locked').className).not.toMatch(/(^|\s)transition/);
   });

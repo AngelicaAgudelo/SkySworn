@@ -1,0 +1,33 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend -- --workers=1 --project=chrome dashboard-a11y.spec.ts dashboard.spec.ts dashboard-realtime.spec.ts
+
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test --workers=1 --project=chrome dashboard-a11y.spec.ts dashboard.spec.ts dashboard-realtime.spec.ts
+
+[WebServer] (node:21968) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 18 tests using 1 worker
+
+  ✓   1 [chrome] › e2e\dashboard-a11y.spec.ts:80:5 › occupancy dashboard accessibility at 1280 px › live with feed entries: no axe violations and a visible focus on every stop (6.1s)
+  ✓   2 [chrome] › e2e\dashboard-a11y.spec.ts:102:5 › occupancy dashboard accessibility at 1280 px › SOLD_OUT with its banner: no axe violations (3.6s)
+  ✓   3 [chrome] › e2e\dashboard-a11y.spec.ts:117:5 › occupancy dashboard accessibility at 1280 px › 503 on the first load: no axe violations and a visible focus on "Reintentar" (2.9s)
+  ✓   4 [chrome] › e2e\dashboard-a11y.spec.ts:131:5 › occupancy dashboard accessibility at 1280 px › unknown flight: no axe violations (2.4s)
+  ✓   5 [chrome] › e2e\dashboard-a11y.spec.ts:138:5 › occupancy dashboard accessibility at 1280 px › "Sin sincronizar" after a failed resync: no axe violations (4.2s)
+  ✓   6 [chrome] › e2e\dashboard-a11y.spec.ts:80:5 › occupancy dashboard accessibility at 640 px › live with feed entries: no axe violations and a visible focus on every stop (2.9s)
+  ✓   7 [chrome] › e2e\dashboard-a11y.spec.ts:102:5 › occupancy dashboard accessibility at 640 px › SOLD_OUT with its banner: no axe violations (2.5s)
+  ✓   8 [chrome] › e2e\dashboard-a11y.spec.ts:117:5 › occupancy dashboard accessibility at 640 px › 503 on the first load: no axe violations and a visible focus on "Reintentar" (2.1s)
+  ✓   9 [chrome] › e2e\dashboard-a11y.spec.ts:131:5 › occupancy dashboard accessibility at 640 px › unknown flight: no axe violations (2.5s)
+  ✓  10 [chrome] › e2e\dashboard-a11y.spec.ts:138:5 › occupancy dashboard accessibility at 640 px › "Sin sincronizar" after a failed resync: no axe violations (5.2s)
+  ✓  11 [chrome] › e2e\dashboard-realtime.spec.ts:71:3 › occupancy dashboard in real time (spec §9, Q17) › tab B follows tab A locking 2 seats, releasing 1 and buying the other, without reloading (5.0s)
+  ✓  12 [chrome] › e2e\dashboard-realtime.spec.ts:127:3 › occupancy dashboard in real time (spec §9, Q17) › tab B shows the flight sold out live when tab A buys its last seats (7.1s)
+  ✓  13 [chrome] › e2e\dashboard.spec.ts:34:3 › occupancy dashboard (static) › is reached from the search and the seat map and shows the API numbers (2.5s)
+  ✓  14 [chrome] › e2e\dashboard.spec.ts:82:3 › occupancy dashboard (static) › fits 640 px in one column with the header actions on a single line (1.6s)
+  ✓  15 [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1280 px (1.5s)
+  ✓  16 [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 1024 px (1.2s)
+  ✓  17 [chrome] › e2e\dashboard.spec.ts:107:5 › occupancy dashboard (static) › keeps the KPI cards one height with the global bar on its own row at 768 px (1.2s)
+  ✓  18 [chrome] › e2e\dashboard.spec.ts:136:3 › occupancy dashboard (static) › answers an unknown flight and a malformed id with "Vuelo no encontrado" (1.6s)
+
+  18 passed (1.5m)

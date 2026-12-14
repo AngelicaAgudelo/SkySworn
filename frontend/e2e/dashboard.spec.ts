@@ -103,6 +103,36 @@ test.describe('occupancy dashboard (static)', () => {
     await page.screenshot({ path: test.info().outputPath('dashboard-640px.png'), fullPage: true });
   });
 
+  for (const width of [1280, 1024, 768]) {
+    test(`keeps the KPI cards one height with the global bar on its own row at ${width} px`, async ({
+      page,
+      request,
+    }) => {
+      const flight = await almostFullFlight(request);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/flights/${flight.id}/dashboard`);
+      await expect(page.getByTestId('connection-indicator')).toHaveText('En vivo');
+
+      const cards = await Promise.all(
+        ['available', 'locked', 'booked', 'occupancy'].map(
+          async (card) => (await page.getByTestId(`kpi-${card}`).boundingBox())!,
+        ),
+      );
+      for (const card of cards)
+        expect(Math.abs(card.height - cards[0].height)).toBeLessThanOrEqual(1);
+
+      const bar = page.getByRole('img', { name: /^Ocupación total: / });
+      await expect(page.getByTestId('kpi-occupancy').getByRole('img')).toHaveCount(0);
+      const barBox = (await bar.boundingBox())!;
+      const left = Math.min(...cards.map((c) => c.x));
+      const right = Math.max(...cards.map((c) => c.x + c.width));
+      expect(barBox.y).toBeGreaterThan(Math.max(...cards.map((c) => c.y + c.height)));
+      // The bar sits in a padded card as wide as the grid.
+      expect(barBox.x - left).toBeLessThanOrEqual(32);
+      expect(right - (barBox.x + barBox.width)).toBeLessThanOrEqual(32);
+    });
+  }
+
   test('answers an unknown flight and a malformed id with "Vuelo no encontrado"', async ({
     page,
   }) => {
