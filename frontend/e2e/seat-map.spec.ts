@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expectNoAxeViolations } from './support/axe';
 import type { FlightSearchResponseDTO } from '@skysworn/shared';
 import { E2E_API_URL } from './support/env';
 import { dayFromToday } from './support/flights';
@@ -59,10 +59,7 @@ test.describe('seat map (read only)', () => {
 
   test('has no WCAG 2 A/AA violations', async ({ page, request }) => {
     await openSeatMap(page, request);
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual(
-      [],
-    );
+    await expectNoAxeViolations(page);
   });
 
   test('fits 625 px wide, the width of two windows side by side', async ({ page, request }) => {

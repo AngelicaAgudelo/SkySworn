@@ -1,0 +1,106 @@
+FAIL unit src/bookings/bookings.service.spec.ts
+  ● Test suite failed to run
+
+    src/bookings/bookings.service.spec.ts:13:73 - error TS2307: Cannot find module './booking.errors' or its corresponding type declarations.
+
+    13 import { PnrCollisionError, SeatNotFoundError, SeatsNotHeldError } from './booking.errors';
+                                                                               ~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:14:51 - error TS2307: Cannot find module './bookings.service' or its corresponding type declarations.
+
+    14 import { BookingsService, PNR_MAX_ATTEMPTS } from './bookings.service';
+                                                         ~~~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:15:39 - error TS2307: Cannot find module './dto/create-booking.dto' or its corresponding type declarations.
+
+    15 import type { CreateBookingDto } from './dto/create-booking.dto';
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:20:8 - error TS2307: Cannot find module './ports/bookings-repository.port' or its corresponding type declarations.
+
+    20 } from './ports/bookings-repository.port';
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:172:22 - error TS2339: Property 'verifyOwnership' does not exist on type 'Mocked<SeatLockPort>'.
+
+    172     expect(seatLocks.verifyOwnership).toHaveBeenCalledWith(FLIGHT_ID, SESSION_ID, [SEAT_4C, SEAT_1A]);
+                             ~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:173:22 - error TS2339: Property 'releaseBookedLocks' does not exist on type 'Mocked<SeatLockPort>'.
+
+    173     expect(seatLocks.releaseBookedLocks).toHaveBeenCalledWith(FLIGHT_ID, SESSION_ID, [
+                             ~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:178:17 - error TS2339: Property 'releaseBookedLocks' does not exist on type 'Mocked<SeatLockPort>'.
+
+    178       seatLocks.releaseBookedLocks.mock.invocationCallOrder[0],
+                        ~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:189:22 - error TS2339: Property 'verifyOwnership' does not exist on type 'Mocked<SeatLockPort>'.
+
+    189     expect(seatLocks.verifyOwnership).not.toHaveBeenCalled();
+                             ~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:200:22 - error TS2339: Property 'verifyOwnership' does not exist on type 'Mocked<SeatLockPort>'.
+
+    200     expect(seatLocks.verifyOwnership).not.toHaveBeenCalled();
+                             ~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:205:15 - error TS2339: Property 'verifyOwnership' does not exist on type 'Mocked<SeatLockPort>'.
+
+    205     seatLocks.verifyOwnership.mockResolvedValue([SEAT_4C, SEAT_1A]);
+                      ~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:207:87 - error TS7006: Parameter 'e' implicitly has an 'any' type.
+
+    207     const error = await service.create(request(), SESSION_ID, IDEMPOTENCY_KEY).catch((e) => e);
+                                                                                              ~
+    src/bookings/bookings.service.spec.ts:218:22 - error TS2339: Property 'releaseBookedLocks' does not exist on type 'Mocked<SeatLockPort>'.
+
+    218     expect(seatLocks.releaseBookedLocks).not.toHaveBeenCalled();
+                             ~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:237:87 - error TS7006: Parameter 'e' implicitly has an 'any' type.
+
+    237     const error = await service.create(request(), SESSION_ID, IDEMPOTENCY_KEY).catch((e) => e);
+                                                                                              ~
+    src/bookings/bookings.service.spec.ts:242:22 - error TS2339: Property 'releaseBookedLocks' does not exist on type 'Mocked<SeatLockPort>'.
+
+    242     expect(seatLocks.releaseBookedLocks).not.toHaveBeenCalled();
+                             ~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:256:15 - error TS2339: Property 'releaseBookedLocks' does not exist on type 'Mocked<SeatLockPort>'.
+
+    256     seatLocks.releaseBookedLocks.mockRejectedValue(
+                      ~~~~~~~~~~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:285:72 - error TS7006: Parameter 'e' implicitly has an 'any' type.
+
+    285     const error = await service.findByPnr('ABC234', SESSION_ID).catch((e) => e);
+                                                                               ~
+
+FAIL unit src/bookings/payment.validator.spec.ts
+  ● Test suite failed to run
+
+    src/bookings/payment.validator.spec.ts:2:29 - error TS2307: Cannot find module './payment.validator' or its corresponding type declarations.
+
+    2 import { cardSummary } from './payment.validator';
+                                  ~~~~~~~~~~~~~~~~~~~~~
+
+FAIL unit src/bookings/pnr.generator.spec.ts
+  ● Test suite failed to run
+
+    src/bookings/pnr.generator.spec.ts:2:29 - error TS2307: Cannot find module './pnr.generator' or its corresponding type declarations.
+
+    2 import { generatePnr } from './pnr.generator';
+                                  ~~~~~~~~~~~~~~~~~
+
+FAIL unit src/bookings/dto/pnr-code.pipe.spec.ts
+  ● Test suite failed to run
+
+    src/bookings/dto/pnr-code.pipe.spec.ts:3:30 - error TS2307: Cannot find module './pnr-code.pipe' or its corresponding type declarations.
+
+    3 import { parsePnrCode } from './pnr-code.pipe';
+                                   ~~~~~~~~~~~~~~~~~
+
+FAIL unit src/bookings/dto/create-booking.dto.spec.ts
+  ● Test suite failed to run
+
+    src/bookings/dto/create-booking.dto.spec.ts:4:34 - error TS2307: Cannot find module './create-booking.dto' or its corresponding type declarations.
+
+    4 import { CreateBookingDto } from './create-booking.dto';
+                                       ~~~~~~~~~~~~~~~~~~~~~~
+
+Test Suites: 5 failed, 5 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        20.745 s
+Ran all test suites matching /src\\bookings/i.
+exit 1

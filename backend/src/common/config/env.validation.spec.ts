@@ -27,6 +27,12 @@ describe('validateEnv', () => {
     expect(env.SEAT_LOCK_THROTTLE_TTL_MS).toBe(60000);
   });
 
+  it('limits bookings to 10 per minute by default (HU3 Q12)', () => {
+    const env = validateEnv({ ...VALID });
+    expect(env.BOOKING_THROTTLE_LIMIT).toBe(10);
+    expect(env.BOOKING_THROTTLE_TTL_MS).toBe(60000);
+  });
+
   it('parses the per-route rate limits from strings', () => {
     const env = validateEnv({
       ...VALID,
@@ -43,21 +49,25 @@ describe('validateEnv', () => {
     'SEARCH_THROTTLE_LIMIT',
     'STATUS_THROTTLE_LIMIT',
     'SEAT_LOCK_THROTTLE_LIMIT',
+    'BOOKING_THROTTLE_LIMIT',
     'SEARCH_THROTTLE_TTL_MS',
     'STATUS_THROTTLE_TTL_MS',
     'SEAT_LOCK_THROTTLE_TTL_MS',
+    'BOOKING_THROTTLE_TTL_MS',
   ])('rejects %s when it is not a positive integer', (key) => {
     for (const value of ['0', '-1', '1.5', 'abc', '']) {
       expect(() => validateEnv({ ...VALID, [key]: value })).toThrow(key);
     }
   });
 
-  it.each(['SEARCH_THROTTLE_TTL_MS', 'STATUS_THROTTLE_TTL_MS', 'SEAT_LOCK_THROTTLE_TTL_MS'])(
-    'rejects a %s window shorter than one second',
-    (key) => {
-      expect(() => validateEnv({ ...VALID, [key]: '999' })).toThrow(key);
-    },
-  );
+  it.each([
+    'SEARCH_THROTTLE_TTL_MS',
+    'STATUS_THROTTLE_TTL_MS',
+    'SEAT_LOCK_THROTTLE_TTL_MS',
+    'BOOKING_THROTTLE_TTL_MS',
+  ])('rejects a %s window shorter than one second', (key) => {
+    expect(() => validateEnv({ ...VALID, [key]: '999' })).toThrow(key);
+  });
 
   it('locks seats for 5 minutes by default and accepts a shorter TTL for tests (A5)', () => {
     expect(validateEnv({ ...VALID }).SEAT_LOCK_TTL_SECONDS).toBe(300);
@@ -83,6 +93,22 @@ describe('validateEnv', () => {
     for (const value of ['99', '60001', '0', '-5', '1.5', 'abc', '']) {
       expect(() => validateEnv({ ...VALID, SEAT_LOCK_SWEEP_INTERVAL_MS: value })).toThrow(
         'SEAT_LOCK_SWEEP_INTERVAL_MS',
+      );
+    }
+  });
+
+  it('charges 120000 COP per extra bag by default and parses the fee from a string (HU3 Q4)', () => {
+    expect(validateEnv({ ...VALID }).EXTRA_BAGGAGE_FEE_COP).toBe(120_000);
+    expect(validateEnv({ ...VALID, EXTRA_BAGGAGE_FEE_COP: '95000' }).EXTRA_BAGGAGE_FEE_COP).toBe(
+      95_000,
+    );
+    expect(validateEnv({ ...VALID, EXTRA_BAGGAGE_FEE_COP: '0' }).EXTRA_BAGGAGE_FEE_COP).toBe(0);
+  });
+
+  it('rejects an EXTRA_BAGGAGE_FEE_COP that is negative or not a whole number of pesos', () => {
+    for (const value of ['-1', '1.5', 'abc', '']) {
+      expect(() => validateEnv({ ...VALID, EXTRA_BAGGAGE_FEE_COP: value })).toThrow(
+        'EXTRA_BAGGAGE_FEE_COP',
       );
     }
   });

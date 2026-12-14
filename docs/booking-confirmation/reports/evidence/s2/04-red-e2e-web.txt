@@ -1,0 +1,36 @@
+[WebServer] (node:4408) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+
+Running 1 test using 1 worker
+
+[1/1] [chrome] › e2e\booking.spec.ts:46:3 › purchase and digital ticket (HU3 S2) › locks → checkout with 1 bag → pays with 4242… → ticket with PNR → F5 keeps it → seats BOOKED
+  1) [chrome] › e2e\booking.spec.ts:46:3 › purchase and digital ticket (HU3 S2) › locks → checkout with 1 bag → pays with 4242… → ticket with PNR → F5 keeps it → seats BOOKED 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.waitForResponse: Test timeout of 30000ms exceeded.
+
+      75 |     );
+      76 |
+    > 77 |     const booked = page.waitForResponse(
+         |                         ^
+      78 |       (res) => res.url().endsWith('/api/bookings') && res.request().method() === 'POST',
+      79 |     );
+      80 |     await summary.getByRole('button', { name: 'Confirmar y pagar' }).click();
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\booking.spec.ts:77:25
+
+    Error Context: test-results\booking-purchase-and-digit-15b1e--F5-keeps-it-→-seats-BOOKED-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\booking-purchase-and-digit-15b1e--F5-keeps-it-→-seats-BOOKED-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\booking-purchase-and-digit-15b1e--F5-keeps-it-→-seats-BOOKED-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chrome] › e2e\booking.spec.ts:46:3 › purchase and digital ticket (HU3 S2) › locks → checkout with 1 bag → pays with 4242… → ticket with PNR → F5 keeps it → seats BOOKED 
+exit 1

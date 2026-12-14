@@ -76,7 +76,15 @@ El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos
 5. Recarga la **pestaña A** con `F5`: los asientos siguen marcados como tuyos con su tiempo restante real.
 6. Libera 1 asiento con `×` (o haciendo clic sobre él) y luego usa **Liberar todos**: la **pestaña B** los ve disponibles en vivo y puede seleccionarlos de inmediato. Si no los liberas, vencen automáticamente a los 5 minutos vía el *worker* de expiración.
 
-#### 2. Simulador de estado de vuelos (HU1)
+#### 2. Compra en dos pestañas y boleto con PNR (HU3)
+1. Abre http://localhost:5173 en dos pestañas. En la **pestaña B**, abre el mapa de asientos del vuelo que vas a comprar (por ejemplo, el primer BOG → CTG de pasado mañana).
+2. En la **pestaña A**, elige **2 pasajeros**, busca la misma ruta, pulsa **Seleccionar** y bloquea 2 asientos. La pestaña B los ve bloqueados al instante.
+3. Pulsa **Continuar al pago**. Si el formulario está incompleto, "Confirmar y pagar" queda deshabilitado y debajo dice "Faltan N datos": al pulsarlo se muestran los errores y el foco va al primer campo pendiente. En pantallas angostas, el resumen (contador, total y botón) queda fijo al pie.
+4. Completa nombre y documento de cada pasajero y agrega equipaje (0 a 2 maletas de 23 kg; el total se actualiza en vivo). Paga con una tarjeta de prueba, por ejemplo `4242 4242 4242 4242`, vencimiento `12/99` y CVV `123`. El pago es simulado y no hace ningún cargo.
+5. La pestaña A muestra el boleto con el **PNR** y "Copiar código". Con `F5` el boleto se vuelve a cargar igual. En la pestaña B, sin recargar, los 2 asientos pasan a ocupados (gris, con transición).
+6. Opcional: compra los 4 asientos libres del vuelo casi lleno (BOG → MDE de las 14:45, hora de Colombia) con 4 pasajeros. El vuelo pasa solo a **Agotado**: la lista lo anuncia con un aviso y su mapa muestra "Este vuelo está agotado".
+
+#### 3. Simulador de estado de vuelos (HU1)
 1. En dos ventanas lado a lado, busca la misma ruta y fecha (p. ej. BOG → MDE, mañana; o **Ida y vuelta** BOG ⇄ CTG).
 2. En una, abre **Simulador de estado**, elige un vuelo y aplica *Retrasado*, *Cancelado* o *Agotado*.
 3. En la otra (tanto en la lista como en el mapa del vuelo afectado), el cambio se refleja sin recargar con resaltado y aviso; si el vuelo se cancela, el mapa se bloquea y ofrece volver a la búsqueda.
@@ -90,7 +98,7 @@ El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos
 | `npm run db:test:up` | Postgres/Redis de pruebas (puertos 5433/6380, datos en tmpfs) |
 | `npm test` | Pruebas unitarias (shared, backend, frontend) |
 | `npm run test:e2e` | e2e del backend contra Postgres/Redis reales |
-| `npm run test:e2e:web` | Playwright de punta a punta (30 pruebas en `chrome` y `chrome-short-ttl`: HU1 ONE_WAY/ROUND_TRIP/tiempo real + HU2 pasajeros, mapa de cabina, bloqueo multi-asiento, colisión 409, liberación, tiempo real en 2–3 pestañas, expiración TTL corta, responsive 625/640 px, teclado y `axe` WCAG 2 A/AA). Requiere `npm run db:test:up` y Chrome instalado (o `PW_BROWSER=bundled` tras `npx playwright install chromium`); levanta sus propias APIs (`:3100`/`:3101`) y webs (`:5180`/`:5181`) |
+| `npm run test:e2e:web` | Playwright de punta a punta (37 pruebas en `chrome` y `chrome-short-ttl`: HU1 ONE_WAY/ROUND_TRIP/tiempo real + HU2 pasajeros, mapa de cabina, bloqueo multi-asiento, colisión 409, liberación, tiempo real en 2–3 pestañas, expiración TTL corta, responsive 625/640 px, teclado y `axe` WCAG 2 A/AA + HU3 checkout, compra en dos pestañas con PNR y F5, SOLD_OUT y `axe` en el checkout y el boleto). Requiere `npm run db:test:up` y Chrome instalado (o `PW_BROWSER=bundled` tras `npx playwright install chromium`); levanta sus propias APIs (`:3100`/`:3101`, con su salida en `frontend/e2e-logs/`) y webs (`:5180`/`:5181`). Corre con `-- --workers=1` |
 | `npm run test:cov` | Todas las pruebas con cobertura (gate ≥ 80 % líneas) |
 | `npm run build` | Build de shared, backend y frontend |
 | `npm run check:hex` | Falla si hay colores hex quemados en componentes/vistas |
@@ -102,7 +110,7 @@ El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos
 ```text
 SkySworn/
 ├── shared/            # @skysworn/shared — tipos, DTOs y eventos compartidos
-├── backend/           # API NestJS (common/, database/, flights/, seats/, realtime/…)
+├── backend/           # API NestJS (common/, database/, flights/, seats/, bookings/, realtime/…)
 ├── frontend/          # React + Vite + Tailwind (styles/, components/, views/, services/…) y e2e/ (Playwright)
 ├── scripts/           # utilidades de verificación (check-hex)
 ├── docs/
@@ -110,7 +118,8 @@ SkySworn/
 │   ├── ia.md
 │   ├── brand/         # kit de marca (consumido directamente por Vite)
 │   ├── flight_search_and_status/   # spec, plan y reportes de la HU1
-│   └── seat_map_locking/           # spec, plan y reportes de la HU2
+│   ├── seat_map_locking/           # spec, plan y reportes de la HU2
+│   └── booking-confirmation/       # spec, plan y reportes de la HU3
 ├── docker-compose.yml
 └── docker-compose.test.yml
 ```

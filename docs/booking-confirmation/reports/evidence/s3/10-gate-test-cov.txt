@@ -1,0 +1,472 @@
+
+> skysworn@0.1.0 test:cov
+> npm run build -w shared && npm run test:cov --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 test:cov
+> vitest run --typecheck --coverage
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/juanj/Escritorio/reto_tecnico/SkySworn/shared[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m test/contracts.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m test/passengers.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m test/bookings.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m test/seats.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m test/booking-input.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m test/payment.test.ts [2m([22m[2m59 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m [44m[1m TS [22m[49m test/booking-input.test.ts [2m([22m[2m7 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/bookings.test.ts [2m([22m[2m15 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/contracts.test.ts [2m([22m[2m11 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/passengers.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/payment.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/seats.test.ts [2m([22m[2m14 tests[22m[2m)[22m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m219 passed[39m[22m[90m (219)[39m
+[2mType Errors [22m [2mno errors[22m
+[2m   Start at [22m 19:17:08
+[2m   Duration [22m 2.63s[2m (typecheck 61%, import 14%, worker 12%, tests 7%, transform 6%)[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+------------------|---------|----------|---------|---------|-------------------
+File              | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------|---------|----------|---------|---------|-------------------
+All files         |     100 |      100 |     100 |     100 |                   
+ booking-input.ts |     100 |      100 |     100 |     100 |                   
+ events.ts        |     100 |      100 |     100 |     100 |                   
+ index.ts         |     100 |      100 |     100 |     100 |                   
+ passengers.ts    |     100 |      100 |     100 |     100 |                   
+ payment.ts       |     100 |      100 |     100 |     100 |                   
+ pricing.ts       |     100 |      100 |     100 |     100 |                   
+ session-hash.ts  |     100 |      100 |     100 |     100 |                   
+ types.ts         |     100 |      100 |     100 |     100 |                   
+------------------|---------|----------|---------|---------|-------------------
+
+> @skysworn/backend@0.1.0 test:cov
+> jest -c jest-cov.config.ts --coverage --runInBand
+
+● Validation Warning:
+
+  Unknown option "testTimeout" with value 20000 was found.
+  This is probably a typing mistake. Fixing it will remove this message.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+PASS e2e test/bookings-log-audit.e2e-spec.ts (7.675 s)
+PASS e2e test/bookings-redis-down.e2e-spec.ts
+PASS e2e test/bookings-throttle.e2e-spec.ts
+PASS e2e test/seed.e2e-spec.ts (30.335 s)
+PASS e2e test/seats-expiration.e2e-spec.ts (8.226 s)
+PASS e2e test/seat-lock.adapter.e2e-spec.ts (11.881 s)
+PASS e2e test/seats-lock.e2e-spec.ts (7.586 s)
+PASS unit src/bookings/bookings.service.spec.ts (7.71 s)
+PASS e2e test/flights-search-validation.e2e-spec.ts
+PASS e2e test/flights-search.e2e-spec.ts
+PASS e2e test/seats-release.e2e-spec.ts (5.683 s)
+PASS e2e test/bookings.e2e-spec.ts (6.547 s)
+PASS e2e test/flights-passengers.e2e-spec.ts
+PASS e2e test/realtime.e2e-spec.ts
+PASS e2e test/app.e2e-spec.ts
+PASS e2e test/realtime-seats.e2e-spec.ts
+PASS e2e test/flights-status.e2e-spec.ts
+PASS e2e test/seats-map.e2e-spec.ts
+PASS e2e test/flights-status-disabled.e2e-spec.ts
+PASS e2e test/flights-throttle.e2e-spec.ts
+PASS e2e test/flights-status-throttle.e2e-spec.ts
+PASS e2e test/seats-lock-throttle.e2e-spec.ts
+PASS e2e test/flights-round-trip.e2e-spec.ts
+PASS e2e test/throttler.e2e-spec.ts
+PASS e2e test/flights-redis-down.e2e-spec.ts
+PASS e2e test/bookings-migration.e2e-spec.ts
+PASS unit src/flights/flight-availability.listener.spec.ts
+PASS unit src/seats/seats.service.spec.ts
+PASS unit src/common/health/health.controller.spec.ts
+PASS unit src/flights/flights.service.spec.ts
+PASS e2e test/migrations.e2e-spec.ts
+PASS unit src/common/health/health.service.spec.ts
+PASS unit src/bookings/dto/create-booking.dto.spec.ts
+PASS unit src/seats/workers/seat-lock-expiration.worker.spec.ts
+PASS unit src/seats/dto/lock-seat.dto.spec.ts
+PASS unit src/common/pipes/validation.pipe.spec.ts
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts
+PASS unit src/common/security/route-throttle.spec.ts
+PASS unit src/flights/dto/update-flight-status.dto.spec.ts
+PASS unit src/common/database/typeorm.logger.spec.ts
+PASS unit src/common/filters/all-exceptions.filter.spec.ts
+PASS unit src/bookings/dto/pnr-code.pipe.spec.ts
+PASS unit src/common/config/env.validation.spec.ts
+PASS unit src/bookings/payment.validator.spec.ts
+PASS unit src/common/pipes/uuid.pipe.spec.ts
+PASS unit src/bookings/pnr.generator.spec.ts
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/seats/seat-lock.keys.spec.ts
+----------------------------------|---------|----------|---------|---------|-------------------
+File                              | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------------------------------|---------|----------|---------|---------|-------------------
+All files                         |   98.59 |    85.94 |   99.64 |   99.38 |                   
+ src                              |     100 |        0 |     100 |     100 |                   
+  app.factory.ts                  |     100 |        0 |     100 |     100 | 14                
+ src/bookings                     |    98.9 |    94.73 |     100 |    98.7 |                   
+  booking-item.entity.ts          |     100 |      100 |     100 |     100 |                   
+  booking.entity.ts               |     100 |      100 |     100 |     100 |                   
+  booking.errors.ts               |     100 |      100 |     100 |     100 |                   
+  bookings.controller.ts          |     100 |      100 |     100 |     100 |                   
+  bookings.service.ts             |   97.22 |    92.85 |     100 |   96.61 | 135,139           
+  payment.validator.ts            |     100 |      100 |     100 |     100 |                   
+  pnr.generator.ts                |     100 |      100 |     100 |     100 |                   
+ src/bookings/adapters            |   93.25 |    71.42 |     100 |   98.61 |                   
+  typeorm-bookings.repository.ts  |   93.25 |    71.42 |     100 |   98.61 | 199               
+ src/bookings/dto                 |   97.72 |       80 |     100 |     100 |                   
+  create-booking.dto.ts           |   97.05 |       75 |     100 |     100 | 60                
+  pnr-code.pipe.ts                |     100 |      100 |     100 |     100 |                   
+ src/bookings/ports               |     100 |      100 |     100 |     100 |                   
+  bookings-repository.port.ts     |     100 |      100 |     100 |     100 |                   
+ src/common/config                |   98.41 |    88.88 |   94.11 |   97.87 |                   
+  env.validation.ts               |   98.41 |    88.88 |   94.11 |   97.87 | 31                
+ src/common/database              |     100 |      100 |     100 |     100 |                   
+  typeorm.logger.ts               |     100 |      100 |     100 |     100 |                   
+  typeorm.options.ts              |     100 |      100 |     100 |     100 |                   
+ src/common/filters               |    97.5 |    70.37 |     100 |     100 |                   
+  all-exceptions.filter.ts        |    97.5 |    70.37 |     100 |     100 | 28,65-67,75-78    
+ src/common/health                |     100 |      100 |     100 |     100 |                   
+  health.controller.ts            |     100 |      100 |     100 |     100 |                   
+  health.service.ts               |     100 |      100 |     100 |     100 |                   
+ src/common/http                  |     100 |      100 |     100 |     100 |                   
+  request-header.decorator.ts     |     100 |      100 |     100 |     100 |                   
+ src/common/pipes                 |     100 |      100 |     100 |     100 |                   
+  uuid.pipe.ts                    |     100 |      100 |     100 |     100 |                   
+  validation.pipe.ts              |     100 |      100 |     100 |     100 |                   
+ src/common/redis                 |     100 |      100 |     100 |     100 |                   
+  redis.constants.ts              |     100 |      100 |     100 |     100 |                   
+ src/common/security              |     100 |     87.5 |     100 |     100 |                   
+  body-parser.ts                  |     100 |    85.71 |     100 |     100 | 17                
+  route-throttle.ts               |     100 |      100 |     100 |     100 |                   
+ src/common/validation            |     100 |    92.59 |     100 |     100 |                   
+  calendar-date.ts                |     100 |      100 |     100 |     100 |                   
+  validators.ts                   |     100 |    90.47 |     100 |     100 | 134-141           
+ src/flights                      |     100 |    94.44 |     100 |     100 |                   
+  flight-availability.listener.ts |     100 |      100 |     100 |     100 |                   
+  flight.entity.ts                |     100 |       50 |     100 |     100 | 15                
+  flights.controller.ts           |     100 |      100 |     100 |     100 |                   
+  flights.mapper.ts               |     100 |      100 |     100 |     100 |                   
+  flights.repository.ts           |     100 |      100 |     100 |     100 |                   
+  flights.service.ts              |     100 |      100 |     100 |     100 |                   
+  status-simulator.guard.ts       |     100 |      100 |     100 |     100 |                   
+ src/flights/dto                  |     100 |      100 |     100 |     100 |                   
+  search-flights-query.dto.ts     |     100 |      100 |     100 |     100 |                   
+  update-flight-status.dto.ts     |     100 |      100 |     100 |     100 |                   
+ src/realtime                     |     100 |      100 |     100 |     100 |                   
+  origin-restricted-io.adapter.ts |     100 |      100 |     100 |     100 |                   
+  realtime.gateway.ts             |     100 |      100 |     100 |     100 |                   
+ src/seats                        |     100 |      100 |     100 |     100 |                   
+  seat-lock.errors.ts             |     100 |      100 |     100 |     100 |                   
+  seat-lock.keys.ts               |     100 |      100 |     100 |     100 |                   
+  seat.entity.ts                  |     100 |      100 |     100 |     100 |                   
+  seats.controller.ts             |     100 |      100 |     100 |     100 |                   
+  seats.mapper.ts                 |     100 |      100 |     100 |     100 |                   
+  seats.repository.ts             |     100 |      100 |     100 |     100 |                   
+  seats.service.ts                |     100 |      100 |     100 |     100 |                   
+ src/seats/adapters               |   96.21 |    72.91 |     100 |   98.11 |                   
+  redis-seat-lock.adapter.ts      |   96.09 |    72.91 |     100 |   98.03 | 119,136           
+  seat-lock.scripts.ts            |     100 |      100 |     100 |     100 |                   
+ src/seats/dto                    |     100 |      100 |     100 |     100 |                   
+  lock-seat.dto.ts                |     100 |      100 |     100 |     100 |                   
+ src/seats/ports                  |     100 |      100 |     100 |     100 |                   
+  seat-lock.port.ts               |     100 |      100 |     100 |     100 |                   
+ src/seats/workers                |     100 |      100 |     100 |     100 |                   
+  seat-lock-expiration.worker.ts  |     100 |      100 |     100 |     100 |                   
+----------------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 48 passed, 48 total
+Tests:       549 passed, 549 total
+Snapshots:   0 total
+Time:        181.388 s
+Ran all test suites in 2 projects.
+
+> @skysworn/frontend@0.1.0 test:cov
+> vitest run --coverage
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m src/App.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1742[2mms[22m[39m
+   [32m✓[39m App [2m(7)[22m
+     [33m[2m✓[22m[39m shows the brand header and the backend OK status[33m 413[2mms[22m[39m
+     [33m[2m✓[22m[39m renders the seat map view at /flights/:flightId/seats[33m 732[2mms[22m[39m
+ [32m✓[39m src/views/booking/BookingConfirmationView.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 1941[2mms[22m[39m
+   [32m✓[39m BookingConfirmationView — loading (Q9) [2m(5)[22m
+     [33m[2m✓[22m[39m reads the booking with the PNR of the URL and this tab session, behind a skeleton[33m 412[2mms[22m[39m
+   [32m✓[39m BookingConfirmationView — ticket [2m(7)[22m
+     [33m[2m✓[22m[39m says so when the clipboard is not available[33m 306[2mms[22m[39m
+ [32m✓[39m src/views/seats/components/AircraftSeatGrid.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 4455[2mms[22m[39m
+   [32m✓[39m AircraftSeatGrid [2m(6)[22m
+     [33m[2m✓[22m[39m renders the 20 numbered rows with 6 seats each[33m 468[2mms[22m[39m
+     [33m[2m✓[22m[39m labels the Business rows with their surcharge and the Economy rows apart[33m 662[2mms[22m[39m
+     [33m[2m✓[22m[39m disables BOOKED seats[33m 1147[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the lock on a seat LOCKED by another session and disables it[33m 1133[2mms[22m[39m
+     [33m[2m✓[22m[39m sets aria-pressed only on interactive seats and distinguishes available hover from blocked peach[33m 794[2mms[22m[39m
+ [32m✓[39m src/views/flights/components/SearchBar.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 6677[2mms[22m[39m
+   [32m✓[39m SearchBar (ONE_WAY) [2m(9)[22m
+     [33m[2m✓[22m[39m lists airports as "IATA — Ciudad"[33m 460[2mms[22m[39m
+     [33m[2m✓[22m[39m calls onSearch with the ONE_WAY query on submit[33m 771[2mms[22m[39m
+     [33m[2m✓[22m[39m disables the button while loading[33m 574[2mms[22m[39m
+   [32m✓[39m SearchBar (ROUND_TRIP) [2m(7)[22m
+     [33m[2m✓[22m[39m the toggle shows and hides the return date field[33m 326[2mms[22m[39m
+     [33m[2m✓[22m[39m requires the return date before enabling the search[33m 328[2mms[22m[39m
+     [33m[2m✓[22m[39m switching back to ONE_WAY clears the return value and its error[33m 501[2mms[22m[39m
+     [33m[2m✓[22m[39m calls onSearch with the ROUND_TRIP query on submit[33m 352[2mms[22m[39m
+   [32m✓[39m SearchBar swap [2m(2)[22m
+     [33m[2m✓[22m[39m swaps origin and destination in one click and searches the reverse route[33m 332[2mms[22m[39m
+   [32m✓[39m SearchBar passengers stepper [2m(3)[22m
+     [33m[2m✓[22m[39m goes up to 6 and stops there[33m 538[2mms[22m[39m
+     [33m[2m✓[22m[39m searches with the chosen count[33m 429[2mms[22m[39m
+ [32m✓[39m src/views/flights/components/FlightCard.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1084[2mms[22m[39m
+   [32m✓[39m FlightCard [2m(10)[22m
+     [33m[2m✓[22m[39m shows times, duration, flight number, route, seats and price[33m 552[2mms[22m[39m
+ [32m✓[39m src/views/flights/components/StatusSimulator.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1586[2mms[22m[39m
+   [32m✓[39m StatusSimulator [2m(5)[22m
+     [33m[2m✓[22m[39m is collapsed until opened[33m 658[2mms[22m[39m
+     [33m[2m✓[22m[39m applies the chosen status and reports the updated flight[33m 303[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the API error and does not report an update[33m 349[2mms[22m[39m
+ [32m✓[39m src/components/ui/SegmentedControl.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 862[2mms[22m[39m
+   [32m✓[39m ui/SegmentedControl [2m(4)[22m
+     [33m[2m✓[22m[39m renders an accessible radiogroup with one checked radio[33m 333[2mms[22m[39m
+ [32m✓[39m src/views/seats/components/LockCountdown.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 490[2mms[22m[39m
+ [32m✓[39m src/components/layout/Header.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 381[2mms[22m[39m
+ [32m✓[39m src/components/ui/ui.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 309[2mms[22m[39m
+ [32m✓[39m src/views/seats/components/SeatLegend.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 262[2mms[22m[39m
+ [32m✓[39m src/hooks/useSessionId.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+ [32m✓[39m src/components/ui/Toast.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 230[2mms[22m[39m
+ [32m✓[39m src/views/flights/FlightsView.test.tsx [2m([22m[2m36 tests[22m[2m)[22m[33m 19335[2mms[22m[39m
+   [32m✓[39m FlightsView [2m(36)[22m
+     [33m[2m✓[22m[39m searches and renders the cards in the received order under the route heading[33m 746[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a friendly empty state that suggests another date or the reverse route[33m 474[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the loading state while waiting[33m 1072[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the API error with the per-field detail[33m 648[2mms[22m[39m
+     [33m[2m✓[22m[39m ONE_WAY renders only the outbound section[33m 357[2mms[22m[39m
+     [32m✓[39m ROUND_TRIP [2m(2)[22m
+       [33m[2m✓[22m[39m renders two sections with their route headings and cards[33m 447[2mms[22m[39m
+       [33m[2m✓[22m[39m shows the empty message per section[33m 516[2mms[22m[39m
+     [32m✓[39m "Seleccionar" [2m(3)[22m
+       [33m[2m✓[22m[39m sends passengers in the search[33m 491[2mms[22m[39m
+       [33m[2m✓[22m[39m opens the seat map of the outbound flight with passengers[33m 581[2mms[22m[39m
+       [33m[2m✓[22m[39m opens the seat map of the inbound flight with passengers[33m 585[2mms[22m[39m
+     [32m✓[39m passengers stepper after a search [2m(7)[22m
+       [33m[2m✓[22m[39m re-runs the search with the new count: raising 4 to 5 drops the 4-seat flight[33m 1071[2mms[22m[39m
+       [33m[2m✓[22m[39m "Seleccionar" then opens the seat map with the new count[33m 977[2mms[22m[39m
+       [33m[2m✓[22m[39m lowering the count brings the 4-seat flight back[33m 1041[2mms[22m[39m
+       [33m[2m✓[22m[39m re-runs a search that is still loading so a stale count never lands[33m 626[2mms[22m[39m
+       [33m[2m✓[22m[39m does not search when the stepper changes before the first search[33m 479[2mms[22m[39m
+       [33m[2m✓[22m[39m does not search after a failed search[33m 490[2mms[22m[39m
+       [33m[2m✓[22m[39m does not search with an invalid form and drops the results that no longer match the count[33m 741[2mms[22m[39m
+     [32m✓[39m status simulator [2m(3)[22m
+       [33m[2m✓[22m[39m updates the card in place with the PATCH response[33m 909[2mms[22m[39m
+       [33m[2m✓[22m[39m is hidden when STATUS_SIMULATOR_ENABLED is not "true"[33m 432[2mms[22m[39m
+       [33m[2m✓[22m[39m is hidden when there are no flights to change[33m 427[2mms[22m[39m
+     [32m✓[39m realtime [2m(15)[22m
+       [33m[2m✓[22m[39m updates the card in place, highlights it and announces the change[33m 573[2mms[22m[39m
+       [33m[2m✓[22m[39m updates a flight in the return section[33m 618[2mms[22m[39m
+       [33m[2m✓[22m[39m keeps the search filters untouched[33m 337[2mms[22m[39m
+       [33m[2m✓[22m[39m ignores events for flights that are not on screen[33m 336[2mms[22m[39m
+       [33m[2m✓[22m[39m the highlight fades after about 2 seconds[33m 347[2mms[22m[39m
+       [33m[2m✓[22m[39m re-queries with the current filters after a reconnect and keeps results on screen[33m 401[2mms[22m[39m
+       [33m[2m✓[22m[39m a failed refresh keeps the current results[33m 600[2mms[22m[39m
+       [33m[2m✓[22m[39m retries a search that failed while the server was down[33m 474[2mms[22m[39m
+       [32m✓[39m flight.availability_changed [2m(5)[22m
+         [33m[2m✓[22m[39m updates the seat count in place and highlights the card, without a toast[33m 366[2mms[22m[39m
+         [33m[2m✓[22m[39m hides a flight whose seats fall below the passengers and brings it back (Q16)[33m 419[2mms[22m[39m
+         [33m[2m✓[22m[39m updates a flight in the return section[33m 623[2mms[22m[39m
+         [33m[2m✓[22m[39m ignores flights that are not on screen and events before the first search[33m 581[2mms[22m[39m
+ [32m✓[39m src/components/ui/StatusBadge.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+ [32m✓[39m src/hooks/useSeatMapSocket.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 73[2mms[22m[39m
+ [32m✓[39m src/hooks/useFlightSocket.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 73[2mms[22m[39m
+ [32m✓[39m src/services/serverClock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/services/api.client.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/services/flights.service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/services/seats.service.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/views/flights/searchForm.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/services/bookings.service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/views/flights/results.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/views/flights/flightStatus.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/views/checkout/cardFormat.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/views/flights/format.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/utils/dates.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/views/checkout/CheckoutView.test.tsx [2m([22m[2m38 tests[22m[2m)[22m[33m 37088[2mms[22m[39m
+   [32m✓[39m CheckoutView — loading and empty states [2m(8)[22m
+     [33m[2m✓[22m[39m shows a skeleton, then the flight summary and the countdown[33m 517[2mms[22m[39m
+   [32m✓[39m CheckoutView — passengers and baggage [2m(4)[22m
+     [33m[2m✓[22m[39m the summary adds seats and baggage into the total, live[33m 1537[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the passenger errors inline once the field is left[33m 760[2mms[22m[39m
+   [32m✓[39m CheckoutView — simulated payment [2m(9)[22m
+     [33m[2m✓[22m[39m groups the card number while typing: 4-4-4-4, or 4-6-5 on AMEX[33m 1134[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"number":"4242424242424241"} shows its error inline[33m 1231[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"expiry":"01/20"} shows its error inline[33m 1911[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"cvv":"1234"} shows its error inline[33m 1874[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"number":"378282246310005","cvv":"123"} shows its error inline[33m 1561[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"email":"ana@"} shows its error inline[33m 1519[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"holder":"A"} shows its error inline[33m 1590[2mms[22m[39m
+     [33m[2m✓[22m[39m "Confirmar y pagar" stays disabled until every field is valid[33m 2966[2mms[22m[39m
+   [32m✓[39m CheckoutView — losing the locks [2m(10)[22m
+     [33m[2m✓[22m[39m at 00:00 the payment is disabled, the form keeps what was typed and the alert links back[33m 515[2mms[22m[39m
+   [32m✓[39m CheckoutView — purchase (S2) [2m(4)[22m
+     [33m[2m✓[22m[39m sends the booking with the session and an idempotency key, busy while in flight, then opens the ticket[33m 3108[2mms[22m[39m
+     [33m[2m✓[22m[39m a 409 for lost locks names the seats, links back to the map and keeps what was typed (Q13)[33m 3515[2mms[22m[39m
+     [33m[2m✓[22m[39m a 400 puts each server error on its field[33m 3302[2mms[22m[39m
+     [33m[2m✓[22m[39m any other failure is shown, and the retry reuses the same idempotency key[33m 2799[2mms[22m[39m
+   [32m✓[39m CheckoutView — idempotency & double-click (S3) [2m(3)[22m
+     [33m[2m✓[22m[39m clears the stored key after success so a later checkout gets a fresh key[33m 2431[2mms[22m[39m
+     [33m[2m✓[22m[39m sends only one request on a synchronous double-click[33m 1919[2mms[22m[39m
+ [32m✓[39m src/views/seats/SeatMapView.test.tsx [2m([22m[2m60 tests[22m[2m)[22m[33m 41066[2mms[22m[39m
+   [32m✓[39m SeatMapView [2m(12)[22m
+     [33m[2m✓[22m[39m shows a loading skeleton, then the flight summary, legend and cabin[33m 1139[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the API error and retries on demand[33m 702[2mms[22m[39m
+     [33m[2m✓[22m[39m always offers a way back to the search[33m 492[2mms[22m[39m
+   [32m✓[39m SeatMapView — locking seats [2m(9)[22m
+     [33m[2m✓[22m[39m locks an available seat with this tab session and the passengers as the cap[33m 1820[2mms[22m[39m
+     [33m[2m✓[22m[39m a second click while the request is in flight sends nothing[33m 1218[2mms[22m[39m
+     [33m[2m✓[22m[39m lists each seat with its class and price in COP, and the total[33m 349[2mms[22m[39m
+     [33m[2m✓[22m[39m enables "Continuar al pago" only with N of N seats and opens the checkout with N (HU3 T1.1)[33m 991[2mms[22m[39m
+     [33m[2m✓[22m[39m with N of N seats an available seat sends no request and says why[33m 588[2mms[22m[39m
+     [33m[2m✓[22m[39m on a 409 collision shows the toast and refreshes the seat as locked by someone else[33m 1857[2mms[22m[39m
+     [33m[2m✓[22m[39m on any other 409 shows the server reason[33m 713[2mms[22m[39m
+     [33m[2m✓[22m[39m when the lock store is down the seat stays available and the error is shown[33m 1394[2mms[22m[39m
+     [33m[2m✓[22m[39m after a reload (F5) the seats of this tab session still show as mine[33m 1398[2mms[22m[39m
+   [32m✓[39m SeatMapView — releasing seats [2m(13)[22m
+     [33m[2m✓[22m[39m a click on an own seat releases it with this tab session[33m 2097[2mms[22m[39m
+     [33m[2m✓[22m[39m a second click while the release is in flight sends nothing[33m 1457[2mms[22m[39m
+     [33m[2m✓[22m[39m the × of a listed seat releases only that seat[33m 723[2mms[22m[39m
+     [33m[2m✓[22m[39m a released seat frees the cap: an available seat can be locked again[33m 1465[2mms[22m[39m
+     [33m[2m✓[22m[39m "Liberar todos" releases every own seat in parallel and is disabled meanwhile[33m 796[2mms[22m[39m
+     [33m[2m✓[22m[39m "Liberar todos" with a partial failure keeps the failed seat as mine and says so (Q5)[33m 1494[2mms[22m[39m
+     [33m[2m✓[22m[39m names every seat that failed when several do[33m 559[2mms[22m[39m
+     [33m[2m✓[22m[39m when the lock store is down a single release keeps the seat and shows the error[33m 1319[2mms[22m[39m
+     [33m[2m✓[22m[39m on a 404 the seat is no longer mine: shows the reason and refreshes the map without skeleton[33m 2660[2mms[22m[39m
+     [33m[2m✓[22m[39m on a 403 the seat is no longer mine: shows the reason and refreshes the map without skeleton[33m 2295[2mms[22m[39m
+     [33m[2m✓[22m[39m if refreshing the stale map fails, the current map stays on screen[33m 1714[2mms[22m[39m
+     [33m[2m✓[22m[39m "Continuar al pago" waits while a release is in flight[33m 342[2mms[22m[39m
+   [32m✓[39m SeatMapView — realtime [2m(14)[22m
+     [33m[2m✓[22m[39m a seat locked by another passenger turns locked at once, with a transition[33m 695[2mms[22m[39m
+     [33m[2m✓[22m[39m a seat released by another passenger turns available at once, with a transition[33m 350[2mms[22m[39m
+     [33m[2m✓[22m[39m the transition fades after about 2 seconds[33m 679[2mms[22m[39m
+     [33m[2m✓[22m[39m the echo of an own lock or release changes nothing and has no transition[33m 562[2mms[22m[39m
+     [33m[2m✓[22m[39m applying the same event twice is idempotent[33m 583[2mms[22m[39m
+     [33m[2m✓[22m[39m an own seat released by the server leaves the selection[33m 702[2mms[22m[39m
+     [33m[2m✓[22m[39m ignores events of another flight[33m 309[2mms[22m[39m
+     [33m[2m✓[22m[39m a delay updates the flight status badge and keeps the map usable[33m 313[2mms[22m[39m
+     [32m✓[39m cancelled flight [2m(2)[22m
+       [33m[2m✓[22m[39m a live cancellation blocks every interaction and offers the way back[33m 515[2mms[22m[39m
+       [33m[2m✓[22m[39m a map that loads already cancelled is blocked the same way[33m 431[2mms[22m[39m
+   [32m✓[39m SeatMapView — lock expiry and countdown (S6) [2m(9)[22m
+     [33m[2m✓[22m[39m at 00:00 an own seat leaves the selection, turns available and says so; the server event changes nothing more[33m 731[2mms[22m[39m
+     [33m[2m✓[22m[39m an own seat released as EXPIRED by the server before the local 00:00 still says so, once[33m 380[2mms[22m[39m
+     [33m[2m✓[22m[39m a seat whose lock by another passenger expired turns available on time, with the transition[33m 512[2mms[22m[39m
+     [33m[2m✓[22m[39m expires on the server clock, not on a local clock 2 minutes behind[33m 419[2mms[22m[39m
+   [32m✓[39m SeatMapView — polish and accessibility (S7) [2m(3)[22m
+     [33m[2m✓[22m[39m keeps the summary panel sticky on narrow screens with a bounded seat list and keyboard scroll margin[33m 314[2mms[22m[39m
+     [33m[2m✓[22m[39m locks and releases a seat via keyboard (Enter and Space) and updates aria-pressed[33m 647[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m30 passed[39m[22m[90m (30)[39m
+[2m      Tests [22m [1m[32m344 passed[39m[22m[90m (344)[39m
+[2m   Start at [22m 19:20:26
+[2m   Duration [22m 45.29s[2m (tests 49%, environment 35%, setup 12%, import 2%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 30 times[39m[2m · 84.37s total, 35% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   98.31 |    93.45 |      99 |   99.66 |                   
+ src               |     100 |       50 |     100 |     100 |                   
+  App.tsx          |     100 |       50 |     100 |     100 | 31-33             
+  config.ts        |     100 |      100 |     100 |     100 |                   
+  routes.ts        |     100 |      100 |     100 |     100 |                   
+ ...ponents/layout |     100 |      100 |     100 |     100 |                   
+  Header.tsx       |     100 |      100 |     100 |     100 |                   
+  MainLayout.tsx   |     100 |      100 |     100 |     100 |                   
+ src/components/ui |   97.95 |    93.33 |     100 |     100 |                   
+  BrandIcon.tsx    |     100 |      100 |     100 |     100 |                   
+  Button.tsx       |     100 |    85.71 |     100 |     100 | 25                
+  FieldShell.tsx   |     100 |      100 |     100 |     100 |                   
+  Input.tsx        |     100 |      100 |     100 |     100 |                   
+  ...edControl.tsx |   94.11 |       80 |     100 |     100 | 28-29             
+  Select.tsx       |     100 |      100 |     100 |     100 |                   
+  Skeleton.tsx     |     100 |      100 |     100 |     100 |                   
+  StatusBadge.tsx  |     100 |      100 |     100 |     100 |                   
+  Toast.tsx        |     100 |      100 |     100 |     100 |                   
+  buttonStyles.ts  |     100 |      100 |     100 |     100 |                   
+  fieldStyles.ts   |     100 |      100 |     100 |     100 |                   
+  statusLabels.ts  |     100 |      100 |     100 |     100 |                   
+ src/hooks         |     100 |      100 |     100 |     100 |                   
+  ...ightSocket.ts |     100 |      100 |     100 |     100 |                   
+  useHighlight.ts  |     100 |      100 |     100 |     100 |                   
+  ...tMapSocket.ts |     100 |      100 |     100 |     100 |                   
+  useSessionId.ts  |     100 |      100 |     100 |     100 |                   
+ src/services      |   98.46 |    97.72 |   95.45 |   98.27 |                   
+  api.client.ts    |     100 |    96.77 |     100 |     100 | 4                 
+  ...gs.service.ts |     100 |      100 |     100 |     100 |                   
+  ...ts.service.ts |     100 |      100 |     100 |     100 |                   
+  ...th.service.ts |       0 |      100 |       0 |       0 | 5                 
+  seats.service.ts |     100 |      100 |     100 |     100 |                   
+  serverClock.ts   |     100 |      100 |     100 |     100 |                   
+  socket.ts        |     100 |      100 |     100 |     100 |                   
+ src/utils         |     100 |      100 |     100 |     100 |                   
+  dates.ts         |     100 |      100 |     100 |     100 |                   
+ src/views/booking |     100 |     91.3 |     100 |     100 |                   
+  ...ationView.tsx |     100 |     91.3 |     100 |     100 | 24,43             
+ ...views/checkout |   97.72 |    89.71 |     100 |     100 |                   
+  CheckoutView.tsx |    97.5 |    87.17 |     100 |     100 | ...72,179-191,245 
+  cardFormat.ts    |     100 |      100 |     100 |     100 |                   
+  checkoutForm.ts  |     100 |      100 |     100 |     100 |                   
+  ...potencyKey.ts |     100 |      100 |     100 |     100 |                   
+  serverErrors.ts  |   93.33 |    83.33 |     100 |     100 | 22                
+ ...out/components |     100 |    96.15 |     100 |     100 |                   
+  ...tSkeleton.tsx |     100 |      100 |     100 |     100 |                   
+  ...maryPanel.tsx |     100 |      100 |     100 |     100 |                   
+  ...rFormCard.tsx |     100 |      100 |     100 |     100 |                   
+  PaymentForm.tsx  |     100 |      100 |     100 |     100 |                   
+  useTouched.ts    |     100 |    83.33 |     100 |     100 | 7                 
+ src/views/flights |   98.85 |    94.26 |   97.91 |     100 |                   
+  FlightsView.tsx  |   97.61 |     88.7 |   94.44 |     100 | ...85,114,127,150 
+  flightStatus.ts  |     100 |      100 |     100 |     100 |                   
+  format.ts        |     100 |      100 |     100 |     100 |                   
+  results.ts       |     100 |      100 |     100 |     100 |                   
+  searchForm.ts    |     100 |      100 |     100 |     100 |                   
+ ...hts/components |   96.55 |    95.71 |     100 |   97.33 |                   
+  EmptyResults.tsx |     100 |      100 |     100 |     100 |                   
+  FlightCard.tsx   |     100 |      100 |     100 |     100 |                   
+  ...dSkeleton.tsx |     100 |      100 |     100 |     100 |                   
+  ...tsSection.tsx |     100 |      100 |     100 |     100 |                   
+  ...erStepper.tsx |     100 |      100 |     100 |     100 |                   
+  SearchBar.tsx    |   95.45 |    97.14 |     100 |   94.44 | 85-86             
+  ...Simulator.tsx |   95.83 |    84.61 |     100 |     100 | 38-44             
+ ...iews/not-found |     100 |      100 |     100 |     100 |                   
+  NotFoundView.tsx |     100 |      100 |     100 |     100 |                   
+ src/views/seats   |   97.56 |     91.6 |   97.33 |     100 |                   
+  SeatMapView.tsx  |   97.22 |    89.42 |   96.82 |     100 | ...35,238,256-280 
+  lockMessages.ts  |     100 |      100 |     100 |     100 |                   
+  ...Appearance.ts |     100 |      100 |     100 |     100 |                   
+  seatEvents.ts    |     100 |      100 |     100 |     100 |                   
+ ...ats/components |   98.82 |    98.27 |     100 |     100 |                   
+  ...tSeatGrid.tsx |   96.66 |    88.88 |     100 |     100 | 74                
+  ...htSummary.tsx |     100 |      100 |     100 |     100 |                   
+  ...Countdown.tsx |     100 |      100 |     100 |     100 |                   
+  ...maryPanel.tsx |     100 |      100 |     100 |     100 |                   
+  SeatButton.tsx   |     100 |      100 |     100 |     100 |                   
+  SeatGlyph.tsx    |     100 |      100 |     100 |     100 |                   
+  SeatLegend.tsx   |     100 |      100 |     100 |     100 |                   
+  ...pSkeleton.tsx |     100 |      100 |     100 |     100 |                   
+  seatStyles.ts    |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------

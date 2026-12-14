@@ -499,6 +499,27 @@ describe('FlightsView', () => {
       );
     });
 
+    it('a purchase that sells a flight out announces it and hides the card at 0 seats (HU3 S4, Q16)', async () => {
+      await searchOneWay([
+        flight('a', 'SK100-1220', `${DATE}T11:00:00Z`),
+        flight('b', 'SK101-1220', `${DATE}T16:30:00Z`),
+      ]);
+
+      sendStatus('b', 'SOLD_OUT');
+      expect(
+        within(screen.getByRole('article', { name: 'Vuelo SK101-1220' })).getByText('Agotado'),
+      ).toBeInTheDocument();
+      expect(screen.getByTestId('toast-region')).toHaveTextContent(
+        'Vuelo SK101-1220 ahora está Agotado',
+      );
+
+      act(() =>
+        lastSocket().serverSend(FLIGHT_AVAILABILITY_CHANGED, { flightId: 'b', availableSeats: 0 }),
+      );
+      expect(screen.queryByRole('article', { name: 'Vuelo SK101-1220' })).not.toBeInTheDocument();
+      expect(screen.getByRole('article', { name: 'Vuelo SK100-1220' })).toBeInTheDocument();
+    });
+
     it('updates a flight in the return section', async () => {
       vi.spyOn(flightsService, 'searchFlights').mockResolvedValue({
         outbound: [flight('a', 'SK100-1220', `${DATE}T11:00:00Z`)],

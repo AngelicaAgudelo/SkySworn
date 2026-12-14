@@ -1,0 +1,34 @@
+FAIL unit src/flights/flight-availability.listener.spec.ts
+  ● Test suite failed to run
+
+    src/flights/flight-availability.listener.spec.ts:66:22 - error TS2551: Property 'onSeatBooked' does not exist on type 'FlightAvailabilityListener'. Did you mean 'onSeatLocked'?
+
+    66     await listener().onSeatBooked({ flightId: FLIGHT_ID, seatIds: [SEAT_ID, 'other-seat'] });
+                            ~~~~~~~~~~~~
+
+      src/flights/flight-availability.listener.ts:30:3
+        30   onSeatLocked({ flightId }: SeatLockedPayload): Promise<void> {
+             ~~~~~~~~~~~~
+        'onSeatLocked' is declared here.
+
+FAIL unit src/bookings/bookings.service.spec.ts
+  ● Test suite failed to run
+
+    src/bookings/bookings.service.spec.ts:111:70 - error TS2554: Expected 3 arguments, but got 4.
+
+    111   const service = new BookingsService(repository, seatLocks, config, events);
+                                                                             ~~~~~~
+    src/bookings/bookings.service.spec.ts:362:79 - error TS2353: Object literal may only specify known properties, and 'soldOutAt' does not exist in type 'ConfirmBookingResult | Promise<ConfirmBookingResult>'.
+
+    362     repository.confirm.mockResolvedValue({ booking: existing, created: false, soldOutAt: null });
+                                                                                      ~~~~~~~~~
+    src/bookings/bookings.service.spec.ts:498:7 - error TS2353: Object literal may only specify known properties, and 'soldOutAt' does not exist in type 'ConfirmBookingResult | Promise<ConfirmBookingResult>'.
+
+    498       soldOutAt: null,
+              ~~~~~~~~~
+
+Test Suites: 2 failed, 2 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        8.796 s
+Ran all test suites matching /src\\bookings\\bookings.service.spec.ts|src\\flights\\flight-availability.listener.spec.ts/i.

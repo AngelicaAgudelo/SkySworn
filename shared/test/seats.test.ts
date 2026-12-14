@@ -52,7 +52,7 @@ describe('shared/types — seat map DTOs (HU2 spec §4)', () => {
     }>();
   });
 
-  it('FlightSeatMapDTO is the flight summary plus its ordered seats', () => {
+  it('FlightSeatMapDTO is the flight summary plus its ordered seats and the bag fee (HU3 Q4)', () => {
     expectTypeOf<FlightSeatMapDTO>().toEqualTypeOf<{
       flightId: string;
       flightNumber: string;
@@ -61,6 +61,7 @@ describe('shared/types — seat map DTOs (HU2 spec §4)', () => {
       departureTime: string;
       basePrice: number;
       status: FlightStatus;
+      extraBaggageFeeCop: number;
       seats: SeatDTO[];
     }>();
   });

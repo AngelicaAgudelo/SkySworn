@@ -10,6 +10,8 @@ const DURATION_MS = 4000;
 
 const PLACEMENT = {
   bottom: 'bottom-6',
+  // Inside the 73 px header band: at the top of a page it covers no content.
+  top: 'top-4',
   // Keeps narrow-viewport toasts clear of a sticky bottom bar while staying at the bottom on desktop.
   'above-sticky': 'top-20 lg:bottom-6 lg:top-auto',
 } as const;

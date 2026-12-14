@@ -1,0 +1,11 @@
+$ curl -si -X OPTIONS localhost:3000/api/bookings -H 'Origin: http://localhost:5173' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type,idempotency-key,x-session-id'
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: http://localhost:5173
+Access-Control-Allow-Methods: GET,PATCH,POST,DELETE,OPTIONS
+Access-Control-Allow-Headers: Content-Type,x-session-id,idempotency-key
+Access-Control-Max-Age: 600
+Access-Control-Expose-Headers: Date
+
+$ curl -si -X OPTIONS localhost:3000/api/bookings -H 'Origin: https://evil.example.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type,idempotency-key,x-session-id'
+HTTP/1.1 404 Not Found
+

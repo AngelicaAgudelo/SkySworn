@@ -14,7 +14,8 @@ import { Toast, type ToastMessage } from '../../components/ui/Toast';
 import { isStatusSimulatorEnabled } from '../../config';
 import { useFlightSocket } from '../../hooks/useFlightSocket';
 import { useHighlight } from '../../hooks/useHighlight';
-import { ApiError } from '../../services/api.client';
+import { ApiError, toApiError } from '../../services/api.client';
+import { seatMapPath } from '../../routes';
 import { searchFlights } from '../../services/flights.service';
 import { FlightResultsSection } from './components/FlightResultsSection';
 import { SearchBar } from './components/SearchBar';
@@ -34,10 +35,6 @@ type ViewState =
   | { kind: 'success'; query: FlightSearchQuery; results: FlightSearchResponseDTO };
 
 const HIGHLIGHT_MS = 2000;
-
-function toApiError(error: unknown): ApiError {
-  return error instanceof ApiError ? error : new ApiError(0, 'Ocurrió un error inesperado');
-}
 
 export function FlightsView() {
   const [state, setState] = useState<ViewState>({ kind: 'idle' });
@@ -65,7 +62,7 @@ export function FlightsView() {
     const current = stateRef.current;
     if (current.kind !== 'success') return;
     const passengers = current.query.passengers ?? DEFAULT_PASSENGERS;
-    navigate(`/flights/${encodeURIComponent(flight.id)}/seats?passengers=${passengers}`);
+    navigate(seatMapPath(flight.id, passengers));
   };
 
   const handleFlightUpdated = (flight: FlightDTO) =>
@@ -237,7 +234,8 @@ export function FlightsView() {
           </div>
         )}
       </section>
-      <Toast toast={toast} onDismiss={dismissToast} />
+      {/* At the top: at the bottom it covered the last flight card (S4 debt). */}
+      <Toast toast={toast} onDismiss={dismissToast} placement="top" />
     </div>
   );
 }

@@ -8,6 +8,8 @@ export const TEST_ENV = {
   STATUS_SIMULATOR_ENABLED: 'true',
   // High enough that the concurrency bursts assert 200 vs 409, never 429 (spec §6, Q11).
   SEAT_LOCK_THROTTLE_LIMIT: '10000',
+  // Same for the booking concurrency bursts (HU3 Q12).
+  BOOKING_THROTTLE_LIMIT: '10000',
 } as const;
 
 export function applyTestEnv(): void {

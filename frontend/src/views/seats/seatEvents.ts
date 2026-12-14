@@ -1,6 +1,7 @@
 import {
   SeatStatus,
   type FlightSeatMapDTO,
+  type SeatBookedPayload,
   type SeatDTO,
   type SeatLockedPayload,
   type SeatReleasedPayload,
@@ -42,6 +43,23 @@ export function applySeatReleased(
     seat.status === SeatStatus.LOCKED
       ? { ...seat, status: SeatStatus.AVAILABLE, lockedBy: null, lockExpiresAt: null }
       : null,
+  );
+}
+
+/** Idempotent and permanent: BOOKED seats and unknown ids are left as they are. */
+export function applySeatBooked(
+  map: FlightSeatMapDTO,
+  { seatIds }: SeatBookedPayload,
+): FlightSeatMapDTO {
+  return seatIds.reduce(
+    (current, seatId) =>
+      updateSeat(current, seatId, (seat) => ({
+        ...seat,
+        status: SeatStatus.BOOKED,
+        lockedBy: null,
+        lockExpiresAt: null,
+      })),
+    map,
   );
 }
 

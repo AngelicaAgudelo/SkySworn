@@ -1,0 +1,77 @@
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand --runTestsByPath test/bookings.e2e-spec.ts test/bookings-redis-down.e2e-spec.ts test/bookings-throttle.e2e-spec.ts test/bookings-log-audit.e2e-spec.ts
+
+FAIL e2e test/bookings-log-audit.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/bookings-log-audit.e2e-spec.ts:9:18 - error TS2459: Module '"../src/flights/flight.entity"' declares 'FlightStatus' locally, but it is not exported.
+
+    9 import { Flight, FlightStatus } from '../src/flights/flight.entity';
+                       ~~~~~~~~~~~~
+
+      src/flights/flight.entity.ts:9:10
+        9 import { FlightStatus } from '@skysworn/shared';
+                   ~~~~~~~~~~~~
+        'FlightStatus' is declared here.
+
+FAIL e2e test/bookings-redis-down.e2e-spec.ts (6.845 s)
+  ● POST /api/bookings with Redis unavailable (e2e) › fails closed with 503 and no internal details for a new booking, while keeping idempotent replay working
+
+    expected 200 "OK", got 503 "Service Unavailable"
+
+      100 |       .set('idempotency-key', existingKey)
+      101 |       .send(payload(flight.id, seats[0].id))
+    > 102 |       .expect(200);
+          |        ^
+      103 |     expect(replay.body.pnrCode).toBe(created.body.pnrCode);
+      104 |   });
+      105 | });
+
+      at Object.<anonymous> (test/bookings-redis-down.e2e-spec.ts:102:8)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+FAIL e2e test/bookings-throttle.e2e-spec.ts
+  ● POST /api/bookings — rate limit from BOOKING_THROTTLE_* (e2e) › answers 429 on POST after BOOKING_THROTTLE_LIMIT, while GET keeps the global limit (Q12, A8)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2"
+    Received: "100"
+
+      51 |         .send(validBody());
+      52 |       expect(res.status).toBe(404);
+    > 53 |       expect(res.headers['x-ratelimit-limit']).toBe('2');
+         |                                                ^
+      54 |     }
+      55 |
+      56 |     const throttled = await request(server)
+
+      at Object.<anonymous> (test/bookings-throttle.e2e-spec.ts:53:48)
+
+FAIL e2e test/bookings.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/bookings.e2e-spec.ts:612:20 - error TS2339: Property 'booking' does not exist on type 'BookingConfirmationDTO'.
+
+    612       expect(first.booking.pnrCode).toBe('XCL234');
+                           ~~~~~~~
+
+Test Suites: 4 failed, 4 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        12.06 s
+Ran all test suites within paths "test/bookings.e2e-spec.ts", "test/bookings-redis-down.e2e-spec.ts", "test/bookings-throttle.e2e-spec.ts", "test/bookings-log-audit.e2e-spec.ts".
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error workspace @skysworn/backend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\backend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c jest -c jest-e2e.config.ts --runInBand --runTestsByPath test/bookings.e2e-spec.ts test/bookings-redis-down.e2e-spec.ts test/bookings-throttle.e2e-spec.ts test/bookings-log-audit.e2e-spec.ts

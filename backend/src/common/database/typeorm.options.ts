@@ -1,5 +1,6 @@
 import type { DataSourceOptions } from 'typeorm';
 import { MIGRATIONS } from '../../database/migrations';
+import { SafeTypeOrmLogger } from './typeorm.logger';
 
 /** Shared by the Nest app, the migration CLI, the seed and the tests. */
 export function buildTypeOrmOptions(url: string): DataSourceOptions {
@@ -9,6 +10,6 @@ export function buildTypeOrmOptions(url: string): DataSourceOptions {
     synchronize: false,
     migrationsRun: false,
     migrations: MIGRATIONS,
-    logging: ['error'],
+    logger: new SafeTypeOrmLogger(),
   };
 }

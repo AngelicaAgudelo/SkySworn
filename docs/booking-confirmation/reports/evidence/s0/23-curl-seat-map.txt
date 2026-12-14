@@ -1,0 +1,2 @@
+$ curl -s localhost:3000/api/flights/b677861c-6b52-4cce-a90e-9e24fc428f70/seats   (summarized with node: flightNumber, extraBaggageFeeCop, seat count)
+{"flightNumber":"SK011-1214","extraBaggageFeeCop":120000,"seats":120}

@@ -3,9 +3,11 @@ import {
   FLIGHT_JOIN,
   FLIGHT_LEAVE,
   FLIGHT_STATUS_CHANGED,
+  SEAT_BOOKED,
   SEAT_LOCKED,
   SEAT_RELEASED,
   type FlightStatusChangedPayload,
+  type SeatBookedPayload,
   type SeatLockedPayload,
   type SeatReleasedPayload,
 } from '@skysworn/shared';
@@ -22,6 +24,7 @@ const locked: SeatLockedPayload = {
   lockExpiresAt: '2099-12-20T10:05:00.000Z',
 };
 const released: SeatReleasedPayload = { flightId: FLIGHT_A, seatId: 's1', reason: 'MANUAL' };
+const booked: SeatBookedPayload = { flightId: FLIGHT_A, seatIds: ['s1', 's2'] };
 const statusChanged: FlightStatusChangedPayload = {
   flightId: FLIGHT_A,
   status: 'CANCELLED',
@@ -32,6 +35,7 @@ function handlers(): SeatMapSocketHandlers {
   return {
     onSeatLocked: vi.fn(),
     onSeatReleased: vi.fn(),
+    onSeatBooked: vi.fn(),
     onStatusChanged: vi.fn(),
     onReconnect: vi.fn(),
   };
@@ -89,6 +93,7 @@ describe('useSeatMapSocket', () => {
     act(() => {
       socket.serverSend(SEAT_LOCKED, locked);
       socket.serverSend(SEAT_RELEASED, released);
+      socket.serverSend(SEAT_BOOKED, booked);
       socket.serverSend(FLIGHT_STATUS_CHANGED, statusChanged);
     });
 
@@ -96,6 +101,8 @@ describe('useSeatMapSocket', () => {
     expect(first.onSeatLocked).not.toHaveBeenCalled();
     expect(latest.onSeatLocked).toHaveBeenCalledWith(locked);
     expect(latest.onSeatReleased).toHaveBeenCalledWith(released);
+    expect(first.onSeatBooked).not.toHaveBeenCalled();
+    expect(latest.onSeatBooked).toHaveBeenCalledWith(booked);
     expect(latest.onStatusChanged).toHaveBeenCalledWith(statusChanged);
   });
 

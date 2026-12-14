@@ -1,0 +1,68 @@
+
+> skysworn@0.1.0 test
+> npm run build -w shared && npm run test --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/shared
+
+
+ Test Files  8 passed (8)
+      Tests  108 passed (108)
+Type Errors  no errors
+   Start at  15:56:28
+   Duration  2.45s (typecheck 84%, import 7%, tests 4%, worker 3%, transform 2%)
+
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (21.944 s)
+PASS unit src/flights/dto/update-flight-status.dto.spec.ts (22.227 s)
+PASS unit src/common/security/route-throttle.spec.ts (22.198 s)
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts (22.454 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts (22.504 s)
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/common/pipes/uuid.pipe.spec.ts
+PASS unit src/common/health/health.controller.spec.ts (24.332 s)
+PASS unit src/common/health/health.service.spec.ts (24.608 s)
+PASS unit src/seats/seat-lock.keys.spec.ts
+PASS unit src/seats/dto/lock-seat.dto.spec.ts
+PASS unit src/common/config/env.validation.spec.ts
+PASS unit src/seats/workers/seat-lock-expiration.worker.spec.ts
+PASS unit src/flights/flight-availability.listener.spec.ts (5.812 s)
+PASS unit src/flights/flights.service.spec.ts (6.059 s)
+PASS unit src/seats/seats.service.spec.ts (6.368 s)
+
+Test Suites: 16 passed, 16 total
+Tests:       215 passed, 215 total
+Snapshots:   0 total
+Time:        30.633 s, estimated 33 s
+Ran all test suites.
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+
+ Test Files  26 passed (26)
+      Tests  271 passed (271)
+   Start at  15:57:06
+   Duration  31.09s (environment 51%, tests 31%, setup 15%, import 3%, worker 1%)
+
+Environment  jsdom was created 26 times · 88.75s total, 51% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit 0

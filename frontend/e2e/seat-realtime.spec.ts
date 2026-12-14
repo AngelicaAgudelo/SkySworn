@@ -1,15 +1,8 @@
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import type { FlightDTO, FlightSearchResponseDTO } from '@skysworn/shared';
+import { openMap } from './support/booking';
 import { E2E_API_URL } from './support/env';
-import {
-  dayFromToday,
-  search,
-  waitForFeedSubscription,
-  waitForSocketEvent,
-} from './support/flights';
-
-/** `FLIGHT_JOIN`: Playwright loads `@skysworn/shared` as CommonJS, so only its types are imported. */
-const FLIGHT_JOIN = 'flight.join';
+import { dayFromToday, search, waitForFeedSubscription } from './support/flights';
 
 /** A route and day no other spec touches: these cases lock seats and cancel a flight. */
 const ROUTE = { origin: 'BOG', destination: 'CLO', departureDate: dayFromToday(6) };
@@ -26,14 +19,6 @@ async function routeFlights(request: APIRequestContext): Promise<FlightDTO[]> {
 
 async function newTab(browser: Browser): Promise<Page> {
   return (await browser.newContext()).newPage();
-}
-
-/** Opens the seat map and waits until the tab is in the flight room. */
-async function openMap(page: Page, flightId: string, passengers: number): Promise<void> {
-  const joined = waitForSocketEvent(page, FLIGHT_JOIN);
-  await page.goto(`/flights/${flightId}/seats?passengers=${passengers}`);
-  await expect(page.getByRole('heading', { name: 'Elige tus asientos' })).toBeVisible();
-  await joined;
 }
 
 async function availableSeatNames(page: Page, count: number): Promise<string[]> {

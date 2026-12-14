@@ -1,0 +1,78 @@
+FAIL e2e test/bookings-migration.e2e-spec.ts
+  ● Test suite failed to run
+
+    [96mtest/bookings-migration.e2e-spec.ts[0m:[93m3[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"@skysworn/shared"' has no exported member 'BookingStatus'.
+
+    [7m3[0m import { BookingStatus, CardBrand, hashSessionId } from '@skysworn/shared';
+    [7m [0m [91m         ~~~~~~~~~~~~~[0m
+    [96mtest/bookings-migration.e2e-spec.ts[0m:[93m3[0m:[93m25[0m - [91merror[0m[90m TS2305: [0mModule '"@skysworn/shared"' has no exported member 'CardBrand'.
+
+    [7m3[0m import { BookingStatus, CardBrand, hashSessionId } from '@skysworn/shared';
+    [7m [0m [91m                        ~~~~~~~~~[0m
+    [96mtest/bookings-migration.e2e-spec.ts[0m:[93m4[0m:[93m25[0m - [91merror[0m[90m TS2307: [0mCannot find module '../src/bookings/booking.entity' or its corresponding type declarations.
+
+    [7m4[0m import { Booking } from '../src/bookings/booking.entity';
+    [7m [0m [91m                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96mtest/bookings-migration.e2e-spec.ts[0m:[93m5[0m:[93m29[0m - [91merror[0m[90m TS2307: [0mCannot find module '../src/bookings/booking-item.entity' or its corresponding type declarations.
+
+    [7m5[0m import { BookingItem } from '../src/bookings/booking-item.entity';
+    [7m [0m [91m                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96mtest/bookings-migration.e2e-spec.ts[0m:[93m328[0m:[93m31[0m - [91merror[0m[90m TS7006: [0mParameter 'i' implicitly has an 'any' type.
+
+    [7m328[0m       expect(found.items.map((i) => [i.seatId, i.extraBaggageCount, i.baggageFeeCop])).toEqual([
+    [7m   [0m [91m                              ~[0m
+
+FAIL e2e test/app.e2e-spec.ts (5.183 s)
+  ● App (e2e): health and cross-cutting security › CORS for bookings › preflight of POST with idempotency-key and x-session-id from the authorized origin is allowed
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: ArrayContaining ["idempotency-key", "x-session-id"]
+    Received: ["content-type", "x-session-id"]
+
+    [0m [90m 131 |[39m       expect(res[33m.[39mheaders[[32m'access-control-allow-methods'[39m])[33m.[39mtoContain([32m'POST'[39m)[33m;[39m
+     [90m 132 |[39m       [36mconst[39m allowed [33m=[39m res[33m.[39mheaders[[32m'access-control-allow-headers'[39m][33m?[39m[33m.[39mtoLowerCase()[33m.[39msplit([32m','[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 133 |[39m       expect(allowed)[33m.[39mtoEqual(expect[33m.[39marrayContaining([[32m'idempotency-key'[39m[33m,[39m [32m'x-session-id'[39m]))[33m;[39m
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 134 |[39m     })[33m;[39m
+     [90m 135 |[39m
+     [90m 136 |[39m     it([32m'preflight with idempotency-key from another origin gets no CORS headers'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (test/app.e2e-spec.ts:133:23)
+
+FAIL e2e test/seats-map.e2e-spec.ts
+  ● GET /api/flights/:flightId/seats (e2e) › returns the flight summary and its 120 seats ordered by row and column
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+    @@ -1,10 +1,9 @@
+      Array [
+        "basePrice",
+        "departureTime",
+        "destination",
+    -   "extraBaggageFeeCop",
+        "flightId",
+        "flightNumber",
+        "origin",
+        "seats",
+        "status",
+
+    [0m [90m 70 |[39m     [36mconst[39m body [33m=[39m res[33m.[39mbody [36mas[39m [33mFlightSeatMapDTO[39m[33m;[39m
+     [90m 71 |[39m
+    [31m[1m>[22m[39m[90m 72 |[39m     expect([33mObject[39m[33m.[39mkeys(body)[33m.[39msort())[33m.[39mtoEqual(
+     [90m    |[39m                                      [31m[1m^[22m[39m
+     [90m 73 |[39m       [
+     [90m 74 |[39m         [32m'basePrice'[39m[33m,[39m
+     [90m 75 |[39m         [32m'departureTime'[39m[33m,[39m[0m
+
+      at Object.<anonymous> (test/seats-map.e2e-spec.ts:72:38)
+
+Test Suites: 3 failed, 3 total
+Tests:       2 failed, 17 passed, 19 total
+Snapshots:   0 total
+Time:        9.264 s
+Ran all test suites matching /test\\bookings-migration|test\\seats-map|test\\app.e2e/i.
+exit 1

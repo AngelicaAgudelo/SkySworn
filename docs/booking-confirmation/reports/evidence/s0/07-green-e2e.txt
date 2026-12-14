@@ -1,0 +1,10 @@
+PASS e2e test/app.e2e-spec.ts (6.322 s)
+PASS e2e test/seats-map.e2e-spec.ts
+PASS e2e test/bookings-migration.e2e-spec.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       40 passed, 40 total
+Snapshots:   0 total
+Time:        10.996 s
+Ran all test suites matching /test\\bookings-migration|test\\seats-map|test\\app.e2e/i.
+exit 0

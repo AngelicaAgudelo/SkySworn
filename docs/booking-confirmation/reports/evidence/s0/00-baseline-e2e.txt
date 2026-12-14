@@ -1,0 +1,39 @@
+
+> skysworn@0.1.0 test:e2e
+> npm run build -w shared && npm run test:e2e -w backend
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/backend@0.1.0 test:e2e
+> jest -c jest-e2e.config.ts --runInBand
+
+PASS e2e test/seed.e2e-spec.ts (23.839 s)
+PASS e2e test/seat-lock.adapter.e2e-spec.ts (11.417 s)
+PASS e2e test/seats-expiration.e2e-spec.ts (8.689 s)
+PASS e2e test/seats-lock.e2e-spec.ts (5.268 s)
+PASS e2e test/seats-release.e2e-spec.ts
+PASS e2e test/realtime-seats.e2e-spec.ts
+PASS e2e test/flights-search.e2e-spec.ts
+PASS e2e test/flights-throttle.e2e-spec.ts
+PASS e2e test/flights-passengers.e2e-spec.ts
+PASS e2e test/seats-map.e2e-spec.ts
+PASS e2e test/app.e2e-spec.ts
+PASS e2e test/flights-status.e2e-spec.ts
+PASS e2e test/realtime.e2e-spec.ts
+PASS e2e test/flights-round-trip.e2e-spec.ts
+PASS e2e test/flights-search-validation.e2e-spec.ts
+PASS e2e test/flights-status-disabled.e2e-spec.ts
+PASS e2e test/seats-lock-throttle.e2e-spec.ts
+PASS e2e test/flights-redis-down.e2e-spec.ts
+PASS e2e test/throttler.e2e-spec.ts
+PASS e2e test/flights-status-throttle.e2e-spec.ts
+PASS e2e test/migrations.e2e-spec.ts
+
+Test Suites: 21 passed, 21 total
+Tests:       197 passed, 197 total
+Snapshots:   0 total
+Time:        96.361 s
+Ran all test suites.

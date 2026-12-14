@@ -128,6 +128,8 @@ export interface FlightSeatMapDTO {
   /** Base fare in COP. */
   basePrice: number;
   status: FlightStatus;
+  /** Price of one extra checked bag in COP (`EXTRA_BAGGAGE_FEE_COP`, HU3 Q4). */
+  extraBaggageFeeCop: number;
   seats: SeatDTO[];
 }
 
@@ -144,4 +146,94 @@ export interface ReleaseSeatResponse {
   flightId: string;
   seatId: string;
   status: typeof SeatStatus.AVAILABLE;
+}
+
+export const CardBrand = Object.freeze({
+  VISA: 'VISA',
+  MASTERCARD: 'MASTERCARD',
+  AMEX: 'AMEX',
+  OTHER: 'OTHER',
+} as const);
+export type CardBrand = (typeof CardBrand)[keyof typeof CardBrand];
+
+export const BookingStatus = Object.freeze({
+  CONFIRMED: 'CONFIRMED',
+} as const);
+export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus];
+
+/** Extra checked bags (23 kg) per passenger. */
+export const MAX_EXTRA_BAGGAGE = 2;
+
+/** A–Z and 2–9 without the ambiguous 0, O, 1 and I. */
+export const PNR_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const PNR_LENGTH = 6;
+
+export interface BookingPassengerInput {
+  seatId: string;
+  fullName: string;
+  documentNumber: string;
+  /** 0 to MAX_EXTRA_BAGGAGE. */
+  extraBaggageCount: number;
+}
+
+/** Simulated card: the server keeps only `cardBrand` and `cardLast4`. */
+export interface PaymentInput {
+  cardHolder: string;
+  cardNumber: string;
+  /** `MM/YY`. */
+  expiry: string;
+  cvv: string;
+}
+
+/**
+ * Body of `POST /api/bookings` (headers `x-session-id` and `idempotency-key`).
+ * Carries no totals: the server prices every booking.
+ */
+export interface CreateBookingRequest {
+  flightId: string;
+  contactEmail: string;
+  /** 1 to 6, one per seat, without repeated `seatId`. */
+  passengers: BookingPassengerInput[];
+  payment: PaymentInput;
+}
+
+export interface BookingFlightSummaryDTO {
+  flightId: string;
+  flightNumber: string;
+  origin: string;
+  destination: string;
+  /** ISO 8601, UTC. */
+  departureTime: string;
+  /** ISO 8601, UTC. */
+  arrivalTime: string;
+}
+
+/** One passenger and seat; the document number is never returned. */
+export interface BookingItemDTO {
+  seatId: string;
+  /** e.g. `3A`. */
+  seatNumber: string;
+  seatClass: SeatClass;
+  passengerFullName: string;
+  /** `seatPrice` at booking time. */
+  seatPriceCop: number;
+  extraBaggageCount: number;
+  /** `extraBaggageCount` × the bag fee at booking time. */
+  baggageFeeCop: number;
+}
+
+/** Response of `POST /api/bookings` (201, or 200 on an idempotent retry) and `GET /api/bookings/:pnrCode`. */
+export interface BookingConfirmationDTO {
+  id: string;
+  pnrCode: string;
+  status: BookingStatus;
+  flight: BookingFlightSummaryDTO;
+  items: BookingItemDTO[];
+  seatsSubtotalCop: number;
+  baggageTotalCop: number;
+  totalAmountCop: number;
+  cardBrand: CardBrand;
+  cardLast4: string;
+  /** ISO 8601. */
+  createdAt: string;
 }

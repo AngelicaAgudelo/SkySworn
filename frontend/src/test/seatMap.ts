@@ -41,6 +41,7 @@ export function buildSeatMap(
     departureTime: '2026-12-16T00:45:00Z',
     basePrice: 276_000,
     status: FlightStatus.SCHEDULED,
+    extraBaggageFeeCop: 120_000,
     ...flight,
     seats,
   };

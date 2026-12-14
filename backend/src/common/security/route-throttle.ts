@@ -20,6 +20,7 @@ export const ROUTE_THROTTLES = {
   search: { limit: 'SEARCH_THROTTLE_LIMIT', ttl: 'SEARCH_THROTTLE_TTL_MS' },
   status: { limit: 'STATUS_THROTTLE_LIMIT', ttl: 'STATUS_THROTTLE_TTL_MS' },
   seatLock: { limit: 'SEAT_LOCK_THROTTLE_LIMIT', ttl: 'SEAT_LOCK_THROTTLE_TTL_MS' },
+  booking: { limit: 'BOOKING_THROTTLE_LIMIT', ttl: 'BOOKING_THROTTLE_TTL_MS' },
 } as const satisfies Record<string, { limit: NumericEnv; ttl: NumericEnv }>;
 
 export type RouteThrottleName = keyof typeof ROUTE_THROTTLES;

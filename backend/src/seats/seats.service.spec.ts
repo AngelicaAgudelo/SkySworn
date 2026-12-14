@@ -61,10 +61,16 @@ function lockOn(target: Seat, expiresInMs: number): ActiveSeatLock {
 }
 
 const TTL_SECONDS = 300;
+// Not the default 120000, so the test proves the fee comes from config (HU3 Q4).
+const BAG_FEE_COP = 95_000;
 
 function newService(repository: object, port: object) {
   const events = { emit: jest.fn() };
-  const config = { get: jest.fn().mockReturnValue(TTL_SECONDS) };
+  const config = {
+    get: jest.fn((key: keyof EnvironmentVariables) =>
+      key === 'EXTRA_BAGGAGE_FEE_COP' ? BAG_FEE_COP : TTL_SECONDS,
+    ),
+  };
   const service = new SeatsService(
     repository as unknown as SeatsRepository,
     port as unknown as SeatLockPort,
@@ -105,6 +111,7 @@ describe('SeatsService.getSeatMap', () => {
       departureTime: '2030-01-11T19:45:00.000Z',
       basePrice: 230_000,
       status: FlightStatus.DELAYED,
+      extraBaggageFeeCop: BAG_FEE_COP,
       seats: [
         {
           id: seats[0].id,

@@ -1,0 +1,571 @@
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/shared
+
+ ❯ test/booking-input.test.ts (35 tests | 34 failed) 62ms
+   ❯ shared/booking-input — passenger name (Q8) (14)
+     × trims and collapses repeated spaces 16ms
+     × "Ana María Pérez" → null 2ms
+     × "José O'Neil-Núñez" → null 2ms
+     × "  Ana   Ruiz  " → null 1ms
+     × "Íñigo" → null 1ms
+     × "Ana" → null 2ms
+     × "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" → null 2ms
+     × "" → "Ingresa el nombre completo" 1ms
+     × "   " → "Ingresa el nombre completo" 1ms
+     × "Al" → "Debe tener entre 3 y 80 caracteres" 1ms
+     × "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" → "Debe tener entre 3 y 80 caracteres" 1ms
+     × "Ana 3" → "Usa solo letras, espacios, ' y -" 1ms
+     × "Ana_María" → "Usa solo letras, espacios, ' y -" 1ms
+     × "'--" → "Usa solo letras, espacios, ' y -" 1ms
+   ❯ shared/booking-input — document number (Q8) (11)
+     × trims and upper-cases 1ms
+     × "1032456789" → null 1ms
+     × "ab12345" → null 1ms
+     × "12345" → null 0ms
+     × "11111111111111111111" → null 0ms
+     × "" → "Ingresa el número de documento" 0ms
+     × "1234" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos" 0ms
+     × "111111111111111111111" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos" 0ms
+     × "12.345.678" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos" 1ms
+     × "CC 12345" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos" 1ms
+     × "ÑAÑ12345" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos" 1ms
+   ❯ shared/booking-input — contact email (Q8, Q13) (10)
+     × trims and lower-cases 1ms
+     × "ana@example.com" → null 0ms
+     × " Ana@Example.co " → null 0ms
+     × "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com" → null 1ms
+     × "" → "Ingresa el correo de contacto" 1ms
+     × "ana@" → "Ingresa un correo válido" 1ms
+     × "ana@example" → "Ingresa un correo válido" 1ms
+     × "ana example@x.com" → "Ingresa un correo válido" 1ms
+     × "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com" → "Ingresa un correo válido" 1ms
+ ❯ test/payment.test.ts (59 tests | 59 failed) 95ms
+   ❯ shared/payment — Luhn (Q7) (11)
+     × accepts 4242424242424242 17ms
+     × accepts 4111111111111111 2ms
+     × accepts 5555555555554444 2ms
+     × accepts 2223003122003222 2ms
+     × accepts 378282246310005 1ms
+     × accepts 6011111111111117 1ms
+     × rejects "4242424242424241" 1ms
+     × rejects "1234567812345678" 1ms
+     × rejects "0000000000000001" 1ms
+     × rejects "" 1ms
+     × rejects "abcd" 1ms
+   ❯ shared/payment — brand by prefix (Q7) (16)
+     × "4242424242424242" is VISA 4ms
+     × "4" is VISA 1ms
+     × "5100000000000000" is MASTERCARD 1ms
+     × "5500000000000000" is MASTERCARD 1ms
+     × "2221000000000000" is MASTERCARD 1ms
+     × "2720999999999999" is MASTERCARD 1ms
+     × "340000000000000" is AMEX 0ms
+     × "370000000000000" is AMEX 0ms
+     × "5000000000000000" is OTHER 0ms
+     × "5600000000000000" is OTHER 0ms
+     × "2220999999999999" is OTHER 1ms
+     × "2721000000000000" is OTHER 0ms
+     × "350000000000000" is OTHER 1ms
+     × "6011111111111117" is OTHER 1ms
+     × "" is OTHER 1ms
+     × the CVV has 4 digits on AMEX and 3 on every other brand 1ms
+   ❯ shared/payment — field rules (Q7) (32)
+     × reads the digits of a grouped card number 1ms
+     × card number "4242 4242 4242 4242" → null 1ms
+     × card number "3782 822463 10005" → null 1ms
+     × card number "" → "Ingresa el número de la tarjeta" 0ms
+     × card number "4242 4242 4242 4241" → "Número de tarjeta inválido" 1ms
+     × card number "4242 42" → "Número de tarjeta inválido" 1ms
+     × card number "4242 4242 4242 424a" → "Número de tarjeta inválido" 1ms
+     × card number "42424242424242424242" → "Número de tarjeta inválido" 1ms
+     × expiry "11/26" at Mon Nov 30 2026 23:59:59 GMT-0500 (Colombia Standard Time) → null 1ms
+     × expiry "11/26" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "La tarjeta está vencida" 0ms
+     × expiry "12/26" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → null 1ms
+     × expiry "01/27" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → null 1ms
+     × expiry "12/25" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "La tarjeta está vencida" 1ms
+     × expiry "" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Ingresa el vencimiento" 1ms
+     × expiry "13/26" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Usa el formato MM/AA" 1ms
+     × expiry "00/27" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Usa el formato MM/AA" 1ms
+     × expiry "1/27" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Usa el formato MM/AA" 1ms
+     × expiry "12/2027" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Usa el formato MM/AA" 1ms
+     × CVV "123" for "4242 4242 4242 4242" → null 1ms
+     × CVV "1234" for "3782 822463 10005" → null 1ms
+     × CVV "1234" for "4242 4242 4242 4242" → "El CVV tiene 3 dígitos" 1ms
+     × CVV "123" for "3782 822463 10005" → "El CVV tiene 4 dígitos" 1ms
+     × CVV "12a" for "4242 4242 4242 4242" → "El CVV tiene 3 dígitos" 1ms
+     × CVV "" for "4242 4242 4242 4242" → "Ingresa el CVV" 1ms
+     × card holder "Jo" → null 1ms
+     × card holder "  Jo  " → null 1ms
+     × card holder "María José Pérez-O'Neil" → null 1ms
+     × card holder "J" → "Usa de 2 a 60 letras, como aparece en la tarjeta" 2ms
+     × card holder "JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ" → "Usa de 2 a 60 letras, como aparece en la tarjeta" 4ms
+     × card holder "Ana 2" → "Usa de 2 a 60 letras, como aparece en la tarjeta" 2ms
+     × card holder "   " → "Ingresa el nombre del titular" 1ms
+     × collects the error of every payment field, and none for a valid card 1ms
+ ❯  TS  test/payment.test.ts (10 tests)
+ ❯  TS  test/booking-input.test.ts (7 tests)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/booking-input.test.ts [ test/booking-input.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'contactEmailError'.
+ ❯ test/booking-input.test.ts:3:3
+      1| import { describe, expect, it } from 'vitest';
+      2| import {
+      3|   contactEmailError,
+       |   ^
+      4|   documentNumberError,
+      5|   fullNameError,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/31]⎯
+
+ FAIL  test/booking-input.test.ts [ test/booking-input.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'documentNumberError'.
+ ❯ test/booking-input.test.ts:4:3
+      2| import {
+      3|   contactEmailError,
+      4|   documentNumberError,
+       |   ^
+      5|   fullNameError,
+      6|   normalizeContactEmail,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/31]⎯
+
+ FAIL  test/booking-input.test.ts [ test/booking-input.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'fullNameError'.
+ ❯ test/booking-input.test.ts:5:3
+      3|   contactEmailError,
+      4|   documentNumberError,
+      5|   fullNameError,
+       |   ^
+      6|   normalizeContactEmail,
+      7|   normalizeDocumentNumber,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/31]⎯
+
+ FAIL  test/booking-input.test.ts [ test/booking-input.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'normalizeContactEmail'.
+ ❯ test/booking-input.test.ts:6:3
+      4|   documentNumberError,
+      5|   fullNameError,
+      6|   normalizeContactEmail,
+       |   ^
+      7|   normalizeDocumentNumber,
+      8|   normalizeFullName,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/31]⎯
+
+ FAIL  test/booking-input.test.ts [ test/booking-input.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'normalizeDocumentNumber'.
+ ❯ test/booking-input.test.ts:7:3
+      5|   fullNameError,
+      6|   normalizeContactEmail,
+      7|   normalizeDocumentNumber,
+       |   ^
+      8|   normalizeFullName,
+      9| } from '../src';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/31]⎯
+
+ FAIL  test/booking-input.test.ts [ test/booking-input.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'normalizeFullName'.
+ ❯ test/booking-input.test.ts:8:3
+      6|   normalizeContactEmail,
+      7|   normalizeDocumentNumber,
+      8|   normalizeFullName,
+       |   ^
+      9| } from '../src';
+     10|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/31]⎯
+
+ FAIL  test/payment.test.ts [ test/payment.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'cardHolderError'.
+ ❯ test/payment.test.ts:4:3
+      2| import {
+      3|   CardBrand,
+      4|   cardHolderError,
+       |   ^
+      5|   cardNumberDigits,
+      6|   cardNumberError,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/31]⎯
+
+ FAIL  test/payment.test.ts [ test/payment.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'cardNumberDigits'.
+ ❯ test/payment.test.ts:5:3
+      3|   CardBrand,
+      4|   cardHolderError,
+      5|   cardNumberDigits,
+       |   ^
+      6|   cardNumberError,
+      7|   cvvError,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/31]⎯
+
+ FAIL  test/payment.test.ts [ test/payment.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'cardNumberError'.
+ ❯ test/payment.test.ts:6:3
+      4|   cardHolderError,
+      5|   cardNumberDigits,
+      6|   cardNumberError,
+       |   ^
+      7|   cvvError,
+      8|   cvvLength,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/31]⎯
+
+ FAIL  test/payment.test.ts [ test/payment.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'cvvError'.
+ ❯ test/payment.test.ts:7:3
+      5|   cardNumberDigits,
+      6|   cardNumberError,
+      7|   cvvError,
+       |   ^
+      8|   cvvLength,
+      9|   detectCardBrand,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/31]⎯
+
+ FAIL  test/payment.test.ts [ test/payment.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'cvvLength'.
+ ❯ test/payment.test.ts:8:3
+      6|   cardNumberError,
+      7|   cvvError,
+      8|   cvvLength,
+       |   ^
+      9|   detectCardBrand,
+     10|   expiryError,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/31]⎯
+
+ FAIL  test/payment.test.ts [ test/payment.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'detectCardBrand'.
+ ❯ test/payment.test.ts:9:3
+      7|   cvvError,
+      8|   cvvLength,
+      9|   detectCardBrand,
+       |   ^
+     10|   expiryError,
+     11|   isLuhnValid,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/31]⎯
+
+ FAIL  test/payment.test.ts [ test/payment.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'expiryError'.
+ ❯ test/payment.test.ts:10:3
+      8|   cvvLength,
+      9|   detectCardBrand,
+     10|   expiryError,
+       |   ^
+     11|   isLuhnValid,
+     12|   paymentErrors,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/31]⎯
+
+ FAIL  test/payment.test.ts [ test/payment.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'isLuhnValid'.
+ ❯ test/payment.test.ts:11:3
+      9|   detectCardBrand,
+     10|   expiryError,
+     11|   isLuhnValid,
+       |   ^
+     12|   paymentErrors,
+     13| } from '../src';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/31]⎯
+
+ FAIL  test/payment.test.ts [ test/payment.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'paymentErrors'.
+ ❯ test/payment.test.ts:12:3
+     10|   expiryError,
+     11|   isLuhnValid,
+     12|   paymentErrors,
+       |   ^
+     13| } from '../src';
+     14|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/31]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 93 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > trims and collapses repeated spaces
+TypeError: normalizeFullName is not a function
+ ❯ test/booking-input.test.ts:13:12
+     11| describe('shared/booking-input — passenger name (Q8)', () => {
+     12|   it('trims and collapses repeated spaces', () => {
+     13|     expect(normalizeFullName('  Ana   María \t Pérez  ')).toBe('Ana Ma…
+       |            ^
+     14|   });
+     15|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/31]⎯
+
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "Ana María Pérez" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "José O'Neil-Núñez" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "  Ana   Ruiz  " → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "Íñigo" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "Ana" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "" → "Ingresa el nombre completo"
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "   " → "Ingresa el nombre completo"
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "Al" → "Debe tener entre 3 y 80 caracteres"
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" → "Debe tener entre 3 y 80 caracteres"
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "Ana 3" → "Usa solo letras, espacios, ' y -"
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "Ana_María" → "Usa solo letras, espacios, ' y -"
+ FAIL  test/booking-input.test.ts > shared/booking-input — passenger name (Q8) > "'--" → "Usa solo letras, espacios, ' y -"
+TypeError: fullNameError is not a function
+ ❯ test/booking-input.test.ts:31:12
+     29|     ["'--", "Usa solo letras, espacios, ' y -"],
+     30|   ])('%j → %j', (raw, error) => {
+     31|     expect(fullNameError(raw)).toBe(error);
+       |            ^
+     32|   });
+     33| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/31]⎯
+
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > trims and upper-cases
+TypeError: normalizeDocumentNumber is not a function
+ ❯ test/booking-input.test.ts:37:12
+     35| describe('shared/booking-input — document number (Q8)', () => {
+     36|   it('trims and upper-cases', () => {
+     37|     expect(normalizeDocumentNumber(' ab12345 ')).toBe('AB12345');
+       |            ^
+     38|   });
+     39|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/31]⎯
+
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "1032456789" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "ab12345" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "12345" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "11111111111111111111" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "" → "Ingresa el número de documento"
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "1234" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos"
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "111111111111111111111" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos"
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "12.345.678" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos"
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "CC 12345" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos"
+ FAIL  test/booking-input.test.ts > shared/booking-input — document number (Q8) > "ÑAÑ12345" → "Usa de 5 a 20 letras o números, sin espacios ni símbolos"
+TypeError: documentNumberError is not a function
+ ❯ test/booking-input.test.ts:52:12
+     50|     ['ÑAÑ12345', 'Usa de 5 a 20 letras o números, sin espacios ni símb…
+     51|   ])('%j → %j', (raw, error) => {
+     52|     expect(documentNumberError(raw)).toBe(error);
+       |            ^
+     53|   });
+     54| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/31]⎯
+
+ FAIL  test/booking-input.test.ts > shared/booking-input — contact email (Q8, Q13) > trims and lower-cases
+TypeError: normalizeContactEmail is not a function
+ ❯ test/booking-input.test.ts:58:12
+     56| describe('shared/booking-input — contact email (Q8, Q13)', () => {
+     57|   it('trims and lower-cases', () => {
+     58|     expect(normalizeContactEmail('  Ana.Perez@Example.COM ')).toBe('an…
+       |            ^
+     59|   });
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/31]⎯
+
+ FAIL  test/booking-input.test.ts > shared/booking-input — contact email (Q8, Q13) > "ana@example.com" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — contact email (Q8, Q13) > " Ana@Example.co " → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — contact email (Q8, Q13) > "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com" → null
+ FAIL  test/booking-input.test.ts > shared/booking-input — contact email (Q8, Q13) > "" → "Ingresa el correo de contacto"
+ FAIL  test/booking-input.test.ts > shared/booking-input — contact email (Q8, Q13) > "ana@" → "Ingresa un correo válido"
+ FAIL  test/booking-input.test.ts > shared/booking-input — contact email (Q8, Q13) > "ana@example" → "Ingresa un correo válido"
+ FAIL  test/booking-input.test.ts > shared/booking-input — contact email (Q8, Q13) > "ana example@x.com" → "Ingresa un correo válido"
+ FAIL  test/booking-input.test.ts > shared/booking-input — contact email (Q8, Q13) > "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com" → "Ingresa un correo válido"
+TypeError: contactEmailError is not a function
+ ❯ test/booking-input.test.ts:73:12
+     71|     [`a${atLimit}`, 'Ingresa un correo válido'],
+     72|   ])('%j → %j', (raw, error) => {
+     73|     expect(contactEmailError(raw)).toBe(error);
+       |            ^
+     74|   });
+     75|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > accepts 4242424242424242
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > accepts 4111111111111111
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > accepts 5555555555554444
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > accepts 2223003122003222
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > accepts 378282246310005
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > accepts 6011111111111117
+TypeError: isLuhnValid is not a function
+ ❯ test/payment.test.ts:28:12
+     26|     '6011111111111117',
+     27|   ])('accepts %s', (digits) => {
+     28|     expect(isLuhnValid(digits)).toBe(true);
+       |            ^
+     29|   });
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > rejects "4242424242424241"
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > rejects "1234567812345678"
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > rejects "0000000000000001"
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > rejects ""
+ FAIL  test/payment.test.ts > shared/payment — Luhn (Q7) > rejects "abcd"
+TypeError: isLuhnValid is not a function
+ ❯ test/payment.test.ts:34:14
+     32|     'rejects %j',
+     33|     (digits) => {
+     34|       expect(isLuhnValid(digits)).toBe(false);
+       |              ^
+     35|     },
+     36|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "4242424242424242" is VISA
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "4" is VISA
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "5100000000000000" is MASTERCARD
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "5500000000000000" is MASTERCARD
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "2221000000000000" is MASTERCARD
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "2720999999999999" is MASTERCARD
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "340000000000000" is AMEX
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "370000000000000" is AMEX
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "5000000000000000" is OTHER
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "5600000000000000" is OTHER
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "2220999999999999" is OTHER
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "2721000000000000" is OTHER
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "350000000000000" is OTHER
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "6011111111111117" is OTHER
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > "" is OTHER
+TypeError: detectCardBrand is not a function
+ ❯ test/payment.test.ts:57:12
+     55|     ['', CardBrand.OTHER],
+     56|   ])('%j is %s', (digits, brand) => {
+     57|     expect(detectCardBrand(digits)).toBe(brand);
+       |            ^
+     58|   });
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — brand by prefix (Q7) > the CVV has 4 digits on AMEX and 3 on every other brand
+TypeError: cvvLength is not a function
+ ❯ test/payment.test.ts:61:12
+     59|
+     60|   it('the CVV has 4 digits on AMEX and 3 on every other brand', () => {
+     61|     expect(cvvLength(CardBrand.AMEX)).toBe(4);
+       |            ^
+     62|     expect(cvvLength(CardBrand.VISA)).toBe(3);
+     63|     expect(cvvLength(CardBrand.MASTERCARD)).toBe(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > reads the digits of a grouped card number
+TypeError: cardNumberDigits is not a function
+ ❯ test/payment.test.ts:70:12
+     68| describe('shared/payment — field rules (Q7)', () => {
+     69|   it('reads the digits of a grouped card number', () => {
+     70|     expect(cardNumberDigits(' 4242 4242-4242 4242 ')).toBe('4242424242…
+       |            ^
+     71|   });
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card number "4242 4242 4242 4242" → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card number "3782 822463 10005" → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card number "" → "Ingresa el número de la tarjeta"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card number "4242 4242 4242 4241" → "Número de tarjeta inválido"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card number "4242 42" → "Número de tarjeta inválido"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card number "4242 4242 4242 424a" → "Número de tarjeta inválido"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card number "42424242424242424242" → "Número de tarjeta inválido"
+TypeError: cardNumberError is not a function
+ ❯ test/payment.test.ts:82:12
+     80|     ['42424242424242424242', 'Número de tarjeta inválido'],
+     81|   ])('card number %j → %j', (raw, error) => {
+     82|     expect(cardNumberError(raw)).toBe(error);
+       |            ^
+     83|   });
+     84|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "11/26" at Mon Nov 30 2026 23:59:59 GMT-0500 (Colombia Standard Time) → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "11/26" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "La tarjeta está vencida"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "12/26" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "01/27" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "12/25" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "La tarjeta está vencida"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Ingresa el vencimiento"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "13/26" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Usa el formato MM/AA"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "00/27" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Usa el formato MM/AA"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "1/27" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Usa el formato MM/AA"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > expiry "12/2027" at Tue Dec 01 2026 00:00:00 GMT-0500 (Colombia Standard Time) → "Usa el formato MM/AA"
+TypeError: expiryError is not a function
+ ❯ test/payment.test.ts:97:12
+     95|     ['12/2027', FIRST_SECOND_OF_DECEMBER, 'Usa el formato MM/AA'],
+     96|   ])('expiry %j at %s → %j', (expiry, now, error) => {
+     97|     expect(expiryError(expiry, now)).toBe(error);
+       |            ^
+     98|   });
+     99|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > CVV "123" for "4242 4242 4242 4242" → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > CVV "1234" for "3782 822463 10005" → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > CVV "1234" for "4242 4242 4242 4242" → "El CVV tiene 3 dígitos"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > CVV "123" for "3782 822463 10005" → "El CVV tiene 4 dígitos"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > CVV "12a" for "4242 4242 4242 4242" → "El CVV tiene 3 dígitos"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > CVV "" for "4242 4242 4242 4242" → "Ingresa el CVV"
+TypeError: cvvError is not a function
+ ❯ test/payment.test.ts:108:12
+    106|     ['', '4242 4242 4242 4242', 'Ingresa el CVV'],
+    107|   ])('CVV %j for %j → %j', (cvv, cardNumber, error) => {
+    108|     expect(cvvError(cvv, cardNumber)).toBe(error);
+       |            ^
+    109|   });
+    110|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card holder "Jo" → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card holder "  Jo  " → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card holder "María José Pérez-O'Neil" → null
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card holder "J" → "Usa de 2 a 60 letras, como aparece en la tarjeta"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card holder "JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ" → "Usa de 2 a 60 letras, como aparece en la tarjeta"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card holder "Ana 2" → "Usa de 2 a 60 letras, como aparece en la tarjeta"
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > card holder "   " → "Ingresa el nombre del titular"
+TypeError: cardHolderError is not a function
+ ❯ test/payment.test.ts:120:12
+    118|     ['   ', 'Ingresa el nombre del titular'],
+    119|   ])('card holder %j → %j', (raw, error) => {
+    120|     expect(cardHolderError(raw)).toBe(error);
+       |            ^
+    121|   });
+    122|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/31]⎯
+
+ FAIL  test/payment.test.ts > shared/payment — field rules (Q7) > collects the error of every payment field, and none for a valid card
+TypeError: paymentErrors is not a function
+ ❯ test/payment.test.ts:130:12
+    128|       cvv: '123',
+    129|     };
+    130|     expect(paymentErrors(valid, FIRST_SECOND_OF_DECEMBER)).toEqual({});
+       |            ^
+    131|     expect(
+    132|       paymentErrors(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/31]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  93 failed | 18 passed (111)
+Type Errors  no errors
+   Start at  16:20:22
+   Duration  2.97s (typecheck 74%, transform 13%, tests 6%, import 5%, worker 2%)
+
+exit 1

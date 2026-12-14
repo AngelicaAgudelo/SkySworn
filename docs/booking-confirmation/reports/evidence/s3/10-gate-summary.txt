@@ -1,0 +1,9 @@
+typecheck: exit 0
+lint: exit 0
+format:check: exit 0
+build: exit 0
+test: exit 0
+test:cov: exit 0
+test:e2e: exit 0
+check:hex: exit 0
+spec.md diff bytes: 0

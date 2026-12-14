@@ -59,7 +59,13 @@ export async function insertFlight(
   return flight;
 }
 
+/** Bookings go first: a flight with bookings cannot be deleted (D3); their items cascade. */
 export async function deleteFlightsOnRoutes(dataSource: DataSource, airports: string[]) {
+  await dataSource.query(
+    `DELETE FROM bookings WHERE flight_id IN (
+       SELECT id FROM flights WHERE origin = ANY($1) OR destination = ANY($1))`,
+    [airports],
+  );
   await dataSource
     .createQueryBuilder()
     .delete()

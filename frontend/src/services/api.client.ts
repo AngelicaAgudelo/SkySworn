@@ -17,6 +17,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Any thrown value as an ApiError; anything that is not one gets the generic message. */
+export function toApiError(error: unknown): ApiError {
+  return error instanceof ApiError ? error : new ApiError(0, 'Ocurrió un error inesperado');
+}
+
 type QueryValue = string | number | boolean | undefined | null;
 
 export interface ApiRequestOptions {

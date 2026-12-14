@@ -1,0 +1,11 @@
+Final gate (after the e2e test fix and the useStickyBottomClearance unit test):
+typecheck: exit 0
+lint: exit 0
+format-check: exit 0
+build: exit 0            (first gate run, no source change since that affects the build besides tests and e2e support)
+test: exit 0             (shared 219, backend 295, frontend 367)
+test-cov: exit 0         (every required folder >= 80 % lines)
+test-e2e: exit 0         (backend 270, 27 suites; first gate run)
+e2e-web --workers=1: exit 0 (37 passed; the first run had 1 failure, see 11-gate-e2e-web-first-run-1-failed.txt)
+check-hex: exit 0
+spec diff bytes: 0

@@ -1,0 +1,45 @@
+Live HTTP matrix against the Docker stack from scratch (http://localhost:3000/api), script: node http-matrix.mjs
+== phase main
+flight SK031-1216, seats 1A,1B, server total expected 1196400
+OK  201  (expected 201) POST valid purchase — pnr=8ZSJ9V total=1196400 server total === seats + bags: true
+OK  200  (expected 200) POST same idempotency-key, same session (retry) — pnr=8ZSJ9V total=1196400 
+OK  409  (expected 409) POST same idempotency-key, other session — La clave de idempotencia ya fue utilizada por otra sesión [] 
+    response contains card number or CVV: false; documentNumber: false
+OK  400  (expected 400) POST expired card (01/20) — Parámetros inválidos [{"field":"payment.expiry","message":"La tarjeta está vencida"}] 
+OK  400  (expected 400) POST card failing Luhn — Parámetros inválidos [{"field":"payment.cardNumber","message":"Número de tarjeta inválido"}] 
+OK  400  (expected 400) POST extraBaggageCount 3 — Parámetros inválidos [{"field":"passengers.0.extraBaggageCount","message":"Debe ser un número entero entre 0 y 2"},{"field":"passengers.1.extraBaggageCount","message":"Debe ser un número entero entre 0 y 2"}] 
+OK  400  (expected 400) POST duplicated seatId — Parámetros inválidos [{"field":"passengers","message":"Cada pasajero debe tener un asiento distinto"}] 
+OK  400  (expected 400) POST 0 passengers — Parámetros inválidos [{"field":"passengers","message":"Debe tener entre 1 y 6 pasajeros"}] 
+OK  400  (expected 400) POST client-sent totalAmountCop (forbidNonWhitelisted) — Parámetros inválidos [{"field":"totalAmountCop","message":"Campo no permitido"}] 
+OK  400  (expected 400) POST invalid x-session-id header — Parámetros inválidos [{"field":"x-session-id","message":"Debe ser un UUID v4"}] 
+OK  400  (expected 400) POST invalid idempotency-key header — Parámetros inválidos [{"field":"idempotency-key","message":"Debe ser un UUID v4"}] 
+OK  404  (expected 404) POST unknown flight — Vuelo no encontrado [] 
+OK  404  (expected 404) POST unknown seat — Asiento no encontrado [] 
+OK  409  (expected 409) POST seat not locked by this session (lock of another session) — Ya no tienes reservados estos asientos [{"field":"seatIds","message":"1E"},{"field":"seatIds","message":"1F"}] 
+OK  409  (expected 409) POST seat never locked — Ya no tienes reservados estos asientos [{"field":"seatIds","message":"2A"}] 
+OK  409  (expected 409) POST seat already BOOKED — Ya no tienes reservados estos asientos [{"field":"seatIds","message":"1A"}] 
+OK  409  (expected 409) POST on a CANCELLED flight — El vuelo no admite reservas [] 
+OK  200  (expected 200) GET own PNR — pnr=8ZSJ9V total=1196400 
+OK  200  (expected 200) GET own PNR in lower case — pnr=8ZSJ9V total=1196400 
+OK  404  (expected 404) GET PNR of another session — Reserva no encontrada [] 
+OK  404  (expected 404) GET unknown PNR — Reserva no encontrada [] 
+OK  400  (expected 400) GET malformed PNR (contains O and 0) — Parámetros inválidos [{"field":"pnrCode","message":"Código de reserva inválido"}] 
+OK  400  (expected 400) GET invalid x-session-id — Parámetros inválidos [{"field":"x-session-id","message":"Debe ser un UUID v4"}] 
+== phase redis-down: docker compose stop redis
+ Container skysworn-redis-1 Stopped 
+OK  503  (expected 503) POST with Redis stopped (fail-closed) — Servicio no disponible temporalmente, intenta de nuevo en un momento [] stack trace in body: false
+{"status":"error","postgres":"up","redis":"down"}
+== docker compose start redis
+ Container skysworn-redis-1 Started 
+{"status":"ok","postgres":"up","redis":"up"}
+== phase throttle (after a 61 s pause so the window is empty)
+burst of 12 POSTs (BOOKING_THROTTLE_LIMIT=10 per 60 s): 400 400 400 400 400 400 400 400 400 400 429 429
+OK  429  (expected 429) POST over the booking throttle
+== backend logs: card number, CVV value or documents
+0
+== backend logs: stack traces in 503 response? (warn lines)
+backend-1  | [31m[Nest] 1  - [39m12/14/2026, 2:56:53 AM [31m  ERROR[39m [38;5;3m[AllExceptionsFilter] [39m[31mPOST /api/bookings → 503[39m
+backend-1  | SeatLockUnavailableError: Seat lock store unavailable
+backend-1  |     at RedisSeatLockAdapter.unavailableOnError (/app/backend/dist/seats/adapters/redis-seat-lock.adapter.js:180:19)
+backend-1  | Caused by: MaxRetriesPerRequestError: Reached the max retries per request limit (which is 1). Refer to "maxRetriesPerRequest" option for details.
+backend-1  | [33m[Nest] 1  - [39m12/14/2026, 2:56:55 AM [33m   WARN[39m [38;5;3m[Redis] [39m[33mRedis connection: connect ETIMEDOUT[39m

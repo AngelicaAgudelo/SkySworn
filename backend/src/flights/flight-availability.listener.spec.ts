@@ -59,6 +59,20 @@ describe('FlightAvailabilityListener', () => {
     },
   );
 
+  it('after seat.booked, emits the count with the purchased seats as BOOKED and their locks gone', async () => {
+    repository.countSeats.mockResolvedValue({ totalSeats: 120, bookedSeats: 8 });
+    seatLocks.countActiveLocks.mockResolvedValue(new Map());
+
+    await listener().onSeatBooked({ flightId: FLIGHT_ID, seatIds: [SEAT_ID, 'other-seat'] });
+
+    expect(repository.countSeats).toHaveBeenCalledWith(FLIGHT_ID);
+    expect(events.emit).toHaveBeenCalledTimes(1);
+    expect(events.emit).toHaveBeenCalledWith(FLIGHT_AVAILABILITY_CHANGED, {
+      flightId: FLIGHT_ID,
+      availableSeats: 112,
+    });
+  });
+
   it('never emits a negative count', async () => {
     repository.countSeats.mockResolvedValue({ totalSeats: 2, bookedSeats: 1 });
 

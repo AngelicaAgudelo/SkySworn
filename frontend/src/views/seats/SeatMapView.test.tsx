@@ -1,11 +1,12 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import {
   FLIGHT_JOIN,
   FLIGHT_STATUS_CHANGED,
   FlightStatus,
   hashSessionId,
+  SEAT_BOOKED,
   SEAT_LOCKED,
   SEAT_RELEASED,
   SeatReleaseReason,
@@ -20,12 +21,23 @@ import { lastSocket } from '../../test/fakeSocket';
 import { BOOKED, buildSeatMap, FLIGHT_ID, LOCKED_BY_OTHER } from '../../test/seatMap';
 import { SeatMapView } from './SeatMapView';
 
+function CheckoutProbe() {
+  const location = useLocation();
+  return (
+    <p>
+      Checkout {location.pathname}
+      {location.search}
+    </p>
+  );
+}
+
 function renderView(search = '') {
   return render(
     <MemoryRouter initialEntries={[`/flights/${FLIGHT_ID}/seats${search}`]}>
       <Routes>
         <Route path="/" element={<p>Búsqueda</p>} />
         <Route path="/flights/:flightId/seats" element={<SeatMapView />} />
+        <Route path="/flights/:flightId/checkout" element={<CheckoutProbe />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -235,7 +247,7 @@ describe('SeatMapView — locking seats', () => {
     );
   });
 
-  it('enables "Continuar al pago" only with N of N seats and keeps the locks (Q8)', async () => {
+  it('enables "Continuar al pago" only with N of N seats and opens the checkout with N (HU3 T1.1)', async () => {
     await openMap('?passengers=2', { '1A': MINE() });
     const continueButton = () => within(panel()).getByRole('button', { name: 'Continuar al pago' });
     expect(continueButton()).toBeDisabled();
@@ -245,9 +257,12 @@ describe('SeatMapView — locking seats', () => {
 
     expect(screen.getByTestId('selection-progress')).toHaveTextContent('2 de 2');
     expect(continueButton()).toBeEnabled();
+    const release = vi.spyOn(seatsService, 'releaseSeat');
     await userEvent.click(continueButton());
-    expect(screen.getByTestId('toast-region')).toHaveTextContent('Pago disponible próximamente');
-    expect(seatButton('1A')).toHaveAccessibleName(/seleccionado por ti$/);
+    expect(
+      screen.getByText(`Checkout /flights/${FLIGHT_ID}/checkout?passengers=2`),
+    ).toBeInTheDocument();
+    expect(release).not.toHaveBeenCalled();
   });
 
   it('with N of N seats an available seat sends no request and says why', async () => {
@@ -664,6 +679,8 @@ describe('SeatMapView — realtime', () => {
     act(() =>
       lastSocket().serverSend(SEAT_RELEASED, { flightId, seatId: seatId(seatNumber), reason }),
     );
+  const sendBooked = (seatNumbers: string[], flightId = FLIGHT_ID) =>
+    act(() => lastSocket().serverSend(SEAT_BOOKED, { flightId, seatIds: seatNumbers.map(seatId) }));
   const sendStatus = (status: FlightStatus, flightId = FLIGHT_ID) =>
     act(() =>
       lastSocket().serverSend(FLIGHT_STATUS_CHANGED, {
@@ -757,6 +774,62 @@ describe('SeatMapView — realtime', () => {
     sendReleased('4A');
 
     expect(seatButton('4A')).toHaveAccessibleName('Asiento 4A, Economy, ocupado');
+  });
+
+  describe('seat.booked (HU3 S4)', () => {
+    it('the purchased seats turn BOOKED at once, disabled for good, with a transition', async () => {
+      await openMap('?passengers=2', { '7B': LOCKED_BY_OTHER });
+
+      sendBooked(['5C', '7B']);
+
+      for (const seatNumber of ['5C', '7B']) {
+        const seat = seatButton(seatNumber);
+        expect(seat).toHaveAccessibleName(`Asiento ${seatNumber}, Economy, ocupado`);
+        expect(seat).toBeDisabled();
+        expect(seat).toHaveAttribute('data-highlighted', 'true');
+      }
+      expect(seatButton('5D')).not.toHaveAttribute('data-highlighted');
+    });
+
+    it('is idempotent, and no later lock event revives a BOOKED seat (A6)', async () => {
+      await openMap('?passengers=2', { '7B': LOCKED_BY_OTHER });
+
+      sendBooked(['7B']);
+      sendBooked(['7B']);
+      sendReleased('7B', SeatReleaseReason.EXPIRED);
+      sendLocked('7B', OTHER_HASH);
+
+      expect(seatButton('7B')).toHaveAccessibleName('Asiento 7B, Economy, ocupado');
+      expect(seatButton('7B')).toBeDisabled();
+    });
+
+    it('own seats bought elsewhere leave the selection without an expiry message', async () => {
+      await openMap('?passengers=2', { '1A': MINE(), '10C': MINE() });
+
+      sendBooked(['1A']);
+
+      expect(screen.getByTestId('selection-progress')).toHaveTextContent(
+        'Asientos seleccionados: 1 de 2',
+      );
+      expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, ocupado');
+      expect(screen.queryByText(/Se venció/)).not.toBeInTheDocument();
+    });
+
+    it('ignores seat.booked of another flight', async () => {
+      await openMap();
+
+      sendBooked(['5C'], '33333333-3333-4333-8333-333333333333');
+
+      expect(seatButton('5C')).toHaveAccessibleName('Asiento 5C, Economy, disponible');
+    });
+
+    it('a flight sold out live shows the "Agotado" badge (T4.7)', async () => {
+      await openMap();
+
+      sendStatus(FlightStatus.SOLD_OUT);
+
+      expect(within(screen.getByTestId('flight-summary')).getByText('Agotado')).toBeInTheDocument();
+    });
   });
 
   it('ignores events of another flight', async () => {
@@ -854,6 +927,27 @@ describe('SeatMapView — realtime', () => {
       await openMap('?passengers=1', { '1A': MINE() }, { status: FlightStatus.CANCELLED });
 
       await expectLockedDown();
+    });
+  });
+
+  describe('sold-out flight (HU3 S5)', () => {
+    const SOLD_OUT_MESSAGE = 'Este vuelo está agotado. Ya no quedan asientos disponibles.';
+
+    it('a flight sold out live says so and offers the way back to the search', async () => {
+      await openMap();
+
+      sendStatus(FlightStatus.SOLD_OUT);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(SOLD_OUT_MESSAGE);
+      await userEvent.click(within(alert).getByRole('link', { name: 'Volver a la búsqueda' }));
+      expect(screen.getByText('Búsqueda')).toBeInTheDocument();
+    });
+
+    it('a map that loads already sold out shows the same notice', async () => {
+      await openMap('?passengers=1', {}, { status: FlightStatus.SOLD_OUT });
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(SOLD_OUT_MESSAGE);
     });
   });
 });
@@ -964,6 +1058,23 @@ describe('SeatMapView — lock expiry and countdown (S6)', () => {
 
     expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
     expect(seatButton('1A')).not.toHaveAttribute('data-highlighted');
+  });
+
+  it('an own seat released as EXPIRED by the server before the local 00:00 still says so, once', async () => {
+    await openMap('?passengers=2', { '1A': mineFor(5000), '10C': mineFor(240_000) });
+
+    tick(4000);
+    sendReleased('1A');
+
+    expect(seatButton('1A')).toHaveAccessibleName('Asiento 1A, Business, disponible');
+    expect(seatButton('1A')).not.toHaveAttribute('data-highlighted');
+    expect(screen.getByTestId('toast-region')).toHaveTextContent(
+      'Se venció el tiempo de reserva del asiento 1A',
+    );
+
+    tick(1100);
+
+    expect(screen.getAllByText('Se venció el tiempo de reserva del asiento 1A')).toHaveLength(1);
   });
 
   it('own seats that expire together get one message naming them all', async () => {

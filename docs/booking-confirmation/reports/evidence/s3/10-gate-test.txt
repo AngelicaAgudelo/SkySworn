@@ -1,0 +1,240 @@
+
+> skysworn@0.1.0 test
+> npm run build -w shared && npm run test --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/juanj/Escritorio/reto_tecnico/SkySworn/shared[39m
+
+ [32m✓[39m test/seats.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m test/booking-input.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m test/payment.test.ts [2m([22m[2m59 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m test/contracts.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/passengers.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/bookings.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [44m[1m TS [22m[49m test/booking-input.test.ts [2m([22m[2m7 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/bookings.test.ts [2m([22m[2m15 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/contracts.test.ts [2m([22m[2m11 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/passengers.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/payment.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [44m[1m TS [22m[49m test/seats.test.ts [2m([22m[2m14 tests[22m[2m)[22m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m219 passed[39m[22m[90m (219)[39m
+[2mType Errors [22m [2mno errors[22m
+[2m   Start at [22m 19:15:55
+[2m   Duration [22m 2.28s[2m (typecheck 75%, import 11%, tests 6%, worker 4%, transform 3%)[22m
+
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+PASS unit src/common/database/typeorm.logger.spec.ts (16.765 s)
+PASS unit src/common/security/route-throttle.spec.ts (18.464 s)
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts (18.461 s)
+PASS unit src/flights/dto/update-flight-status.dto.spec.ts (18.771 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts (19.216 s)
+PASS unit src/common/health/health.service.spec.ts (19.998 s)
+PASS unit src/common/health/health.controller.spec.ts (20.03 s)
+PASS unit src/bookings/bookings.service.spec.ts
+PASS unit src/seats/workers/seat-lock-expiration.worker.spec.ts
+PASS unit src/flights/flights.service.spec.ts
+PASS unit src/flights/flight-availability.listener.spec.ts
+PASS unit src/seats/dto/lock-seat.dto.spec.ts
+PASS unit src/common/filters/all-exceptions.filter.spec.ts
+PASS unit src/bookings/dto/create-booking.dto.spec.ts
+PASS unit src/bookings/payment.validator.spec.ts
+PASS unit src/seats/seats.service.spec.ts
+PASS unit src/seats/seat-lock.keys.spec.ts
+PASS unit src/bookings/pnr.generator.spec.ts
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/common/pipes/uuid.pipe.spec.ts
+PASS unit src/bookings/dto/pnr-code.pipe.spec.ts
+PASS unit src/common/config/env.validation.spec.ts
+
+Test Suites: 22 passed, 22 total
+Tests:       288 passed, 288 total
+Snapshots:   0 total
+Time:        25.9 s
+Ran all test suites.
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend[39m
+
+ [32m✓[39m src/views/booking/BookingConfirmationView.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 1492[2mms[22m[39m
+   [32m✓[39m BookingConfirmationView — loading (Q9) [2m(5)[22m
+     [33m[2m✓[22m[39m reads the booking with the PNR of the URL and this tab session, behind a skeleton[33m 460[2mms[22m[39m
+ [32m✓[39m src/App.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1637[2mms[22m[39m
+   [32m✓[39m App [2m(7)[22m
+     [33m[2m✓[22m[39m shows the brand header and the backend OK status[33m 440[2mms[22m[39m
+     [33m[2m✓[22m[39m renders the seat map view at /flights/:flightId/seats[33m 591[2mms[22m[39m
+ [32m✓[39m src/views/seats/components/AircraftSeatGrid.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2826[2mms[22m[39m
+   [32m✓[39m AircraftSeatGrid [2m(6)[22m
+     [33m[2m✓[22m[39m renders the 20 numbered rows with 6 seats each[33m 395[2mms[22m[39m
+     [33m[2m✓[22m[39m labels the Business rows with their surcharge and the Economy rows apart[33m 641[2mms[22m[39m
+     [33m[2m✓[22m[39m disables BOOKED seats[33m 600[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the lock on a seat LOCKED by another session and disables it[33m 523[2mms[22m[39m
+     [33m[2m✓[22m[39m sets aria-pressed only on interactive seats and distinguishes available hover from blocked peach[33m 573[2mms[22m[39m
+ [32m✓[39m src/views/flights/components/SearchBar.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 4895[2mms[22m[39m
+   [32m✓[39m SearchBar (ONE_WAY) [2m(9)[22m
+     [33m[2m✓[22m[39m lists airports as "IATA — Ciudad"[33m 525[2mms[22m[39m
+     [33m[2m✓[22m[39m calls onSearch with the ONE_WAY query on submit[33m 332[2mms[22m[39m
+   [32m✓[39m SearchBar (ROUND_TRIP) [2m(7)[22m
+     [33m[2m✓[22m[39m requires the return date before enabling the search[33m 311[2mms[22m[39m
+     [33m[2m✓[22m[39m switching back to ONE_WAY clears the return value and its error[33m 429[2mms[22m[39m
+   [32m✓[39m SearchBar passengers stepper [2m(3)[22m
+     [33m[2m✓[22m[39m goes up to 6 and stops there[33m 468[2mms[22m[39m
+     [33m[2m✓[22m[39m searches with the chosen count[33m 339[2mms[22m[39m
+ [32m✓[39m src/views/flights/components/FlightCard.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 748[2mms[22m[39m
+ [32m✓[39m src/components/ui/SegmentedControl.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 584[2mms[22m[39m
+ [32m✓[39m src/views/flights/components/StatusSimulator.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1246[2mms[22m[39m
+   [32m✓[39m StatusSimulator [2m(5)[22m
+     [33m[2m✓[22m[39m is collapsed until opened[33m 321[2mms[22m[39m
+     [33m[2m✓[22m[39m applies the chosen status and reports the updated flight[33m 323[2mms[22m[39m
+ [32m✓[39m src/components/layout/Header.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 343[2mms[22m[39m
+ [32m✓[39m src/views/seats/components/SeatLegend.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 261[2mms[22m[39m
+ [32m✓[39m src/components/ui/ui.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 290[2mms[22m[39m
+ [32m✓[39m src/views/seats/components/LockCountdown.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 398[2mms[22m[39m
+ [32m✓[39m src/views/flights/FlightsView.test.tsx [2m([22m[2m36 tests[22m[2m)[22m[33m 13550[2mms[22m[39m
+   [32m✓[39m FlightsView [2m(36)[22m
+     [33m[2m✓[22m[39m searches and renders the cards in the received order under the route heading[33m 835[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a friendly empty state that suggests another date or the reverse route[33m 386[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the loading state while waiting[33m 408[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the API error with the per-field detail[33m 302[2mms[22m[39m
+     [33m[2m✓[22m[39m ONE_WAY renders only the outbound section[33m 421[2mms[22m[39m
+     [32m✓[39m ROUND_TRIP [2m(2)[22m
+       [33m[2m✓[22m[39m renders two sections with their route headings and cards[33m 425[2mms[22m[39m
+       [33m[2m✓[22m[39m shows the empty message per section[33m 393[2mms[22m[39m
+     [32m✓[39m "Seleccionar" [2m(3)[22m
+       [33m[2m✓[22m[39m sends passengers in the search[33m 311[2mms[22m[39m
+       [33m[2m✓[22m[39m opens the seat map of the outbound flight with passengers[33m 409[2mms[22m[39m
+       [33m[2m✓[22m[39m opens the seat map of the inbound flight with passengers[33m 478[2mms[22m[39m
+     [32m✓[39m passengers stepper after a search [2m(7)[22m
+       [33m[2m✓[22m[39m re-runs the search with the new count: raising 4 to 5 drops the 4-seat flight[33m 625[2mms[22m[39m
+       [33m[2m✓[22m[39m "Seleccionar" then opens the seat map with the new count[33m 674[2mms[22m[39m
+       [33m[2m✓[22m[39m lowering the count brings the 4-seat flight back[33m 594[2mms[22m[39m
+       [33m[2m✓[22m[39m re-runs a search that is still loading so a stale count never lands[33m 344[2mms[22m[39m
+       [33m[2m✓[22m[39m does not search when the stepper changes before the first search[33m 330[2mms[22m[39m
+       [33m[2m✓[22m[39m does not search after a failed search[33m 327[2mms[22m[39m
+       [33m[2m✓[22m[39m does not search with an invalid form and drops the results that no longer match the count[33m 748[2mms[22m[39m
+     [32m✓[39m status simulator [2m(3)[22m
+       [33m[2m✓[22m[39m updates the card in place with the PATCH response[33m 719[2mms[22m[39m
+     [32m✓[39m realtime [2m(15)[22m
+       [33m[2m✓[22m[39m updates the card in place, highlights it and announces the change[33m 348[2mms[22m[39m
+       [33m[2m✓[22m[39m updates a flight in the return section[33m 409[2mms[22m[39m
+       [33m[2m✓[22m[39m re-queries with the current filters after a reconnect and keeps results on screen[33m 317[2mms[22m[39m
+       [33m[2m✓[22m[39m retries a search that failed while the server was down[33m 373[2mms[22m[39m
+       [32m✓[39m flight.availability_changed [2m(5)[22m
+         [33m[2m✓[22m[39m hides a flight whose seats fall below the passengers and brings it back (Q16)[33m 345[2mms[22m[39m
+         [33m[2m✓[22m[39m shows the empty state when the only flight runs out of seats[33m 302[2mms[22m[39m
+         [33m[2m✓[22m[39m updates a flight in the return section[33m 321[2mms[22m[39m
+ [32m✓[39m src/hooks/useSessionId.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 138[2mms[22m[39m
+ [32m✓[39m src/components/ui/Toast.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 117[2mms[22m[39m
+ [32m✓[39m src/components/ui/StatusBadge.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m src/hooks/useSeatMapSocket.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m src/hooks/useFlightSocket.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m src/services/seats.service.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/services/serverClock.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m src/services/api.client.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/services/bookings.service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/views/flights/results.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/services/flights.service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/views/flights/searchForm.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/views/flights/flightStatus.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/views/checkout/cardFormat.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/views/seats/SeatMapView.test.tsx [2m([22m[2m60 tests[22m[2m)[22m[33m 27060[2mms[22m[39m
+   [32m✓[39m SeatMapView [2m(12)[22m
+     [33m[2m✓[22m[39m shows a loading skeleton, then the flight summary, legend and cabin[33m 1120[2mms[22m[39m
+   [32m✓[39m SeatMapView — locking seats [2m(9)[22m
+     [33m[2m✓[22m[39m locks an available seat with this tab session and the passengers as the cap[33m 1153[2mms[22m[39m
+     [33m[2m✓[22m[39m a second click while the request is in flight sends nothing[33m 604[2mms[22m[39m
+     [33m[2m✓[22m[39m enables "Continuar al pago" only with N of N seats and opens the checkout with N (HU3 T1.1)[33m 438[2mms[22m[39m
+     [33m[2m✓[22m[39m with N of N seats an available seat sends no request and says why[33m 409[2mms[22m[39m
+     [33m[2m✓[22m[39m on a 409 collision shows the toast and refreshes the seat as locked by someone else[33m 723[2mms[22m[39m
+     [33m[2m✓[22m[39m on any other 409 shows the server reason[33m 345[2mms[22m[39m
+     [33m[2m✓[22m[39m when the lock store is down the seat stays available and the error is shown[33m 667[2mms[22m[39m
+     [33m[2m✓[22m[39m after a reload (F5) the seats of this tab session still show as mine[33m 362[2mms[22m[39m
+   [32m✓[39m SeatMapView — releasing seats [2m(13)[22m
+     [33m[2m✓[22m[39m a click on an own seat releases it with this tab session[33m 1138[2mms[22m[39m
+     [33m[2m✓[22m[39m a second click while the release is in flight sends nothing[33m 849[2mms[22m[39m
+     [33m[2m✓[22m[39m the × of a listed seat releases only that seat[33m 519[2mms[22m[39m
+     [33m[2m✓[22m[39m a released seat frees the cap: an available seat can be locked again[33m 524[2mms[22m[39m
+     [33m[2m✓[22m[39m "Liberar todos" releases every own seat in parallel and is disabled meanwhile[33m 550[2mms[22m[39m
+     [33m[2m✓[22m[39m "Liberar todos" with a partial failure keeps the failed seat as mine and says so (Q5)[33m 656[2mms[22m[39m
+     [33m[2m✓[22m[39m when the lock store is down a single release keeps the seat and shows the error[33m 875[2mms[22m[39m
+     [33m[2m✓[22m[39m on a 404 the seat is no longer mine: shows the reason and refreshes the map without skeleton[33m 1017[2mms[22m[39m
+     [33m[2m✓[22m[39m on a 403 the seat is no longer mine: shows the reason and refreshes the map without skeleton[33m 1022[2mms[22m[39m
+     [33m[2m✓[22m[39m if refreshing the stale map fails, the current map stays on screen[33m 956[2mms[22m[39m
+   [32m✓[39m SeatMapView — realtime [2m(14)[22m
+     [33m[2m✓[22m[39m a seat locked by another passenger turns locked at once, with a transition[33m 422[2mms[22m[39m
+     [33m[2m✓[22m[39m a seat released by another passenger turns available at once, with a transition[33m 427[2mms[22m[39m
+     [33m[2m✓[22m[39m the transition fades after about 2 seconds[33m 693[2mms[22m[39m
+     [33m[2m✓[22m[39m the echo of an own lock or release changes nothing and has no transition[33m 584[2mms[22m[39m
+     [33m[2m✓[22m[39m applying the same event twice is idempotent[33m 368[2mms[22m[39m
+     [33m[2m✓[22m[39m an own seat released by the server leaves the selection[33m 443[2mms[22m[39m
+     [33m[2m✓[22m[39m never changes a BOOKED seat[33m 367[2mms[22m[39m
+     [33m[2m✓[22m[39m ignores events of another flight[33m 398[2mms[22m[39m
+     [33m[2m✓[22m[39m after a reconnect, joins again and refreshes the map without the skeleton[33m 387[2mms[22m[39m
+     [33m[2m✓[22m[39m a delay updates the flight status badge and keeps the map usable[33m 326[2mms[22m[39m
+     [32m✓[39m cancelled flight [2m(2)[22m
+       [33m[2m✓[22m[39m a live cancellation blocks every interaction and offers the way back[33m 771[2mms[22m[39m
+       [33m[2m✓[22m[39m a map that loads already cancelled is blocked the same way[33m 475[2mms[22m[39m
+   [32m✓[39m SeatMapView — lock expiry and countdown (S6) [2m(9)[22m
+     [33m[2m✓[22m[39m at 00:00 an own seat leaves the selection, turns available and says so; the server event changes nothing more[33m 941[2mms[22m[39m
+     [33m[2m✓[22m[39m an own seat released as EXPIRED by the server before the local 00:00 still says so, once[33m 471[2mms[22m[39m
+     [33m[2m✓[22m[39m own seats that expire together get one message naming them all[33m 420[2mms[22m[39m
+     [33m[2m✓[22m[39m a seat whose lock by another passenger expired turns available on time, with the transition[33m 735[2mms[22m[39m
+     [33m[2m✓[22m[39m a lock that already expired when the map loads shows as available[33m 391[2mms[22m[39m
+     [33m[2m✓[22m[39m expires on the server clock, not on a local clock 2 minutes behind[33m 629[2mms[22m[39m
+   [32m✓[39m SeatMapView — polish and accessibility (S7) [2m(3)[22m
+     [33m[2m✓[22m[39m keeps the summary panel sticky on narrow screens with a bounded seat list and keyboard scroll margin[33m 329[2mms[22m[39m
+     [33m[2m✓[22m[39m locks and releases a seat via keyboard (Enter and Space) and updates aria-pressed[33m 728[2mms[22m[39m
+ [32m✓[39m src/views/checkout/CheckoutView.test.tsx [2m([22m[2m38 tests[22m[2m)[22m[33m 27121[2mms[22m[39m
+   [32m✓[39m CheckoutView — loading and empty states [2m(8)[22m
+     [33m[2m✓[22m[39m shows a skeleton, then the flight summary and the countdown[33m 544[2mms[22m[39m
+   [32m✓[39m CheckoutView — passengers and baggage [2m(4)[22m
+     [33m[2m✓[22m[39m the summary adds seats and baggage into the total, live[33m 506[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the passenger errors inline once the field is left[33m 717[2mms[22m[39m
+   [32m✓[39m CheckoutView — simulated payment [2m(9)[22m
+     [33m[2m✓[22m[39m groups the card number while typing: 4-4-4-4, or 4-6-5 on AMEX[33m 797[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"number":"4242424242424241"} shows its error inline[33m 1099[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"expiry":"01/20"} shows its error inline[33m 1196[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"cvv":"1234"} shows its error inline[33m 1046[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"number":"378282246310005","cvv":"123"} shows its error inline[33m 1188[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"email":"ana@"} shows its error inline[33m 980[2mms[22m[39m
+     [33m[2m✓[22m[39m an invalid field {"holder":"A"} shows its error inline[33m 961[2mms[22m[39m
+     [33m[2m✓[22m[39m "Confirmar y pagar" stays disabled until every field is valid[33m 2112[2mms[22m[39m
+   [32m✓[39m CheckoutView — losing the locks [2m(10)[22m
+     [33m[2m✓[22m[39m at 00:00 the payment is disabled, the form keeps what was typed and the alert links back[33m 527[2mms[22m[39m
+   [32m✓[39m CheckoutView — purchase (S2) [2m(4)[22m
+     [33m[2m✓[22m[39m sends the booking with the session and an idempotency key, busy while in flight, then opens the ticket[33m 2223[2mms[22m[39m
+     [33m[2m✓[22m[39m a 409 for lost locks names the seats, links back to the map and keeps what was typed (Q13)[33m 2202[2mms[22m[39m
+     [33m[2m✓[22m[39m a 400 puts each server error on its field[33m 2531[2mms[22m[39m
+     [33m[2m✓[22m[39m any other failure is shown, and the retry reuses the same idempotency key[33m 2398[2mms[22m[39m
+   [32m✓[39m CheckoutView — idempotency & double-click (S3) [2m(3)[22m
+     [33m[2m✓[22m[39m clears the stored key after success so a later checkout gets a fresh key[33m 2353[2mms[22m[39m
+     [33m[2m✓[22m[39m sends only one request on a synchronous double-click[33m 1941[2mms[22m[39m
+ [32m✓[39m src/utils/dates.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/views/flights/format.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m30 passed[39m[22m[90m (30)[39m
+[2m      Tests [22m [1m[32m344 passed[39m[22m[90m (344)[39m
+[2m   Start at [22m 19:16:30
+[2m   Duration [22m 33.21s[2m (environment 42%, tests 40%, setup 15%, import 3%, transform 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 30 times[39m[2m · 87.42s total, 42% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

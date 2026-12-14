@@ -13,3 +13,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 export function buttonClassName(variant: ButtonVariant = 'primary', className = ''): string {
   return `group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`;
 }
+
+/** An underlined text link, for ways back such as "Volver a la búsqueda". */
+export const TEXT_LINK_CLASS =
+  'rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red';

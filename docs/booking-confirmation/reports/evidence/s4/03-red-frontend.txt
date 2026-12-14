@@ -1,0 +1,612 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/hooks/useSeatMapSocket.test.ts (6 tests | 1 failed) 82ms
+   ❯ useSeatMapSocket (6)
+     ✓ opens one socket against the API origin 32ms
+     ✓ joins the flight room on connect without asking for a re-query 9ms
+     ✓ joins again and asks for a re-query after a lost connection 6ms
+     × forwards seat and status events to the latest handlers without reconnecting 18ms
+     ✓ leaves the room, disconnects and drops its listeners on unmount 5ms
+     ✓ moves to a new socket joined to the new flight when the flight changes 7ms
+ ✓ src/views/seats/components/SeatLegend.test.tsx (2 tests) 451ms
+   ✓ SeatLegend (2)
+     ✓ lists the 4 seat states 378ms
+ ✓ src/views/seats/components/LockCountdown.test.tsx (8 tests) 758ms
+ ✓ src/views/seats/components/AircraftSeatGrid.test.tsx (6 tests) 2780ms
+   ✓ AircraftSeatGrid (6)
+     ✓ renders the 20 numbered rows with 6 seats each 822ms
+     ✓ labels the Business rows with their surcharge and the Economy rows apart 730ms
+     ✓ disables BOOKED seats 361ms
+     ✓ sets aria-pressed only on interactive seats and distinguishes available hover from blocked peach 426ms
+ ❯ src/views/seats/seatEvents.test.ts (4 tests | 4 failed) 10ms
+   ❯ applySeatBooked (4)
+     × turns available and locked seats BOOKED and drops their lock 5ms
+     × returns the same map when every seat is already BOOKED or unknown 1ms
+     × applied twice changes nothing more 1ms
+     × a seat.released after it leaves the BOOKED seat as it is (A6) 0ms
+ ✓ src/views/flights/FlightsView.test.tsx (37 tests) 10204ms
+   ✓ FlightsView (37)
+     ✓ searches and renders the cards in the received order under the route heading 479ms
+     ✓ shows the API error with the per-field detail 324ms
+     ✓ ONE_WAY renders only the outbound section 317ms
+     ✓ "Seleccionar" (3)
+       ✓ opens the seat map of the outbound flight with passengers 386ms
+       ✓ opens the seat map of the inbound flight with passengers 395ms
+     ✓ passengers stepper after a search (7)
+       ✓ re-runs the search with the new count: raising 4 to 5 drops the 4-seat flight 421ms
+       ✓ "Seleccionar" then opens the seat map with the new count 448ms
+       ✓ lowering the count brings the 4-seat flight back 503ms
+       ✓ does not search with an invalid form and drops the results that no longer match the count 491ms
+     ✓ status simulator (3)
+       ✓ updates the card in place with the PATCH response 469ms
+ ❯ src/views/seats/SeatMapView.test.tsx (65 tests | 3 failed) 11513ms
+   ✓ SeatMapView (12)
+     ✓ shows a loading skeleton, then the flight summary, legend and cabin 798ms
+     ✓ places the legend above the cabin 81ms
+     ✓ explains when the flight does not exist and links back to the search 80ms
+     ✓ shows the API error and retries on demand 132ms
+     ✓ always offers a way back to the search 95ms
+     ✓ shows the selection progress against the passengers in the URL 114ms
+     ✓ falls back to 1 passenger for "" 69ms
+     ✓ falls back to 1 passenger for "?passengers=0" 88ms
+     ✓ falls back to 1 passenger for "?passengers=7" 118ms
+     ✓ falls back to 1 passenger for "?passengers=2.5" 75ms
+     ✓ falls back to 1 passenger for "?passengers=abc" 57ms
+     ✓ names the browser tab after the view and restores it on leave 51ms
+   ✓ SeatMapView — locking seats (9)
+     ✓ locks an available seat with this tab session and the passengers as the cap 604ms
+     ✓ a second click while the request is in flight sends nothing 315ms
+     ✓ lists each seat with its class and price in COP, and the total 48ms
+     ✓ enables "Continuar al pago" only with N of N seats and opens the checkout with N (HU3 T1.1) 243ms
+     ✓ with N of N seats an available seat sends no request and says why 172ms
+     ✓ on a 409 collision shows the toast and refreshes the seat as locked by someone else 422ms
+     ✓ on any other 409 shows the server reason 178ms
+     ✓ when the lock store is down the seat stays available and the error is shown 287ms
+     ✓ after a reload (F5) the seats of this tab session still show as mine 132ms
+   ✓ SeatMapView — releasing seats (13)
+     ✓ a click on an own seat releases it with this tab session 357ms
+     ✓ a second click while the release is in flight sends nothing 288ms
+     ✓ the × of a listed seat releases only that seat 164ms
+     ✓ a released seat frees the cap: an available seat can be locked again 231ms
+     ✓ "Liberar todos" releases every own seat in parallel and is disabled meanwhile 177ms
+     ✓ "Liberar todos" with a partial failure keeps the failed seat as mine and says so (Q5) 301ms
+     ✓ names every seat that failed when several do 149ms
+     ✓ when the lock store is down a single release keeps the seat and shows the error 259ms
+     ✓ on a 404 the seat is no longer mine: shows the reason and refreshes the map without skeleton 338ms
+     ✓ on a 403 the seat is no longer mine: shows the reason and refreshes the map without skeleton 338ms
+     ✓ if refreshing the stale map fails, the current map stays on screen 280ms
+     ✓ offers no "Liberar todos" without own seats 31ms
+     ✓ "Continuar al pago" waits while a release is in flight 82ms
+   ❯ SeatMapView — realtime (19)
+     ✓ joins the room of this flight once connected 33ms
+     ✓ a seat locked by another passenger turns locked at once, with a transition 131ms
+     ✓ a seat released by another passenger turns available at once, with a transition 102ms
+     ✓ the transition fades after about 2 seconds 235ms
+     ✓ the echo of an own lock or release changes nothing and has no transition 234ms
+     ✓ applying the same event twice is idempotent 193ms
+     ✓ an own seat released by the server leaves the selection 165ms
+     ✓ never changes a BOOKED seat 120ms
+     ❯ seat.booked (HU3 S4) (5)
+       × the purchased seats turn BOOKED at once, disabled for good, with a transition 89ms
+       × is idempotent, and no later lock event revives a BOOKED seat (A6) 106ms
+       × own seats bought elsewhere leave the selection without an expiry message 79ms
+       ✓ ignores seat.booked of another flight 122ms
+       ✓ a flight sold out live shows the "Agotado" badge (T4.7) 41ms
+     ✓ ignores events of another flight 120ms
+     ✓ after a reconnect, joins again and refreshes the map without the skeleton 109ms
+     ✓ a failed refresh after a reconnect keeps the current map 36ms
+     ✓ a delay updates the flight status badge and keeps the map usable 107ms
+     ✓ cancelled flight (2)
+       ✓ a live cancellation blocks every interaction and offers the way back 263ms
+       ✓ a map that loads already cancelled is blocked the same way 178ms
+   ✓ SeatMapView — lock expiry and countdown (S6) (9)
+     ✓ the panel counts down to the nearest expiry among own seats 52ms
+     ✓ shows no countdown without own seats 82ms
+     ✓ the countdown turns red in the last minute 74ms
+     ✓ at 00:00 an own seat leaves the selection, turns available and says so; the server event changes nothing more 329ms
+     ✓ an own seat released as EXPIRED by the server before the local 00:00 still says so, once 151ms
+     ✓ own seats that expire together get one message naming them all 140ms
+     ✓ a seat whose lock by another passenger expired turns available on time, with the transition 233ms
+     ✓ a lock that already expired when the map loads shows as available 130ms
+     ✓ expires on the server clock, not on a local clock 2 minutes behind 178ms
+   ✓ SeatMapView — polish and accessibility (S7) (3)
+     ✓ renders the seat brand icon next to the seat map heading 20ms
+     ✓ keeps the summary panel sticky on narrow screens with a bounded seat list and keyboard scroll margin 97ms
+     ✓ locks and releases a seat via keyboard (Enter and Space) and updates aria-pressed 393ms
+ ❯ src/views/checkout/CheckoutView.test.tsx (41 tests | 1 failed) 25697ms
+   ✓ CheckoutView — loading and empty states (8)
+     ✓ shows a skeleton, then the flight summary and the countdown 512ms
+     ✓ without own locks, says so and links back to the seat map with the same passengers 105ms
+     ✓ an own lock that already expired on the server clock does not count 30ms
+     ✓ explains when the flight does not exist 24ms
+     ✓ shows the API error and retries on demand 118ms
+     ✓ a non-API failure gets a generic message 17ms
+     ✓ names the browser tab after the view and restores it on leave 49ms
+     ✓ always links back to the seat map, keeping the passengers 92ms
+   ✓ CheckoutView — passengers and baggage (4)
+     ✓ shows one card per own seat, in cabin order, and none for other seats 106ms
+     ✓ each card has name, document and a 0–2 baggage choice with the luggage icon and the fee 73ms
+     ✓ the summary adds seats and baggage into the total, live 393ms
+     ✓ shows the passenger errors inline once the field is left 615ms
+   ✓ CheckoutView — simulated payment (9)
+     ✓ states that the payment is simulated 45ms
+     ✓ groups the card number while typing: 4-4-4-4, or 4-6-5 on AMEX 698ms
+     ✓ an invalid field {"number":"4242424242424241"} shows its error inline 1022ms
+     ✓ an invalid field {"expiry":"01/20"} shows its error inline 950ms
+     ✓ an invalid field {"cvv":"1234"} shows its error inline 1005ms
+     ✓ an invalid field {"number":"378282246310005","cvv":"123"} shows its error inline 1000ms
+     ✓ an invalid field {"email":"ana@"} shows its error inline 792ms
+     ✓ an invalid field {"holder":"A"} shows its error inline 887ms
+     ✓ "Confirmar y pagar" stays disabled until every field is valid 1617ms
+   ❯ CheckoutView — losing the locks (12)
+     ✓ at 00:00 the payment is disabled, the form keeps what was typed and the alert links back 437ms
+     ✓ a seat.released EXPIRED of an own seat locks the payment out 45ms
+     ✓ any other release of an own seat, or a lock by someone else, also locks it out 46ms
+     × a seat.booked of an own seat (bought in another tab) locks the payment out (S4) 1031ms
+     ✓ a seat.booked of other seats or another flight changes nothing (S4) 23ms
+     ✓ ignores events about other seats or other flights 26ms
+     ✓ joins the flight room 32ms
+     ✓ a live cancellation disables the payment and links to the search 107ms
+     ✓ a flight that is already cancelled on load shows the same alert 61ms
+     ✓ a delay only updates the status badge 21ms
+     ✓ after a reconnect, reads the map again and notices a lock lost while offline 63ms
+     ✓ a failed refresh after a reconnect keeps the checkout as it was 37ms
+   ✓ CheckoutView — purchase (S2) (5)
+     ✓ sends the booking with the session and an idempotency key, busy while in flight, then opens the ticket 1761ms
+     ✓ the seat.booked of its own purchase, arriving before the answer, is not a loss (K2) 1984ms
+     ✓ a 409 for lost locks names the seats, links back to the map and keeps what was typed (Q13) 1965ms
+     ✓ a 400 puts each server error on its field 1936ms
+     ✓ any other failure is shown, and the retry reuses the same idempotency key 1947ms
+   ✓ CheckoutView — idempotency & double-click (S3) (3)
+     ✓ persists the idempotency key per flight in sessionStorage across a remount (F5, Q11) 59ms
+     ✓ clears the stored key after success so a later checkout gets a fresh key 1992ms
+     ✓ sends only one request on a synchronous double-click 1948ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hooks/useSeatMapSocket.test.ts > useSeatMapSocket > forwards seat and status events to the latest handlers without reconnecting
+AssertionError: expected "vi.fn()" to be called with arguments: [ { …(2) } ]
+
+Number of calls: 0
+
+ ❯ src/hooks/useSeatMapSocket.test.ts:105:33
+    103|     expect(latest.onSeatReleased).toHaveBeenCalledWith(released);
+    104|     expect(first.onSeatBooked).not.toHaveBeenCalled();
+    105|     expect(latest.onSeatBooked).toHaveBeenCalledWith(booked);
+       |                                 ^
+    106|     expect(latest.onStatusChanged).toHaveBeenCalledWith(statusChanged);
+    107|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/views/checkout/CheckoutView.test.tsx > CheckoutView — losing the locks > a seat.booked of an own seat (bought in another tab) locks the payment out (S4)
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <a
+        class="self-start text-sm rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"
+        data-discover="true"
+        href="/flights/11111111-1111-4111-8111-111111111111/seats?passengers=2"
+      >
+        Volver al mapa de asientos
+      </a>
+      <header
+        class="flex flex-col gap-3"
+      >
+        <div
+          class="flex items-center gap-2.5"
+        >
+          <span
+            aria-hidden="true"
+            class="inline-block shrink-0 bg-current h-7 w-7 text-sw-red"
+            data-testid="icon-passenger"
+            style="mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3ccircle%20cx='12'%20cy='7.5'%20r='3.5'/%3e%3cpath%20d='M5%2020.5v-1a5%205%200%200%201%205-5h4a5%205%200%200%201%205%205v1'/%3e%3c/svg%3e\") center / contain no-repeat;"
+          />
+          <h1
+            class="text-2xl font-bold text-sw-red sm:text-3xl"
+          >
+            Completa tu compra
+          </h1>
+        </div>
+        <p
+          class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"
+          data-testid="flight-summary"
+        >
+          <span
+            class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+          >
+            A tiempo
+          </span>
+          <span
+            class="font-semibold text-sw-charcoal"
+          >
+            SK013-1215
+          </span>
+          <span
+            class="font-semibold text-sw-charcoal"
+          >
+            BOG
+             → 
+            MDE
+          </span>
+          <span>
+            mar, 15 de dic
+             · 
+            19:45
+             (hora Colombia)
+          </span>
+          <span>
+            Tarifa base
+             
+            <span
+              class="font-heading font-bold text-sw-red"
+            >
+              $ 276.000
+            </span>
+          </span>
+        </p>
+        <div
+          class="w-full max-w-xs rounded-sw-md border border-sw-border bg-sw-white px-4 py-2 shadow-sw-card"
+        >
+          <p
+            class="flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"
+            data-testid="lock-countdown"
+          >
+            Tiempo restante
+             
+            <span
+              class="font-heading text-lg font-bold tabular-nums text-sw-charcoal"
+              role="timer"
+            >
+              38393793:38
+            </span>
+          </p>
+        </div>
+      </header>
+      <div
+        class="flex flex-col gap-6 lg:flex-row lg:items-start"
+      >
+        <div
+          class="flex w-full max-w-2xl flex-col gap-6"
+        >
+          <section
+            aria-labelledby=":r7n:"
+            class="flex flex-col gap-4"
+          >
+            <h2
+              class="font-heading text-xl font-bold text-sw-charcoal"
+              id=":r7n:"
+            >
+              Pasajeros
+            </h2>
+            <section
+              aria-labelledby=":r7o:"
+              class="flex flex-col gap-4 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6"
+            >
+              <div
+                class="flex items-baseline justify-between gap-4"
+              >
+                <h3
+                  class="font-heading text-lg font-bold text-sw-charcoal"
+                  id=":r7o:"
+                >
+                  1A
+                   — 
+                  Business
+                </h3>
+                <span
+                  class="tabular-nums text-sw-charcoal"
+                >
+                  $ 496.800
+                </span>
+              </div>
+              <div
+                class="grid gap-4 sm:grid-cols-2"
+              >
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium text-sw-charcoal"
+                    for=":r7p:"
+                  >
+                    Nombre completo
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="name"
+                    class="h-[2.875rem] w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange focus-visible:ring-2 focus-visible:ring-sw-orange border-sw-border "
+                    id=":r7p:"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium text-sw-charcoal"
+                    for=":r7q:"
+                  >
+                    Número de documento
+                  </label>
+                  <input
+  ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex flex-col gap-6"
+    >
+      <a
+        class="self-start text-sm rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"
+        data-discover="true"
+        href="/flights/11111111-1111-4111-8111-111111111111/seats?passengers=2"
+      >
+        Volver al mapa de asientos
+      </a>
+      <header
+        class="flex flex-col gap-3"
+      >
+        <div
+          class="flex items-center gap-2.5"
+        >
+          <span
+            aria-hidden="true"
+            class="inline-block shrink-0 bg-current h-7 w-7 text-sw-red"
+            data-testid="icon-passenger"
+            style="mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3ccircle%20cx='12'%20cy='7.5'%20r='3.5'/%3e%3cpath%20d='M5%2020.5v-1a5%205%200%200%201%205-5h4a5%205%200%200%201%205%205v1'/%3e%3c/svg%3e\") center / contain no-repeat;"
+          />
+          <h1
+            class="text-2xl font-bold text-sw-red sm:text-3xl"
+          >
+            Completa tu compra
+          </h1>
+        </div>
+        <p
+          class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"
+          data-testid="flight-summary"
+        >
+          <span
+            class="inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"
+          >
+            A tiempo
+          </span>
+          <span
+            class="font-semibold text-sw-charcoal"
+          >
+            SK013-1215
+          </span>
+          <span
+            class="font-semibold text-sw-charcoal"
+          >
+            BOG
+             → 
+            MDE
+          </span>
+          <span>
+            mar, 15 de dic
+             · 
+            19:45
+             (hora Colombia)
+          </span>
+          <span>
+            Tarifa base
+             
+            <span
+              class="font-heading font-bold text-sw-red"
+            >
+              $ 276.000
+            </span>
+          </span>
+        </p>
+        <div
+          class="w-full max-w-xs rounded-sw-md border border-sw-border bg-sw-white px-4 py-2 shadow-sw-card"
+        >
+          <p
+            class="flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"
+            data-testid="lock-countdown"
+          >
+            Tiempo restante
+             
+            <span
+              class="font-heading text-lg font-bold tabular-nums text-sw-charcoal"
+              role="timer"
+            >
+              38393793:38
+            </span>
+          </p>
+        </div>
+      </header>
+      <div
+        class="flex flex-col gap-6 lg:flex-row lg:items-start"
+      >
+        <div
+          class="flex w-full max-w-2xl flex-col gap-6"
+        >
+          <section
+            aria-labelledby=":r7n:"
+            class="flex flex-col gap-4"
+          >
+            <h2
+              class="font-heading text-xl font-bold text-sw-charcoal"
+              id=":r7n:"
+            >
+              Pasajeros
+            </h2>
+            <section
+              aria-labelledby=":r7o:"
+              class="flex flex-col gap-4 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6"
+            >
+              <div
+                class="flex items-baseline justify-between gap-4"
+              >
+                <h3
+                  class="font-heading text-lg font-bold text-sw-charcoal"
+                  id=":r7o:"
+                >
+                  1A
+                   — 
+                  Business
+                </h3>
+                <span
+                  class="tabular-nums text-sw-charcoal"
+                >
+                  $ 496.800
+                </span>
+              </div>
+              <div
+                class="grid gap-4 sm:grid-cols-2"
+              >
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium text-sw-charcoal"
+                    for=":r7p:"
+                  >
+                    Nombre completo
+                  </label>
+                  <input
+                    aria-invalid="false"
+                    autocomplete="name"
+                    class="h-[2.875rem] w-full rounded-sw-sm border bg-sw-white px-3 py-2.5 text-sw-charcoal outline-none transition-colors focus:border-sw-orange focus-visible:ring-2 focus-visible:ring-sw-orange border-sw-border "
+                    id=":r7p:"
+                    value=""
+                  />
+                </div>
+                <div
+                  class="flex flex-col gap-1"
+                >
+                  <label
+                    class="text-sm font-medium text-sw-charcoal"
+                    for=":r7q:"
+                  >
+                    Número de documento
+                  </label>
+                  <input
+  ...
+ ❯ waitForWrapper ../node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ expectLockedOut src/views/checkout/CheckoutView.test.tsx:363:32
+    361|
+    362|   async function expectLockedOut(message: string) {
+    363|     const alert = await screen.findByRole('alert');
+       |                                ^
+    364|     expect(alert).toHaveTextContent(message);
+    365|     expect(within(alert).getByRole('link', { name: 'Volver al mapa de …
+ ❯ src/views/checkout/CheckoutView.test.tsx:430:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/views/seats/seatEvents.test.ts > applySeatBooked > turns available and locked seats BOOKED and drops their lock
+TypeError: applySeatBooked is not a function
+ ❯ src/views/seats/seatEvents.test.ts:11:18
+      9| describe('applySeatBooked', () => {
+     10|   it('turns available and locked seats BOOKED and drops their lock', (…
+     11|     const next = applySeatBooked(map, { flightId: FLIGHT_ID, seatIds: …
+       |                  ^
+     12|
+     13|     for (const seatNumber of ['5C', '7B']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/views/seats/seatEvents.test.ts > applySeatBooked > returns the same map when every seat is already BOOKED or unknown
+TypeError: applySeatBooked is not a function
+ ❯ src/views/seats/seatEvents.test.ts:24:12
+     22|
+     23|   it('returns the same map when every seat is already BOOKED or unknow…
+     24|     expect(applySeatBooked(map, { flightId: FLIGHT_ID, seatIds: [id('4…
+       |            ^
+     25|       map,
+     26|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/views/seats/seatEvents.test.ts > applySeatBooked > applied twice changes nothing more
+TypeError: applySeatBooked is not a function
+ ❯ src/views/seats/seatEvents.test.ts:31:18
+     29|   it('applied twice changes nothing more', () => {
+     30|     const payload = { flightId: FLIGHT_ID, seatIds: [id('5C')] };
+     31|     const once = applySeatBooked(map, payload);
+       |                  ^
+     32|
+     33|     expect(applySeatBooked(once, payload)).toBe(once);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/views/seats/seatEvents.test.ts > applySeatBooked > a seat.released after it leaves the BOOKED seat as it is (A6)
+TypeError: applySeatBooked is not a function
+ ❯ src/views/seats/seatEvents.test.ts:37:20
+     35|
+     36|   it('a seat.released after it leaves the BOOKED seat as it is (A6)', …
+     37|     const booked = applySeatBooked(map, { flightId: FLIGHT_ID, seatIds…
+       |                    ^
+     38|
+     39|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > seat.booked (HU3 S4) > the purchased seats turn BOOKED at once, disabled for good, with a transition
+Error: expect(element).toHaveAccessibleName()
+
+Expected element to have accessible name:
+  Asiento 5C, Economy, ocupado
+Received:
+  Asiento 5C, Economy, disponible
+ ❯ src/views/seats/SeatMapView.test.tsx:789:22
+    787|       for (const seatNumber of ['5C', '7B']) {
+    788|         const seat = seatButton(seatNumber);
+    789|         expect(seat).toHaveAccessibleName(`Asiento ${seatNumber}, Econ…
+       |                      ^
+    790|         expect(seat).toBeDisabled();
+    791|         expect(seat).toHaveAttribute('data-highlighted', 'true');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > seat.booked (HU3 S4) > is idempotent, and no later lock event revives a BOOKED seat (A6)
+Error: expect(element).toHaveAccessibleName()
+
+Expected element to have accessible name:
+  Asiento 7B, Economy, ocupado
+Received:
+  Asiento 7B, Economy, bloqueado por otro pasajero
+ ❯ src/views/seats/SeatMapView.test.tsx:804:32
+    802|       sendLocked('7B', OTHER_HASH);
+    803|
+    804|       expect(seatButton('7B')).toHaveAccessibleName('Asiento 7B, Econo…
+       |                                ^
+    805|       expect(seatButton('7B')).toBeDisabled();
+    806|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > seat.booked (HU3 S4) > own seats bought elsewhere leave the selection without an expiry message
+Error: expect(element).toHaveTextContent()
+
+Expected element to have text content:
+  Asientos seleccionados: 1 de 2
+Received:
+  Asientos seleccionados: 2 de 2
+ ❯ src/views/seats/SeatMapView.test.tsx:813:56
+    811|       sendBooked(['1A']);
+    812|
+    813|       expect(screen.getByTestId('selection-progress')).toHaveTextConte…
+       |                                                        ^
+    814|         'Asientos seleccionados: 1 de 2',
+    815|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  4 failed | 4 passed (8)
+      Tests  9 failed | 160 passed (169)
+   Start at  20:31:03
+   Duration  31.43s (tests 61%, environment 25%, setup 7%, import 5%, transform 2%)
+

@@ -1,0 +1,95 @@
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test e2e/booking-realtime.spec.ts e2e/booking.spec.ts --project=chrome
+
+[WebServer] (node:27216) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+  ✘  1 [chrome] › e2e\booking-realtime.spec.ts:31:3 › real-time purchase (HU3 S4) › tab A buys 2 seats and tab B sees them turn BOOKED without reloading (30.0s)
+  ✘  2 [chrome] › e2e\booking-realtime.spec.ts:61:3 › real-time purchase (HU3 S4) › buying the last 4 seats sells the flight out: the list and the seat map learn it live (11.4s)
+  ✓  3 [chrome] › e2e\booking.spec.ts:8:3 › purchase and digital ticket (HU3 S2) › locks → checkout with 1 bag → pays with 4242… → ticket with PNR → F5 keeps it → seats BOOKED (4.1s)
+
+
+  1) [chrome] › e2e\booking-realtime.spec.ts:31:3 › real-time purchase (HU3 S4) › tab A buys 2 seats and tab B sees them turn BOOKED without reloading 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: expect(locator).toBeDisabled() failed
+
+    Locator: getByRole('button', { name: 'Asiento 1A, Business, ocupado' })
+    Expected: disabled
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeDisabled" getByRole('button', { name: 'Asiento 1A, Business, ocupado' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Asiento 1A, Business, ocupado' })
+      - Test ended.
+
+
+      52 |     for (const seat of seats) {
+      53 |       const button = tabB.getByRole('button', { name: `${seat}, ocupado` });
+    > 54 |       await expect(button).toBeDisabled();
+         |                            ^
+      55 |       await expect(button).toHaveAttribute('data-highlighted', 'true');
+      56 |     }
+      57 |     await tabA.screenshot({ path: test.info().outputPath('tab-a-ticket.png'), fullPage: true });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\booking-realtime.spec.ts:54:28
+
+    Error Context: test-results\booking-realtime-real-time-b0838-rn-BOOKED-without-reloading-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\booking-realtime-real-time-b0838-rn-BOOKED-without-reloading-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\booking-realtime-real-time-b0838-rn-BOOKED-without-reloading-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chrome] › e2e\booking-realtime.spec.ts:61:3 › real-time purchase (HU3 S4) › buying the last 4 seats sells the flight out: the list and the seat map learn it live 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('toast-region')
+    Expected substring: "Vuelo SK013-1225 ahora está Agotado"
+    Received string:    ""
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('toast-region') with timeout 5000ms
+      - waiting for getByTestId('toast-region')
+        13 × locator resolved to <div aria-live="polite" aria-atomic="true" data-testid="toast-region" class="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4 bottom-6"></div>
+           - unexpected value ""
+
+
+      94 |
+      95 |     // K8: the card is already hidden at 0 seats, so the list announces the change.
+    > 96 |     await expect(list.getByTestId('toast-region')).toContainText(
+         |                                                    ^
+      97 |       `Vuelo ${flight.flightNumber} ahora está Agotado`,
+      98 |     );
+      99 |     await expect(map.getByTestId('flight-summary').getByText('Agotado')).toBeVisible();
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\booking-realtime.spec.ts:96:52
+
+    Error Context: test-results\booking-realtime-real-time-c48c0--the-seat-map-learn-it-live-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\booking-realtime-real-time-c48c0--the-seat-map-learn-it-live-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\booking-realtime-real-time-c48c0--the-seat-map-learn-it-live-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chrome] › e2e\booking-realtime.spec.ts:31:3 › real-time purchase (HU3 S4) › tab A buys 2 seats and tab B sees them turn BOOKED without reloading 
+    [chrome] › e2e\booking-realtime.spec.ts:61:3 › real-time purchase (HU3 S4) › buying the last 4 seats sells the flight out: the list and the seat map learn it live 
+  1 passed (1.4m)
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error workspace @skysworn/frontend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c playwright test e2e/booking-realtime.spec.ts e2e/booking.spec.ts --project=chrome

@@ -110,3 +110,32 @@ export function IsPassengerCount(options?: ValidationOptions): PropertyDecorator
       },
     });
 }
+
+/**
+ * Applies a shared `*Error` rule (Q7, Q8) so the API rejects exactly what the checkout form
+ * rejects, with the same message. Non-strings are rejected before the rule runs.
+ */
+export function SatisfiesRule<T extends object>(
+  rule: (value: string, object: T) => string | null,
+  options?: ValidationOptions,
+): PropertyDecorator {
+  const failure = (value: unknown, object: T): string | null =>
+    typeof value === 'string' ? rule(value, object) : 'Debe ser texto';
+  return (target, propertyName) =>
+    registerDecorator({
+      name: 'satisfiesRule',
+      target: target.constructor,
+      propertyName: propertyName as string,
+      options,
+      validator: {
+        validate: (value: unknown, args: ValidationArguments) =>
+          failure(value, args.object as T) === null,
+        defaultMessage: (args?: ValidationArguments) =>
+          (args && failure(args.value, args.object as T)) ?? 'Valor inválido',
+      },
+    });
+}
+
+/** Only strings are normalized; anything else is kept for the validators to reject. */
+export const NormalizeWith = (normalize: (value: string) => string): PropertyDecorator =>
+  Transform(({ value }) => (typeof value === 'string' ? normalize(value) : value));

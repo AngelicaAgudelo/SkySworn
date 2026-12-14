@@ -26,6 +26,13 @@ export async function fillSearch(page: Page, search: Search): Promise<void> {
   }
 }
 
+/** Raises the search stepper from 1 to `passengers`. */
+export async function setPassengers(page: Page, passengers: number): Promise<void> {
+  const add = page.getByRole('button', { name: 'Agregar un pasajero' });
+  for (let i = 1; i < passengers; i += 1) await add.click();
+  await expect(page.getByTestId('passenger-count')).toHaveText(new RegExp(`^${passengers} `));
+}
+
 export async function search(page: Page, values: Search): Promise<void> {
   await fillSearch(page, values);
   await page.getByRole('button', { name: 'Buscar vuelos' }).click();

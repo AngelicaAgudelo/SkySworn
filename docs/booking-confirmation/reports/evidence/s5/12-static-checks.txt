@@ -1,0 +1,42 @@
+$ grep -rn dangerouslySetInnerHTML frontend/src backend/src shared/src
+matches: 0
+
+$ SQL calls (.query/.createQueryBuilder/.where/.andWhere) built with template interpolation or + concatenation, backend/src
+---- every raw .query( call site, for review:
+backend/src/bookings/adapters/typeorm-bookings.repository.ts:182:    const [rows] = (await manager.query(SELL_OUT_SQL, [
+backend/src/common/health/health.service.ts:36:      this.probe(() => this.dataSource.query('SELECT 1')),
+backend/src/database/migrations/1797033600000-CreateFlights.ts:7:    await queryRunner.query(
+backend/src/database/migrations/1797033600000-CreateFlights.ts:10:    await queryRunner.query(`
+backend/src/database/migrations/1797033600000-CreateFlights.ts:30:    await queryRunner.query(
+backend/src/database/migrations/1797033600000-CreateFlights.ts:36:    await queryRunner.query(`DROP TABLE "flights"`);
+backend/src/database/migrations/1797033600000-CreateFlights.ts:37:    await queryRunner.query(`DROP TYPE "flight_status"`);
+backend/src/database/migrations/1797033600001-CreateSeats.ts:7:    await queryRunner.query(`CREATE TYPE "seat_class" AS ENUM ('ECONOMY', 'BUSINESS')`);
+backend/src/database/migrations/1797033600001-CreateSeats.ts:8:    await queryRunner.query(`CREATE TYPE "seat_status" AS ENUM ('AVAILABLE', 'BOOKED')`);
+backend/src/database/migrations/1797033600001-CreateSeats.ts:9:    await queryRunner.query(`
+backend/src/database/migrations/1797033600001-CreateSeats.ts:31:    await queryRunner.query(`DROP TABLE "seats"`);
+backend/src/database/migrations/1797033600001-CreateSeats.ts:32:    await queryRunner.query(`DROP TYPE "seat_status"`);
+backend/src/database/migrations/1797033600001-CreateSeats.ts:33:    await queryRunner.query(`DROP TYPE "seat_class"`);
+backend/src/database/migrations/1797033600002-CreateBookings.ts:8:    await queryRunner.query(
+backend/src/database/migrations/1797033600002-CreateBookings.ts:11:    await queryRunner.query(`CREATE TYPE "booking_status" AS ENUM ('CONFIRMED')`);
+backend/src/database/migrations/1797033600002-CreateBookings.ts:13:    await queryRunner.query(`
+backend/src/database/migrations/1797033600002-CreateBookings.ts:39:    await queryRunner.query(`
+backend/src/database/migrations/1797033600002-CreateBookings.ts:59:    await queryRunner.query(
+backend/src/database/migrations/1797033600002-CreateBookings.ts:65:    await queryRunner.query(`DROP TABLE "booking_items"`);
+backend/src/database/migrations/1797033600002-CreateBookings.ts:66:    await queryRunner.query(`DROP TABLE "bookings"`);
+backend/src/database/migrations/1797033600002-CreateBookings.ts:67:    await queryRunner.query(`DROP TYPE "booking_status"`);
+backend/src/database/migrations/1797033600002-CreateBookings.ts:68:    await queryRunner.query(`DROP TYPE "card_brand"`);
+backend/src/database/seed/run-seed.ts:10:    const [{ flights, seats }] = await dataSource.query(
+backend/src/database/seed/seed.ts:169:  const [{ count }]: { count: number }[] = await manager.query(INSERT_SEAT_MAP, [
+backend/src/database/seed/seed.ts:199:  const [{ count }]: { count: number }[] = await manager.query(BOOK_SEATS, [
+
+$ template interpolation ${ inside migrations, SQL constants and repositories (multi-line)
+backend/src/database/seed/run-seed.ts:14:      `Seed (${today} UTC): +${result.flightsInserted} flights, +${result.seatsInserted} seats, ${result.seatsBooked} seats booked. ` +
+backend/src/database/seed/run-seed.ts:15:        `Database total: ${flights} flights, ${seats} seats.`,
+backend/src/database/seed/seed.ts:64:        const departureTime = new Date(`${day}T${slot.time}:00Z`);
+backend/src/database/seed/seed.ts:68:          flightNumber: `SK${String(routeIndex + 1).padStart(2, '0')}${slotNumber}-${day.slice(5, 7)}${day.slice(8, 10)}`,
+backend/src/database/seed/seed.ts:105:  const seats = Array.from({ length: ROWS }, (_, r) => COLUMNS.map((c) => `${r + 1}${c}`)).flat();
+backend/src/database/seed/seed.ts:107:    .map((seat) => ({ seat, rank: scatterHash(`${flight.flightNumber}:${seat}`) }))
+backend/src/seats/adapters/redis-seat-lock.adapter.ts:119:    throw new SeatLockUnavailableError(new Error(`Unexpected lock script reply: ${outcome}`));
+backend/src/seats/adapters/redis-seat-lock.adapter.ts:136:    throw new SeatLockUnavailableError(new Error(`Unexpected release script reply: ${outcome}`));
+matches: 2 (migrations + adapters)
+Verdict: 0 dangerouslySetInnerHTML; every SQL statement is a constant with $n parameters; the ${...} hits are log/error messages and seed values, none reaches SQL.

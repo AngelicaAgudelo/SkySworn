@@ -1,0 +1,33 @@
+eb9bd4c fix(seats): guard the released seat lookup so typecheck passes
+typecheck: exit 0
+lint: exit 0
+format:check: exit 0
+build: exit 0
+test: exit 0
+test:cov: exit 0
+test:e2e: exit 0
+check:hex — 0 matches in: src/components, src/views
+spec.md diff vs 0ba3e16 (commit that added it): 0 bytes
+== test
+ Test Files  12 passed (12)
+      Tests  219 passed (219)
+Test Suites: 22 passed, 22 total
+Tests:       281 passed, 281 total
+ Test Files  30 passed (30)
+      Tests  341 passed (341)
+== test:cov
+ Test Files  12 passed (12)
+      Tests  219 passed (219)
+Test Suites: 45 passed, 45 total
+Tests:       530 passed, 530 total
+ Test Files  30 passed (30)
+      Tests  341 passed (341)
+== test:e2e
+Test Suites: 23 passed, 23 total
+Tests:       249 passed, 249 total
+== coverage (frontend)
+All files                         |   99.07 |    87.16 |   99.63 |   99.56 |                   
+All files          |   98.38 |    93.55 |   98.98 |   99.65 |                   
+ src/views/booking |     100 |     91.3 |     100 |     100 |                   
+ ...views/checkout |   98.01 |    90.09 |     100 |     100 |                   
+ src/views/seats   |   97.56 |     91.6 |   97.33 |     100 |                   

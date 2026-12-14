@@ -1,0 +1,112 @@
+# Flight SK081-1218 (CTG → MDE), base 262000, bag fee 120000
+# Seats: 1A BUSINESS ×1.8, 1C BUSINESS ×1.8
+lock 1A → 200
+lock 1C → 200
+
+$ POST /api/bookings (x-session-id: <session>, idempotency-key: 02bc6150-2cf7-42cd-afba-de3d982d8eb9)
+201
+{
+  "id": "62ec704f-a8a7-421c-8f7e-69dab39ad264",
+  "pnrCode": "EAKH9W",
+  "status": "CONFIRMED",
+  "flight": {
+    "flightId": "d8b903c3-b304-4932-8357-8454c557990d",
+    "flightNumber": "SK081-1218",
+    "origin": "CTG",
+    "destination": "MDE",
+    "departureTime": "2026-12-18T10:15:00.000Z",
+    "arrivalTime": "2026-12-18T11:30:00.000Z"
+  },
+  "items": [
+    {
+      "seatId": "223cc060-073c-45cf-9ca0-f74420bb5b04",
+      "seatNumber": "1A",
+      "seatClass": "BUSINESS",
+      "passengerFullName": "Ana Pérez",
+      "seatPriceCop": 471600,
+      "extraBaggageCount": 1,
+      "baggageFeeCop": 120000
+    },
+    {
+      "seatId": "903eaa8b-c4d8-4cdd-a91a-6e30144f7870",
+      "seatNumber": "1C",
+      "seatClass": "BUSINESS",
+      "passengerFullName": "Luis Gómez",
+      "seatPriceCop": 471600,
+      "extraBaggageCount": 0,
+      "baggageFeeCop": 0
+    }
+  ],
+  "seatsSubtotalCop": 943200,
+  "baggageTotalCop": 120000,
+  "totalAmountCop": 1063200,
+  "cardBrand": "VISA",
+  "cardLast4": "4242",
+  "createdAt": "2026-12-13T22:32:25.793Z"
+}
+
+$ psql: SELECT seat_number, status, version FROM seats WHERE id IN (…)
+ seat_number | status | version 
+-------------+--------+---------
+ 1A          | BOOKED |       2
+ 1C          | BOOKED |       2
+(2 rows)
+
+$ psql: SELECT * FROM bookings WHERE pnr_code = 'EAKH9W'
+-[ RECORD 1 ]------+-----------------------------------------------------------------
+id                 | 62ec704f-a8a7-421c-8f7e-69dab39ad264
+pnr_code           | EAKH9W
+flight_id          | d8b903c3-b304-4932-8357-8454c557990d
+idempotency_key    | 02bc6150-2cf7-42cd-afba-de3d982d8eb9
+session_hash       | 3738889bb1cb866ca4ac6a2b7dfd253259142cb5e3705bee4cc85b1d9659a8cb
+contact_email      | ana@example.com
+status             | CONFIRMED
+seats_subtotal_cop | 943200
+baggage_total_cop  | 120000
+total_amount_cop   | 1063200
+card_brand         | VISA
+card_last4         | 4242
+created_at         | 2026-12-13 22:32:25.793658+00
+
+$ psql: SELECT * FROM booking_items of that booking
+-[ RECORD 1 ]-------+-------------------------------------
+id                  | 3ed688c7-1524-4300-b44f-caada5b86846
+booking_id          | 62ec704f-a8a7-421c-8f7e-69dab39ad264
+seat_id             | 223cc060-073c-45cf-9ca0-f74420bb5b04
+passenger_full_name | Ana Pérez
+passenger_document  | CC1032456789
+seat_price_cop      | 471600
+extra_baggage_count | 1
+baggage_fee_cop     | 120000
+-[ RECORD 2 ]-------+-------------------------------------
+id                  | 11fff034-7d65-476d-8cee-1a90dfae435c
+booking_id          | 62ec704f-a8a7-421c-8f7e-69dab39ad264
+seat_id             | 903eaa8b-c4d8-4cdd-a91a-6e30144f7870
+passenger_full_name | Luis Gómez
+passenger_document  | AB12345
+seat_price_cop      | 471600
+extra_baggage_count | 0
+baggage_fee_cop     | 0
+
+$ psql: rows of the booking that contain the card number or the CVV
+ count 
+-------
+     0
+(1 row)
+
+$ redis-cli --scan --pattern 'lock:flight:d8b903c3-b304-4932-8357-8454c557990d:*'
+(no keys)
+$ redis-cli EXISTS session_locks:d8b903c3-b304-4932-8357-8454c557990d:<session>
+0
+$ redis-cli ZSCORE locks:expirations / HGET locks:holders (1A): '' ''
+$ redis-cli ZSCORE locks:expirations / HGET locks:holders (1C): '' ''
+
+$ GET /api/bookings/EAKH9W (same session) → 200
+$ GET /api/bookings/eakh9w (same session, lowercase) → 200
+$ GET /api/bookings/EAKH9W (other session) → 404 {'statusCode': 404, 'error': 'Not Found', 'message': 'Reserva no encontrada', 'errors': []}
+$ GET /api/bookings/ZZZZZZ (same session) → 404 {'statusCode': 404, 'error': 'Not Found', 'message': 'Reserva no encontrada', 'errors': []}
+$ GET /api/bookings/ABC10O (same session) → 400 {'statusCode': 400, 'error': 'Bad Request', 'message': 'Parámetros inválidos', 'errors': [{'field': 'pnrCode', 'message': 'Código de reserva inválido'}]}
+
+$ POST /api/bookings again with a new key: the locks are gone → 409 {'statusCode': 409, 'error': 'Conflict', 'message': 'Ya no tienes reservados estos asientos', 'errors': [{'field': 'seatIds', 'message': '1A'}, {'field': 'seatIds', 'message': '1C'}]}
+
+$ docker compose logs backend | grep -E '4242424242424242|CC1032456789|<session>' → 0 lines
