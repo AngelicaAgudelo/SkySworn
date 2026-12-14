@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fecha | 2026-12-14 |
-| Rama / commit | `feat/hu4-flight-status-dashboard` / ver `git log` (código, pruebas, reporte y evidencia en el mismo commit) |
+| Rama / commit | `feat/hu4-flight-status-dashboard` / `1cb98e8` (código y pruebas), `ff49106` (helper de axe) y `212bff9` (reporte y evidencia) |
 | Autoría | AngelicaAgudelo + IA (ver `docs/ia.md`) |
 | Checklist aprobado el | 2026-12-13, con A6, A10–A12 y las resoluciones R1 a R13 |
 
