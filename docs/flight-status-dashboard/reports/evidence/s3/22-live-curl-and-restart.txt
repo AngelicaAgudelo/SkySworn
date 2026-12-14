@@ -1,0 +1,12 @@
+# after lock 2 / release 1 / buy 1 (PNR 7RJ7F3)
+{"summary":{"total":120,"available":101,"locked":0,"booked":19,"occupancyRate":15.8,"activeDemandRate":15.8},"byCabin":{"BUSINESS":{"total":18,"available":14,"locked":0,"booked":4},"ECONOMY":{"total":102,"available":87,"locked":0,"booked":15}}}
+# docker compose restart backend at 07:12:41
+# docker compose stop backend at 07:13:09
+# docker compose start backend; healthy at 07:13:27
+{"summary":{"total":120,"available":101,"locked":0,"booked":19,"occupancyRate":15.8,"activeDemandRate":15.8},"byCabin":{"BUSINESS":{"total":18,"available":14,"locked":0,"booked":4},"ECONOMY":{"total":102,"available":87,"locked":0,"booked":15}}}
+# chrome after restart: metricsRequests=3 indicator="En vivo" counts=101/0/19 occupancy 15,8 % feed unchanged (4 entries)
+# redis stopped + backend restarted: /metrics -> 503
+# redis started: /metrics -> 200
+# chrome after "Reintentar": no alert, indicator "En vivo", counts 101/0/19, feed still 4 entries, console without errors
+# short-TTL API (start-expiry-api.ts, TTL 6 s) on :3101 + web :5181, flight SK091-1220: 1A locked 02:14:42, "liberado por tiempo expirado" 02:14:48; worker EXPIRED added no entry (A8). GIF 25-chrome-lock-expiry.gif
+# sold out on Docker, SK013-1219 (4 free): tab A locked 8A, 15F, 16F, 20F and paid (PNR VET5PB); tab B without reload: 0/0/120, 100,0 %, badge "Agotado", banner "Este vuelo está agotado"; feed: "Asientos 8A, 15F, 16F, 20F confirmados" then "Vuelo marcado como Agotado"; console without errors
