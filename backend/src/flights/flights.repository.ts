@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import { SeatStatus, type FlightStatus } from '@skysworn/shared';
+import { SeatStatus, type FlightStatus, type SeatClass } from '@skysworn/shared';
 import { utcDayRange } from '../common/validation/calendar-date';
+import type { PersistedSeatStatus } from '../seats/seat.entity';
 import { Flight } from './flight.entity';
 
 export interface SeatCounts {
@@ -23,6 +24,29 @@ export interface FlightWithSeatCounts extends SeatCounts {
 
 export interface UpdatedFlight extends FlightWithSeatCounts {
   updatedAt: Date;
+}
+
+export interface InventoryFlight {
+  id: string;
+  flightNumber: string;
+  origin: string;
+  destination: string;
+  departureTime: Date;
+  arrivalTime: Date;
+  status: FlightStatus;
+}
+
+export interface InventorySeat {
+  id: string;
+  seatNumber: string;
+  seatClass: SeatClass;
+  status: PersistedSeatStatus;
+}
+
+/** Seats ordered by row, then column. */
+export interface FlightSeatInventory {
+  flight: InventoryFlight;
+  seats: InventorySeat[];
 }
 
 interface RawFlightRow extends Omit<FlightWithSeatCounts, 'basePrice'> {
@@ -116,5 +140,34 @@ export class FlightsRepository {
     if (rows.length === 0) return null;
     const [row] = rows;
     return { ...row, basePrice: Number(row.basePrice) };
+  }
+
+  /** Only the columns the occupancy metrics need (A1); `null` when the flight does not exist. */
+  async findFlightSeatInventory(flightId: string): Promise<FlightSeatInventory | null> {
+    const flight = await this.flights.findOne({
+      where: { id: flightId },
+      select: {
+        id: true,
+        flightNumber: true,
+        origin: true,
+        destination: true,
+        departureTime: true,
+        arrivalTime: true,
+        status: true,
+      },
+    });
+    if (!flight) return null;
+
+    const seats = await this.flights.query<InventorySeat[]>(
+      `SELECT id, seat_number AS "seatNumber", seat_class AS "seatClass", status
+       FROM seats WHERE flight_id = $1
+       ORDER BY row_number, column_letter`,
+      [flightId],
+    );
+    const { id, flightNumber, origin, destination, departureTime, arrivalTime, status } = flight;
+    return {
+      flight: { id, flightNumber, origin, destination, departureTime, arrivalTime, status },
+      seats,
+    };
   }
 }

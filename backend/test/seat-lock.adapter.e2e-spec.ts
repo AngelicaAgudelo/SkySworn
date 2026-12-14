@@ -17,7 +17,7 @@ describe('RedisSeatLockAdapter (integration)', () => {
   const created: string[] = [];
 
   async function lock(flightId: string, ttlMs?: number) {
-    created.push(await putSeatLock(redis, flightId, ttlMs));
+    created.push(await putSeatLock(redis, flightId, { ttlMs }));
   }
 
   beforeAll(() => {

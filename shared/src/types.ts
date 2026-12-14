@@ -237,3 +237,45 @@ export interface BookingConfirmationDTO {
   /** ISO 8601. */
   createdAt: string;
 }
+
+/** Seat counts of one cabin or the whole flight: `available + locked + booked === total`. */
+export interface CabinMetricsDTO {
+  total: number;
+  available: number;
+  locked: number;
+  booked: number;
+}
+
+/** Rates are percentages with one decimal, `0` when `total === 0` (HU4 spec §3). */
+export interface OccupancySummaryDTO extends CabinMetricsDTO {
+  /** `booked / total`. */
+  occupancyRate: number;
+  /** `(booked + locked) / total`. */
+  activeDemandRate: number;
+}
+
+export type OccupancyFlightDTO = Pick<
+  FlightDTO,
+  'id' | 'flightNumber' | 'origin' | 'destination' | 'departureTime' | 'arrivalTime' | 'status'
+>;
+
+/** One seat of the dashboard: no lock holder (Q2). */
+export interface DashboardSeatStateDTO {
+  id: string;
+  /** e.g. `3A`. */
+  seatNumber: string;
+  seatClass: SeatClass;
+  status: SeatStatus;
+  /** ISO 8601; `null` unless LOCKED (Q4). */
+  lockExpiresAt: string | null;
+}
+
+/** Response of `GET /api/flights/:flightId/metrics`; seats ordered by row, then column. */
+export interface FlightOccupancyMetricsDTO {
+  flight: OccupancyFlightDTO;
+  summary: OccupancySummaryDTO;
+  byCabin: Record<SeatClass, CabinMetricsDTO>;
+  seats: DashboardSeatStateDTO[];
+  /** ISO 8601, when the server answered: calibrates the client clock (Q4). */
+  serverTime: string;
+}

@@ -54,7 +54,7 @@ describe('GET /api/flights — ONE_WAY search (e2e)', () => {
     lockKeys.push(await putSeatLock(redis, ids.noon));
     lockKeys.push(await putSeatLock(redis, ids.noon));
     lockKeys.push(await putSeatLock(redis, ids.night));
-    lockKeys.push(await putSeatLock(redis, ids.noon, 50));
+    lockKeys.push(await putSeatLock(redis, ids.noon, { ttlMs: 50 }));
     await new Promise((resolve) => setTimeout(resolve, 150));
   });
 

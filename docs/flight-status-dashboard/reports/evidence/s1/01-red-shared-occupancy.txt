@@ -1,0 +1,204 @@
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/shared
+
+ ❯ test/occupancy.test.ts (11 tests | 8 failed) 14ms
+   ❯ computeOccupancyMetrics (HU4 spec §3, A2) (8)
+     × counts every status globally and per cabin 5ms
+     × rounds both rates to one decimal (1/3 → 33.3, 2/3 → 66.7) 1ms
+     × keeps exact halves and whole numbers as they are 0ms
+     × answers 100 for a sold-out flight 0ms
+     × answers 0 rates and both cabins in zeros for a flight without seats 0ms
+     × always returns both cabins, even when one has no seats 0ms
+     × keeps available + locked + booked === total globally and per cabin (seeded random flights) 1ms
+     × does not mutate its input 4ms
+ ❯  TS  test/occupancy.test.ts (11 tests)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/occupancy.test.ts [ test/occupancy.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'computeOccupancyMetrics'.
+ ❯ test/occupancy.test.ts:3:3
+      1| import { describe, expect, expectTypeOf, it } from 'vitest';
+      2| import {
+      3|   computeOccupancyMetrics,
+       |   ^
+      4|   SeatClass,
+      5|   SeatStatus,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  test/occupancy.test.ts [ test/occupancy.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'CabinMetricsDTO'.
+ ❯ test/occupancy.test.ts:6:8
+      4|   SeatClass,
+      5|   SeatStatus,
+      6|   type CabinMetricsDTO,
+       |        ^
+      7|   type DashboardSeatStateDTO,
+      8|   type FlightOccupancyMetricsDTO,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  test/occupancy.test.ts [ test/occupancy.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'DashboardSeatStateDTO'.
+ ❯ test/occupancy.test.ts:7:8
+      5|   SeatStatus,
+      6|   type CabinMetricsDTO,
+      7|   type DashboardSeatStateDTO,
+       |        ^
+      8|   type FlightOccupancyMetricsDTO,
+      9|   type FlightStatus,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  test/occupancy.test.ts [ test/occupancy.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'FlightOccupancyMetricsDTO'.
+ ❯ test/occupancy.test.ts:8:8
+      6|   type CabinMetricsDTO,
+      7|   type DashboardSeatStateDTO,
+      8|   type FlightOccupancyMetricsDTO,
+       |        ^
+      9|   type FlightStatus,
+     10|   type OccupancyFlightDTO,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  test/occupancy.test.ts [ test/occupancy.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'OccupancyFlightDTO'.
+ ❯ test/occupancy.test.ts:10:8
+      8|   type FlightOccupancyMetricsDTO,
+      9|   type FlightStatus,
+     10|   type OccupancyFlightDTO,
+       |        ^
+     11|   type OccupancySummaryDTO,
+     12| } from '../src';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  test/occupancy.test.ts [ test/occupancy.test.ts ]
+TypeCheckError: Module '"../src"' has no exported member 'OccupancySummaryDTO'.
+ ❯ test/occupancy.test.ts:11:8
+      9|   type FlightStatus,
+     10|   type OccupancyFlightDTO,
+     11|   type OccupancySummaryDTO,
+       |        ^
+     12| } from '../src';
+     13|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/occupancy.test.ts > computeOccupancyMetrics (HU4 spec §3, A2) > counts every status globally and per cabin
+TypeError: computeOccupancyMetrics is not a function
+ ❯ test/occupancy.test.ts:36:21
+     34| describe('computeOccupancyMetrics (HU4 spec §3, A2)', () => {
+     35|   it('counts every status globally and per cabin', () => {
+     36|     const metrics = computeOccupancyMetrics([
+       |                     ^
+     37|       ...seats(SeatClass.BUSINESS, SeatStatus.AVAILABLE, 3),
+     38|       ...seats(SeatClass.BUSINESS, SeatStatus.LOCKED, 2),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  test/occupancy.test.ts > computeOccupancyMetrics (HU4 spec §3, A2) > rounds both rates to one decimal (1/3 → 33.3, 2/3 → 66.7)
+TypeError: computeOccupancyMetrics is not a function
+ ❯ test/occupancy.test.ts:62:21
+     60|
+     61|   it('rounds both rates to one decimal (1/3 → 33.3, 2/3 → 66.7)', () =…
+     62|     const metrics = computeOccupancyMetrics([
+       |                     ^
+     63|       ...seats(SeatClass.ECONOMY, SeatStatus.BOOKED, 1),
+     64|       ...seats(SeatClass.ECONOMY, SeatStatus.LOCKED, 1),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  test/occupancy.test.ts > computeOccupancyMetrics (HU4 spec §3, A2) > keeps exact halves and whole numbers as they are
+TypeError: computeOccupancyMetrics is not a function
+ ❯ test/occupancy.test.ts:73:21
+     71|
+     72|   it('keeps exact halves and whole numbers as they are', () => {
+     73|     const metrics = computeOccupancyMetrics([
+       |                     ^
+     74|       ...seats(SeatClass.ECONOMY, SeatStatus.BOOKED, 1),
+     75|       ...seats(SeatClass.ECONOMY, SeatStatus.AVAILABLE, 7),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  test/occupancy.test.ts > computeOccupancyMetrics (HU4 spec §3, A2) > answers 100 for a sold-out flight
+TypeError: computeOccupancyMetrics is not a function
+ ❯ test/occupancy.test.ts:83:21
+     81|
+     82|   it('answers 100 for a sold-out flight', () => {
+     83|     const metrics = computeOccupancyMetrics(seats(SeatClass.BUSINESS, …
+       |                     ^
+     84|
+     85|     expect(metrics.summary.occupancyRate).toBe(100);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  test/occupancy.test.ts > computeOccupancyMetrics (HU4 spec §3, A2) > answers 0 rates and both cabins in zeros for a flight without seats
+TypeError: computeOccupancyMetrics is not a function
+ ❯ test/occupancy.test.ts:90:12
+     88|
+     89|   it('answers 0 rates and both cabins in zeros for a flight without se…
+     90|     expect(computeOccupancyMetrics([])).toEqual({
+       |            ^
+     91|       summary: { ...ZERO, occupancyRate: 0, activeDemandRate: 0 },
+     92|       byCabin: { BUSINESS: ZERO, ECONOMY: ZERO },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  test/occupancy.test.ts > computeOccupancyMetrics (HU4 spec §3, A2) > always returns both cabins, even when one has no seats
+TypeError: computeOccupancyMetrics is not a function
+ ❯ test/occupancy.test.ts:97:21
+     95|
+     96|   it('always returns both cabins, even when one has no seats', () => {
+     97|     const metrics = computeOccupancyMetrics(seats(SeatClass.ECONOMY, S…
+       |                     ^
+     98|
+     99|     expect(metrics.byCabin.BUSINESS).toEqual(ZERO);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  test/occupancy.test.ts > computeOccupancyMetrics (HU4 spec §3, A2) > keeps available + locked + booked === total globally and per cabin (seeded random flights)
+TypeError: computeOccupancyMetrics is not a function
+ ❯ test/occupancy.test.ts:113:36
+    111|         status: statuses[Math.floor(random() * statuses.length)],
+    112|       }));
+    113|       const { summary, byCabin } = computeOccupancyMetrics(flight);
+       |                                    ^
+    114|
+    115|       for (const counts of [summary, byCabin.BUSINESS, byCabin.ECONOMY…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  test/occupancy.test.ts > computeOccupancyMetrics (HU4 spec §3, A2) > does not mutate its input
+AssertionError: expected [Function] to not throw an error but 'TypeError: (0 , __vite_ssr_import_1__…' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"TypeError: (0 , __vite_ssr_import_1__.computeOccupancyMetrics) is not a function"
+
+ ❯ test/occupancy.test.ts:130:54
+    128|       seats(SeatClass.ECONOMY, SeatStatus.LOCKED, 2).map((s) => Object…
+    129|     );
+    130|     expect(() => computeOccupancyMetrics(input)).not.toThrow();
+       |                                                      ^
+    131|   });
+    132| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  8 failed | 14 passed (22)
+Type Errors  no errors
+   Start at  23:20:56
+   Duration  2.34s (typecheck 92%, transform 4%, import 2%, tests 1%, worker 1%)
+

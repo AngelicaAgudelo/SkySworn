@@ -2,16 +2,24 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   DEFAULT_PASSENGERS,
+  computeOccupancyMetrics,
   FLIGHT_STATUS_CHANGED,
+  SeatStatus,
   TripType,
+  type DashboardSeatStateDTO,
   type FlightDTO,
+  type FlightOccupancyMetricsDTO,
   type FlightSearchQuery,
   type FlightSearchResponseDTO,
   type FlightStatus,
   type FlightStatusChangedPayload,
 } from '@skysworn/shared';
 import { SEAT_LOCK_PORT, type SeatLockPort } from '../seats/ports/seat-lock.port';
-import { FlightsRepository, type FlightWithSeatCounts } from './flights.repository';
+import {
+  FlightsRepository,
+  type FlightWithSeatCounts,
+  type InventorySeat,
+} from './flights.repository';
 import { toFlightDTO } from './flights.mapper';
 
 @Injectable()
@@ -56,4 +64,45 @@ export class FlightsService {
     const locks = await this.seatLocks.countActiveLocks([flight.id]);
     return toFlightDTO(flight, locks.get(flight.id) ?? 0);
   }
+
+  /** PostgreSQL first (404 without touching Redis, A5), then the active locks (503 when down). */
+  async getFlightMetrics(flightId: string): Promise<FlightOccupancyMetricsDTO> {
+    const inventory = await this.repository.findFlightSeatInventory(flightId);
+    if (!inventory) throw new NotFoundException('Vuelo no encontrado');
+
+    const locks = await this.seatLocks.getFlightLocks(flightId);
+    const lockExpiry = new Map(locks.map((lock) => [lock.seatId, lock.expiresAt]));
+    const seats = inventory.seats.map((seat) => toDashboardSeat(seat, lockExpiry.get(seat.id)));
+    const { flight } = inventory;
+
+    return {
+      flight: {
+        id: flight.id,
+        flightNumber: flight.flightNumber,
+        origin: flight.origin,
+        destination: flight.destination,
+        departureTime: flight.departureTime.toISOString(),
+        arrivalTime: flight.arrivalTime.toISOString(),
+        status: flight.status,
+      },
+      ...computeOccupancyMetrics(seats),
+      seats,
+      serverTime: new Date().toISOString(),
+    };
+  }
+}
+
+/**
+ * Q11: only an AVAILABLE seat with an active lock is LOCKED. A lock left on a BOOKED seat
+ * counts as BOOKED, and a lock on a seat outside the inventory never reaches this point.
+ */
+function toDashboardSeat(seat: InventorySeat, lockExpiresAt?: string): DashboardSeatStateDTO {
+  const locked = seat.status === SeatStatus.AVAILABLE && lockExpiresAt !== undefined;
+  return {
+    id: seat.id,
+    seatNumber: seat.seatNumber,
+    seatClass: seat.seatClass,
+    status: locked ? SeatStatus.LOCKED : seat.status,
+    lockExpiresAt: locked ? lockExpiresAt : null,
+  };
 }
