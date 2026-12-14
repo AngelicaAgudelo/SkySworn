@@ -116,22 +116,22 @@ Todo en `docs/flight-status-dashboard/reports/evidence/s2/`:
 | R6. Un 400 (id malformado) se muestra como "Vuelo no encontrado" | Una URL mal formada no nombra ningún vuelo; mismo criterio que `SeatMapView` con el 403 | Checklist S2 |
 | R7. El 404 no repite el enlace a la búsqueda dentro de la tarjeta | "Volver a vuelos" está arriba en todos los estados | Checklist S2 |
 | R9. "Ver ocupación en vivo" va bajo el resumen del vuelo, dentro del `<header>` | Junto al `<h1>` competía con el título; debajo queda alineado con "Volver a la búsqueda" | Checklist S2 (R9: "en el encabezado") |
-| D-S2-1 (nueva). `APPEARANCE_FILL` extraído en `seatStyles.ts` | La barra necesita solo el relleno (el borde de cada segmento se vería dentro de la pista); extraerlo mantiene una sola fuente de tokens para el mapa y el dashboard. `APPEARANCE_STYLES` produce exactamente las mismas clases | Pendiente de revisión |
-| D-S2-2 (nueva). La pista de la barra es `bg-sw-ivory` con borde `sw-border`, y no un segmento disponible con borde | Disponibles es el resto de la pista, del mismo color que el asiento libre del mapa; con pista blanca, el segmento marfil no se distinguía | Pendiente de revisión |
-| D-S2-3 (nueva). El encabezado del dashboard pasa a fila desde `md` (no desde `sm`) | Regresión visual a 640 px: "Ver mapa de asientos" se partía en dos líneas (`03-red-…`). Prueba de Playwright que la cubre | Pendiente de revisión |
-| D-S2-4 (nueva). `aria-label` en singular y plural ("1 bloqueado", "1 asiento") | Con "1 bloqueados" el lector de pantalla lee un texto incorrecto | Pendiente de revisión |
-| D-S2-5 (nueva). La segunda corrida del gate se descartó y se repitió completa | El equipo se suspendió a mitad de `test:cov` (`12-discarded-…`) | Pendiente de revisión |
-| D-S2-6 (nueva). Se corrigió `expectNoAxeViolations` (`e2e/support/axe.ts`), que es de HU2/HU3 y está fuera del alcance de S2 | La intermitencia de `checkout-polish.spec.ts` apareció en el gate de S2. Invariante: axe audita la página quieta. Se arregló en el helper y no en esa prueba, porque el mismo riesgo existe en cada auditoría (también en las del dashboard en S4). Lleva una prueba de regresión determinista | Pendiente de revisión |
+| D-S2-1 (nueva). `APPEARANCE_FILL` extraído en `seatStyles.ts` | La barra necesita solo el relleno (el borde de cada segmento se vería dentro de la pista); extraerlo mantiene una sola fuente de tokens para el mapa y el dashboard. `APPEARANCE_STYLES` produce exactamente las mismas clases | Revisión humana (2026-12-14) |
+| D-S2-2 (nueva). La pista de la barra es `bg-sw-ivory` con borde `sw-border`, y no un segmento disponible con borde | Disponibles es el resto de la pista, del mismo color que el asiento libre del mapa; con pista blanca, el segmento marfil no se distinguía | Revisión humana (2026-12-14) |
+| D-S2-3 (nueva). El encabezado del dashboard pasa a fila desde `md` (no desde `sm`) | Regresión visual a 640 px: "Ver mapa de asientos" se partía en dos líneas (`03-red-…`). Prueba de Playwright que la cubre | Revisión humana (2026-12-14) |
+| D-S2-4 (nueva). `aria-label` en singular y plural ("1 bloqueado", "1 asiento") | Con "1 bloqueados" el lector de pantalla lee un texto incorrecto | Revisión humana (2026-12-14) |
+| D-S2-5 (nueva). La segunda corrida del gate se descartó y se repitió completa | El equipo se suspendió a mitad de `test:cov` (`12-discarded-…`) | Revisión humana (2026-12-14) |
+| D-S2-6 (nueva). Se corrigió `expectNoAxeViolations` (`e2e/support/axe.ts`), que es de HU2/HU3 y está fuera del alcance de S2 | La intermitencia de `checkout-polish.spec.ts` apareció en el gate de S2. Invariante: axe audita la página quieta. Se arregló en el helper y no en esa prueba, porque el mismo riesgo existe en cada auditoría (también en las del dashboard en S4). Lleva una prueba de regresión determinista | Revisión humana (2026-12-14) |
 
 ### 6.1 Aprobaciones
 - 2026-12-13: checklist de S2, A6, A10–A12 y R1 a R13 aprobados antes de empezar.
-- Pendiente: revisión humana de D-S2-1 a D-S2-6 y de la deuda de la sección 7.
+- 2026-12-14: revisión humana realizada. D-S2-1 a D-S2-6 aprobadas, incluido el arreglo del helper de axe, y las dos deudas bajas de la sección 7 asignadas a S4. **S2 cerrada sin pendientes.**
 
 ## 7. Deuda técnica
 | Deuda | Severidad | Slice u objetivo sugerido |
 |---|---|---|
-| El indicador global del pie ("Servicio disponible / no disponible", `App.tsx`) consulta `/health` solo al montar la app. Después de que Redis vuelve, sigue en "Servicio no disponible" hasta recargar (se vio en la verificación del 503, captura `27`). Existía antes de S2 | Baja | S4 (pulido) |
-| En las tarjetas KPI de conteo queda espacio vacío bajo el número cuando la tarjeta de ocupación, con su barra, es más alta (grid de 4 columnas a 1280 px) | Baja (estética) | S4 (revisión visual) |
+| El indicador global del pie ("Servicio disponible / no disponible", `App.tsx`) consulta `/health` solo al montar la app. Después de que Redis vuelve, sigue en "Servicio no disponible" hasta recargar (se vio en la verificación del 503, captura `27`). Existía antes de S2 | Baja (aprobada) | S4 (pulido) |
+| En las tarjetas KPI de conteo queda espacio vacío bajo el número cuando la tarjeta de ocupación, con su barra, es más alta (grid de 4 columnas a 1280 px) | Baja (estética, aprobada) | S4 (revisión visual) |
 
 ## 8. Riesgos y siguientes pasos
 - S3 parte de esta vista. El estado por `seatId` (A6) reemplaza el render directo de `summary` y `byCabin`, y los KPI se derivan con `computeOccupancyMetrics`.

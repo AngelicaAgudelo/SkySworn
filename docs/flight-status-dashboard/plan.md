@@ -1,6 +1,6 @@
 # Plan de implementación: HU4, dashboard de estado del vuelo
 
-> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa. **S1 cerrada** (2026-12-13, ver `reports/slice-01-report.md`). **S2 ejecutada** (2026-12-14, ver `reports/slice-02-report.md`), pendiente de revisión.
+> Fuente: `docs/flight-status-dashboard/spec.md` (no se modifica). Plan acordado con grilling (Q1 a Q18, aprobadas el 2026-12-13). Etapas S1 a S4. Cada checklist se aprueba antes de empezar su etapa. **S1 cerrada** (2026-12-13, ver `reports/slice-01-report.md`). **S2 cerrada** (2026-12-14, ver `reports/slice-02-report.md`).
 
 ## 0. Contexto
 La HU4 se construye sobre el monorepo de HU1 a HU3: NestJS + TypeORM + ioredis, React + Vite + Tailwind y `@skysworn/shared`. No hay tablas nuevas ni protocolos WebSocket nuevos. Se divide en **4 etapas verticales y lineales**, cada una demostrable de punta a punta. El método es **TDD** (rojo → verde → refactor) más **Verification-First**: ninguna etapa empieza sin su checklist aprobado ni se cierra sin evidencia.
@@ -172,7 +172,7 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 - Probar una URL con UUID inexistente (404) y Redis detenido (503 → reiniciar → "Reintentar").
 - Consola limpia y `check:hex` = 0.
 
-### Checklist de completitud S2 — aprobado (2026-12-13, con A6, A10–A12 y las resoluciones R1 a R13), ✅ ejecutado (2026-12-14, ver `reports/slice-02-report.md`; D-S2-1 a D-S2-6 pendientes de revisión)
+### Checklist de completitud S2 — aprobado (2026-12-13, con A6, A10–A12 y las resoluciones R1 a R13), ✅ ejecutado y cerrado (2026-12-14, ver `reports/slice-02-report.md`; D-S2-1 a D-S2-6 y las dos deudas bajas para S4 aprobadas)
 - [x] Ruta, servicio y enlaces de navegación, con pruebas.
 - [x] KPI, barra accesible, desglose por cabina y leyenda con los tokens de `SeatLegend`.
 - [x] Porcentajes con el formato de Q14.
@@ -278,3 +278,5 @@ No hay paralelismo posible: cada etapa renderiza o prueba lo que produce la ante
 | El feed es solo en memoria; se pierde con F5 (alcance del spec) | Aceptada | — |
 | `seat-expiry.spec.ts` intermitente (heredada de HU3) | Media | Se cierra en S3 (Q9) |
 | `findFlightSeatInventory` lee el vuelo y los asientos en 2 lecturas sin transacción; un cambio de estado entre ambas solo desfasa el `status` de esa foto | Baja (aprobada en S1) | Aceptada: el dashboard lo corrige con `flight.status_changed` |
+| El indicador global del pie (`App.tsx`) consulta `/health` solo al montar la app y sigue en "Servicio no disponible" cuando Redis ya volvió (visto en S2; existía antes) | Baja (aprobada en S2) | S4 |
+| Espacio vacío bajo el número de las tarjetas KPI de conteo a 1280 px, cuando la tarjeta de ocupación con su barra es más alta | Baja (aprobada en S2) | S4 |
