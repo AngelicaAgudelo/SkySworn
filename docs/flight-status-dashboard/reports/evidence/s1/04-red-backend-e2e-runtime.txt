@@ -1,0 +1,188 @@
+FAIL e2e test/flights-metrics.e2e-spec.ts (6.201 s)
+  GET /api/flights/:flightId/metrics (e2e)
+    × answers 200 with the flight, counts per cabin, rates, seats and serverTime (62 ms)
+    × lists every seat ordered by row and column, with lockExpiresAt only when LOCKED (35 ms)
+    × Q11: the orphan lock on a BOOKED seat counts as BOOKED and the unknown seat is ignored (11 ms)
+    × reflects a lock taken through the real lock endpoint at once (89 ms)
+    × exposes no PII: no session ids, holders, hashes, emails, documents or passengers (5 ms)
+    × answers 400 when flightId is not a UUID (6 ms)
+    × answers 400 when flightId is a v1 UUID (4 ms)
+    × answers 404 for an unknown flight (10 ms)
+
+  ● GET /api/flights/:flightId/metrics (e2e) › answers 200 with the flight, counts per cabin, rates, seats and serverTime
+
+    expected 200 "OK", got 404 "Not Found"
+
+      89 |   it('answers 200 with the flight, counts per cabin, rates, seats and serverTime', async () => {
+      90 |     const before = Date.now();
+    > 91 |     const res = await metrics().expect(200);
+         |                                 ^
+      92 |     const body = res.body as FlightOccupancyMetricsDTO;
+      93 |
+      94 |     expect(Object.keys(body).sort()).toEqual(
+
+      at Object.<anonymous> (test/flights-metrics.e2e-spec.ts:91:33)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+  ● GET /api/flights/:flightId/metrics (e2e) › lists every seat ordered by row and column, with lockExpiresAt only when LOCKED
+
+    expected 200 "OK", got 404 "Not Found"
+
+      122 |
+      123 |   it('lists every seat ordered by row and column, with lockExpiresAt only when LOCKED', async () => {
+    > 124 |     const { seats } = (await metrics().expect(200)).body as FlightOccupancyMetricsDTO;
+          |                                        ^
+      125 |
+      126 |     expect(seats).toHaveLength(24);
+      127 |     expect(seats.slice(0, 7).map((s) => s.seatNumber)).toEqual([
+
+      at Object.<anonymous> (test/flights-metrics.e2e-spec.ts:124:40)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+  ● GET /api/flights/:flightId/metrics (e2e) › Q11: the orphan lock on a BOOKED seat counts as BOOKED and the unknown seat is ignored
+
+    expected 200 "OK", got 404 "Not Found"
+
+      157 |
+      158 |   it('Q11: the orphan lock on a BOOKED seat counts as BOOKED and the unknown seat is ignored', async () => {
+    > 159 |     const body = (await metrics().expect(200)).body as FlightOccupancyMetricsDTO;
+          |                                   ^
+      160 |
+      161 |     expect(body.seats.find((s) => s.seatNumber === '1A')).toMatchObject({
+      162 |       status: SeatStatus.BOOKED,
+
+      at Object.<anonymous> (test/flights-metrics.e2e-spec.ts:159:35)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+  ● GET /api/flights/:flightId/metrics (e2e) › reflects a lock taken through the real lock endpoint at once
+
+    expected 200 "OK", got 404 "Not Found"
+
+      175 |       .expect(200);
+      176 |
+    > 177 |     const body = (await metrics().expect(200)).body as FlightOccupancyMetricsDTO;
+          |                                   ^
+      178 |
+      179 |     expect(body.summary).toMatchObject({ available: 18, locked: 3, booked: 3, total: 24 });
+      180 |     expect(body.byCabin.ECONOMY).toEqual({ total: 12, available: 9, locked: 2, booked: 1 });
+
+      at Object.<anonymous> (test/flights-metrics.e2e-spec.ts:177:35)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+  ● GET /api/flights/:flightId/metrics (e2e) › exposes no PII: no session ids, holders, hashes, emails, documents or passengers
+
+    expected 200 "OK", got 404 "Not Found"
+
+      183 |
+      184 |   it('exposes no PII: no session ids, holders, hashes, emails, documents or passengers', async () => {
+    > 185 |     const res = await metrics().expect(200);
+          |                                 ^
+      186 |
+      187 |     for (const session of [lockSession, orphanSession, apiSession]) {
+      188 |       expect(res.text).not.toContain(session);
+
+      at Object.<anonymous> (test/flights-metrics.e2e-spec.ts:185:33)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+  ● GET /api/flights/:flightId/metrics (e2e) › answers 400 when flightId is not a UUID
+
+    expected 400 "Bad Request", got 404 "Not Found"
+
+      195 |     ['a v1 UUID', 'a8098c1a-f86e-11da-bd1a-00112444be1e'],
+      196 |   ])('answers 400 when flightId is %s', async (_label, flightId) => {
+    > 197 |     const res = await metrics(flightId).expect(400);
+          |                                         ^
+      198 |
+      199 |     expect(res.body).toEqual({
+      200 |       statusCode: 400,
+
+      at test/flights-metrics.e2e-spec.ts:197:41
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+  ● GET /api/flights/:flightId/metrics (e2e) › answers 400 when flightId is a v1 UUID
+
+    expected 400 "Bad Request", got 404 "Not Found"
+
+      195 |     ['a v1 UUID', 'a8098c1a-f86e-11da-bd1a-00112444be1e'],
+      196 |   ])('answers 400 when flightId is %s', async (_label, flightId) => {
+    > 197 |     const res = await metrics(flightId).expect(400);
+          |                                         ^
+      198 |
+      199 |     expect(res.body).toEqual({
+      200 |       statusCode: 400,
+
+      at test/flights-metrics.e2e-spec.ts:197:41
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+  ● GET /api/flights/:flightId/metrics (e2e) › answers 404 for an unknown flight
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "error": "Not Found",
+        "errors": Array [],
+    -   "message": "Vuelo no encontrado",
+    +   "message": "Cannot GET /api/flights/9fa7b594-0df9-4726-bc69-2e9bf9425916/metrics",
+        "statusCode": 404,
+      }
+
+      208 |     const res = await metrics(randomUUID()).expect(404);
+      209 |
+    > 210 |     expect(res.body).toEqual({
+          |                      ^
+      211 |       statusCode: 404,
+      212 |       error: 'Not Found',
+      213 |       message: 'Vuelo no encontrado',
+
+      at Object.<anonymous> (test/flights-metrics.e2e-spec.ts:210:22)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 8 total
+Snapshots:   0 total
+Time:        6.321 s
+Ran all test suites matching /test\\flights-metrics.e2e-spec.ts/i.

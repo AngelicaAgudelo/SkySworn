@@ -1,0 +1,103 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend dashboard-realtime --workers=1
+
+npm warn Unknown cli config "--workers". This will stop working in the next major version of npm.
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test dashboard-realtime
+
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:20248) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+Running 2 tests using 1 worker
+
+  ✘  1 [chrome] › e2e\dashboard-realtime.spec.ts:70:3 › occupancy dashboard in real time (spec §9, Q17) › tab B follows tab A locking 2 seats, releasing 1 and buying the other, without reloading (8.1s)
+  ✘  2 [chrome] › e2e\dashboard-realtime.spec.ts:126:3 › occupancy dashboard in real time (spec §9, Q17) › tab B shows the flight sold out live when tab A buys its last seats (6.9s)
+
+
+  1) [chrome] › e2e\dashboard-realtime.spec.ts:70:3 › occupancy dashboard in real time (spec §9, Q17) › tab B follows tab A locking 2 seats, releasing 1 and buying the other, without reloading 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('connection-indicator')
+    Expected: "En vivo"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('connection-indicator') with timeout 5000ms
+      - waiting for getByTestId('connection-indicator')
+
+
+      40 |   await page.goto(`/flights/${flightId}/dashboard`);
+      41 |   await expect(page.getByRole('heading', { name: 'Ocupación del vuelo' })).toBeVisible();
+    > 42 |   await expect(page.getByTestId('connection-indicator')).toHaveText('En vivo');
+         |                                                          ^
+      43 |   await page.evaluate(() => {
+      44 |     (window as unknown as { dashboardMark: boolean }).dashboardMark = true;
+      45 |   });
+        at openDashboard (C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard-realtime.spec.ts:42:58)
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard-realtime.spec.ts:77:5
+
+    Error Context: test-results\dashboard-realtime-occupan-6ac84-the-other-without-reloading-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-realtime-occupan-6ac84-the-other-without-reloading-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-realtime-occupan-6ac84-the-other-without-reloading-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chrome] › e2e\dashboard-realtime.spec.ts:126:3 › occupancy dashboard in real time (spec §9, Q17) › tab B shows the flight sold out live when tab A buys its last seats 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('connection-indicator')
+    Expected: "En vivo"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('connection-indicator') with timeout 5000ms
+      - waiting for getByTestId('connection-indicator')
+
+
+      40 |   await page.goto(`/flights/${flightId}/dashboard`);
+      41 |   await expect(page.getByRole('heading', { name: 'Ocupación del vuelo' })).toBeVisible();
+    > 42 |   await expect(page.getByTestId('connection-indicator')).toHaveText('En vivo');
+         |                                                          ^
+      43 |   await page.evaluate(() => {
+      44 |     (window as unknown as { dashboardMark: boolean }).dashboardMark = true;
+      45 |   });
+        at openDashboard (C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard-realtime.spec.ts:42:58)
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard-realtime.spec.ts:142:5
+
+    Error Context: test-results\dashboard-realtime-occupan-9876b-n-tab-A-buys-its-last-seats-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-realtime-occupan-9876b-n-tab-A-buys-its-last-seats-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-realtime-occupan-9876b-n-tab-A-buys-its-last-seats-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chrome] › e2e\dashboard-realtime.spec.ts:70:3 › occupancy dashboard in real time (spec §9, Q17) › tab B follows tab A locking 2 seats, releasing 1 and buying the other, without reloading 
+    [chrome] › e2e\dashboard-realtime.spec.ts:126:3 › occupancy dashboard in real time (spec §9, Q17) › tab B shows the flight sold out live when tab A buys its last seats 
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error workspace @skysworn/frontend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c playwright test dashboard-realtime

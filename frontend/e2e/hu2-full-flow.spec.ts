@@ -1,6 +1,12 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { E2E_EXPIRY_TTL_SECONDS } from './support/env';
-import { dayFromToday, search, section, waitForSocketEvent } from './support/flights';
+import {
+  dayFromToday,
+  search,
+  section,
+  waitForReceivedEvent,
+  waitForSocketEvent,
+} from './support/flights';
 
 const FLIGHT_JOIN = 'flight.join';
 const SEAT_RELEASED = 'seat.released';
@@ -12,17 +18,6 @@ async function newNarrowTab(browser: Browser): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.setViewportSize({ width: 640, height: 900 });
   return page;
-}
-
-function waitForReceivedEvent(page: Page, event: string, texts: string[]): Promise<void> {
-  return new Promise((resolve) => {
-    page.on('websocket', (socket) => {
-      socket.on('framereceived', ({ payload }) => {
-        const frame = String(payload);
-        if ([`"${event}"`, ...texts].every((text) => frame.includes(text))) resolve();
-      });
-    });
-  });
 }
 
 const seatButton = (page: Page, seat: string, state: string) =>

@@ -1,5 +1,9 @@
 import { Body, Controller, Get, Param, Patch, Query, UseGuards } from '@nestjs/common';
-import type { FlightDTO, FlightSearchResponseDTO } from '@skysworn/shared';
+import type {
+  FlightDTO,
+  FlightOccupancyMetricsDTO,
+  FlightSearchResponseDTO,
+} from '@skysworn/shared';
 import { parseUuidV4 } from '../common/pipes/uuid.pipe';
 import { RouteThrottle } from '../common/security/route-throttle';
 import { SearchFlightsQueryDto } from './dto/search-flights-query.dto';
@@ -15,6 +19,14 @@ export class FlightsController {
   @RouteThrottle('search')
   search(@Query() query: SearchFlightsQueryDto): Promise<FlightSearchResponseDTO> {
     return this.flights.search(query);
+  }
+
+  /** Global throttle only (A4): a read-only view. */
+  @Get(':flightId/metrics')
+  getMetrics(
+    @Param('flightId', parseUuidV4('flightId')) flightId: string,
+  ): Promise<FlightOccupancyMetricsDTO> {
+    return this.flights.getFlightMetrics(flightId);
   }
 
   @Patch(':id/status')

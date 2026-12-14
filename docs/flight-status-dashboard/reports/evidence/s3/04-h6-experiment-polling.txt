@@ -1,0 +1,19 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend -- h6-seat-expiry --project=chrome-short-ttl --workers=1
+
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test h6-seat-expiry --project=chrome-short-ttl --workers=1
+
+[WebServer] (node:21304) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+H6 blockWebSocket=false seen={"ws":true,"polling":false}
+  ✓  1 [chrome-short-ttl] › e2e\h6-seat-expiry.spec.ts:23:3 › EXPIRED reaches tab B (WebSocket allowed) (11.5s)
+H6 blockWebSocket=true seen={"ws":false,"polling":true}
+  ✓  2 [chrome-short-ttl] › e2e\h6-seat-expiry.spec.ts:23:3 › EXPIRED reaches tab B (WebSocket blocked) (9.2s)
+
+  2 passed (1.1m)

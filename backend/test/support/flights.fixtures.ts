@@ -18,6 +18,8 @@ export interface FlightFixture {
   status?: FlightStatus;
   seats?: number;
   bookedSeats?: number;
+  /** The first `businessRows` rows are BUSINESS; the rest, ECONOMY. */
+  businessRows?: number;
 }
 
 const COLUMNS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -48,7 +50,7 @@ export async function insertFlight(
       seatNumber: `${rowNumber}${columnLetter}`,
       rowNumber,
       columnLetter,
-      seatClass: SeatClass.ECONOMY,
+      seatClass: rowNumber <= (fixture.businessRows ?? 0) ? SeatClass.BUSINESS : SeatClass.ECONOMY,
       priceModifier: 1,
       status: i < booked ? SeatStatus.BOOKED : SeatStatus.AVAILABLE,
     };
@@ -82,11 +84,22 @@ export function getRedis(app: INestApplication): Redis {
   return app.get<Redis>(REDIS_CLIENT);
 }
 
+export interface SeatLockFixture {
+  ttlMs?: number;
+  /** A random seat outside any flight when absent. */
+  seatId?: string;
+  sessionId?: string;
+}
+
 /** Writes a lock with the spec contract (value `{ sessionId, expiresAt }`) and returns its key. */
-export async function putSeatLock(redis: Redis, flightId: string, ttlMs = 60_000): Promise<string> {
-  const key = lockKey(flightId, randomUUID());
+export async function putSeatLock(
+  redis: Redis,
+  flightId: string,
+  { ttlMs = 60_000, seatId = randomUUID(), sessionId = randomUUID() }: SeatLockFixture = {},
+): Promise<string> {
+  const key = lockKey(flightId, seatId);
   const value = JSON.stringify({
-    sessionId: randomUUID(),
+    sessionId,
     expiresAt: new Date(Date.now() + ttlMs).toISOString(),
   });
   await redis.set(key, value, 'PX', ttlMs);

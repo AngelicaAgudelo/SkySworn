@@ -1,0 +1,53 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend -- socket-events-helper --project=chrome
+
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test socket-events-helper --project=chrome
+
+[WebServer] (node:10900) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over the WebSocket (5.1s)
+  ✘  2 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over long-polling (9.2s)
+
+
+  1) [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over long-polling 
+
+    Error: expect(received).resolves.toBe(expected) // Object.is equality
+
+    Expected: "received"
+    Received: "missed"
+
+      38 |         new Promise((resolve) => setTimeout(() => resolve('missed'), 5_000)),
+      39 |       ]),
+    > 40 |     ).resolves.toBe('received');
+         |                ^
+      41 |
+      42 |     await tabA
+      43 |       .getByRole('region', { name: 'Tu selección' })
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\socket-events-helper.spec.ts:40:16
+
+    Error Context: test-results\socket-events-helper-waitF-d7376--an-event-over-long-polling-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\socket-events-helper-waitF-d7376--an-event-over-long-polling-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\socket-events-helper-waitF-d7376--an-event-over-long-polling-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over long-polling 
+  1 passed (55.3s)
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error workspace @skysworn/frontend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c playwright test socket-events-helper --project=chrome

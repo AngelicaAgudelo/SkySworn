@@ -1,10 +1,14 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { FLIGHT_JOIN } from '@skysworn/shared';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
+import { HEALTH_POLL_MS } from './hooks/useServiceHealth';
 import * as healthService from './services/health.service';
 import * as bookingsService from './services/bookings.service';
+import * as flightsService from './services/flights.service';
 import * as seatsService from './services/seats.service';
+import { lastSocket } from './test/fakeSocket';
 import { buildSeatMap, FLIGHT_ID } from './test/seatMap';
 import { ApiError } from './services/api.client';
 
@@ -69,6 +73,20 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
+  it('renders the occupancy dashboard at /flights/:flightId/dashboard', async () => {
+    mockHealthy();
+    vi.spyOn(flightsService, 'getFlightMetrics').mockRejectedValue(
+      new ApiError(404, 'Vuelo no encontrado'),
+    );
+    renderAt(`/flights/${FLIGHT_ID}/dashboard`);
+    act(() => {
+      lastSocket().serverSend('connect');
+      lastSocket().serverAck(FLIGHT_JOIN, true);
+    });
+    expect(await screen.findByRole('heading', { name: 'Vuelo no encontrado' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver a vuelos' })).toBeInTheDocument();
+  });
+
   it('renders the ticket view at /bookings/:pnrCode', async () => {
     mockHealthy();
     vi.spyOn(bookingsService, 'getBookingByPnr').mockRejectedValue(
@@ -86,5 +104,22 @@ describe('App', () => {
     );
     renderAt('/');
     expect(await screen.findByText('Servicio no disponible')).toBeInTheDocument();
+  });
+
+  it('shows the backend back up on the next health poll, without reloading', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.spyOn(healthService, 'getHealth')
+        .mockRejectedValueOnce(new ApiError(503, 'Servicio no disponible temporalmente', []))
+        .mockResolvedValue({ status: 'ok', postgres: 'up', redis: 'up' });
+      renderAt('/');
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(screen.getByText('Servicio no disponible')).toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(HEALTH_POLL_MS));
+      expect(screen.getByText('Servicio disponible')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

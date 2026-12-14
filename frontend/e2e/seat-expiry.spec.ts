@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import type { FlightSearchResponseDTO } from '@skysworn/shared';
 import { E2E_EXPIRY_API_URL, E2E_EXPIRY_TTL_SECONDS } from './support/env';
-import { dayFromToday, waitForSocketEvent } from './support/flights';
+import { dayFromToday, waitForReceivedEvent, waitForSocketEvent } from './support/flights';
 
 /** Event names: Playwright loads `@skysworn/shared` as CommonJS, so only its types are imported. */
 const FLIGHT_JOIN = 'flight.join';
@@ -24,18 +24,6 @@ async function newTab(browser: Browser): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.setViewportSize({ width: 640, height: 900 });
   return page;
-}
-
-/** Resolves once a server → client frame of `event` carries every one of `texts`. */
-function waitForReceivedEvent(page: Page, event: string, texts: string[]): Promise<void> {
-  return new Promise((resolve) => {
-    page.on('websocket', (socket) => {
-      socket.on('framereceived', ({ payload }) => {
-        const frame = String(payload);
-        if ([`"${event}"`, ...texts].every((text) => frame.includes(text))) resolve();
-      });
-    });
-  });
 }
 
 async function openMap(page: Page, flightId: string): Promise<void> {

@@ -36,11 +36,12 @@ export default defineConfig({
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}', 'src/vite-env.d.ts'],
       reporter: ['text', 'json-summary', 'lcov'],
-      // Per-folder gates for the HU3 views (A9); a glob that matches no file yet checks nothing.
+      // Per-folder gates for the HU3 views (A9) and the HU4 dashboard (Q18).
       thresholds: {
         lines: 80,
         'src/views/checkout/**': { lines: 80 },
         'src/views/booking/**': { lines: 80 },
+        'src/views/dashboard/**': { lines: 80 },
       },
     },
   },

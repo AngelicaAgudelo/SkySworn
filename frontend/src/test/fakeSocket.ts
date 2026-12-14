@@ -4,8 +4,10 @@ type Listener = (...args: unknown[]) => void;
 
 /** Stand-in for a socket.io-client Socket; the `server*` helpers play the server side. */
 export class FakeSocket {
+  /** Every client emit, without its acknowledgement callback. */
   readonly emitted: unknown[][] = [];
   disconnected = false;
+  private readonly acks = new Map<string, Listener>();
   private readonly listeners = new Map<string, Set<Listener>>();
 
   constructor(
@@ -25,8 +27,13 @@ export class FakeSocket {
     return this;
   }
 
-  emit(...args: unknown[]): this {
-    this.emitted.push(args);
+  emit(event: string, ...args: unknown[]): this {
+    const ack = args.at(-1);
+    if (typeof ack === 'function') {
+      this.acks.set(event, ack as Listener);
+      args.pop();
+    }
+    this.emitted.push([event, ...args]);
     return this;
   }
 
@@ -41,6 +48,14 @@ export class FakeSocket {
 
   serverSend(event: string, ...args: unknown[]): void {
     for (const listener of this.listeners.get(event) ?? []) listener(...args);
+  }
+
+  /** Answers the acknowledgement callback of the latest `event` the client emitted. */
+  serverAck(event: string, ...args: unknown[]): void {
+    const ack = this.acks.get(event);
+    if (!ack) throw new Error(`No acknowledgement pending for ${event}`);
+    this.acks.delete(event);
+    ack(...args);
   }
 }
 

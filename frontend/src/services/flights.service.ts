@@ -1,5 +1,6 @@
 import type {
   FlightDTO,
+  FlightOccupancyMetricsDTO,
   FlightSearchQuery,
   FlightSearchResponseDTO,
   FlightStatus,
@@ -22,5 +23,14 @@ export function updateFlightStatus(id: string, status: FlightStatus): Promise<Fl
   return apiRequest<FlightDTO>(`/flights/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
     body,
+  });
+}
+
+export function getFlightMetrics(
+  flightId: string,
+  signal?: AbortSignal,
+): Promise<FlightOccupancyMetricsDTO> {
+  return apiRequest<FlightOccupancyMetricsDTO>(`/flights/${encodeURIComponent(flightId)}/metrics`, {
+    signal,
   });
 }

@@ -1,0 +1,23 @@
+== psql: seats by class and persisted status
+ seat_class |  status   | count 
+------------+-----------+-------
+ ECONOMY    | AVAILABLE |    81
+ ECONOMY    | BOOKED    |    21
+ BUSINESS   | AVAILABLE |    13
+ BUSINESS   | BOOKED    |     5
+(4 rows)
+
+== redis-cli: active lock keys of the flight (with TTL in ms)
+lock:flight:5fb8593d-e3b3-4352-9d7a-1eb454981a2f:seat:5da8dc4e-c8f8-48b3-a61f-28a43e3b90f3 pttl=286846
+lock:flight:5fb8593d-e3b3-4352-9d7a-1eb454981a2f:seat:626cdb62-fca7-40b1-8c25-cfc469f20240 pttl=285858
+== seat ids locked through the API: 5da8dc4e-c8f8-48b3-a61f-28a43e3b90f3 626cdb62-fca7-40b1-8c25-cfc469f20240
+
+== docker compose stop redis
+ Container skysworn-redis-1 Stopping 
+ Container skysworn-redis-1 Stopped 
+== GET metrics with Redis stopped: 503
+{"statusCode":503,"error":"Service Unavailable","message":"Servicio no disponible temporalmente, intenta de nuevo en un momento","errors":[]}
+== stack trace or Redis internals in the 503 body? 0 match(es)
+== docker compose start redis
+ Container skysworn-redis-1 Starting 
+ Container skysworn-redis-1 Started 

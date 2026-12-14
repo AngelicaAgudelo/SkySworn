@@ -1,0 +1,25 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend -- socket-events-helper --project=chrome --repeat-each=5
+
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test socket-events-helper --project=chrome --repeat-each=5
+
+[WebServer] (node:9868) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+  ✓   1 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over the WebSocket (4.8s)
+  ✓   2 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over long-polling (4.6s)
+  ✓   3 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over the WebSocket (3.7s)
+  ✓   4 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over long-polling (3.9s)
+  ✓   5 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over the WebSocket (4.4s)
+  ✓   6 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over long-polling (3.2s)
+  ✓   7 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over the WebSocket (3.6s)
+  ✓   8 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over long-polling (3.1s)
+  ✓   9 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over the WebSocket (3.3s)
+  ✓  10 [chrome] › e2e\socket-events-helper.spec.ts:18:3 › waitForReceivedEvent sees an event over long-polling (3.3s)
+
+  10 passed (1.4m)

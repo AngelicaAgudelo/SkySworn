@@ -1,0 +1,2 @@
+{"width":1280,"overflow":0,"kpiColumns":4,"cabinColumns":2,"consoleErrors":[]}
+{"width":640,"overflow":0,"kpiColumns":1,"cabinColumns":1,"consoleErrors":[]}

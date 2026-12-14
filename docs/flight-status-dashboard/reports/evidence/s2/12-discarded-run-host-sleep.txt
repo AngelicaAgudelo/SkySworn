@@ -1,0 +1,7 @@
+Second gate run discarded: the laptop slept mid-run (lid/button).
+test:cov stalled in backend/test/throttler.e2e-spec.ts beforeAll for 1895.9 s; the sleep below lasted 1901 s.
+format:check of that run failed on DashboardHeader.tsx (unformatted after the 640 px fix); fixed with prettier before the rerun.
+
+2026-12-14 00:51:05  1  The system has returned from a low power state. Sleep Time 05:19:22Z, Wake Time 05:51:03Z (UTC)
+2026-12-14 00:19:33  107  The system has resumed from sleep.
+2026-12-14 00:19:28  42  The system is entering sleep. 

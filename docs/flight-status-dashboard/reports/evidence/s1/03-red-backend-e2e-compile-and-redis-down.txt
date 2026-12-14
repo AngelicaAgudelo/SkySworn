@@ -1,0 +1,59 @@
+FAIL e2e test/flights-metrics-redis-down.e2e-spec.ts
+  ● GET /api/flights/:flightId/metrics with Redis unavailable (e2e) › fails closed with 503, a controlled message and no internal details
+
+    expected 503 "Service Unavailable", got 404 "Not Found"
+
+      44 |     const res = await request(app.getHttpServer())
+      45 |       .get(`/api/flights/${flight.id}/metrics`)
+    > 46 |       .expect(503);
+         |        ^
+      47 |
+      48 |     expect(res.body).toEqual({
+      49 |       statusCode: 503,
+
+      at Object.<anonymous> (test/flights-metrics-redis-down.e2e-spec.ts:46:8)
+      ----
+      at Test._assertStatus (../node_modules/supertest/lib/test.js:535:14)
+      at ../node_modules/supertest/lib/test.js:591:13
+      at Test._assertFunction (../node_modules/supertest/lib/test.js:568:13)
+      at Test.assert (../node_modules/supertest/lib/test.js:432:23)
+      at localAssert (../node_modules/supertest/lib/test.js:382:38)
+      at Server.<anonymous> (../node_modules/supertest/lib/test.js:126:7)
+
+FAIL e2e test/flights-metrics.e2e-spec.ts
+  ● Test suite failed to run
+
+    test/flights-metrics.e2e-spec.ts:10:8 - error TS2305: Module '"@skysworn/shared"' has no exported member 'FlightOccupancyMetricsDTO'.
+
+    10   type FlightOccupancyMetricsDTO,
+              ~~~~~~~~~~~~~~~~~~~~~~~~~
+    test/flights-metrics.e2e-spec.ts:127:35 - error TS7006: Parameter 's' implicitly has an 'any' type.
+
+    127     expect(seats.slice(0, 7).map((s) => s.seatNumber)).toEqual([
+                                          ~
+    test/flights-metrics.e2e-spec.ts:136:39 - error TS7006: Parameter 's' implicitly has an 'any' type.
+
+    136     const bySeat = new Map(seats.map((s) => [s.seatNumber, s]));
+                                              ~
+    test/flights-metrics.e2e-spec.ts:144:41 - error TS2339: Property 'lockExpiresAt' does not exist on type '{}'.
+
+    144     expect(Date.parse(bySeat.get('4A')?.lockExpiresAt ?? '')).toBeGreaterThan(Date.now());
+                                                ~~~~~~~~~~~~~
+    test/flights-metrics.e2e-spec.ts:161:29 - error TS7006: Parameter 's' implicitly has an 'any' type.
+
+    161     expect(body.seats.find((s) => s.seatNumber === '1A')).toMatchObject({
+                                    ~
+    test/flights-metrics.e2e-spec.ts:165:28 - error TS7006: Parameter 's' implicitly has an 'any' type.
+
+    165     expect(body.seats.map((s) => s.id).sort()).toEqual([...seatIds.values()].sort());
+                                   ~
+    test/flights-metrics.e2e-spec.ts:181:29 - error TS7006: Parameter 's' implicitly has an 'any' type.
+
+    181     expect(body.seats.find((s) => s.seatNumber === '4F')?.status).toBe(SeatStatus.LOCKED);
+                                    ~
+
+Test Suites: 2 failed, 2 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        5.727 s, estimated 10 s
+Ran all test suites matching /test\\flights-metrics.e2e-spec.ts|test\\flights-metrics-redis-down.e2e-spec.ts/i.

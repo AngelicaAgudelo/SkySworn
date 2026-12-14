@@ -1,8 +1,20 @@
 import { NotFoundException } from '@nestjs/common';
 import type { EventEmitter2 } from '@nestjs/event-emitter';
-import { FLIGHT_STATUS_CHANGED, FlightStatus, TripType } from '@skysworn/shared';
+import {
+  FLIGHT_STATUS_CHANGED,
+  FlightStatus,
+  SeatClass,
+  SeatStatus,
+  TripType,
+  type FlightOccupancyMetricsDTO,
+} from '@skysworn/shared';
 import type { SeatLockPort } from '../seats/ports/seat-lock.port';
-import type { FlightsRepository, FlightWithSeatCounts } from './flights.repository';
+import { SeatLockUnavailableError } from '../seats/seat-lock.errors';
+import type {
+  FlightSeatInventory,
+  FlightsRepository,
+  FlightWithSeatCounts,
+} from './flights.repository';
 import { FlightsService } from './flights.service';
 import { toFlightDTO } from './flights.mapper';
 
@@ -51,7 +63,11 @@ describe('toFlightDTO', () => {
   });
 });
 
-const repository = { findByRouteAndDay: jest.fn(), updateStatus: jest.fn() };
+const repository = {
+  findByRouteAndDay: jest.fn(),
+  updateStatus: jest.fn(),
+  findFlightSeatInventory: jest.fn(),
+};
 const seatLocks: jest.Mocked<SeatLockPort> = {
   countActiveLocks: jest.fn(),
   getFlightLocks: jest.fn(),
@@ -244,5 +260,195 @@ describe('FlightsService.updateStatus', () => {
     );
     expect(events.emit).not.toHaveBeenCalled();
     expect(seatLocks.countActiveLocks).not.toHaveBeenCalled();
+  });
+});
+
+describe('FlightsService.getFlightMetrics', () => {
+  const flightId = '11111111-1111-4111-8111-111111111111';
+  const seatId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const sessionId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const lockExpiresAt = '2026-12-20T05:10:00.000Z';
+
+  function inventory(): FlightSeatInventory {
+    return {
+      flight: {
+        id: flightId,
+        flightNumber: 'SK101-1220',
+        origin: 'BOG',
+        destination: 'MDE',
+        departureTime: new Date('2026-12-20T06:00:00Z'),
+        arrivalTime: new Date('2026-12-20T06:55:00Z'),
+        status: FlightStatus.SCHEDULED,
+      },
+      seats: [
+        {
+          id: seatId(1),
+          seatNumber: '1A',
+          seatClass: SeatClass.BUSINESS,
+          status: SeatStatus.BOOKED,
+        },
+        {
+          id: seatId(2),
+          seatNumber: '1B',
+          seatClass: SeatClass.BUSINESS,
+          status: SeatStatus.AVAILABLE,
+        },
+        {
+          id: seatId(3),
+          seatNumber: '5A',
+          seatClass: SeatClass.ECONOMY,
+          status: SeatStatus.AVAILABLE,
+        },
+        {
+          id: seatId(4),
+          seatNumber: '5B',
+          seatClass: SeatClass.ECONOMY,
+          status: SeatStatus.AVAILABLE,
+        },
+      ],
+    };
+  }
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    jest.useFakeTimers({ now: new Date('2026-12-20T05:00:00.000Z') });
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it('unknown flight → NotFoundException without asking Redis (A5)', async () => {
+    repository.findFlightSeatInventory.mockResolvedValue(null);
+
+    await expect(service.getFlightMetrics(flightId)).rejects.toThrow(
+      new NotFoundException('Vuelo no encontrado'),
+    );
+    expect(repository.findFlightSeatInventory).toHaveBeenCalledWith(flightId);
+    expect(seatLocks.getFlightLocks).not.toHaveBeenCalled();
+  });
+
+  it('combines the inventory with the active locks into the metrics DTO', async () => {
+    repository.findFlightSeatInventory.mockResolvedValue(inventory());
+    seatLocks.getFlightLocks.mockResolvedValue([
+      { seatId: seatId(3), sessionId, expiresAt: lockExpiresAt },
+    ]);
+
+    const result = await service.getFlightMetrics(flightId);
+
+    expect(seatLocks.getFlightLocks).toHaveBeenCalledWith(flightId);
+    expect(result).toEqual<FlightOccupancyMetricsDTO>({
+      flight: {
+        id: flightId,
+        flightNumber: 'SK101-1220',
+        origin: 'BOG',
+        destination: 'MDE',
+        departureTime: '2026-12-20T06:00:00.000Z',
+        arrivalTime: '2026-12-20T06:55:00.000Z',
+        status: FlightStatus.SCHEDULED,
+      },
+      summary: {
+        total: 4,
+        available: 2,
+        locked: 1,
+        booked: 1,
+        occupancyRate: 25,
+        activeDemandRate: 50,
+      },
+      byCabin: {
+        BUSINESS: { total: 2, available: 1, locked: 0, booked: 1 },
+        ECONOMY: { total: 2, available: 1, locked: 1, booked: 0 },
+      },
+      seats: [
+        {
+          id: seatId(1),
+          seatNumber: '1A',
+          seatClass: SeatClass.BUSINESS,
+          status: SeatStatus.BOOKED,
+          lockExpiresAt: null,
+        },
+        {
+          id: seatId(2),
+          seatNumber: '1B',
+          seatClass: SeatClass.BUSINESS,
+          status: SeatStatus.AVAILABLE,
+          lockExpiresAt: null,
+        },
+        {
+          id: seatId(3),
+          seatNumber: '5A',
+          seatClass: SeatClass.ECONOMY,
+          status: SeatStatus.LOCKED,
+          lockExpiresAt,
+        },
+        {
+          id: seatId(4),
+          seatNumber: '5B',
+          seatClass: SeatClass.ECONOMY,
+          status: SeatStatus.AVAILABLE,
+          lockExpiresAt: null,
+        },
+      ],
+      serverTime: '2026-12-20T05:00:00.000Z',
+    });
+  });
+
+  it('Q11: a lock on a BOOKED seat counts as BOOKED and carries no lockExpiresAt', async () => {
+    repository.findFlightSeatInventory.mockResolvedValue(inventory());
+    seatLocks.getFlightLocks.mockResolvedValue([
+      { seatId: seatId(1), sessionId, expiresAt: lockExpiresAt },
+    ]);
+
+    const result = await service.getFlightMetrics(flightId);
+
+    expect(result.seats[0]).toMatchObject({ status: SeatStatus.BOOKED, lockExpiresAt: null });
+    expect(result.summary).toMatchObject({ total: 4, available: 3, locked: 0, booked: 1 });
+  });
+
+  it('Q11: a lock on a seat outside the flight inventory is ignored', async () => {
+    repository.findFlightSeatInventory.mockResolvedValue(inventory());
+    seatLocks.getFlightLocks.mockResolvedValue([
+      { seatId: seatId(99), sessionId, expiresAt: lockExpiresAt },
+    ]);
+
+    const result = await service.getFlightMetrics(flightId);
+
+    expect(result.summary).toMatchObject({ total: 4, available: 3, locked: 0, booked: 1 });
+    expect(result.seats.map((s) => s.id)).toEqual([seatId(1), seatId(2), seatId(3), seatId(4)]);
+  });
+
+  it('sets lockExpiresAt only on LOCKED seats', async () => {
+    repository.findFlightSeatInventory.mockResolvedValue(inventory());
+    seatLocks.getFlightLocks.mockResolvedValue([
+      { seatId: seatId(2), sessionId, expiresAt: lockExpiresAt },
+      { seatId: seatId(4), sessionId, expiresAt: '2026-12-20T05:09:00.000Z' },
+    ]);
+
+    const result = await service.getFlightMetrics(flightId);
+
+    for (const seat of result.seats) {
+      if (seat.status === SeatStatus.LOCKED) expect(seat.lockExpiresAt).toEqual(expect.any(String));
+      else expect(seat.lockExpiresAt).toBeNull();
+    }
+    expect(result.seats.filter((s) => s.status === SeatStatus.LOCKED)).toHaveLength(2);
+  });
+
+  it('never exposes the lock holder session', async () => {
+    repository.findFlightSeatInventory.mockResolvedValue(inventory());
+    seatLocks.getFlightLocks.mockResolvedValue([
+      { seatId: seatId(2), sessionId, expiresAt: lockExpiresAt },
+    ]);
+
+    const serialized = JSON.stringify(await service.getFlightMetrics(flightId));
+
+    expect(serialized).not.toContain(sessionId);
+    expect(serialized).not.toMatch(/sessionId|lockedBy|session/i);
+  });
+
+  it('propagates SeatLockUnavailableError (fail-closed 503)', async () => {
+    repository.findFlightSeatInventory.mockResolvedValue(inventory());
+    seatLocks.getFlightLocks.mockRejectedValue(new SeatLockUnavailableError(new Error('down')));
+
+    await expect(service.getFlightMetrics(flightId)).rejects.toBeInstanceOf(
+      SeatLockUnavailableError,
+    );
   });
 });

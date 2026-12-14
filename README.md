@@ -2,69 +2,91 @@
   <img src="./docs/brand/logo/logo-horizontal.png" alt="SkySworn Logo" width="340" />
 </p>
 
-# ✈️ SkySworn — Airline Reservation System
+# ✈️ SkySworn — Sistema de reservas de vuelos
 
 **Tu próximo destino, más cerca.** · *Every journey, a promise.*
 
-SkySworn is a modern airline booking platform designed to simplify flight search, reservation management, and the overall passenger booking experience. Built with a focus on clarity, speed, and reliability, the platform guides travelers seamlessly from exploring routes to confirming their next trip.
+SkySworn es una plataforma de reservas de vuelos que lleva al pasajero desde la búsqueda de rutas hasta el boleto confirmado, con la disponibilidad de asientos sincronizada en tiempo real entre todas las pestañas abiertas.
 
 ---
 
-## Core Features
+## Funcionalidades
 
-- **Flight Search & Availability** — Quickly search routes, schedules, and available fares.
-- **Flight Selection & Booking** — Streamlined, friction-free flight selection and checkout flow.
-- **Passenger Information Management** — Clear and structured passenger data entry.
-- **Reservation Creation & Management** — Create, review, and manage flight reservations effortlessly.
-- **Booking Confirmation** — Instant confirmation with transparent trip details.
+| Historia | Funcionalidad | Documentación |
+|---|---|---|
+| HU1 | Búsqueda de vuelos solo ida o ida y vuelta, con cupos y cambios de estado en vivo y un simulador de estado (Retrasado, Cancelado, Agotado) | [`docs/flight_search_and_status/`](./docs/flight_search_and_status/) |
+| HU2 | Mapa de asientos por cabina (Business y Economy) para 1 a 6 pasajeros, con bloqueo temporal de 5 minutos en Redis, contador regresivo, liberación manual o por vencimiento y sincronización en vivo | [`docs/seat_map_locking/`](./docs/seat_map_locking/) |
+| HU3 | Checkout con datos de pasajeros, equipaje adicional y pago simulado; compra atómica e idempotente, boleto con código PNR consultable tras recargar y vuelo agotado automáticamente | [`docs/booking-confirmation/`](./docs/booking-confirmation/) |
+| HU4 | Dashboard de ocupación en vivo por vuelo: disponibles, bloqueados, ocupados, tasas de ocupación y demanda, desglose por cabina y actividad reciente | [`docs/flight-status-dashboard/`](./docs/flight-status-dashboard/) |
+
+Cada carpeta contiene el `spec.md` de la historia, su `plan.md` y los reportes de cada etapa con su evidencia. La arquitectura está en [`docs/architecture.md`](./docs/architecture.md) y el uso de IA, en [`docs/ia.md`](./docs/ia.md).
+
+**Stack:** NestJS 11 + TypeORM + ioredis, React 18 + Vite + Tailwind, Socket.io, PostgreSQL 16 y Redis 7, en un monorepo de `npm workspaces` con TypeScript de punta a punta.
 
 ---
 
-## Brand Identity
+## Identidad de marca
 
-SkySworn represents a commitment to making every journey simpler, warmer, and more accessible—guided by four core pillars: **Cercana**, **Optimista**, **Ágil**, and **Confiable**.
+SkySworn hace cada viaje más simple, cálido y accesible, guiada por cuatro pilares: **Cercana**, **Optimista**, **Ágil** y **Confiable**.
 
-- **Primary Tagline:** *Every journey, a promise.*
-- **Spanish Tagline:** *Tu próximo destino, más cerca.*
-- **Brand Kit & Guidelines:** Explore the full visual identity, design tokens (`tokens.css` / `tokens.json`), logos, iconography, and interactive brand sheet in [`docs/brand/`](./docs/brand/README.md).
+- **Lema principal:** *Every journey, a promise.*
+- **Lema en español:** *Tu próximo destino, más cerca.*
+- **Kit de marca:** identidad visual, tokens de diseño (`tokens.css` / `tokens.json`), logos, íconos y hoja de marca interactiva en [`docs/brand/`](./docs/brand/README.md).
 
-| Role | Color | HEX |
+| Rol | Color | HEX |
 | :--- | :--- | :--- |
-| Primary / Brand | Rojo | `#D92332` |
-| Primary / CTA | Coral | `#FF572E` |
-| Secondary / Hover | Naranja | `#FF782E` |
-| Soft Accent | Durazno | `#FFB078` |
-| Background | Marfil | `#FFF8F3` |
-| Text | Carbón | `#1F1F24` |
+| Primario / marca | Rojo | `#D92332` |
+| Primario / CTA | Coral | `#FF572E` |
+| Secundario / hover | Naranja | `#FF782E` |
+| Acento suave | Durazno | `#FFB078` |
+| Fondo | Marfil | `#FFF8F3` |
+| Texto | Carbón | `#1F1F24` |
 
 ---
 
-## Getting Started
+## Instalación y ejecución
 
 ### Prerrequisitos
-- **Node.js 26 LTS** (`.nvmrc`) y npm 11
-- **Docker Desktop** (WSL2 en Windows) con Docker Compose v2
+- **Git**
+- **Docker Desktop** (WSL2 en Windows) con Docker Compose v2. Es lo único necesario para la opción A.
+- **Node.js 26 LTS** (versión fijada en `.nvmrc`) y npm 11, para la opción B y para correr las pruebas.
+- Puertos libres en `localhost`: 5432 (PostgreSQL), 6379 (Redis), 3000 (API) y 5173 (web). Las pruebas usan además 5433 y 6380.
 
-### Arranque en desarrollo
 ```bash
-cp .env.example .env              # variables locales (ver comentarios en el archivo)
-npm install                       # instala los 3 workspaces
-docker compose up -d postgres redis   # Postgres 16 + Redis 7 (esperar "healthy")
-npm run migration:run -w backend  # crea las tablas flights y seats
-npm run seed -w backend           # vuelos hoy+1 … hoy+14 (UTC); idempotente
-npm run dev                       # shared (watch) + API :3000 + web :5173
+git clone https://github.com/AngelicaAgudelo/SkySworn.git
+cd SkySworn
+cp .env.example .env              # en PowerShell: Copy-Item .env.example .env
 ```
-- Web: http://localhost:5173 — búsqueda de vuelos solo ida o ida y vuelta (p. ej. BOG → MDE desde mañana)
-- API: http://localhost:3000/api/health → `{"status":"ok","postgres":"up","redis":"up"}`
-- Búsqueda: `curl "localhost:3000/api/flights?tripType=ONE_WAY&origin=BOG&destination=MDE&departureDate=YYYY-MM-DD"`
+`.env.example` trae valores listos para desarrollo local, cada uno comentado. `.env` no se versiona.
 
-El seed siembra 588 vuelos (rutas BOG, MDE, CTG y CLO en ambos sentidos, 3–4 horarios diarios, uno a las 23:30 UTC) con 120 asientos cada uno. Re-ejecutarlo el mismo día no cambia nada; al día siguiente agrega el nuevo día del rango.
-
-### Stack completo en contenedores
+### Opción A: todo en Docker (recomendada para revisar)
 ```bash
 docker compose up --build -d --wait   # postgres, redis, db-init (migraciones + seed), API :3000 y web :5173
 ```
-El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos manuales. Para empezar desde cero: `docker compose down -v`.
+El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos manuales. Al terminar, `docker compose ps` muestra `postgres`, `redis` y `backend` en `healthy` y `frontend` arriba.
+
+- Web: http://localhost:5173
+- API: http://localhost:3000/api/health → `{"status":"ok","postgres":"up","redis":"up"}`
+
+Para detener: `docker compose down`. Para empezar desde cero (borra la base y Redis): `docker compose down -v`.
+
+### Opción B: desarrollo con recarga en caliente
+```bash
+npm install                           # instala los 3 workspaces
+docker compose up -d --wait postgres redis   # solo PostgreSQL 16 y Redis 7
+npm run migration:run -w backend      # crea flights, seats, bookings y booking_items
+npm run seed -w backend               # vuelos de hoy+1 a hoy+14 (UTC); idempotente
+npm run dev                           # shared (watch) + API :3000 + web :5173
+```
+Si el stack de la opción A está arriba, deténlo antes (`docker compose stop backend frontend`) para liberar los puertos 3000 y 5173.
+
+### Datos de ejemplo
+El seed siembra 588 vuelos: las rutas entre BOG, MDE, CTG y CLO en ambos sentidos, con 3 o 4 horarios diarios (uno a las 23:30 UTC) y 120 asientos cada uno (filas 1 a 3 en Business). Volver a ejecutarlo el mismo día no cambia nada; al día siguiente agrega el nuevo día del rango. Cada día hay un vuelo casi lleno: BOG → MDE de las 14:45, hora de Colombia.
+
+```bash
+curl "http://localhost:3000/api/flights?tripType=ONE_WAY&origin=BOG&destination=MDE&departureDate=YYYY-MM-DD"
+curl "http://localhost:3000/api/flights/<flightId>/metrics"
+```
 
 ### Demo de tiempo real (dos ventanas)
 
@@ -84,46 +106,60 @@ El servicio `db-init` migra y siembra antes de que arranque la API; no hay pasos
 5. La pestaña A muestra el boleto con el **PNR** y "Copiar código". Con `F5` el boleto se vuelve a cargar igual. En la pestaña B, sin recargar, los 2 asientos pasan a ocupados (gris, con transición).
 6. Opcional: compra los 4 asientos libres del vuelo casi lleno (BOG → MDE de las 14:45, hora de Colombia) con 4 pasajeros. El vuelo pasa solo a **Agotado**: la lista lo anuncia con un aviso y su mapa muestra "Este vuelo está agotado".
 
-#### 3. Simulador de estado de vuelos (HU1)
+#### 3. Dashboard de ocupación en vivo (HU4)
+1. En la **pestaña B**, busca un vuelo (p. ej. BOG → MDE para mañana) y pulsa **Ver ocupación** en su tarjeta, o **Ver ocupación en vivo** desde su mapa de asientos. El dashboard (`/flights/:flightId/dashboard`) muestra "En vivo", las tarjetas Disponibles, Bloqueados, Ocupados y Ocupación confirmada, la demanda activa con la barra global, el desglose Business/Economy y la actividad reciente. Los números son los de `GET /api/flights/:flightId/metrics`.
+2. En la **pestaña A**, abre el mapa del mismo vuelo con **2 pasajeros** y bloquea 2 asientos: en la pestaña B, sin recargar, Bloqueados sube 2 y Disponibles baja 2; las tarjetas que cambian se resaltan y el feed dice, por ejemplo, "Asiento 4A bloqueado".
+3. Libera 1 asiento en la pestaña A: la pestaña B vuelve 1 a Disponibles ("liberado manualmente").
+4. Compra el otro asiento (con 1 pasajero, tarjeta `4242 4242 4242 4242`): en la pestaña B sube Ocupados, cambia el % de ocupación y el feed anuncia la compra ("Asiento … confirmado").
+5. Deja un bloqueo sin comprar: a los 5 minutos la pestaña B lo libera sola ("liberado por tiempo expirado"), a la hora del servidor.
+6. Opcional: abre el dashboard del vuelo casi lleno (BOG → MDE de las 14:45, hora de Colombia) y compra sus 4 asientos libres desde la pestaña A: la pestaña B llega a 100,0 %, el estado cambia a **Agotado** y aparece "Este vuelo está agotado".
+7. Opcional: con `docker compose stop redis` el pie pasa a "Servicio no disponible" en menos de 15 s; con `docker compose start redis` vuelve a "Servicio disponible", sin recargar.
+
+#### 4. Simulador de estado de vuelos (HU1)
 1. En dos ventanas lado a lado, busca la misma ruta y fecha (p. ej. BOG → MDE, mañana; o **Ida y vuelta** BOG ⇄ CTG).
 2. En una, abre **Simulador de estado**, elige un vuelo y aplica *Retrasado*, *Cancelado* o *Agotado*.
 3. En la otra (tanto en la lista como en el mapa del vuelo afectado), el cambio se refleja sin recargar con resaltado y aviso; si el vuelo se cancela, el mapa se bloquea y ofrece volver a la búsqueda.
 4. Opcional: detén la API unos segundos y vuelve a levantarla; las vistas re-consultan y reconcilian solas al reconectar.
 
 ### Calidad y pruebas
+Requieren `npm install`. Las pruebas de integración, la cobertura y Playwright necesitan la base y el Redis de pruebas: levántalos una vez con `npm run db:test:up` (y bórralos con `npm run db:test:down`). Nunca tocan los datos de desarrollo.
+
 | Comando | Qué hace |
 |---|---|
+| `npm run db:test:up` | Postgres/Redis de pruebas (puertos 5433/6380, datos en tmpfs) |
 | `npm run typecheck` | `tsc` estricto en los 3 workspaces |
 | `npm run lint` | ESLint (0 warnings) |
-| `npm run db:test:up` | Postgres/Redis de pruebas (puertos 5433/6380, datos en tmpfs) |
+| `npm run format:check` | Prettier |
 | `npm test` | Pruebas unitarias (shared, backend, frontend) |
 | `npm run test:e2e` | e2e del backend contra Postgres/Redis reales |
-| `npm run test:e2e:web` | Playwright de punta a punta (37 pruebas en `chrome` y `chrome-short-ttl`: HU1 ONE_WAY/ROUND_TRIP/tiempo real + HU2 pasajeros, mapa de cabina, bloqueo multi-asiento, colisión 409, liberación, tiempo real en 2–3 pestañas, expiración TTL corta, responsive 625/640 px, teclado y `axe` WCAG 2 A/AA + HU3 checkout, compra en dos pestañas con PNR y F5, SOLD_OUT y `axe` en el checkout y el boleto). Requiere `npm run db:test:up` y Chrome instalado (o `PW_BROWSER=bundled` tras `npx playwright install chromium`); levanta sus propias APIs (`:3100`/`:3101`, con su salida en `frontend/e2e-logs/`) y webs (`:5180`/`:5181`). Corre con `-- --workers=1` |
+| `npm run test:e2e:web -- --workers=1` | Playwright de punta a punta: 58 pruebas de HU1 a HU4 en dos pestañas reales, con `axe` WCAG 2 A/AA a 1280 y 640 px (detalle en `docs/architecture.md` §11). Requiere Chrome instalado (o `PW_BROWSER=bundled` tras `npx playwright install chromium`); levanta sus propias APIs (`:3100`/`:3101`, con su salida en `frontend/e2e-logs/`) y webs (`:5180`/`:5181`) |
 | `npm run test:cov` | Todas las pruebas con cobertura (gate ≥ 80 % líneas) |
 | `npm run build` | Build de shared, backend y frontend |
 | `npm run check:hex` | Falla si hay colores hex quemados en componentes/vistas |
 
 `npm run lint` también bloquea `dangerouslySetInnerHTML` en el frontend y SQL armado con interpolaciones o concatenación en el backend.
 
-## Repository Structure
+## Estructura del repositorio
 
 ```text
 SkySworn/
-├── shared/            # @skysworn/shared — tipos, DTOs y eventos compartidos
+├── shared/            # @skysworn/shared: tipos, DTOs, eventos y reglas compartidas (p. ej. computeOccupancyMetrics)
 ├── backend/           # API NestJS (common/, database/, flights/, seats/, bookings/, realtime/…)
 ├── frontend/          # React + Vite + Tailwind (styles/, components/, views/, services/…) y e2e/ (Playwright)
 ├── scripts/           # utilidades de verificación (check-hex)
 ├── docs/
 │   ├── architecture.md
 │   ├── ia.md
-│   ├── brand/         # kit de marca (consumido directamente por Vite)
+│   ├── brand/                      # kit de marca (consumido directamente por Vite)
 │   ├── flight_search_and_status/   # spec, plan y reportes de la HU1
 │   ├── seat_map_locking/           # spec, plan y reportes de la HU2
-│   └── booking-confirmation/       # spec, plan y reportes de la HU3
+│   ├── booking-confirmation/       # spec, plan y reportes de la HU3
+│   └── flight-status-dashboard/    # spec, plan y reportes de la HU4
+├── .env.example
 ├── docker-compose.yml
 └── docker-compose.test.yml
 ```
 
 ---
 
-*Developed as part of a technical assessment.*
+*Desarrollado como parte de una prueba técnica.*

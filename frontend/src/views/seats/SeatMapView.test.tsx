@@ -122,6 +122,17 @@ describe('SeatMapView', () => {
     expect(screen.getByText('Búsqueda')).toBeInTheDocument();
   });
 
+  it('links from its header to the live occupancy dashboard of the flight', async () => {
+    vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(buildSeatMap());
+    renderView();
+    const heading = await screen.findByRole('heading', { name: 'Elige tus asientos' });
+    const header = heading.closest('header')!;
+    expect(within(header).getByRole('link', { name: 'Ver ocupación en vivo' })).toHaveAttribute(
+      'href',
+      `/flights/${FLIGHT_ID}/dashboard`,
+    );
+  });
+
   it('shows the selection progress against the passengers in the URL', async () => {
     vi.spyOn(seatsService, 'getSeatMap').mockResolvedValue(buildSeatMap());
     renderView('?passengers=3');

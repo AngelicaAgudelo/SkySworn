@@ -60,6 +60,30 @@ export function waitForSocketEvent(page: Page, event: string): Promise<void> {
   });
 }
 
+/**
+ * Resolves once a server → client socket.io event carries `event` and every one of `texts`, over
+ * the WebSocket or long-polling: socket.io delivers over polling until (or unless) its upgrade
+ * succeeds, and a WebSocket-only watch misses those events (seat-expiry hung on it, Q9).
+ */
+export function waitForReceivedEvent(page: Page, event: string, texts: string[]): Promise<void> {
+  const expected = [`"${event}"`, ...texts];
+  const matches = (payload: string) => expected.every((text) => payload.includes(text));
+  return new Promise((resolve) => {
+    page.on('response', (response) => {
+      if (response.request().method() !== 'GET' || !response.url().includes('/socket.io/')) return;
+      void response.text().then(
+        (body) => matches(body) && resolve(),
+        () => undefined,
+      );
+    });
+    page.on('websocket', (socket) => {
+      socket.on('framereceived', ({ payload }) => {
+        if (matches(String(payload))) resolve();
+      });
+    });
+  });
+}
+
 export function waitForFeedSubscription(page: Page): Promise<void> {
   return waitForSocketEvent(page, 'flights:subscribe');
 }

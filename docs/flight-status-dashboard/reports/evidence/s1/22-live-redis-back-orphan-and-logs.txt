@@ -1,0 +1,22 @@
+== Redis back: 200
+{"total":120,"available":92,"locked":2,"booked":26,"occupancyRate":21.7,"activeDemandRate":23.3} 1A: {"id":"13618bd8-4d90-48bc-9719-d810fc389bf6","seatNumber":"1A","seatClass":"BUSINESS","status":"BOOKED","lockExpiresAt":null}
+== BOOKED seat 1A id: 13618bd8-4d90-48bc-9719-d810fc389bf6
+== seed an orphan lock on 1A by hand (session bc77ab0a-7f35-4050-995b-8054032e1b2a): OK
+== after the orphan lock:
+{"total":120,"available":92,"locked":2,"booked":26,"occupancyRate":21.7,"activeDemandRate":23.3} 1A: {"id":"13618bd8-4d90-48bc-9719-d810fc389bf6","seatNumber":"1A","seatClass":"BUSINESS","status":"BOOKED","lockExpiresAt":null}
+== orphan session in the body? 0 match(es)
+
+== docker compose logs backend: occurrences of the live session ids
+5413a411-f38f-4a36-9215-d53a9a6d3e17 → 0 match(es)
+bc77ab0a-7f35-4050-995b-8054032e1b2a → 0 match(es)
+== log lines mentioning /metrics:
+2
+== last 8 backend log lines:
+backend-1  |     at async /app/node_modules/@nestjs/core/router/router-proxy.js:9:17
+backend-1  | Caused by: MaxRetriesPerRequestError: Reached the max retries per request limit (which is 1). Refer to "maxRetriesPerRequest" option for details.
+backend-1  |     at Socket.<anonymous> (/app/node_modules/ioredis/built/redis/event_handler.js:207:37)
+backend-1  |     at Socket.wrapper (node:events:639:12)
+backend-1  |     at Socket.emit (node:events:514:20)
+backend-1  |     at TCP.<anonymous> (node:net:362:12)
+backend-1  | [33m[Nest] 1  - [39m12/14/2026, 4:29:19 AM [33m   WARN[39m [38;5;3m[Redis] [39m[33mRedis connection: connect ETIMEDOUT[39m
+backend-1  | [32m[Nest] 1  - [39m12/14/2026, 4:29:20 AM [32m    LOG[39m [38;5;3m[SeatLockExpirationWorker] [39m[32mReleasing expired seat locks again[39m

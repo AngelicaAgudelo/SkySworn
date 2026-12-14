@@ -1,0 +1,5 @@
+1280px overflow=0 available:80,239 268x98 | locked:364,239 268x98 | booked:648,239 268x98 | occupancy:932,239 268x98
+1024px overflow=0 available:16,239 488x98 | locked:520,239 488x98 | booked:16,353 488x98 | occupancy:520,353 488x98
+768px overflow=0 available:16,263 360x98 | locked:392,263 360x98 | booked:16,377 360x98 | occupancy:392,377 360x98
+640px overflow=0 available:16,301 608x98 | locked:16,415 608x98 | booked:16,529 608x98 | occupancy:16,643 608x98
+console: (empty)

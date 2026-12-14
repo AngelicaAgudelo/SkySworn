@@ -1,0 +1,53 @@
+FAIL unit src/flights/flights.service.spec.ts
+  ● Test suite failed to run
+
+    src/flights/flights.service.spec.ts:9:8 - error TS2305: Module '"@skysworn/shared"' has no exported member 'FlightOccupancyMetricsDTO'.
+
+    9   type FlightOccupancyMetricsDTO,
+             ~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:14:3 - error TS2305: Module '"./flights.repository"' has no exported member 'FlightSeatInventory'.
+
+    14   FlightSeatInventory,
+         ~~~~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:317:26 - error TS2339: Property 'getFlightMetrics' does not exist on type 'FlightsService'.
+
+    317     await expect(service.getFlightMetrics(flightId)).rejects.toThrow(
+                                 ~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:330:34 - error TS2339: Property 'getFlightMetrics' does not exist on type 'FlightsService'.
+
+    330     const result = await service.getFlightMetrics(flightId);
+                                         ~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:395:34 - error TS2339: Property 'getFlightMetrics' does not exist on type 'FlightsService'.
+
+    395     const result = await service.getFlightMetrics(flightId);
+                                         ~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:407:34 - error TS2339: Property 'getFlightMetrics' does not exist on type 'FlightsService'.
+
+    407     const result = await service.getFlightMetrics(flightId);
+                                         ~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:410:30 - error TS7006: Parameter 's' implicitly has an 'any' type.
+
+    410     expect(result.seats.map((s) => s.id)).toEqual([seatId(1), seatId(2), seatId(3), seatId(4)]);
+                                     ~
+    src/flights/flights.service.spec.ts:420:34 - error TS2339: Property 'getFlightMetrics' does not exist on type 'FlightsService'.
+
+    420     const result = await service.getFlightMetrics(flightId);
+                                         ~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:426:33 - error TS7006: Parameter 's' implicitly has an 'any' type.
+
+    426     expect(result.seats.filter((s) => s.status === SeatStatus.LOCKED)).toHaveLength(2);
+                                        ~
+    src/flights/flights.service.spec.ts:435:53 - error TS2339: Property 'getFlightMetrics' does not exist on type 'FlightsService'.
+
+    435     const serialized = JSON.stringify(await service.getFlightMetrics(flightId));
+                                                            ~~~~~~~~~~~~~~~~
+    src/flights/flights.service.spec.ts:445:26 - error TS2339: Property 'getFlightMetrics' does not exist on type 'FlightsService'.
+
+    445     await expect(service.getFlightMetrics(flightId)).rejects.toBeInstanceOf(
+                                 ~~~~~~~~~~~~~~~~
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        6.273 s, estimated 25 s
+Ran all test suites matching /src\\flights\\flights.service.spec.ts/i.

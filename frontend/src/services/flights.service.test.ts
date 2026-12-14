@@ -1,4 +1,4 @@
-import { searchFlights, updateFlightStatus } from './flights.service';
+import { getFlightMetrics, searchFlights, updateFlightStatus } from './flights.service';
 
 describe('searchFlights', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -69,5 +69,39 @@ describe('updateFlightStatus', () => {
     vi.stubGlobal('fetch', fetchMock);
     await updateFlightStatus('../health', 'DELAYED');
     expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:3000/api/flights/..%2Fhealth/status');
+  });
+});
+
+describe('getFlightMetrics', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('sends GET /api/flights/:id/metrics with the abort signal and returns the metrics', async () => {
+    const metrics = { summary: { total: 120 } };
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      json: async () => metrics,
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const controller = new AbortController();
+
+    await expect(getFlightMetrics('abc', controller.signal)).resolves.toEqual(metrics);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://localhost:3000/api/flights/abc/metrics');
+    expect(init.method).toBe('GET');
+    expect(init.signal).toBe(controller.signal);
+  });
+
+  it('encodes the id in the path', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, status: 200, headers: new Headers(), json: async () => ({}) });
+    vi.stubGlobal('fetch', fetchMock);
+    await getFlightMetrics('../health');
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'http://localhost:3000/api/flights/..%2Fhealth/metrics',
+    );
   });
 });

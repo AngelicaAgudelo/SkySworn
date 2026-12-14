@@ -1,0 +1,45 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend -- seat-expiry --project=chrome-short-ttl --repeat-each=30
+
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test seat-expiry --project=chrome-short-ttl --repeat-each=30
+
+[WebServer] (node:13536) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 30 tests using 1 worker
+
+  ✓   1 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (12.0s)
+  ✓   2 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.7s)
+  ✓   3 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (10.4s)
+  ✓   4 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.7s)
+  ✓   5 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.7s)
+  ✓   6 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.5s)
+  ✓   7 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.0s)
+  ✓   8 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.6s)
+  ✓   9 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (8.7s)
+  ✓  10 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.5s)
+  ✓  11 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (10.2s)
+  ✓  12 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (10.8s)
+  ✓  13 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.9s)
+  ✓  14 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (10.1s)
+  ✓  15 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.2s)
+  ✓  16 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.9s)
+  ✓  17 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.9s)
+  ✓  18 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (8.8s)
+  ✓  19 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.4s)
+  ✓  20 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.6s)
+  ✓  21 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.5s)
+  ✓  22 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.5s)
+  ✓  23 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.3s)
+  ✓  24 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (10.0s)
+  ✓  25 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.8s)
+  ✓  26 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.9s)
+  ✓  27 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.4s)
+  ✓  28 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.0s)
+  ✓  29 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.9s)
+  ✓  30 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (9.7s)
+
+  30 passed (6.2m)

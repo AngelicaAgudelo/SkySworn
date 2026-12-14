@@ -21,7 +21,7 @@ import { useHighlight } from '../../hooks/useHighlight';
 import { useStickyBottomClearance } from '../../hooks/useStickyBottomClearance';
 import { useSeatMapSocket } from '../../hooks/useSeatMapSocket';
 import { useSessionId } from '../../hooks/useSessionId';
-import { checkoutPath } from '../../routes';
+import { checkoutPath, dashboardPath } from '../../routes';
 import { ApiError, toApiError } from '../../services/api.client';
 import { getSeatMap, lockSeat, releaseSeat } from '../../services/seats.service';
 import { serverNow } from '../../services/serverClock';
@@ -349,6 +349,9 @@ export function SeatMapView() {
               <h1 className="text-2xl font-bold text-sw-red sm:text-3xl">Elige tus asientos</h1>
             </div>
             <FlightSummary map={state.map} />
+            <Link to={dashboardPath(flightId)} className={`self-start text-sm ${TEXT_LINK_CLASS}`}>
+              Ver ocupación en vivo
+            </Link>
           </header>
           {closedNotice && (
             // As wide as the cabin and the panel below it: max-w-lg, gap-6 and w-80 side by side.

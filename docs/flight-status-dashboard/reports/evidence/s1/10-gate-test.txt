@@ -1,0 +1,73 @@
+
+> skysworn@0.1.0 test
+> npm run build -w shared && npm run test --workspaces
+
+
+> @skysworn/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @skysworn/shared@0.1.0 test
+> vitest run --typecheck
+
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/shared
+
+
+ Test Files  14 passed (14)
+      Tests  241 passed (241)
+Type Errors  no errors
+   Start at  23:27:16
+   Duration  3.76s (typecheck 68%, import 14%, tests 8%, transform 6%, worker 4%)
+
+
+> @skysworn/backend@0.1.0 test
+> jest -c jest.config.ts
+
+PASS unit src/flights/dto/search-flights-query.dto.spec.ts (27.752 s)
+PASS unit src/common/pipes/validation.pipe.spec.ts (28.018 s)
+PASS unit src/common/health/health.controller.spec.ts (29.718 s)
+PASS unit src/bookings/dto/create-booking.dto.spec.ts (29.853 s)
+PASS unit src/flights/flight-availability.listener.spec.ts (29.98 s)
+PASS unit src/common/health/health.service.spec.ts (31.102 s)
+PASS unit src/flights/flights.service.spec.ts (32.089 s)
+PASS unit src/flights/dto/update-flight-status.dto.spec.ts (7.005 s)
+PASS unit src/common/security/route-throttle.spec.ts (7.544 s)
+PASS unit src/seats/dto/lock-seat.dto.spec.ts (7.849 s)
+PASS unit src/common/filters/all-exceptions.filter.spec.ts (6.026 s)
+PASS unit src/seats/workers/seat-lock-expiration.worker.spec.ts (8.382 s)
+PASS unit src/common/config/env.validation.spec.ts (5.185 s)
+PASS unit src/bookings/bookings.service.spec.ts (11.493 s)
+PASS unit src/bookings/payment.validator.spec.ts
+PASS unit src/seats/seats.service.spec.ts (13.807 s)
+PASS unit src/seats/seat-lock.keys.spec.ts
+PASS unit src/bookings/dto/pnr-code.pipe.spec.ts
+PASS unit src/common/validation/calendar-date.spec.ts
+PASS unit src/common/database/typeorm.logger.spec.ts
+PASS unit src/common/pipes/uuid.pipe.spec.ts
+PASS unit src/bookings/pnr.generator.spec.ts
+
+Test Suites: 22 passed, 22 total
+Tests:       302 passed, 302 total
+Snapshots:   0 total
+Time:        45.703 s
+Ran all test suites.
+
+> @skysworn/frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+
+ Test Files  32 passed (32)
+      Tests  367 passed (367)
+   Start at  23:28:13
+   Duration  55.68s (environment 44%, tests 37%, setup 13%, import 5%, transform 1%, worker 1%)
+
+Environment  jsdom was created 32 times · 147.91s total, 44% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

@@ -10,3 +10,7 @@ export function checkoutPath(flightId: string, passengers: number): string {
 export function bookingPath(pnrCode: string): string {
   return `/bookings/${encodeURIComponent(pnrCode)}`;
 }
+
+export function dashboardPath(flightId: string): string {
+  return `/flights/${encodeURIComponent(flightId)}/dashboard`;
+}

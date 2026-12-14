@@ -1,7 +1,10 @@
 import easyBookingIcon from '@brand/icons/easy-booking.png';
+import { Link } from 'react-router-dom';
 import { FlightStatus, type FlightDTO } from '@skysworn/shared';
 import { Button } from '../../../components/ui/Button';
+import { TEXT_LINK_CLASS } from '../../../components/ui/buttonStyles';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { dashboardPath } from '../../../routes';
 import { canSelectFlight, effectiveStatus } from '../flightStatus';
 import { dayOffset, formatDuration, formatPrice, formatSeats, formatTime } from '../format';
 
@@ -71,13 +74,19 @@ export function FlightCard({ flight, onSelect, highlighted = false }: FlightCard
             {formatPrice(flight.basePrice)}
           </p>
         </div>
-        <Button
-          disabled={!selectable}
-          icon={selectable ? easyBookingIcon : undefined}
-          onClick={() => onSelect?.(flight)}
-        >
-          {actionLabel}
-        </Button>
+        <div className="flex flex-col items-end gap-2">
+          <Button
+            disabled={!selectable}
+            icon={selectable ? easyBookingIcon : undefined}
+            onClick={() => onSelect?.(flight)}
+          >
+            {actionLabel}
+          </Button>
+          {/* Every status, even closed flights: the dashboard is read only (Q7). */}
+          <Link to={dashboardPath(flight.id)} className={`text-sm ${TEXT_LINK_CLASS}`}>
+            Ver ocupación
+          </Link>
+        </div>
       </div>
     </article>
   );

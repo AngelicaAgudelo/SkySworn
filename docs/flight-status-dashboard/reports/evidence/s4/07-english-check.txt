@@ -1,0 +1,8 @@
+$ git diff main -- '*.ts' '*.tsx' '*.mjs' '*.mts' | added comment lines | Spanish function words
++/** `Asiento 3A, Business` → `3A`. */
+-> 1 match: an English JSDoc whose example is a UI label (Spanish UI text by design).
+
+$ git log main..HEAD --format=%s | Spanish function words
+0
+$ git log main..HEAD --oneline | wc -l
+14
