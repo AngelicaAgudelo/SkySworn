@@ -1,0 +1,69 @@
+== session used for the live locks: 5413a411-f38f-4a36-9215-d53a9a6d3e17
+== 200 before locking
+{
+ "summary": {
+  "total": 120,
+  "available": 94,
+  "locked": 0,
+  "booked": 26,
+  "occupancyRate": 21.7,
+  "activeDemandRate": 21.7
+ },
+ "byCabin": {
+  "BUSINESS": {
+   "total": 18,
+   "available": 13,
+   "locked": 0,
+   "booked": 5
+  },
+  "ECONOMY": {
+   "total": 102,
+   "available": 81,
+   "locked": 0,
+   "booked": 21
+  }
+ },
+ "seats": 120,
+ "lockedSeats": [],
+ "invariant": true
+}
+== 400 not a UUID: 400
+{"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"flightId","message":"Debe ser un UUID v4"}]}
+== 400 UUID v1: 400
+== 404 unknown flight: 404
+{"statusCode":404,"error":"Not Found","message":"Vuelo no encontrado","errors":[]}
+== lock 5da8dc4e-c8f8-48b3-a61f-28a43e3b90f3: 200
+== lock 626cdb62-fca7-40b1-8c25-cfc469f20240: 200
+== 200 after locking 2 seats
+{
+ "summary": {
+  "total": 120,
+  "available": 92,
+  "locked": 2,
+  "booked": 26,
+  "occupancyRate": 21.7,
+  "activeDemandRate": 23.3
+ },
+ "byCabin": {
+  "BUSINESS": {
+   "total": 18,
+   "available": 11,
+   "locked": 2,
+   "booked": 5
+  },
+  "ECONOMY": {
+   "total": 102,
+   "available": 81,
+   "locked": 0,
+   "booked": 21
+  }
+ },
+ "seats": 120,
+ "lockedSeats": [
+  "1C 2026-12-14T04:33:59.383Z",
+  "1E 2026-12-14T04:33:59.580Z"
+ ],
+ "invariant": true
+}
+== the body contains the session id? 0 match(es)
+== the body names sessionId/lockedBy/hash/email/document/passenger? 0 match(es)
