@@ -1,0 +1,73 @@
+[WebServer] (node:14688) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+  ✘  1 [chrome] › e2e\dashboard.spec.ts:30:3 › occupancy dashboard (static) › is reached from the search and the seat map and shows the API numbers (30.2s)
+  ✘  2 [chrome] › e2e\dashboard.spec.ts:78:3 › occupancy dashboard (static) › answers an unknown flight and a malformed id with "Vuelo no encontrado" (6.8s)
+
+
+  1) [chrome] › e2e\dashboard.spec.ts:30:3 › occupancy dashboard (static) › is reached from the search and the seat map and shows the API numbers 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('article', { name: 'Vuelo SK013-1215' }).getByRole('link', { name: 'Ver ocupación' })
+
+
+      40 |       .getByRole('article', { name: `Vuelo ${flight.flightNumber}` })
+      41 |       .getByRole('link', { name: 'Ver ocupación' })
+    > 42 |       .click();
+         |        ^
+      43 |
+      44 |     await expect(page).toHaveURL(`/flights/${flight.id}/dashboard`);
+      45 |     await expect(page.getByRole('heading', { name: 'Ocupación del vuelo' })).toBeVisible();
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard.spec.ts:42:8
+
+    Error Context: test-results\dashboard-occupancy-dashbo-738e6-p-and-shows-the-API-numbers-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-occupancy-dashbo-738e6-p-and-shows-the-API-numbers-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-occupancy-dashbo-738e6-p-and-shows-the-API-numbers-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chrome] › e2e\dashboard.spec.ts:78:3 › occupancy dashboard (static) › answers an unknown flight and a malformed id with "Vuelo no encontrado" 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Vuelo no encontrado' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Vuelo no encontrado' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Vuelo no encontrado' })
+
+
+      81 |     for (const id of ['5d0c6a8e-3b1f-4c2d-9e8f-7a6b5c4d3e2f', 'not-a-uuid']) {
+      82 |       await page.goto(`/flights/${id}/dashboard`);
+    > 83 |       await expect(page.getByRole('heading', { name: 'Vuelo no encontrado' })).toBeVisible();
+         |                                                                                ^
+      84 |       await expect(page.getByRole('button', { name: 'Reintentar' })).toHaveCount(0);
+      85 |     }
+      86 |   });
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard.spec.ts:83:80
+
+    Error Context: test-results\dashboard-occupancy-dashbo-9bf7c-d-with-Vuelo-no-encontrado--chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-occupancy-dashbo-9bf7c-d-with-Vuelo-no-encontrado--chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-occupancy-dashbo-9bf7c-d-with-Vuelo-no-encontrado--chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chrome] › e2e\dashboard.spec.ts:30:3 › occupancy dashboard (static) › is reached from the search and the seat map and shows the API numbers 
+    [chrome] › e2e\dashboard.spec.ts:78:3 › occupancy dashboard (static) › answers an unknown flight and a malformed id with "Vuelo no encontrado" 

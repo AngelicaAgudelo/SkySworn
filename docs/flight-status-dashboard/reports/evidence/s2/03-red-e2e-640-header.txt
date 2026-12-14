@@ -1,0 +1,36 @@
+[WebServer] (node:15764) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+  ✘  1 [chrome] › e2e\dashboard.spec.ts:82:3 › occupancy dashboard (static) › fits 640 px in one column with the header actions on a single line (4.0s)
+
+
+  1) [chrome] › e2e\dashboard.spec.ts:82:3 › occupancy dashboard (static) › fits 640 px in one column with the header actions on a single line 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 46
+    Received:    70
+
+       95 |     // One line of the secondary button: py-2.5 + leading-6 + border = 46 px.
+       96 |     const seatMap = await page.getByRole('link', { name: 'Ver mapa de asientos' }).boundingBox();
+    >  97 |     expect(seatMap!.height).toBeLessThanOrEqual(46);
+          |                             ^
+       98 |     const [available, locked] = await Promise.all([
+       99 |       page.getByTestId('kpi-available').boundingBox(),
+      100 |       page.getByTestId('kpi-locked').boundingBox(),
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\dashboard.spec.ts:97:29
+
+    Error Context: test-results\dashboard-occupancy-dashbo-91273-er-actions-on-a-single-line-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-occupancy-dashbo-91273-er-actions-on-a-single-line-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-occupancy-dashbo-91273-er-actions-on-a-single-line-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chrome] › e2e\dashboard.spec.ts:82:3 › occupancy dashboard (static) › fits 640 px in one column with the header actions on a single line 

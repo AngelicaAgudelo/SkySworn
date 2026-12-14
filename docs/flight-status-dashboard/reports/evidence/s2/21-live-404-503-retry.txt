@@ -1,0 +1,9 @@
+== 404 unknown uuid: {"statusCode":404,"error":"Not Found","message":"Vuelo no encontrado","errors":[]} [404]
+== 400 malformed id: {"statusCode":400,"error":"Bad Request","message":"Parámetros inválidos","errors":[{"field":"flightId","message":"Debe ser un UUID v4"}]} [400]
+== docker compose stop redis
+ Container skysworn-redis-1 Stopping 
+ Container skysworn-redis-1 Stopped 
+== 503: {"statusCode":503,"error":"Service Unavailable","message":"Servicio no disponible temporalmente, intenta de nuevo en un momento","errors":[]} [503]
+== docker compose start redis
+ Container skysworn-redis-1 Healthy 
+== after restart: [200]

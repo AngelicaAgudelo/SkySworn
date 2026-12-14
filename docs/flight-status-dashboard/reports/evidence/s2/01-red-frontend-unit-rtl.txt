@@ -1,0 +1,922 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/views/dashboard/format.test.ts (0 test)
+ ❯ src/views/dashboard/FlightDashboardView.test.tsx (0 test)
+ ❯ src/services/flights.service.test.ts (6 tests | 2 failed) 27ms
+   ❯ getFlightMetrics (2)
+     × sends GET /api/flights/:id/metrics with the abort signal and returns the metrics 7ms
+     × encodes the id in the path 2ms
+ ❯ src/views/flights/components/FlightCard.test.tsx (15 tests | 5 failed) 1283ms
+   ❯ FlightCard (15)
+     × SCHEDULED with 115 seats links to its occupancy dashboard 125ms
+     × DELAYED with 115 seats links to its occupancy dashboard 113ms
+     × SOLD_OUT with 115 seats links to its occupancy dashboard 71ms
+     × SCHEDULED with 0 seats links to its occupancy dashboard 68ms
+     × CANCELLED with 115 seats links to its occupancy dashboard 68ms
+ ❯ src/App.test.tsx (8 tests | 1 failed) 1142ms
+   ❯ App (8)
+     × renders the occupancy dashboard at /flights/:flightId/dashboard 8ms
+ ❯ src/views/seats/SeatMapView.test.tsx (68 tests | 1 failed) 10878ms
+   ❯ SeatMapView (13)
+     × links from its header to the live occupancy dashboard of the flight 75ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/dashboard/FlightDashboardView.test.tsx [ src/views/dashboard/FlightDashboardView.test.tsx ]
+Error: Failed to resolve import "./FlightDashboardView" from "src/views/dashboard/FlightDashboardView.test.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/FlightDashboardView.test.tsx:8:36
+  7  |  import * as flightsService from "../../services/flights.service";
+  8  |  import { FLIGHT_ID } from "../../test/seatMap";
+  9  |  import { FlightDashboardView } from "./FlightDashboardView";
+     |                                       ^
+  10 |  function buildMetrics(flight = {}) {
+  11 |    return {
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/views/dashboard/format.test.ts [ src/views/dashboard/format.test.ts ]
+Error: Failed to resolve import "./format" from "src/views/dashboard/format.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend/src/views/dashboard/format.test.ts:1:45
+  1  |  import { availableRate, formatPercent } from "./format";
+     |                                                ^
+  2  |  const THIN_SPACE = " ";
+  3  |  describe("formatPercent", () => {
+ ❯ TransformPluginContext._formatLog ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41
+ ❯ TransformPluginContext.error ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16
+ ❯ normalizeUrl ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23
+ ❯ ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+ ❯ TransformPluginContext.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7
+ ❯ EnvironmentPluginContainer.transform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18
+ ❯ loadAndTransform ../node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.tsx > App > renders the occupancy dashboard at /flights/:flightId/dashboard
+Error: The property "getFlightMetrics" is not defined on the object.
+ ❯ src/App.test.tsx:75:8
+     73|   it('renders the occupancy dashboard at /flights/:flightId/dashboard'…
+     74|     mockHealthy();
+     75|     vi.spyOn(flightsService, 'getFlightMetrics').mockRejectedValue(
+       |        ^
+     76|       new ApiError(404, 'Vuelo no encontrado'),
+     77|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/services/flights.service.test.ts > getFlightMetrics > sends GET /api/flights/:id/metrics with the abort signal and returns the metrics
+TypeError: getFlightMetrics is not a function
+ ❯ src/services/flights.service.test.ts:89:18
+     87|     const controller = new AbortController();
+     88|
+     89|     await expect(getFlightMetrics('abc', controller.signal)).resolves.…
+       |                  ^
+     90|
+     91|     const [url, init] = fetchMock.mock.calls[0];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/services/flights.service.test.ts > getFlightMetrics > encodes the id in the path
+TypeError: getFlightMetrics is not a function
+ ❯ src/services/flights.service.test.ts:102:11
+    100|       .mockResolvedValue({ ok: true, status: 200, headers: new Headers…
+    101|     vi.stubGlobal('fetch', fetchMock);
+    102|     await getFlightMetrics('../health');
+       |           ^
+    103|     expect(fetchMock.mock.calls[0][0]).toBe(
+    104|       'http://localhost:3000/api/flights/..%2Fhealth/metrics',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView > links from its header to the live occupancy dashboard of the flight
+TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Ver ocupación en vivo"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Elige tus asientos":
+  [36m<h1[39m
+    [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"[39m
+    [33mdata-testid[39m=[32m"flight-summary"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<header[39m
+  [33mclass[39m=[32m"flex flex-col gap-2"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center gap-2.5"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"inline-block shrink-0 bg-current h-7 w-7 text-sw-red"[39m
+      [33mdata-testid[39m=[32m"icon-seat"[39m
+      [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M7%2013V6a3%203%200%200%201%203-3h4a3%203%200%200%201%203%203v7'/%3e%3cpath%20d='M4%2011v4a3%203%200%200%200%203%203h10a3%203%200%200%200%203-3v-4'/%3e%3cpath%20d='M7%2013h10'/%3e%3cpath%20d='M8%2018v3M16%2018v3'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+    [36m/>[39m
+    [36m<h1[39m
+      [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+    [36m>[39m
+      [0mElige tus asientos[0m
+    [36m</h1>[39m
+  [36m</div>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"[39m
+    [33mdata-testid[39m=[32m"flight-summary"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"[39m
+    [36m>[39m
+      [0mA tiempo[0m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+    [36m>[39m
+      [0mSK013-1215[0m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+    [36m>[39m
+      [0mBOG[0m
+      [0m → [0m
+      [0mMDE[0m
+    [36m</span>[39m
+    [36m<span>[39m
+      [0mmar, 15 de dic[0m
+      [0m · [0m
+      [0m19:45[0m
+      [0m (hora Colombia)[0m
+    [36m</span>[39m
+    [36m<span>[39m
+      [0mTarifa base[0m
+      [0m [0m
+      [36m<span[39m
+        [33mclass[39m=[32m"font-heading font-bold text-sw-red"[39m
+      [36m>[39m
+        [0m$ 276.000[0m
+      [36m</span>[39m
+    [36m</span>[39m
+  [36m</p>[39m
+[36m</header>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/seats/SeatMapView.test.tsx:130:27
+    128|     const heading = await screen.findByRole('heading', { name: 'Elige …
+    129|     const header = heading.closest('header')!;
+    130|     expect(within(header).getByRole('link', { name: 'Ver ocupación en …
+       |                           ^
+    131|       'href',
+    132|       `/flights/${FLIGHT_ID}/dashboard`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > SCHEDULED with 115 seats links to its occupancy dashboard
+TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Ver ocupación"
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+    [33mdata-testid[39m=[32m"departure-time"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+    [33mdata-testid[39m=[32m"flight-price"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Seleccionar":
+  [36m<button[39m
+    [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  [36m<img[39m
+    [33malt[39m=[32m""[39m
+    [33mclass[39m=[32m"h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"[39m
+    [33msrc[39m=[32m"/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<article[39m
+  [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+  [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-center gap-3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+          [33mdata-testid[39m=[32m"departure-time"[39m
+        [36m>[39m
+          [0m06:00[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mBOG[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0m55 min[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+        [36m/>[39m
+        [36m<span>[39m
+          [0mDirecto[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+        [36m>[39m
+          [0m06:55[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mMDE[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-border bg-sw-ivory text-sw-charcoal"[39m
+      [36m>[39m
+        [0mA tiempo[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+      [36m>[39m
+        [0mSK101-1220[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mHora local (Colombia)[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0m115 cupos disponibles[0m
+      [36m</span>[39m
+    [36m</p>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sm:text-right"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+      [36m>[39m
+        [0mTarifa desde[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+        [33mdata-testid[39m=[32m"flight-price"[39m
+      [36m>[39m
+        [0m$ 250.000[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<img[39m
+        [33malt[39m=[32m""[39m
+        [33mclass[39m=[32m"h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"[39m
+        [33msrc[39m=[32m"/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"[39m
+      [36m/>[39m
+      [0mSeleccionar[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</article>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/FlightCard.test.tsx:107:27
+    105|       renderCard(<FlightCard flight={{ ...flight, status, availableSea…
+    106|       const card = screen.getByRole('article', { name: 'Vuelo SK101-12…
+    107|       expect(within(card).getByRole('link', { name: 'Ver ocupación' })…
+       |                           ^
+    108|         'href',
+    109|         `/flights/${flight.id}/dashboard`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > DELAYED with 115 seats links to its occupancy dashboard
+TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Ver ocupación"
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+    [33mdata-testid[39m=[32m"departure-time"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+    [33mdata-testid[39m=[32m"flight-price"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Seleccionar":
+  [36m<button[39m
+    [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  presentation:
+
+  Name "":
+  [36m<img[39m
+    [33malt[39m=[32m""[39m
+    [33mclass[39m=[32m"h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"[39m
+    [33msrc[39m=[32m"/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<article[39m
+  [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+  [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-center gap-3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+          [33mdata-testid[39m=[32m"departure-time"[39m
+        [36m>[39m
+          [0m06:00[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mBOG[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0m55 min[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+        [36m/>[39m
+        [36m<span>[39m
+          [0mDirecto[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+        [36m>[39m
+          [0m06:55[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mMDE[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-peach bg-sw-peach text-sw-charcoal"[39m
+      [36m>[39m
+        [0mRetrasado[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+      [36m>[39m
+        [0mSK101-1220[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mHora local (Colombia)[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0m115 cupos disponibles[0m
+      [36m</span>[39m
+    [36m</p>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sm:text-right"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+      [36m>[39m
+        [0mTarifa desde[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+        [33mdata-testid[39m=[32m"flight-price"[39m
+      [36m>[39m
+        [0m$ 250.000[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<img[39m
+        [33malt[39m=[32m""[39m
+        [33mclass[39m=[32m"h-6 w-6 shrink-0 object-contain brightness-0 invert group-disabled:hidden"[39m
+        [33msrc[39m=[32m"/@fs/C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/docs/brand/icons/easy-booking.png"[39m
+      [36m/>[39m
+      [0mSeleccionar[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</article>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/FlightCard.test.tsx:107:27
+    105|       renderCard(<FlightCard flight={{ ...flight, status, availableSea…
+    106|       const card = screen.getByRole('article', { name: 'Vuelo SK101-12…
+    107|       expect(within(card).getByRole('link', { name: 'Ver ocupación' })…
+       |                           ^
+    108|         'href',
+    109|         `/flights/${flight.id}/dashboard`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > SOLD_OUT with 115 seats links to its occupancy dashboard
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > SCHEDULED with 0 seats links to its occupancy dashboard
+TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Ver ocupación"
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+    [33mdata-testid[39m=[32m"departure-time"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+    [33mdata-testid[39m=[32m"flight-price"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Sin cupos":
+  [36m<button[39m
+    [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<article[39m
+  [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+  [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-center gap-3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+          [33mdata-testid[39m=[32m"departure-time"[39m
+        [36m>[39m
+          [0m06:00[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mBOG[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0m55 min[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+        [36m/>[39m
+        [36m<span>[39m
+          [0mDirecto[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+        [36m>[39m
+          [0m06:55[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mMDE[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-red bg-sw-white text-sw-red"[39m
+      [36m>[39m
+        [0mAgotado[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+      [36m>[39m
+        [0mSK101-1220[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mHora local (Colombia)[0m
+      [36m</span>[39m
+    [36m</p>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sm:text-right"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+      [36m>[39m
+        [0mTarifa desde[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+        [33mdata-testid[39m=[32m"flight-price"[39m
+      [36m>[39m
+        [0m$ 250.000[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mSin cupos[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</article>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/FlightCard.test.tsx:107:27
+    105|       renderCard(<FlightCard flight={{ ...flight, status, availableSea…
+    106|       const card = screen.getByRole('article', { name: 'Vuelo SK101-12…
+    107|       expect(within(card).getByRole('link', { name: 'Ver ocupación' })…
+       |                           ^
+    108|         'href',
+    109|         `/flights/${flight.id}/dashboard`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/views/flights/components/FlightCard.test.tsx > FlightCard > CANCELLED with 115 seats links to its occupancy dashboard
+TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Ver ocupación"
+
+Here are the accessible roles:
+
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+    [33mdata-testid[39m=[32m"departure-time"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+    [33mdata-testid[39m=[32m"flight-price"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Vuelo cancelado":
+  [36m<button[39m
+    [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<article[39m
+  [33maria-label[39m=[32m"Vuelo SK101-1220"[39m
+  [33mclass[39m=[32m"flex flex-col gap-4 rounded-sw-md border bg-sw-white p-4 shadow-sw-card transition-[border-color,box-shadow] duration-500 sm:flex-row sm:items-center sm:justify-between border-sw-border ring-0"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex flex-1 flex-col gap-2"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-center gap-3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+          [33mdata-testid[39m=[32m"departure-time"[39m
+        [36m>[39m
+          [0m06:00[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mBOG[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-1 flex-col items-center px-2 text-xs text-sw-muted"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0m55 min[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"my-1 h-px w-full bg-sw-peach"[39m
+        [36m/>[39m
+        [36m<span>[39m
+          [0mDirecto[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"w-20 shrink-0 text-center"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"font-heading text-2xl font-bold tabular-nums"[39m
+        [36m>[39m
+          [0m06:55[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-medium text-sw-muted"[39m
+        [36m>[39m
+          [0mMDE[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-sw-muted"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-red bg-sw-red text-sw-white"[39m
+      [36m>[39m
+        [0mCancelado[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+      [36m>[39m
+        [0mSK101-1220[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mHora local (Colombia)[0m
+      [36m</span>[39m
+    [36m</p>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center justify-between gap-4 border-t border-sw-border pt-3 sm:w-56 sm:shrink-0 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sm:text-right"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-xs text-sw-muted"[39m
+      [36m>[39m
+        [0mTarifa desde[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"font-heading text-xl font-bold text-sw-red"[39m
+        [33mdata-testid[39m=[32m"flight-price"[39m
+      [36m>[39m
+        [0m$ 250.000[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none "[39m
+      [33mdisabled[39m=[32m""[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mVuelo cancelado[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</article>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/flights/components/FlightCard.test.tsx:107:27
+    105|       renderCard(<FlightCard flight={{ ...flight, status, availableSea…
+    106|       const card = screen.getByRole('article', { name: 'Vuelo SK101-12…
+    107|       expect(within(card).getByRole('link', { name: 'Ver ocupación' })…
+       |                           ^
+    108|         'href',
+    109|         `/flights/${flight.id}/dashboard`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  9 failed | 88 passed (97)
+   Start at  23:48:56
+   Duration  16.38s (environment 43%, tests 33%, setup 15%, import 5%, transform 3%, worker 1%)
+

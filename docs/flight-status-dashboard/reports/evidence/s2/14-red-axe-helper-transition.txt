@@ -1,0 +1,44 @@
+[WebServer] (node:27284) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+  ✘  1 [chrome] › e2e\axe-helper.spec.ts:6:1 › the axe audit waits for running transitions instead of measuring mid-fade (3.2s)
+
+
+  1) [chrome] › e2e\axe-helper.spec.ts:6:1 › the axe audit waits for running transitions instead of measuring mid-fade 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast: button",
+    + ]
+
+       at support\axe.ts:7
+
+       5 | export async function expectNoAxeViolations(page: Page): Promise<void> {
+       6 |   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    >  7 |   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+         |                                                                                         ^
+       8 | }
+       9 |
+      10 | /** WCAG 2.4.11: `field` is fully inside the viewport and above the sticky bar `cover`. */
+        at expectNoAxeViolations (C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\support\axe.ts:7:89)
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\axe-helper.spec.ts:27:3
+
+    Error Context: test-results\axe-helper-the-axe-audit-w-77163-stead-of-measuring-mid-fade-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\axe-helper-the-axe-audit-w-77163-stead-of-measuring-mid-fade-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\axe-helper-the-axe-audit-w-77163-stead-of-measuring-mid-fade-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chrome] › e2e\axe-helper.spec.ts:6:1 › the axe audit waits for running transitions instead of measuring mid-fade 

@@ -1,0 +1,17 @@
+[WebServer] (node:2868) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+  ✓   1 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (12.0s)
+  ✓   2 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (10.5s)
+  ✓   3 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (10.3s)
+  ✓   4 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (12.0s)
+  ✓   5 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (10.9s)
+  ✓   6 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (10.6s)
+  ✓   7 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (10.4s)
+  ✓   8 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (10.1s)
+  ✓   9 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (10.3s)
+  ✓  10 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (10.2s)
+
+  10 passed (2.7m)

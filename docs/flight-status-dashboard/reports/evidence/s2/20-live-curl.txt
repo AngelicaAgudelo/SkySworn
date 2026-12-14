@@ -1,0 +1,38 @@
+== frontend container rebuilt; bundle contains the dashboard: assets/index-C_20rTlM.js
+== flight SK012-1215 3cdc34fd-dc36-4109-9c27-1c5b28cd6f97, live lock session b6dce5cf-a26b-46d6-aae4-2a57847b668d
+== lock b4bdc3eb-f3bc-402e-b47d-27fffde9a8c7: 200
+== lock 05d135ff-fff5-4f37-8d05-33131fe6463f: 200
+== GET /metrics (summary, byCabin, flight)
+{
+ "flight": {
+  "id": "3cdc34fd-dc36-4109-9c27-1c5b28cd6f97",
+  "flightNumber": "SK012-1215",
+  "origin": "BOG",
+  "destination": "MDE",
+  "departureTime": "2026-12-15T15:30:00.000Z",
+  "arrivalTime": "2026-12-15T16:25:00.000Z",
+  "status": "SCHEDULED"
+ },
+ "summary": {
+  "total": 120,
+  "available": 82,
+  "locked": 2,
+  "booked": 36,
+  "occupancyRate": 30,
+  "activeDemandRate": 31.7
+ },
+ "byCabin": {
+  "BUSINESS": {
+   "total": 18,
+   "available": 10,
+   "locked": 2,
+   "booked": 6
+  },
+  "ECONOMY": {
+   "total": 102,
+   "available": 72,
+   "locked": 0,
+   "booked": 30
+  }
+ }
+}
