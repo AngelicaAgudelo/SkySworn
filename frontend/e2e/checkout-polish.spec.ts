@@ -126,20 +126,19 @@ test.describe('checkout and ticket polish (HU3 S5)', () => {
       expect(patch.ok()).toBe(true);
       const toast = page.getByTestId('toast-region').getByText(/ahora está Retrasado$/);
       await expect(toast).toBeVisible();
+      // The toast closes after 4 s: measure it and every card in one synchronous read, before
+      // anything slow (a screenshot) can let it disappear and leave a locator waiting forever.
+      const covered = await toast.evaluate((element) => {
+        const t = element.getBoundingClientRect();
+        return [...document.querySelectorAll('article')]
+          .filter((card) => {
+            const c = card.getBoundingClientRect();
+            return t.left < c.right && c.left < t.right && t.top < c.bottom && c.top < t.bottom;
+          })
+          .map((card) => card.getAttribute('aria-label'));
+      });
       await page.screenshot({ path: test.info().outputPath('list-toast-1280x900.png') });
-
-      const toastBox = await toast.boundingBox();
-      expect(toastBox).not.toBeNull();
-      for (const card of await page.getByRole('article').all()) {
-        const box = await card.boundingBox();
-        if (!box) continue;
-        const overlaps =
-          toastBox!.x < box.x + box.width &&
-          box.x < toastBox!.x + toastBox!.width &&
-          toastBox!.y < box.y + box.height &&
-          box.y < toastBox!.y + toastBox!.height;
-        expect(overlaps, `toast over ${await card.getAttribute('aria-label')}`).toBe(false);
-      }
+      expect(covered).toEqual([]);
     } finally {
       await request.patch(`${E2E_API_URL}/flights/${changed.id}/status`, {
         data: { status: 'SCHEDULED' },

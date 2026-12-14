@@ -1,0 +1,85 @@
+
+> skysworn@0.1.0 test:e2e:web
+> npm run test:e2e -w frontend --workers=1
+
+npm warn Unknown cli config "--workers". This will stop working in the next major version of npm.
+
+> @skysworn/frontend@0.1.0 test:e2e
+> playwright test
+
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:27408) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] npm warn Unknown env config "workers". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+Running 37 tests using 1 worker
+
+  ✓   1 [chrome] › e2e\booking-realtime.spec.ts:26:3 › real-time purchase (HU3 S4 and the spec §9 two-tab scenario of S5) › tab A searches, locks 2 seats, adds bags, pays and keeps the PNR after F5; tab B sees both seats BOOKED live (8.2s)
+  ✓   2 [chrome] › e2e\booking-realtime.spec.ts:93:3 › real-time purchase (HU3 S4 and the spec §9 two-tab scenario of S5) › buying the last 4 seats sells the flight out: the list and the seat map learn it live (9.0s)
+  ✓   3 [chrome] › e2e\booking.spec.ts:8:3 › purchase and digital ticket (HU3 S2) › locks → checkout with 1 bag → pays with 4242… → ticket with PNR → F5 keeps it → seats BOOKED (25.3s)
+  ✓   4 [chrome] › e2e\checkout-polish.spec.ts:15:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (10.2s)
+  ✓   5 [chrome] › e2e\checkout-polish.spec.ts:106:3 › checkout and ticket polish (HU3 S5) › at 1280 × 900 the status toast of the flight list covers no flight card (3.3s)
+  ✓   6 [chrome] › e2e\checkout.spec.ts:32:3 › checkout (HU3 S1) › locks 2 of 2 → "Continuar al pago" → 2 passenger cards, baggage and a live total that survive F5 (2.8s)
+  ✓   7 [chrome] › e2e\checkout.spec.ts:84:3 › checkout (HU3 S1) › a tab without locks on the flight gets the empty state and goes back to the map (2.2s)
+  ✓   8 [chrome] › e2e\one-way.spec.ts:10:3 › one-way search › shows skeletons while loading, then the sorted outbound flights (2.4s)
+  ✓   9 [chrome] › e2e\one-way.spec.ts:36:3 › one-way search › swaps origin and destination and searches the reverse route (2.9s)
+  ✓  10 [chrome] › e2e\one-way.spec.ts:49:3 › one-way search › suggests another date or the reverse route when nothing is found (1.9s)
+  ✓  11 [chrome] › e2e\one-way.spec.ts:58:3 › one-way search › has no WCAG 2 A/AA violations on the results page (2.5s)
+  ✓  12 [chrome] › e2e\one-way.spec.ts:65:3 › one-way search › stays usable at 640 px wide, the width of two windows side by side (1.9s)
+  ✓  13 [chrome] › e2e\passengers.spec.ts:18:3 › passengers › the stepper stays between 1 and 6 (3.0s)
+  ✓  14 [chrome] › e2e\passengers.spec.ts:28:3 › passengers › raising the stepper after a search re-runs it: the almost full flight leaves and the seat map opens for the new count (3.4s)
+  ✓  15 [chrome] › e2e\passengers.spec.ts:60:3 › passengers › "Seleccionar" opens the seat map of that flight with the passengers (2.5s)
+  ✓  16 [chrome] › e2e\passengers.spec.ts:76:3 › passengers › "Seleccionar" on a return flight opens its own seat map (1.9s)
+  ✓  17 [chrome] › e2e\passengers.spec.ts:94:3 › passengers › a malformed passengers count in the URL falls back to 1 (2.6s)
+  ✓  18 [chrome] › e2e\passengers.spec.ts:108:3 › passengers › the stepper controls sit centered in their box at 625, 800 and 1366 px (4.5s)
+  ✓  19 [chrome] › e2e\passengers.spec.ts:136:3 › passengers › the search bar has no WCAG 2 A/AA violations and fits 625, 800 and 1280 px (5.9s)
+  ✓  20 [chrome] › e2e\realtime.spec.ts:26:1 › a status change in one tab updates the other tab live, without reloading (16.4s)
+  ✓  21 [chrome] › e2e\round-trip.spec.ts:9:3 › round-trip search › shows the outbound and inbound flights in separate sections (3.5s)
+  ✓  22 [chrome] › e2e\round-trip.spec.ts:25:3 › round-trip search › blocks return dates before the departure (1.7s)
+  ✓  23 [chrome] › e2e\round-trip.spec.ts:38:3 › round-trip search › going back to one-way hides the return date and searches one leg (9.1s)
+  ✓  24 [chrome] › e2e\seat-lock.spec.ts:27:3 › seat locking › locks 2 of 2 seats, enables "Continuar al pago" and keeps them as mine after F5 (8.9s)
+  ✓  25 [chrome] › e2e\seat-lock.spec.ts:72:3 › seat locking › another tab sees the seat as locked and its click gets the collision toast (3.4s)
+  ✓  26 [chrome] › e2e\seat-lock.spec.ts:100:3 › seat locking › releases one seat with ×, another with a click, then the rest with "Liberar todos" (6.0s)
+  ✓  27 [chrome] › e2e\seat-map.spec.ts:30:3 › seat map (read only) › shows the legend, the cabin with its aisle and the seeded BOOKED seats (4.5s)
+  ✓  28 [chrome] › e2e\seat-map.spec.ts:60:3 › seat map (read only) › has no WCAG 2 A/AA violations (3.3s)
+  ✓  29 [chrome] › e2e\seat-map.spec.ts:65:3 › seat map (read only) › fits 625 px wide, the width of two windows side by side (5.5s)
+  ✓  30 [chrome] › e2e\seat-map.spec.ts:75:3 › seat map (read only) › answers an unknown flight with a way back to the search (1.0s)
+  ✓  31 [chrome] › e2e\seat-polish.spec.ts:37:3 › seat map polish and accessibility (S7) › keeps "Tu selección" accessible without scrolling at 625 px and 640 px and renders the seat icon (2.0s)
+  ✓  32 [chrome] › e2e\seat-polish.spec.ts:81:3 › seat map polish and accessibility (S7) › differentiates available seat hover from blocked-by-other peach fill (4.0s)
+  ✓  33 [chrome] › e2e\seat-polish.spec.ts:127:3 › seat map polish and accessibility (S7) › passes keyboard navigation, visible focus and axe WCAG 2 A/AA with own seats at 1280 px and 640 px (7.4s)
+  ✓  34 [chrome] › e2e\seat-realtime.spec.ts:38:3 › realtime seat map › locks and releases in tab A show up live in tab B and in the flight list of tab C (6.2s)
+  ✓  35 [chrome] › e2e\seat-realtime.spec.ts:100:3 › realtime seat map › a cancellation while tab B is on the map blocks it live and offers the way back (2.7s)
+  ✓  36 [chrome-short-ttl] › e2e\hu2-full-flow.spec.ts:32:1 › full HU2 flow in two side-by-side tabs: passengers -> map -> multi-lock -> live sync -> manual release -> TTL expiry (12.8s)
+  ✘  37 [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs (30.0s)
+
+
+  1) [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs 
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\seat-expiry-a-lock-that-ru-8c460--is-free-again-in-both-tabs-chrome-short-ttl\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\seat-expiry-a-lock-that-ru-8c460--is-free-again-in-both-tabs-chrome-short-ttl\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\seat-expiry-a-lock-that-ru-8c460--is-free-again-in-both-tabs-chrome-short-ttl\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chrome-short-ttl] › e2e\seat-expiry.spec.ts:51:1 › a lock that runs out counts down to 00:00 in red and the seat is free again in both tabs 
+  36 passed (4.7m)
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error workspace @skysworn/frontend@0.1.0
+npm error location C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend
+npm error command failed
+npm error command C:\Windows\system32\cmd.exe /d /s /c playwright test
+exit 1

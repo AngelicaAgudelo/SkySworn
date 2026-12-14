@@ -1,6 +1,6 @@
 # Plan de implementación: HU3, confirmación y procesamiento de la reserva
 
-> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13), **S3 cerrada** (2026-12-13), **S4 cerrada** (2026-12-13) y S5 **⏳ pendiente de ejecución**.
+> Fuente: `docs/booking-confirmation/spec.md` (no se modifica). Plan acordado con grilling y **aprobado el 2026-12-13**: etapas S0 a S5, decisiones Q1 a Q13 y supuestos A1 a A10. Los 6 checklists están aprobados; **S0 cerrada** (2026-12-13), **S1 cerrada** (2026-12-13), **S2 cerrada** (2026-12-13), **S3 cerrada** (2026-12-13), **S4 cerrada** (2026-12-13) y **S5 ejecutada** (2026-12-13, ver `reports/slice-05-report.md`; pendiente de revisión humana).
 
 ## 0. Contexto
 La HU3 se construye sobre el monorepo de HU1 y HU2:
@@ -347,14 +347,14 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | Docker desde cero | stack sano, migraciones aplicadas y demo funcional |
 | Gate común | en verde |
 
-### Checklist de completitud S5 = DoD del spec — aprobado (2026-12-13), ⏳ pendiente de ejecución
-- [ ] Migraciones de `bookings` y `booking_items` aplicadas limpiamente desde `docker compose down -v && docker compose up --build -d --wait`
-- [ ] `POST /api/bookings` y `GET /api/bookings/:pnrCode` verificados con todos sus códigos HTTP, la idempotencia, el control de propiedad y el cálculo de precios en el servidor
-- [ ] `<BrandIcon name="luggage"/>` integrado en el checkout y el boleto; `npm run check:hex` = 0
-- [ ] Transición permanente a BOOKED y sincronización en vivo (`seat.booked` + `flight.availability_changed`) verificadas en dos pestañas
-- [ ] Cobertura ≥ 80 % en `backend/src/bookings`, `shared` y las vistas nuevas; `typecheck`, `lint`, `format:check`, `build`, `test:cov`, `test:e2e`, `test:e2e:web` y axe en verde; commits y comentarios en inglés
-- [ ] Documentación final (`architecture.md`, `README.md`, `ia.md`, `plan.md`) y reporte S5 con la matriz del DoD
-- [ ] Commit y push en `feat/hu3-booking-confirmation` (el PR lo abre manualmente la persona responsable del repositorio)
+### Checklist de completitud S5 = DoD del spec — aprobado (2026-12-13, con P1 a P7 y las cuatro propuestas de UX), ✅ ejecutado (2026-12-13, ver `reports/slice-05-report.md`; pendiente de revisión humana)
+- [x] Migraciones de `bookings` y `booking_items` aplicadas limpiamente desde `docker compose down -v && docker compose up --build -d --wait`
+- [x] `POST /api/bookings` y `GET /api/bookings/:pnrCode` verificados con todos sus códigos HTTP, la idempotencia, el control de propiedad y el cálculo de precios en el servidor
+- [x] `<BrandIcon name="luggage"/>` integrado en el checkout y el boleto; `npm run check:hex` = 0
+- [x] Transición permanente a BOOKED y sincronización en vivo (`seat.booked` + `flight.availability_changed`) verificadas en dos pestañas
+- [x] Cobertura ≥ 80 % en `backend/src/bookings`, `shared` y las vistas nuevas; `typecheck`, `lint`, `format:check`, `build`, `test:cov`, `test:e2e`, `test:e2e:web` y axe en verde; commits y comentarios en inglés
+- [x] Documentación final (`architecture.md`, `README.md`, `ia.md`, `plan.md`) y reporte S5 con la matriz del DoD
+- [x] Commit y push en `feat/hu3-booking-confirmation` (el PR lo abre manualmente la persona responsable del repositorio)
 
 ---
 
@@ -365,10 +365,10 @@ S3 y S4 podrían avanzar en paralelo una vez cerrada S2, pero S4 necesita las re
 | Se usa TypeORM en lugar de Prisma (desviación de nombres y herramienta respecto al spec) | Q1 | Baja |
 | El `sessionId` es un secreto portador en `sessionStorage`: el boleto solo se recupera desde la misma pestaña (por diseño del spec, sin cuentas) | Spec §1 | Media |
 | La misma `idempotency-key` con un body distinto devuelve la reserva existente, sin detectar el cambio | Q2 | Baja |
-| En pantallas angostas, el contador y el resumen de compra no quedan a la vista al bajar por el formulario del checkout (T5.1) | S1 | Media |
-| "Confirmar y pagar" deshabilitado no dice qué falta; los errores aparecen al salir de cada campo | S1 | Baja (S5) |
-| El mapa de un vuelo agotado solo muestra la insignia "Agotado", sin un aviso como el de cancelación | S4 | Baja (S5) |
-| El toast de la lista de vuelos aparece sobre la última tarjeta, a media altura en pantallas de 900 px | S4 (HU1) | Baja (S5) |
+| ~~En pantallas angostas, el contador y el resumen de compra no quedan a la vista al bajar por el formulario del checkout (T5.1)~~ Cerrada en S5: resumen fijo al pie en `< lg`, con el contador | S1 | Media |
+| ~~"Confirmar y pagar" deshabilitado no dice qué falta~~ Cerrada en S5: "Faltan N datos" con `aria-describedby`, muestra los errores y enfoca el primer campo | S1 | Baja (S5) |
+| ~~El mapa de un vuelo agotado solo muestra la insignia "Agotado", sin un aviso como el de cancelación~~ Cerrada en S5 | S4 | Baja (S5) |
+| ~~El toast de la lista de vuelos aparece sobre la última tarjeta, a media altura en pantallas de 900 px~~ Cerrada en S5: el toast va en la franja del encabezado | S4 (HU1) | Baja (S5) |
 | Si falla la limpieza post-commit en Redis, el cupo publicado queda por debajo del real hasta el TTL (K5) | S4 | Baja |
 | Heredadas de HU2: SCAN por vuelo, sin control de orden de los eventos, PATCH del simulador sin autenticación | HU2 §4 | Baja / Alta en producción |
 

@@ -3,6 +3,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { apiLogStdio } from './api-log.ts';
 import { E2E_API_ENV, E2E_DATABASE } from './env.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -34,7 +35,7 @@ run(['exec', '-w', 'backend', '--', 'tsc', '-p', 'tsconfig.build.json', '--outDi
 const api = spawn(process.execPath, ['backend/dist-e2e/main.js'], {
   cwd: root,
   env,
-  stdio: 'inherit',
+  stdio: apiLogStdio('api'),
 });
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => api.kill(signal));
 api.on('exit', (code) => process.exit(code ?? 0));
