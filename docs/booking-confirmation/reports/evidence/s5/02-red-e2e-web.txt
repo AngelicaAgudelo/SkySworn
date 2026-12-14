@@ -1,0 +1,111 @@
+[WebServer] (node:27688) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[WebServer] (Use `node --trace-deprecation ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+  ✓  1 [chrome] › e2e\booking-realtime.spec.ts:26:3 › real-time purchase (HU3 S4 and the spec §9 two-tab scenario of S5) › tab A searches, locks 2 seats, adds bags, pays and keeps the PNR after F5; tab B sees both seats BOOKED live (9.0s)
+  ✘  2 [chrome] › e2e\booking-realtime.spec.ts:93:3 › real-time purchase (HU3 S4 and the spec §9 two-tab scenario of S5) › buying the last 4 seats sells the flight out: the list and the seat map learn it live (11.4s)
+  ✘  3 [chrome] › e2e\checkout-polish.spec.ts:30:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px (8.1s)
+  ✘  4 [chrome] › e2e\checkout-polish.spec.ts:120:3 › checkout and ticket polish (HU3 S5) › at 1280 × 900 the status toast of the flight list covers no flight card (4.0s)
+
+
+  1) [chrome] › e2e\booking-realtime.spec.ts:93:3 › real-time purchase (HU3 S4 and the spec §9 two-tab scenario of S5) › buying the last 4 seats sells the flight out: the list and the seat map learn it live 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "Este vuelo está agotado. Ya no quedan asientos disponibles."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('alert')
+
+
+      132 |     );
+      133 |     await expect(map.getByTestId('flight-summary').getByText('Agotado')).toBeVisible();
+    > 134 |     await expect(map.getByRole('alert')).toContainText(
+          |                                          ^
+      135 |       'Este vuelo está agotado. Ya no quedan asientos disponibles.',
+      136 |     );
+      137 |     for (const seat of seats) {
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\booking-realtime.spec.ts:134:42
+
+    Error Context: test-results\booking-realtime-real-time-05a38--the-seat-map-learn-it-live-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\booking-realtime-real-time-05a38--the-seat-map-learn-it-live-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\booking-realtime-real-time-05a38--the-seat-map-learn-it-live-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chrome] › e2e\checkout-polish.spec.ts:30:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Resumen de compra' }).getByRole('button', { name: 'Faltan 9 datos' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Resumen de compra' }).getByRole('button', { name: 'Faltan 9 datos' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Resumen de compra' }).getByRole('button', { name: 'Faltan 9 datos' })
+
+
+      45 |     await expect(payButton(page)).toBeDisabled();
+      46 |     const hint = summary(page).getByRole('button', { name: 'Faltan 9 datos' });
+    > 47 |     await expect(hint).toBeVisible();
+         |                        ^
+      48 |     await expect(payButton(page)).toHaveAccessibleDescription('Faltan 9 datos');
+      49 |     await expect(summary(page).getByRole('timer')).toBeVisible();
+      50 |     await expectNoAxeViolations(page);
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\checkout-polish.spec.ts:47:24
+
+    Error Context: test-results\checkout-polish-checkout-a-cc99d-e-ticket-at-1280-and-640-px-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\checkout-polish-checkout-a-cc99d-e-ticket-at-1280-and-640-px-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\checkout-polish-checkout-a-cc99d-e-ticket-at-1280-and-640-px-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chrome] › e2e\checkout-polish.spec.ts:120:3 › checkout and ticket polish (HU3 S5) › at 1280 × 900 the status toast of the flight list covers no flight card 
+
+    Error: toast over Vuelo SK024-1218
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      153 |           toastBox!.y < box.y + box.height &&
+      154 |           box.y < toastBox!.y + toastBox!.height;
+    > 155 |         expect(overlaps, `toast over ${await card.getAttribute('aria-label')}`).toBe(false);
+          |                                                                                 ^
+      156 |       }
+      157 |     } finally {
+      158 |       await request.patch(`${E2E_API_URL}/flights/${changed.id}/status`, {
+        at C:\Users\juanj\Escritorio\reto_tecnico\SkySworn\frontend\e2e\checkout-polish.spec.ts:155:81
+
+    Error Context: test-results\checkout-polish-checkout-a-5a016--list-covers-no-flight-card-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\checkout-polish-checkout-a-5a016--list-covers-no-flight-card-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\checkout-polish-checkout-a-5a016--list-covers-no-flight-card-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [chrome] › e2e\booking-realtime.spec.ts:93:3 › real-time purchase (HU3 S4 and the spec §9 two-tab scenario of S5) › buying the last 4 seats sells the flight out: the list and the seat map learn it live 
+    [chrome] › e2e\checkout-polish.spec.ts:30:3 › checkout and ticket polish (HU3 S5) › summary in view at 640 px, missing-field hint, visible focus and axe WCAG 2 A/AA on the checkout and the ticket at 1280 and 640 px 
+    [chrome] › e2e\checkout-polish.spec.ts:120:3 › checkout and ticket polish (HU3 S5) › at 1280 × 900 the status toast of the flight list covers no flight card 
+  1 passed (1.4m)
+exit 1

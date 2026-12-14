@@ -15,6 +15,8 @@ export interface PaymentFormProps {
   now: Date;
   /** Errors the API returned; shown until the next edit. */
   serverErrors?: PaymentFieldErrors;
+  /** Show every error now, touched or not. */
+  revealErrors?: boolean;
   onContactEmailChange: (contactEmail: string) => void;
   onPaymentChange: (payment: PaymentInput) => void;
 }
@@ -24,11 +26,12 @@ export function PaymentForm({
   payment,
   now,
   serverErrors = {},
+  revealErrors = false,
   onContactEmailChange,
   onPaymentChange,
 }: PaymentFormProps) {
   const titleId = useId();
-  const { touch, shown } = useTouched<Field>();
+  const { touch, shown } = useTouched<Field>(revealErrors);
   const errors = paymentErrors(payment, now);
   const update = (changes: Partial<PaymentInput>) => onPaymentChange({ ...payment, ...changes });
 

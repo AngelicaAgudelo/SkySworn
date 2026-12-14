@@ -929,6 +929,27 @@ describe('SeatMapView — realtime', () => {
       await expectLockedDown();
     });
   });
+
+  describe('sold-out flight (HU3 S5)', () => {
+    const SOLD_OUT_MESSAGE = 'Este vuelo está agotado. Ya no quedan asientos disponibles.';
+
+    it('a flight sold out live says so and offers the way back to the search', async () => {
+      await openMap();
+
+      sendStatus(FlightStatus.SOLD_OUT);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(SOLD_OUT_MESSAGE);
+      await userEvent.click(within(alert).getByRole('link', { name: 'Volver a la búsqueda' }));
+      expect(screen.getByText('Búsqueda')).toBeInTheDocument();
+    });
+
+    it('a map that loads already sold out shows the same notice', async () => {
+      await openMap('?passengers=1', {}, { status: FlightStatus.SOLD_OUT });
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(SOLD_OUT_MESSAGE);
+    });
+  });
 });
 
 describe('SeatMapView — lock expiry and countdown (S6)', () => {

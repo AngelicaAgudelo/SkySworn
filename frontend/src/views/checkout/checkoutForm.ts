@@ -63,20 +63,22 @@ export function checkoutTotals(
   };
 }
 
-/** Every passenger, the contact email and the card pass the shared rules (Q7, Q8). */
-export function isCheckoutComplete(
+/** Fields that do not pass the shared rules yet (Q7, Q8); 0 means the checkout can be paid. */
+export function missingFieldCount(
   seats: SeatDTO[],
   passengers: ReadonlyMap<string, PassengerDraft>,
   contactEmail: string,
   payment: PaymentInput,
   now: Date,
-): boolean {
-  const passengersValid = seats.every(
-    (seat) => Object.keys(passengerErrors(passengers.get(seat.id) ?? EMPTY_PASSENGER)).length === 0,
+): number {
+  const passengerFields = seats.reduce(
+    (sum, seat) =>
+      sum + Object.keys(passengerErrors(passengers.get(seat.id) ?? EMPTY_PASSENGER)).length,
+    0,
   );
   return (
-    passengersValid &&
-    contactEmailError(contactEmail) === null &&
-    Object.keys(paymentErrors(payment, now)).length === 0
+    passengerFields +
+    (contactEmailError(contactEmail) === null ? 0 : 1) +
+    Object.keys(paymentErrors(payment, now)).length
   );
 }

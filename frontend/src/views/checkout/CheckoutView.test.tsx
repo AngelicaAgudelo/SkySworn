@@ -348,6 +348,70 @@ describe('CheckoutView — simulated payment', () => {
   });
 });
 
+describe('CheckoutView — summary in view and missing fields (S5)', () => {
+  const missingHint = (text: string | RegExp = /^Falta/) =>
+    within(summary()).getByRole('button', { name: text });
+
+  it('the countdown lives in the purchase summary, the one landmark that stays in view', async () => {
+    await openCheckout();
+
+    expect(screen.getAllByRole('timer')).toHaveLength(1);
+    expect(within(summary()).getByRole('timer')).toBeInTheDocument();
+  });
+
+  it('a disabled "Confirmar y pagar" says how many fields are still missing', async () => {
+    await openCheckout();
+    expect(payButton()).toBeDisabled();
+    expect(payButton()).toHaveAccessibleDescription('Faltan 9 datos');
+
+    await fillPassenger('1A — Business', 'Ana Pérez', '1032456789');
+    expect(missingHint()).toHaveTextContent('Faltan 7 datos');
+
+    await fillPassenger('10C — Economy', 'Luis Gómez', 'AB12345');
+    await fillPayment();
+    await userEvent.clear(screen.getByLabelText('CVV'));
+    expect(missingHint()).toHaveTextContent('Falta 1 dato');
+    expect(payButton()).toHaveAccessibleDescription('Falta 1 dato');
+
+    await userEvent.type(screen.getByLabelText('CVV'), '123');
+    expect(payButton()).toBeEnabled();
+    expect(payButton()).not.toHaveAccessibleDescription();
+    expect(within(summary()).queryByRole('button', { name: /^Falta/ })).not.toBeInTheDocument();
+  });
+
+  it('the hint reveals every missing field and focuses the first one', async () => {
+    await openCheckout();
+    await fillPassenger('1A — Business', 'Ana Pérez', '1032456789');
+
+    await userEvent.click(missingHint('Faltan 7 datos'));
+
+    const firstMissing = within(card('10C — Economy')).getByLabelText('Nombre completo');
+    expect(firstMissing).toHaveFocus();
+    expect(firstMissing).toHaveAttribute('aria-invalid', 'true');
+    expect(firstMissing).toHaveAccessibleDescription();
+    for (const label of [
+      'Correo de contacto',
+      'Titular de la tarjeta',
+      'Número de tarjeta',
+      'Vencimiento (MM/AA)',
+      'CVV',
+    ]) {
+      expect(screen.getByLabelText(label)).toHaveAttribute('aria-invalid', 'true');
+    }
+    expect(within(card('1A — Business')).getByLabelText('Nombre completo')).toHaveAttribute(
+      'aria-invalid',
+      'false',
+    );
+  });
+
+  it('a cancelled flight shows its alert instead of the hint', async () => {
+    await openCheckout(undefined, { status: FlightStatus.CANCELLED });
+
+    expect(within(summary()).queryByRole('button', { name: /^Falta/ })).not.toBeInTheDocument();
+    expect(payButton()).not.toHaveAccessibleDescription();
+  });
+});
+
 describe('CheckoutView — losing the locks', () => {
   const T0 = Date.parse('2099-12-13T10:00:00.000Z');
 

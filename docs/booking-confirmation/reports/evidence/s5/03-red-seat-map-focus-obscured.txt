@@ -1,0 +1,6 @@
+npx playwright test e2e/seat-polish.spec.ts -g keyboard --workers=1 (before useStickyBottomClearance on SeatMapView)
+  ✘ seat-polish.spec.ts:127 › passes keyboard navigation, visible focus and axe WCAG 2 A/AA with own seats at 1280 px and 640 px
+    Error: expect(received).toBeLessThanOrEqual(expected)
+    Expected: <= 546   (top of the sticky "Tu selección" panel at 640 × 900)
+    Received:    580   (bottom of the seat button that has keyboard focus)
+  1 failed

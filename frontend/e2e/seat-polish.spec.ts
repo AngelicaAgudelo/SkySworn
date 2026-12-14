@@ -1,10 +1,9 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import type { FlightSearchResponseDTO } from '@skysworn/shared';
+import { expectNoAxeViolations, expectNotObscured } from './support/axe';
+import { openMap } from './support/booking';
 import { E2E_API_URL } from './support/env';
-import { dayFromToday, waitForSocketEvent } from './support/flights';
-
-const FLIGHT_JOIN = 'flight.join';
+import { dayFromToday } from './support/flights';
 
 /** Dedicated day on BOG → CLO so this suite does not collide with other locking specs. */
 async function flightIdForDay(request: APIRequestContext, offsetDays: number): Promise<string> {
@@ -22,13 +21,6 @@ async function flightIdForDay(request: APIRequestContext, offsetDays: number): P
   return outbound[0].id;
 }
 
-async function openMap(page: Page, flightId: string, passengers: number): Promise<void> {
-  const joined = waitForSocketEvent(page, FLIGHT_JOIN);
-  await page.goto(`/flights/${flightId}/seats?passengers=${passengers}`);
-  await expect(page.getByRole('heading', { name: 'Elige tus asientos' })).toBeVisible();
-  await joined;
-}
-
 async function availableSeatNames(page: Page, count: number): Promise<string[]> {
   const available = page.getByRole('button', { name: /, disponible$/ });
   await expect(available.first()).toBeVisible();
@@ -40,11 +32,6 @@ async function availableSeatNames(page: Page, count: number): Promise<string[]> 
 
 const seatButton = (page: Page, seat: string, state: string) =>
   page.getByRole('button', { name: `${seat}, ${state}` });
-
-async function expectNoAxeViolations(page: Page): Promise<void> {
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
-}
 
 test.describe('seat map polish and accessibility (S7)', () => {
   test('keeps "Tu selección" accessible without scrolling at 625 px and 640 px and renders the seat icon', async ({
@@ -179,6 +166,16 @@ test.describe('seat map polish and accessibility (S7)', () => {
     await page.setViewportSize({ width: 640, height: 900 });
     await expectNoAxeViolations(page);
     await page.screenshot({ path: test.info().outputPath('seat-map-own-seats-640px.png') });
+
+    // Keyboard focus never lands under the sticky summary (WCAG 2.4.11).
+    await seatButton(page, second, 'seleccionado por ti').focus();
+    for (let i = 0; i < 40; i += 1) {
+      await page.keyboard.press('Tab');
+      const focused = page.locator(':focus');
+      if (await focused.evaluate((el) => el.closest('[aria-label="Mapa de la cabina"]') !== null)) {
+        await expectNotObscured(page, focused, panel);
+      }
+    }
 
     // Keyboard release on focused own seat.
     await firstMine.focus();

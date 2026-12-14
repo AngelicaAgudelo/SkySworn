@@ -1,16 +1,10 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { dayFromToday, fillSearch, search, section } from './support/flights';
+import { expectNoAxeViolations } from './support/axe';
+import { dayFromToday, fillSearch, search, section, setPassengers } from './support/flights';
 
 /** The seed leaves BOG → MDE at 19:45 UTC (14:45 Colombia) with exactly 4 free seats (Q6). */
 const ALMOST_FULL_DEPARTURE = '14:45';
 const ALMOST_FULL_FREE_SEATS = 4;
-
-async function setPassengers(page: Page, passengers: number): Promise<void> {
-  const add = page.getByRole('button', { name: 'Agregar un pasajero' });
-  for (let i = 1; i < passengers; i += 1) await add.click();
-  await expect(page.getByTestId('passenger-count')).toHaveText(new RegExp(`^${passengers} `));
-}
 
 function departures(page: Page) {
   return section(page, 'Vuelos de ida').getByTestId('departure-time');
@@ -148,10 +142,7 @@ test.describe('passengers', () => {
       departureDate: dayFromToday(1),
       returnDate: dayFromToday(3),
     });
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual(
-      [],
-    );
+    await expectNoAxeViolations(page);
 
     for (const width of [625, 800, 1280]) {
       await page.setViewportSize({ width, height: 900 });

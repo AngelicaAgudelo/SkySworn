@@ -1,0 +1,875 @@
+
+ RUN  v5.1.2 C:/Users/juanj/Escritorio/reto_tecnico/SkySworn/frontend
+
+ ❯ src/views/seats/SeatMapView.test.tsx (67 tests | 2 failed) 13355ms
+   ❯ SeatMapView — realtime (21)
+     ❯ sold-out flight (HU3 S5) (2)
+       × a flight sold out live says so and offers the way back to the search 1069ms
+       × a map that loads already sold out shows the same notice 1048ms
+ ❯ src/views/checkout/CheckoutView.test.tsx (45 tests | 3 failed) 23438ms
+   ❯ CheckoutView — summary in view and missing fields (S5) (4)
+     × the countdown lives in the purchase summary, the one landmark that stays in view 68ms
+     × a disabled "Confirmar y pagar" says how many fields are still missing 29ms
+     × the hint reveals every missing field and focuses the first one 428ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/checkout/CheckoutView.test.tsx > CheckoutView — summary in view and missing fields (S5) > the countdown lives in the purchase summary, the one landmark that stays in view
+TestingLibraryElementError: Unable to find an accessible element with the role "timer"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Resumen de compra":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-heading text-lg font-bold text-sw-charcoal"[39m
+    [33mid[39m=[32m":r6q:"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"[39m
+    [33mdata-testid[39m=[32m"seats-subtotal"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"[39m
+    [33mdata-testid[39m=[32m"baggage-subtotal"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"[39m
+    [33mdata-testid[39m=[32m"checkout-total"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Confirmar y pagar":
+  [36m<button[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m":r6q:"[39m
+  [33mclass[39m=[32m"flex flex-col gap-3 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6 lg:gap-4"[39m
+[36m>[39m
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-heading text-lg font-bold text-sw-charcoal"[39m
+    [33mid[39m=[32m":r6q:"[39m
+  [36m>[39m
+    [0mResumen de compra[0m
+  [36m</h2>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"[39m
+    [33mdata-testid[39m=[32m"seats-subtotal"[39m
+  [36m>[39m
+    [36m<span>[39m
+      [0mAsientos ([0m
+      [0m2[0m
+      [0m)[0m
+    [36m</span>[39m
+    [0m [0m
+    [36m<span[39m
+      [33mclass[39m=[32m"tabular-nums"[39m
+    [36m>[39m
+      [0m$ 772.800[0m
+    [36m</span>[39m
+  [36m</p>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"[39m
+    [33mdata-testid[39m=[32m"baggage-subtotal"[39m
+  [36m>[39m
+    [36m<span>[39m
+      [0mMaletas adicionales ([0m
+      [0m0[0m
+      [0m)[0m
+    [36m</span>[39m
+    [0m [0m
+    [36m<span[39m
+      [33mclass[39m=[32m"tabular-nums"[39m
+    [36m>[39m
+      [0m$ 0[0m
+    [36m</span>[39m
+  [36m</p>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"[39m
+    [33mdata-testid[39m=[32m"checkout-total"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"font-heading font-semibold text-sw-charcoal"[39m
+    [36m>[39m
+      [0mTotal[0m
+    [36m</span>[39m
+    [0m [0m
+    [36m<span[39m
+      [33mclass[39m=[32m"font-heading text-xl font-bold tabular-nums text-sw-red"[39m
+    [36m>[39m
+      [0m$ 772.800[0m
+    [36m</span>[39m
+  [36m</p>[39m
+  [36m<button[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m>[39m
+    [0mConfirmar y pagar[0m
+  [36m</button>[39m
+[36m</section>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/views/checkout/CheckoutView.test.tsx:359:30
+    357|
+    358|     expect(screen.getAllByRole('timer')).toHaveLength(1);
+    359|     expect(within(summary()).getByRole('timer')).toBeInTheDocument();
+       |                              ^
+    360|   });
+    361|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/views/checkout/CheckoutView.test.tsx > CheckoutView — summary in view and missing fields (S5) > a disabled "Confirmar y pagar" says how many fields are still missing
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAccessibleDescription()[22m
+
+Expected element to have accessible description:
+[32m  Faltan 9 datos[39m
+Received:
+[31m[39m
+ ❯ src/views/checkout/CheckoutView.test.tsx:365:25
+    363|     await openCheckout();
+    364|     expect(payButton()).toBeDisabled();
+    365|     expect(payButton()).toHaveAccessibleDescription('Faltan 9 datos');
+       |                         ^
+    366|
+    367|     await fillPassenger('1A — Business', 'Ana Pérez', '1032456789');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/views/checkout/CheckoutView.test.tsx > CheckoutView — summary in view and missing fields (S5) > the hint reveals every missing field and focuses the first one
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Faltan 7 datos"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Resumen de compra":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-heading text-lg font-bold text-sw-charcoal"[39m
+    [33mid[39m=[32m":r7m:"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"[39m
+    [33mdata-testid[39m=[32m"seats-subtotal"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"[39m
+    [33mdata-testid[39m=[32m"baggage-subtotal"[39m
+  [36m/>[39m
+
+  --------------------------------------------------paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"[39m
+    [33mdata-testid[39m=[32m"checkout-total"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Confirmar y pagar":
+  [36m<button[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m":r7m:"[39m
+  [33mclass[39m=[32m"flex flex-col gap-3 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card sm:p-6 lg:gap-4"[39m
+[36m>[39m
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-heading text-lg font-bold text-sw-charcoal"[39m
+    [33mid[39m=[32m":r7m:"[39m
+  [36m>[39m
+    [0mResumen de compra[0m
+  [36m</h2>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"[39m
+    [33mdata-testid[39m=[32m"seats-subtotal"[39m
+  [36m>[39m
+    [36m<span>[39m
+      [0mAsientos ([0m
+      [0m2[0m
+      [0m)[0m
+    [36m</span>[39m
+    [0m [0m
+    [36m<span[39m
+      [33mclass[39m=[32m"tabular-nums"[39m
+    [36m>[39m
+      [0m$ 772.800[0m
+    [36m</span>[39m
+  [36m</p>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 text-sm text-sw-charcoal"[39m
+    [33mdata-testid[39m=[32m"baggage-subtotal"[39m
+  [36m>[39m
+    [36m<span>[39m
+      [0mMaletas adicionales ([0m
+      [0m0[0m
+      [0m)[0m
+    [36m</span>[39m
+    [0m [0m
+    [36m<span[39m
+      [33mclass[39m=[32m"tabular-nums"[39m
+    [36m>[39m
+      [0m$ 0[0m
+    [36m</span>[39m
+  [36m</p>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"flex items-baseline justify-between gap-4 border-t border-sw-border pt-3"[39m
+    [33mdata-testid[39m=[32m"checkout-total"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"font-heading font-semibold text-sw-charcoal"[39m
+    [36m>[39m
+      [0mTotal[0m
+    [36m</span>[39m
+    [0m [0m
+    [36m<span[39m
+      [33mclass[39m=[32m"font-heading text-xl font-bold tabular-nums text-sw-red"[39m
+    [36m>[39m
+      [0m$ 772.800[0m
+    [36m</span>[39m
+  [36m</p>[39m
+  [36m<button[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33mclass[39m=[32m"group inline-flex items-center justify-center gap-2 rounded-sw-md px-5 py-2.5 font-heading leading-6 transition disabled:cursor-not-allowed border border-transparent bg-sw-coral text-[1.1875rem] font-bold text-sw-white shadow-sw-cta hover:-translate-y-px disabled:translate-y-0 disabled:border-sw-border disabled:bg-sw-ivory disabled:text-sw-muted disabled:shadow-none w-full"[39m
+    [33mdisabled[39m=[32m""[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m>[39m
+    [0mConfirmar y pagar[0m
+  [36m</button>[39m
+[36m</section>[39m
+ ❯ Object.getElementError ../node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ missingHint src/views/checkout/CheckoutView.test.tsx:353:23
+    351| describe('CheckoutView — summary in view and missing fields (S5)', () …
+    352|   const missingHint = (text: string | RegExp = /^Falta/) =>
+    353|     within(summary()).getByRole('button', { name: text });
+       |                       ^
+    354|
+    355|   it('the countdown lives in the purchase summary, the one landmark th…
+ ❯ src/views/checkout/CheckoutView.test.tsx:386:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > sold-out flight (HU3 S5) > a flight sold out live says so and offers the way back to the search
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-6"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"self-start text-sm rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"[39m
+        [33mdata-discover[39m=[32m"true"[39m
+        [33mhref[39m=[32m"/"[39m
+      [36m>[39m
+        [0mVolver a la búsqueda[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"flex flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-2.5"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"inline-block shrink-0 bg-current h-7 w-7 text-sw-red"[39m
+            [33mdata-testid[39m=[32m"icon-seat"[39m
+            [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M7%2013V6a3%203%200%200%201%203-3h4a3%203%200%200%201%203%203v7'/%3e%3cpath%20d='M4%2011v4a3%203%200%200%200%203%203h10a3%203%200%200%200%203-3v-4'/%3e%3cpath%20d='M7%2013h10'/%3e%3cpath%20d='M8%2018v3M16%2018v3'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+          [36m/>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+          [36m>[39m
+            [0mElige tus asientos[0m
+          [36m</h1>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"[39m
+          [33mdata-testid[39m=[32m"flight-summary"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-red bg-sw-white text-sw-red"[39m
+          [36m>[39m
+            [0mAgotado[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK013-1215[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mBOG[0m
+            [0m → [0m
+            [0mMDE[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mmar, 15 de dic[0m
+            [0m · [0m
+            [0m19:45[0m
+            [0m (hora Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mTarifa base[0m
+            [0m [0m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-heading font-bold text-sw-red"[39m
+            [36m>[39m
+              [0m$ 276.000[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-6 lg:flex-row lg:items-start"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Mapa de la cabina"[39m
+          [33mclass[39m=[32m"flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card transition-opacity sm:p-6 "[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Leyenda de asientos"[39m
+            [33mclass[39m=[32m"grid grid-cols-2 gap-x-4 gap-y-2 text-sm"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-muted bg-sw-ivory text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"available"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m/>[39m
+              [36m<span>[39m
+                [0mDisponible[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-coral bg-sw-coral text-sw-white"[39m
+                [33mdata-appearance[39m=[32m"mine"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                [36m>[39m
+                  [0m✓[0m
+                [36m</span>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mSeleccionado por ti[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-peach bg-sw-peach text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"other"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"inline-block shrink-0 bg-current h-4 w-4"[39m
+                  [33mdata-testid[39m=[32m"icon-lock"[39m
+                  [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3crect%20x='5'%20y='10'%20width='14'%20height='11'%20rx='3'/%3e%3cpath%20d='M8%2010V7a4%204%200%200%201%208%200v3'/%3e%3cpath%20d='M12%2014.5v2.5'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+                [36m/>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mBloqueado por otro pasajero[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-neutral bg-sw-neutral text-sw-muted"[39m
+                [33mdata-appearance[39m=[32m"booked"...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-6"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"self-start text-sm rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"[39m
+        [33mdata-discover[39m=[32m"true"[39m
+        [33mhref[39m=[32m"/"[39m
+      [36m>[39m
+        [0mVolver a la búsqueda[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"flex flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-2.5"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"inline-block shrink-0 bg-current h-7 w-7 text-sw-red"[39m
+            [33mdata-testid[39m=[32m"icon-seat"[39m
+            [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M7%2013V6a3%203%200%200%201%203-3h4a3%203%200%200%201%203%203v7'/%3e%3cpath%20d='M4%2011v4a3%203%200%200%200%203%203h10a3%203%200%200%200%203-3v-4'/%3e%3cpath%20d='M7%2013h10'/%3e%3cpath%20d='M8%2018v3M16%2018v3'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+          [36m/>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+          [36m>[39m
+            [0mElige tus asientos[0m
+          [36m</h1>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"[39m
+          [33mdata-testid[39m=[32m"flight-summary"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-red bg-sw-white text-sw-red"[39m
+          [36m>[39m
+            [0mAgotado[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK013-1215[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mBOG[0m
+            [0m → [0m
+            [0mMDE[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mmar, 15 de dic[0m
+            [0m · [0m
+            [0m19:45[0m
+            [0m (hora Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mTarifa base[0m
+            [0m [0m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-heading font-bold text-sw-red"[39m
+            [36m>[39m
+              [0m$ 276.000[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-6 lg:flex-row lg:items-start"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Mapa de la cabina"[39m
+          [33mclass[39m=[32m"flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card transition-opacity sm:p-6 "[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Leyenda de asientos"[39m
+            [33mclass[39m=[32m"grid grid-cols-2 gap-x-4 gap-y-2 text-sm"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-muted bg-sw-ivory text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"available"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m/>[39m
+              [36m<span>[39m
+                [0mDisponible[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-coral bg-sw-coral text-sw-white"[39m
+                [33mdata-appearance[39m=[32m"mine"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                [36m>[39m
+                  [0m✓[0m
+                [36m</span>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mSeleccionado por ti[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-peach bg-sw-peach text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"other"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"inline-block shrink-0 bg-current h-4 w-4"[39m
+                  [33mdata-testid[39m=[32m"icon-lock"[39m
+                  [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3crect%20x='5'%20y='10'%20width='14'%20height='11'%20rx='3'/%3e%3cpath%20d='M8%2010V7a4%204%200%200%201%208%200v3'/%3e%3cpath%20d='M12%2014.5v2.5'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+                [36m/>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mBloqueado por otro pasajero[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-neutral bg-sw-neutral text-sw-muted"[39m
+                [33mdata-appearance[39m=[32m"booked"...
+ ❯ waitForWrapper ../node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/views/seats/SeatMapView.test.tsx:941:34
+    939|       sendStatus(FlightStatus.SOLD_OUT);
+    940|
+    941|       const alert = await screen.findByRole('alert');
+       |                                  ^
+    942|       expect(alert).toHaveTextContent(SOLD_OUT_MESSAGE);
+    943|       await userEvent.click(within(alert).getByRole('link', { name: 'V…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/views/seats/SeatMapView.test.tsx > SeatMapView — realtime > sold-out flight (HU3 S5) > a map that loads already sold out shows the same notice
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-6"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"self-start text-sm rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"[39m
+        [33mdata-discover[39m=[32m"true"[39m
+        [33mhref[39m=[32m"/"[39m
+      [36m>[39m
+        [0mVolver a la búsqueda[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"flex flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-2.5"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"inline-block shrink-0 bg-current h-7 w-7 text-sw-red"[39m
+            [33mdata-testid[39m=[32m"icon-seat"[39m
+            [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M7%2013V6a3%203%200%200%201%203-3h4a3%203%200%200%201%203%203v7'/%3e%3cpath%20d='M4%2011v4a3%203%200%200%200%203%203h10a3%203%200%200%200%203-3v-4'/%3e%3cpath%20d='M7%2013h10'/%3e%3cpath%20d='M8%2018v3M16%2018v3'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+          [36m/>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+          [36m>[39m
+            [0mElige tus asientos[0m
+          [36m</h1>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"[39m
+          [33mdata-testid[39m=[32m"flight-summary"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-red bg-sw-white text-sw-red"[39m
+          [36m>[39m
+            [0mAgotado[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK013-1215[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mBOG[0m
+            [0m → [0m
+            [0mMDE[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mmar, 15 de dic[0m
+            [0m · [0m
+            [0m19:45[0m
+            [0m (hora Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mTarifa base[0m
+            [0m [0m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-heading font-bold text-sw-red"[39m
+            [36m>[39m
+              [0m$ 276.000[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-6 lg:flex-row lg:items-start"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Mapa de la cabina"[39m
+          [33mclass[39m=[32m"flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card transition-opacity sm:p-6 "[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Leyenda de asientos"[39m
+            [33mclass[39m=[32m"grid grid-cols-2 gap-x-4 gap-y-2 text-sm"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-muted bg-sw-ivory text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"available"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m/>[39m
+              [36m<span>[39m
+                [0mDisponible[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-coral bg-sw-coral text-sw-white"[39m
+                [33mdata-appearance[39m=[32m"mine"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                [36m>[39m
+                  [0m✓[0m
+                [36m</span>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mSeleccionado por ti[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-peach bg-sw-peach text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"other"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"inline-block shrink-0 bg-current h-4 w-4"[39m
+                  [33mdata-testid[39m=[32m"icon-lock"[39m
+                  [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3crect%20x='5'%20y='10'%20width='14'%20height='11'%20rx='3'/%3e%3cpath%20d='M8%2010V7a4%204%200%200%201%208%200v3'/%3e%3cpath%20d='M12%2014.5v2.5'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+                [36m/>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mBloqueado por otro pasajero[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-neutral bg-sw-neutral text-sw-muted"[39m
+                [33mdata-appearance[39m=[32m"booked"...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-6"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"self-start text-sm rounded-sw-sm font-heading font-semibold text-sw-charcoal underline decoration-sw-coral decoration-2 underline-offset-4 hover:decoration-sw-red"[39m
+        [33mdata-discover[39m=[32m"true"[39m
+        [33mhref[39m=[32m"/"[39m
+      [36m>[39m
+        [0mVolver a la búsqueda[0m
+      [36m</a>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"flex flex-col gap-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-2.5"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"inline-block shrink-0 bg-current h-7 w-7 text-sw-red"[39m
+            [33mdata-testid[39m=[32m"icon-seat"[39m
+            [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3cpath%20d='M7%2013V6a3%203%200%200%201%203-3h4a3%203%200%200%201%203%203v7'/%3e%3cpath%20d='M4%2011v4a3%203%200%200%200%203%203h10a3%203%200%200%200%203-3v-4'/%3e%3cpath%20d='M7%2013h10'/%3e%3cpath%20d='M8%2018v3M16%2018v3'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+          [36m/>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"text-2xl font-bold text-sw-red sm:text-3xl"[39m
+          [36m>[39m
+            [0mElige tus asientos[0m
+          [36m</h1>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-sw-muted"[39m
+          [33mdata-testid[39m=[32m"flight-summary"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"inline-flex items-center rounded-sw-pill border px-2.5 py-0.5 text-xs font-semibold border-sw-red bg-sw-white text-sw-red"[39m
+          [36m>[39m
+            [0mAgotado[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mSK013-1215[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold text-sw-charcoal"[39m
+          [36m>[39m
+            [0mBOG[0m
+            [0m → [0m
+            [0mMDE[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mmar, 15 de dic[0m
+            [0m · [0m
+            [0m19:45[0m
+            [0m (hora Colombia)[0m
+          [36m</span>[39m
+          [36m<span>[39m
+            [0mTarifa base[0m
+            [0m [0m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-heading font-bold text-sw-red"[39m
+            [36m>[39m
+              [0m$ 276.000[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</p>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-6 lg:flex-row lg:items-start"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Mapa de la cabina"[39m
+          [33mclass[39m=[32m"flex w-full max-w-lg flex-col gap-6 rounded-sw-lg border border-sw-border bg-sw-white p-4 shadow-sw-card transition-opacity sm:p-6 "[39m
+        [36m>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Leyenda de asientos"[39m
+            [33mclass[39m=[32m"grid grid-cols-2 gap-x-4 gap-y-2 text-sm"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-muted bg-sw-ivory text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"available"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m/>[39m
+              [36m<span>[39m
+                [0mDisponible[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-coral bg-sw-coral text-sw-white"[39m
+                [33mdata-appearance[39m=[32m"mine"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                [36m>[39m
+                  [0m✓[0m
+                [36m</span>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mSeleccionado por ti[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-peach bg-sw-peach text-sw-charcoal"[39m
+                [33mdata-appearance[39m=[32m"other"[39m
+                [33mdata-testid[39m=[32m"seat-swatch"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"inline-block shrink-0 bg-current h-4 w-4"[39m
+                  [33mdata-testid[39m=[32m"icon-lock"[39m
+                  [33mstyle[39m=[32m"mask: url(\"data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='1.75'%20stroke-linecap='round'%20stroke-linejoin='round'%3e%3crect%20x='5'%20y='10'%20width='14'%20height='11'%20rx='3'/%3e%3cpath%20d='M8%2010V7a4%204%200%200%201%208%200v3'/%3e%3cpath%20d='M12%2014.5v2.5'/%3e%3c/svg%3e\") center / contain no-repeat;"[39m
+                [36m/>[39m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mBloqueado por otro pasajero[0m
+              [36m</span>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"inline-flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"inline-flex items-center justify-center rounded-t-sw-md rounded-b-sw-sm border font-heading text-sm font-bold h-7 w-7 border-sw-neutral bg-sw-neutral text-sw-muted"[39m
+                [33mdata-appearance[39m=[32m"booked"...
+ ❯ waitForWrapper ../node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/views/seats/SeatMapView.test.tsx:950:27
+    948|       await openMap('?passengers=1', {}, { status: FlightStatus.SOLD_O…
+    949|
+    950|       expect(await screen.findByRole('alert')).toHaveTextContent(SOLD_…
+       |                           ^
+    951|     });
+    952|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 107 passed (112)
+   Start at  21:34:00
+   Duration  27.92s (tests 85%, environment 10%, setup 3%, import 1%, transform 1%)
+
+exit 1

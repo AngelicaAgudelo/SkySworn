@@ -24,6 +24,8 @@ export interface PassengerFormCardProps {
   passenger: PassengerDraft;
   /** Errors the API returned for this passenger; shown until the next edit. */
   serverErrors?: PassengerErrors;
+  /** Show every error now, touched or not. */
+  revealErrors?: boolean;
   onChange: (passenger: PassengerDraft) => void;
 }
 
@@ -33,10 +35,11 @@ export function PassengerFormCard({
   extraBaggageFeeCop,
   passenger,
   serverErrors = {},
+  revealErrors = false,
   onChange,
 }: PassengerFormCardProps) {
   const titleId = useId();
-  const { touch, shown } = useTouched<'fullName' | 'documentNumber'>();
+  const { touch, shown } = useTouched<'fullName' | 'documentNumber'>(revealErrors);
   const errors = passengerErrors(passenger);
   const update = (changes: Partial<PassengerDraft>) => onChange({ ...passenger, ...changes });
 

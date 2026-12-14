@@ -21,6 +21,7 @@ import { BrandIcon } from '../../components/ui/BrandIcon';
 import { Button } from '../../components/ui/Button';
 import { buttonClassName, TEXT_LINK_CLASS } from '../../components/ui/buttonStyles';
 import { useSeatMapSocket } from '../../hooks/useSeatMapSocket';
+import { useStickyBottomClearance } from '../../hooks/useStickyBottomClearance';
 import { useSessionId } from '../../hooks/useSessionId';
 import { bookingPath, seatMapPath } from '../../routes';
 import { toApiError, type ApiError } from '../../services/api.client';
@@ -28,13 +29,12 @@ import { createBooking } from '../../services/bookings.service';
 import { getSeatMap } from '../../services/seats.service';
 import { serverNow } from '../../services/serverClock';
 import { FlightSummary } from '../seats/components/FlightSummary';
-import { LockCountdown } from '../seats/components/LockCountdown';
 import { expiryMessage, lostLockMessage } from '../seats/lockMessages';
 import {
   checkoutTotals,
   EMPTY_PASSENGER,
   EMPTY_PAYMENT,
-  isCheckoutComplete,
+  missingFieldCount,
   type PassengerDraft,
 } from './checkoutForm';
 import { clearIdempotencyKey, readOrCreateIdempotencyKey } from './idempotencyKey';
@@ -372,11 +372,21 @@ function ReadyCheckout({
   onPay,
 }: ReadyCheckoutProps) {
   const passengersTitleId = useId();
+  const formRef = useRef<HTMLDivElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  useStickyBottomClearance(summaryRef);
+  // Bumped by the "Faltan N datos" hint: every error shows and the first invalid field takes focus.
+  const [revealRequests, setRevealRequests] = useState(0);
   const now = new Date(serverNow());
   const cancelled = map.status === FlightStatus.CANCELLED;
   const lostSeats = held.filter((seat) => lost.has(seat.id));
   const totals = checkoutTotals(held, map.basePrice, drafts, map.extraBaggageFeeCop);
-  const complete = isCheckoutComplete(held, drafts, contactEmail, payment, now);
+  const missingFields = missingFieldCount(held, drafts, contactEmail, payment, now);
+
+  useEffect(() => {
+    if (revealRequests === 0) return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [revealRequests]);
   // Spec §5: the countdown follows the lock that expires first.
   const nearestExpiry = held
     .map((seat) => seat.lockExpiresAt)
@@ -391,11 +401,6 @@ function ReadyCheckout({
           <h1 className="text-2xl font-bold text-sw-red sm:text-3xl">Completa tu compra</h1>
         </div>
         <FlightSummary map={map} />
-        {nearestExpiry && (
-          <div className="w-full max-w-xs rounded-sw-md border border-sw-border bg-sw-white px-4 py-2 shadow-sw-card">
-            <LockCountdown expiresAt={nearestExpiry} />
-          </div>
-        )}
       </header>
 
       {cancelled && (
@@ -419,7 +424,7 @@ function ReadyCheckout({
       )}
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="flex w-full max-w-2xl flex-col gap-6">
+        <div ref={formRef} className="flex w-full max-w-2xl flex-col gap-6">
           <section aria-labelledby={passengersTitleId} className="flex flex-col gap-4">
             <h2 id={passengersTitleId} className="font-heading text-xl font-bold text-sw-charcoal">
               Pasajeros
@@ -432,6 +437,7 @@ function ReadyCheckout({
                 extraBaggageFeeCop={map.extraBaggageFeeCop}
                 passenger={drafts.get(seat.id) ?? EMPTY_PASSENGER}
                 serverErrors={passengerFieldErrors(serverErrors, index)}
+                revealErrors={revealRequests > 0}
                 onChange={(draft) => onDraftChange(seat.id, draft)}
               />
             ))}
@@ -441,16 +447,24 @@ function ReadyCheckout({
             payment={payment}
             now={now}
             serverErrors={paymentFieldErrors(serverErrors)}
+            revealErrors={revealRequests > 0}
             onContactEmailChange={onContactEmailChange}
             onPaymentChange={onPaymentChange}
           />
         </div>
-        <div className="w-full max-w-2xl lg:sticky lg:top-6 lg:w-80">
+        {/* The one summary landmark: pinned to the viewport bottom on narrow screens, sidebar on desktop. */}
+        <div
+          ref={summaryRef}
+          className="sticky bottom-0 z-30 w-full max-w-2xl bg-sw-ivory py-2 lg:bottom-auto lg:top-6 lg:w-80 lg:bg-transparent lg:py-0"
+        >
           <CheckoutSummaryPanel
             totals={totals}
-            payDisabled={!complete || cancelled || lostSeats.length > 0}
+            expiresAt={nearestExpiry}
+            payBlocked={cancelled || lostSeats.length > 0}
+            missingFields={missingFields}
             submitting={submitting}
             submitError={submitError}
+            onRevealMissing={() => setRevealRequests((n) => n + 1)}
             onPay={onPay}
           />
         </div>

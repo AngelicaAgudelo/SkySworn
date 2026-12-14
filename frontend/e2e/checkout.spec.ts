@@ -1,5 +1,6 @@
-import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Locator } from '@playwright/test';
 import type { FlightSearchResponseDTO } from '@skysworn/shared';
+import { cardTitle, lockSeats } from './support/booking';
 import { E2E_API_URL } from './support/env';
 import { dayFromToday } from './support/flights';
 
@@ -27,24 +28,6 @@ async function cop(locator: Locator): Promise<number> {
   return Number(amount.replace(/\./g, ''));
 }
 
-async function lockSeats(page: Page, count: number): Promise<string[]> {
-  const available = page.getByRole('button', { name: /, disponible$/ });
-  await expect(available.first()).toBeVisible();
-  const names = (
-    await available.evaluateAll((buttons) =>
-      buttons.map((b) => b.getAttribute('aria-label') as string),
-    )
-  )
-    .slice(0, count)
-    .map((name) => name.replace(/, disponible$/, ''));
-  for (const name of names) {
-    await page.getByRole('button', { name: `${name}, disponible` }).click();
-    await expect(page.getByRole('button', { name: `${name}, seleccionado por ti` })).toBeVisible();
-  }
-  // "Asiento 3A, Business" → "3A — Business", the title of its checkout card.
-  return names.map((name) => name.replace(/^Asiento (\w+), (\w+)$/, '$1 — $2'));
-}
-
 test.describe('checkout (HU3 S1)', () => {
   test('locks 2 of 2 → "Continuar al pago" → 2 passenger cards, baggage and a live total that survive F5', async ({
     page,
@@ -53,7 +36,7 @@ test.describe('checkout (HU3 S1)', () => {
     const flightId = await flightIdForDay(request, 11);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(`/flights/${flightId}/seats?passengers=2`);
-    const cards = await lockSeats(page, 2);
+    const cards = (await lockSeats(page, 2)).map(cardTitle);
     const mapPanel = page.getByRole('region', { name: 'Tu selección' });
     const mapTotal = await cop(mapPanel.getByTestId('selection-total'));
 

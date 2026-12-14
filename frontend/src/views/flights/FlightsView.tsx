@@ -234,7 +234,8 @@ export function FlightsView() {
           </div>
         )}
       </section>
-      <Toast toast={toast} onDismiss={dismissToast} />
+      {/* At the top: at the bottom it covered the last flight card (S4 debt). */}
+      <Toast toast={toast} onDismiss={dismissToast} placement="top" />
     </div>
   );
 }

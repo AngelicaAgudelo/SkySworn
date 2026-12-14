@@ -18,6 +18,7 @@ import { Button } from '../../components/ui/Button';
 import { buttonClassName, TEXT_LINK_CLASS } from '../../components/ui/buttonStyles';
 import { Toast, type ToastMessage } from '../../components/ui/Toast';
 import { useHighlight } from '../../hooks/useHighlight';
+import { useStickyBottomClearance } from '../../hooks/useStickyBottomClearance';
 import { useSeatMapSocket } from '../../hooks/useSeatMapSocket';
 import { useSessionId } from '../../hooks/useSessionId';
 import { checkoutPath } from '../../routes';
@@ -71,6 +72,12 @@ function nextLockExpiry(map: FlightSeatMapDTO): number | undefined {
   return expiries.length > 0 ? Math.min(...expiries) : undefined;
 }
 
+/** Flights nobody can pick seats on any more, and why. */
+const CLOSED_FLIGHT_NOTICES: Partial<Record<FlightStatus, string>> = {
+  [FlightStatus.CANCELLED]: 'Este vuelo fue cancelado. Ya no es posible elegir asientos.',
+  [FlightStatus.SOLD_OUT]: 'Este vuelo está agotado. Ya no quedan asientos disponibles.',
+};
+
 export function SeatMapView() {
   const { flightId = '' } = useParams();
   const [searchParams] = useSearchParams();
@@ -82,6 +89,8 @@ export function SeatMapView() {
   const [pending, setPendingMap] = useState<ReadonlyMap<string, PendingAction>>(new Map());
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastIdRef = useRef(0);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  useStickyBottomClearance(summaryRef, state.kind === 'success');
   const stateRef = useRef(state);
   const expireLocksRef = useRef(() => {});
   const { highlightedIds, highlight } = useHighlight(HIGHLIGHT_MS);
@@ -98,7 +107,9 @@ export function SeatMapView() {
   };
   const dismissToast = useCallback(() => setToast(null), []);
 
-  const cancelled = state.kind === 'success' && state.map.status === FlightStatus.CANCELLED;
+  const status = state.kind === 'success' ? state.map.status : undefined;
+  const cancelled = status === FlightStatus.CANCELLED;
+  const closedNotice = status ? CLOSED_FLIGHT_NOTICES[status] : undefined;
   const pendingSeatIds: ReadonlySet<string> = new Set(pending.keys());
   const pendingLocks = [...pending.values()].filter((action) => action === 'lock').length;
   const mySeats =
@@ -339,15 +350,13 @@ export function SeatMapView() {
             </div>
             <FlightSummary map={state.map} />
           </header>
-          {cancelled && (
+          {closedNotice && (
             // As wide as the cabin and the panel below it: max-w-lg, gap-6 and w-80 side by side.
             <div
               role="alert"
               className="flex w-full max-w-lg flex-wrap items-center justify-between gap-3 rounded-sw-md border border-sw-red bg-sw-white p-4 text-sw-red lg:max-w-[53.5rem]"
             >
-              <p className="font-semibold">
-                Este vuelo fue cancelado. Ya no es posible elegir asientos.
-              </p>
+              <p className="font-semibold">{closedNotice}</p>
               <Link to="/" className={buttonClassName('secondary')}>
                 Volver a la búsqueda
               </Link>
@@ -369,7 +378,10 @@ export function SeatMapView() {
               />
             </section>
             {/* Single summary landmark: sticky at the viewport bottom on narrow screens, sidebar on desktop (D1). */}
-            <div className="sticky bottom-0 z-30 w-full max-w-lg bg-sw-ivory py-2 lg:bottom-auto lg:top-6 lg:w-80 lg:bg-transparent lg:p-0">
+            <div
+              ref={summaryRef}
+              className="sticky bottom-0 z-30 w-full max-w-lg bg-sw-ivory py-2 lg:bottom-auto lg:top-6 lg:w-80 lg:bg-transparent lg:p-0"
+            >
               <LockSummaryPanel
                 seats={mySeats}
                 passengers={passengers}

@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { expectNoAxeViolations } from './support/axe';
 import { dayFromToday, fillSearch, search, section } from './support/flights';
 
 test.describe('one-way search', () => {
@@ -59,10 +59,7 @@ test.describe('one-way search', () => {
     await search(page, { origin: 'BOG', destination: 'MDE', departureDate: dayFromToday(1) });
     await expect(section(page, 'Vuelos de ida').getByRole('article').first()).toBeVisible();
 
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual(
-      [],
-    );
+    await expectNoAxeViolations(page);
   });
 
   test('stays usable at 640 px wide, the width of two windows side by side', async ({ page }) => {

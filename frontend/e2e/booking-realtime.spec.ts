@@ -1,16 +1,14 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import type { FlightSeatMapDTO } from '@skysworn/shared';
-import { buyLockedSeats, flightsOn, lockSeats } from './support/booking';
+import { buyLockedSeats, cardTitle, flightsOn, lockSeats, openMap } from './support/booking';
 import { E2E_API_URL } from './support/env';
 import {
   dayFromToday,
   search,
+  section,
+  setPassengers,
   waitForFeedSubscription,
-  waitForSocketEvent,
 } from './support/flights';
-
-/** `FLIGHT_JOIN`: Playwright loads `@skysworn/shared` as CommonJS, so only its types are imported. */
-const FLIGHT_JOIN = 'flight.join';
 
 /** Days no other spec uses on these routes: the purchases book seats for the rest of the run. */
 const LIVE_BOOKING = { origin: 'BOG', destination: 'CTG', days: 12 };
@@ -24,16 +22,8 @@ async function newTab(browser: Browser): Promise<Page> {
   return page;
 }
 
-/** Opens the seat map and waits until the tab is in the flight room. */
-async function openMap(page: Page, flightId: string, passengers: number): Promise<void> {
-  const joined = waitForSocketEvent(page, FLIGHT_JOIN);
-  await page.goto(`/flights/${flightId}/seats?passengers=${passengers}`);
-  await expect(page.getByRole('heading', { name: 'Elige tus asientos' })).toBeVisible();
-  await joined;
-}
-
-test.describe('real-time purchase (HU3 S4)', () => {
-  test('tab A buys 2 seats and tab B sees them turn BOOKED without reloading', async ({
+test.describe('real-time purchase (HU3 S4 and the spec §9 two-tab scenario of S5)', () => {
+  test('tab A searches, locks 2 seats, adds bags, pays and keeps the PNR after F5; tab B sees both seats BOOKED live', async ({
     browser,
     request,
   }) => {
@@ -44,8 +34,20 @@ test.describe('real-time purchase (HU3 S4)', () => {
       LIVE_BOOKING.days,
     );
     const [tabA, tabB] = await Promise.all([newTab(browser), newTab(browser)]);
-    await openMap(tabA, flight.id, 2);
     await openMap(tabB, flight.id, 2);
+
+    await tabA.goto('/');
+    await setPassengers(tabA, 2);
+    await search(tabA, {
+      origin: LIVE_BOOKING.origin,
+      destination: LIVE_BOOKING.destination,
+      departureDate: dayFromToday(LIVE_BOOKING.days),
+    });
+    await section(tabA, 'Vuelos de ida')
+      .getByRole('article', { name: `Vuelo ${flight.flightNumber}` })
+      .getByRole('button', { name: 'Seleccionar' })
+      .click();
+    await expect(tabA).toHaveURL(new RegExp(`/flights/${flight.id}/seats\\?passengers=2$`));
 
     const seats = await lockSeats(tabA, 2);
     for (const seat of seats) {
@@ -54,16 +56,36 @@ test.describe('real-time purchase (HU3 S4)', () => {
       ).toBeVisible();
     }
 
-    await buyLockedSeats(tabA, seats);
+    const pnr = await buyLockedSeats(tabA, seats, [2, 1]);
 
     for (const seat of seats) {
       const button = tabB.getByRole('button', { name: `${seat}, ocupado` });
       await expect(button).toBeDisabled();
       await expect(button).toHaveAttribute('data-highlighted', 'true');
     }
+
+    async function expectTicket() {
+      await expect(tabA.getByTestId('pnr-code')).toHaveText(pnr);
+      const passengers = tabA.getByRole('region', { name: 'Pasajeros' }).getByRole('listitem');
+      await expect(passengers).toHaveCount(2);
+      await expect(passengers.nth(0)).toContainText(cardTitle(seats[0]));
+      await expect(passengers.nth(0)).toContainText('2 maletas adicionales');
+      await expect(passengers.nth(1)).toContainText(cardTitle(seats[1]));
+      await expect(passengers.nth(1)).toContainText('1 maleta adicional');
+    }
+    await expectTicket();
     await tabA.screenshot({ path: test.info().outputPath('tab-a-ticket.png'), fullPage: true });
     await tabB.screenshot({
       path: test.info().outputPath('tab-b-seats-booked.png'),
+      fullPage: true,
+    });
+
+    await tabA.reload();
+
+    await expect(tabA.getByRole('heading', { name: 'Compra confirmada', level: 1 })).toBeVisible();
+    await expectTicket();
+    await tabA.screenshot({
+      path: test.info().outputPath('tab-a-ticket-after-reload.png'),
       fullPage: true,
     });
   });
@@ -109,6 +131,9 @@ test.describe('real-time purchase (HU3 S4)', () => {
       `Vuelo ${flight.flightNumber} ahora está Agotado`,
     );
     await expect(map.getByTestId('flight-summary').getByText('Agotado')).toBeVisible();
+    await expect(map.getByRole('alert')).toContainText(
+      'Este vuelo está agotado. Ya no quedan asientos disponibles.',
+    );
     for (const seat of seats) {
       await expect(map.getByRole('button', { name: `${seat}, ocupado` })).toBeDisabled();
     }
