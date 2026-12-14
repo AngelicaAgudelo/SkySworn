@@ -1,6 +1,6 @@
 # Arquitectura — SkySworn
 
-> HU1 completa (S0 a S5), HU2 completa (`docs/seat_map_locking/`, S0 a S7) y HU3 completa (`docs/booking-confirmation/`, S0 a S5). Cada sección indica el slice en que se introdujo; las etapas de la HU2 y la HU3 se marcan "HU2 S<N>" y "HU3 S<N>".
+> HU1 completa (`docs/flight_search_and_status/`, S0 a S5), HU2 completa (`docs/seat_map_locking/`, S0 a S7), HU3 completa (`docs/booking-confirmation/`, S0 a S5) y HU4 completa (`docs/flight-status-dashboard/`, S1 a S4). Cada sección indica el slice en que se introdujo; las etapas de la HU2, la HU3 y la HU4 se marcan "HU2 S<N>", "HU3 S<N>" y "HU4 S<N>".
 
 ## 1. Visión general
 
@@ -14,8 +14,9 @@ flowchart LR
   subgraph API["backend: NestJS"]
     SEC["common: config, pipes, filtro, CORS, throttler, body 10kb"]
     H["common/health"]
-    F["flights (S1 en adelante)"]
+    F["flights: búsqueda, estado y métricas (S1 en adelante, HU4 S1)"]
     S["seats + worker TTL (HU2 S0–S7)"]
+    B["bookings (HU3 S0–S4)"]
     RT["realtime (S4, HU2 S5)"]
   end
   SH[("shared: tipos y eventos")]
@@ -26,9 +27,12 @@ flowchart LR
   SEC --> H
   SEC --> F
   SEC --> S
+  SEC --> B
   F -.->|"flight.status_changed, flight.availability_changed (EventEmitter2)"| RT
   S -.->|"seat.locked, seat.released (EventEmitter2)"| RT
   S -.->|"seat.locked, seat.released"| F
+  B -.->|"seat.booked, flight.status_changed SOLD_OUT"| RT
+  B -.->|"seat.booked"| F
   RT -.->|"Socket.io"| FE
   H --> PG
   H --> RD
@@ -36,6 +40,8 @@ flowchart LR
   F -->|"SeatLockPort"| RD
   S --> PG
   S -->|"SeatLockPort (Lua + TTL)"| RD
+  B -->|"transacción FOR UPDATE"| PG
+  B -->|"SeatLockPort: verifyOwnership, releaseBookedLocks"| RD
   SH --- FE
   SH --- SEC
 ```
@@ -129,8 +135,7 @@ flowchart LR
 | Archivo | Servicios |
 |---|---|
 | `docker-compose.yml` | `postgres` (16), `redis` (7) con healthchecks y volúmenes; `db-init` (misma imagen del backend: migraciones + seed idempotente, una sola vez); `backend` (Node 26, arranca solo si `db-init` terminó bien) y `frontend` (build estático servido por nginx). `docker compose up --build -d --wait` deja el stack usable sin pasos manuales |
-| `docker-compose.test.yml` (también Playwright) | La suite de Playwright crea su propia base `skysworn_e2e` en `postgres-test`, la migra y la siembra en cada corrida |
-| `docker-compose.test.yml` | `postgres-test` (5433) y `redis-test` (6380) con datos en `tmpfs` |
+| `docker-compose.test.yml` | `postgres-test` (5433) y `redis-test` (6380) con datos en `tmpfs`, para las e2e del backend y Playwright; la suite de Playwright crea su propia base `skysworn_e2e` en `postgres-test`, la migra y la siembra en cada corrida |
 
 ## 6. Contrato de llaves Redis (HU2 S0, Q1 del plan de la HU2)
 
@@ -358,12 +363,37 @@ sequenceDiagram
 - **Lista (K8):** con Q16 la tarjeta del vuelo ya desaparece cuando sus últimos asientos se bloquean; el SOLD_OUT se anuncia con el toast "Vuelo X ahora está Agotado".
 - **Limpieza fallida:** si `releaseBookedLocks` falla, los bloqueos siguen contando hasta su TTL y el cupo publicado queda por debajo del real hasta que el worker emite `seat.released` EXPIRED (K5, deuda baja).
 
-## 11. Pruebas y controles estáticos (HU1 S5, HU2 S0–S7, HU3 S0–S5)
+### 10.3 Dashboard de ocupación en vivo (HU4 S1–S4)
+
+```mermaid
+sequenceDiagram
+  participant V as FlightDashboardView (useLiveOccupancy)
+  participant G as RealtimeGateway
+  participant M as GET /api/flights/:flightId/metrics
+  participant A as Otra pestaña
+  V->>G: flight.join { flightId }
+  G-->>V: ack true → onConnectionChange(true)
+  V->>V: abre el buffer de eventos
+  V->>M: GET /metrics (carga inicial o resincronización)
+  A->>G: bloquea, libera o compra
+  G->>V: seat.* durante el GET → al buffer, en orden
+  M-->>V: foto (PostgreSQL + bloqueos vigentes de Redis, Q11)
+  V->>V: aplica la foto y después el buffer (Q5)
+  G->>V: eventos siguientes → reducers puros → computeOccupancyMetrics
+  V->>V: KPI, barras, cabinas y feed (solo si algo cambió, Q6)
+```
+
+- **Mismo cálculo en los dos lados:** el endpoint y el cliente derivan los conteos y las tasas con `computeOccupancyMetrics` de `shared`, así que `available + locked + booked === total` se cumple en la foto y después de cada evento.
+- **Resincronización:** cada reconexión termina en un nuevo *ack* del join y repite el ciclo; la resincronización no crea entradas en el feed. Si el GET falla, se conservan los datos y aparece "No se pudo sincronizar con el servidor" con "Reintentar" (Q12).
+- **Vencimiento local (Q4):** un temporizador libera el bloqueo más próximo a la hora del servidor; el `seat.released` EXPIRED que llega después del worker es un no-op.
+- **Salud del servicio (HU4 S4):** `useServiceHealth` consulta `GET /api/health` cada 15 s y al volver a la pestaña, y el pie muestra "Servicio no disponible" mientras Redis o PostgreSQL no respondan.
+
+## 11. Pruebas y controles estáticos (HU1 S5, HU2 S0–S7, HU3 S0–S5, HU4 S1–S4)
 
 | Nivel | Herramienta | Qué cubre |
 |---|---|---|
-| Unitarias | Jest (backend: 302), Vitest + RTL (frontend: 403, shared: 241) | DTOs, validadores, servicios, mappers, worker de expiración, reloj de servidor, reducers puros, hooks y componentes |
-| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`, 270 pruebas) | API completa, migraciones (HU3 S0: `bookings` y `booking_items` con `up` y `down`), compra e idempotencia/resiliencia (HU3 S2–S3: 201/200 idempotente secuencial y concurrente, 409 entre sesiones, `UNIQUE(seat_id)` y vuelo `CANCELLED`/`SOLD_OUT`, 503 *fail-closed* con Redis caído, 429 con `@RouteThrottle('booking')`, auditoría A7 sin fugas en logs; HU3 S4: `seat.booked` solo en la sala del vuelo, cupo recalculado y SOLD_OUT automático en la BD y en las dos salas), seed determinista, scripts Lua, rate limits, CORS y gateway |
+| Unitarias | Jest (backend: 302), Vitest + RTL (frontend: 467, shared: 241) | DTOs, validadores, servicios, mappers, worker de expiración, reloj de servidor, reducers puros, hooks y componentes |
+| Integración | Jest + Supertest + `socket.io-client` contra Postgres/Redis reales (`docker-compose.test.yml`, 279 pruebas) | API completa, migraciones (HU3 S0: `bookings` y `booking_items` con `up` y `down`), compra e idempotencia/resiliencia (HU3 S2–S3: 201/200 idempotente secuencial y concurrente, 409 entre sesiones, `UNIQUE(seat_id)` y vuelo `CANCELLED`/`SOLD_OUT`, 503 *fail-closed* con Redis caído, 429 con `@RouteThrottle('booking')`, auditoría A7 sin fugas en logs; HU3 S4: `seat.booked` solo en la sala del vuelo, cupo recalculado y SOLD_OUT automático en la BD y en las dos salas), seed determinista, scripts Lua, rate limits, CORS y gateway |
 | End-to-end | Playwright (`frontend/e2e/`, 58 pruebas en `chrome` y `chrome-short-ttl`) | HU1 (ONE_WAY, ROUND_TRIP, skeleton, vacío, swap, 625 px, tiempo real 2 contextos) y HU2 (pasajeros 1–6, mapa de cabina, bloqueo multi-asiento + F5 + colisión 409, liberación `×`/clic/"Liberar todos", tiempo real en 3 contextos y cancelación en vivo, panel inferior `sticky` en 625/640 px, *hover* diferenciado, teclado + `axe` WCAG 2 A/AA con asientos propios en 1280/640 px, y flujo integral de 2 pestañas con expiración TTL corta) y HU3 S1 (mapa → checkout con 2 tarjetas, equipaje y total en vivo, F5 y estado vacío) y HU3 S2 (compra con 1 maleta → boleto con PNR → F5 → el mismo boleto; asientos ocupados en el mapa), HU3 S4–S5 (escenario del spec §9: la pestaña A busca, compra 2 asientos con 2 + 1 maletas y conserva el PNR tras F5 mientras B los ve BOOKED en vivo; SOLD_OUT con toast y aviso en el mapa; resumen del checkout a la vista, "Faltan N datos", foco no tapado y axe en el checkout y el boleto a 1280/640 px; toast de la lista sin tapar tarjetas) y HU4 S2 (búsqueda → "Ver ocupación" → dashboard con los conteos de `GET /metrics` → mapa → "Ver ocupación en vivo"; 640 px en 1 columna; 404/400), HU4 S3 (dos pestañas: bloquear 2 → liberar 1 → comprar 1, y SOLD_OUT en vivo) y HU4 S4 (tarjetas KPI del mismo alto a 768–1280 px; axe WCAG 2 A/AA a 1280/640 px en vivo con feed, SOLD_OUT, 503, no encontrado y "Sin sincronizar", y foco visible con Tab) |
 
 ```mermaid
